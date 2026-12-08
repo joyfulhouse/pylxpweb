@@ -663,19 +663,37 @@ class ParallelGroup:
                 total += inverter.battery_bank.battery_power
         return total
 
+    @staticmethod
+    def _shares_battery(inverter: Any) -> bool:
+        """Whether the inverter's Share Battery setting (FUNC_BAT_SHARED) is on.
+
+        Unknown (no parameters loaded, or no such key) is treated as not shared:
+        a missing capacity alone is not evidence of a shared bank.
+        """
+        params = getattr(inverter, "parameters", None)
+        if not isinstance(params, dict):
+            return False
+        value = params.get("FUNC_BAT_SHARED")
+        if not isinstance(value, (bool, int, str)):
+            return False
+        return str(value).strip().lower() in {"1", "true", "on"}
+
     @property
     def battery_soc(self) -> float:
         """Get the group state of charge across all battery banks.
 
-        Members take part when their bank reports a valid SOC (0-100). A
-        member with no capacity *and* an SOC of 0 carries no evidence of a
-        charged bank (for example a shared-battery secondary off the BMS bus)
-        and is left out.
+        Members take part when their bank reports a valid SOC (0-100), including
+        0 % (an empty independent bank must pull the group down). A member whose
+        Share Battery setting (``FUNC_BAT_SHARED``) is on *and* whose bank
+        reports no capacity is a shared-bank secondary; its reading duplicates
+        the bank it shares, so it is left out as long as another member remains.
+        Without that setting no member is excluded.
 
         When every participating bank reports a capacity, SOC is the
-        capacity-weighted average: (total current capacity / total max
-        capacity) * 100. This is more accurate than a simple average when
-        banks have different capacities.
+        capacity-weighted average of the members' current SOC readings:
+        sum(soc * max_capacity) / sum(max_capacity). Weighting the SOC reading
+        directly keeps the result on the same (freshest) sample the members
+        report, instead of a separately cached remaining-capacity figure.
 
         When any participating bank reports no capacity (``max_capacity`` of
         0, e.g. a cloud ``maxBatteryCharge`` of 0), weighting would give that
@@ -689,7 +707,7 @@ class ParallelGroup:
             Group SOC percentage (0-100), or 0.0 if no member has a usable
             SOC reading.
         """
-        participants = []
+        participants: list[tuple[float, float, bool]] = []
         for inverter in self.inverters:
             bank = inverter.battery_bank
             if not bank:
@@ -697,18 +715,20 @@ class ParallelGroup:
             soc = bank.soc
             if soc is None or not 0 <= soc <= 100:
                 continue
-            max_cap = bank.max_capacity or 0
-            if soc == 0 and max_cap <= 0:
-                continue
-            participants.append((float(soc), max_cap, bank.current_capacity or 0))
+            max_cap = float(bank.max_capacity or 0)
+            secondary = max_cap <= 0 and self._shares_battery(inverter)
+            participants.append((float(soc), max_cap, secondary))
 
+        independent = [p for p in participants if not p[2]]
+        if independent:
+            participants = independent
         if not participants:
             return 0.0
 
         if all(max_cap > 0 for _, max_cap, _ in participants):
-            total_current = float(sum(current for _, _, current in participants))
-            total_max = float(sum(max_cap for _, max_cap, _ in participants))
-            return round((total_current / total_max) * 100, 1)
+            weighted = sum(soc * max_cap for soc, max_cap, _ in participants)
+            total_max = sum(max_cap for _, max_cap, _ in participants)
+            return round(weighted / total_max, 1)
 
         return round(sum(soc for soc, _, _ in participants) / len(participants), 1)
 

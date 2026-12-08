@@ -579,11 +579,15 @@ class TestParallelGroupAggregateBattery:
         # Inverter 2: 400 Ah capacity, 75% SOC (300 Ah current)
         # Weighted average: (100 + 300) / (200 + 400) * 100 = 66.7%
         group.inverters = [
-            self._create_mock_inverter_with_battery(max_capacity=200, current_capacity=100.0),
-            self._create_mock_inverter_with_battery(max_capacity=400, current_capacity=300.0),
+            self._create_mock_inverter_with_battery(
+                soc=50, max_capacity=200, current_capacity=100.0
+            ),
+            self._create_mock_inverter_with_battery(
+                soc=75, max_capacity=400, current_capacity=300.0
+            ),
         ]
 
-        # (100 + 300) / (200 + 400) * 100 = 66.666...
+        # (50 * 200 + 75 * 400) / (200 + 400) = 66.666...
         assert group.battery_soc == 66.7
 
     def test_battery_soc_separate_banks_one_capacity_missing(
@@ -649,16 +653,84 @@ class TestParallelGroupAggregateBattery:
 
         assert group.battery_soc == 75.0
 
-    def test_battery_soc_shared_bank_secondary_without_evidence(
-        self, mock_client: LuxpowerClient, mock_station: Mock
-    ) -> None:
-        """A secondary with neither capacity nor charge does not dilute the bank SOC."""
-        group = ParallelGroup(
+    def _group(self, mock_client: LuxpowerClient, mock_station: Mock) -> ParallelGroup:
+        return ParallelGroup(
             client=mock_client,
             station=mock_station,
             name="A",
             first_device_serial="1234567890",
         )
+
+    def test_battery_soc_shared_bank_secondary_identified_by_setting(
+        self, mock_client: LuxpowerClient, mock_station: Mock
+    ) -> None:
+        """A Share Battery secondary without capacity does not dilute the bank SOC."""
+        group = self._group(mock_client, mock_station)
+        primary = self._create_mock_inverter_with_battery(
+            soc=85, max_capacity=600, current_capacity=510.0
+        )
+        primary.parameters = {"FUNC_BAT_SHARED": True}
+        secondary = self._create_mock_inverter_with_battery(
+            soc=0, max_capacity=0, current_capacity=0.0
+        )
+        secondary.parameters = {"FUNC_BAT_SHARED": True}
+        group.inverters = [primary, secondary]
+
+        assert group.battery_soc == 85.0
+
+    def test_battery_soc_all_members_shared_without_capacity_still_reports(
+        self, mock_client: LuxpowerClient, mock_station: Mock
+    ) -> None:
+        """If every member is a sharing member without capacity, average them all."""
+        group = self._group(mock_client, mock_station)
+        members = []
+        for soc in (62, 60):
+            inv = self._create_mock_inverter_with_battery(
+                soc=soc, max_capacity=0, current_capacity=0.0
+            )
+            inv.parameters = {"FUNC_BAT_SHARED": 1}
+            members.append(inv)
+        group.inverters = members
+
+        assert group.battery_soc == 61.0
+
+    @pytest.mark.parametrize(
+        ("socs", "expected"),
+        [
+            ((100, 0), 50.0),
+            ((100, 1), 50.5),
+            ((100, 0, 0), 33.3),
+        ],
+    )
+    def test_battery_soc_empty_separate_banks_without_capacity_count(
+        self,
+        mock_client: LuxpowerClient,
+        mock_station: Mock,
+        socs: tuple[int, ...],
+        expected: float,
+    ) -> None:
+        """An empty independent bank (0 %, no capacity, no Share Battery) is counted.
+
+        Without topology evidence a 0 % reading is a real empty bank; dropping
+        it would make the group jump to 100 % as a bank depletes.
+        """
+        group = self._group(mock_client, mock_station)
+        members = []
+        for soc in socs:
+            inv = self._create_mock_inverter_with_battery(
+                soc=soc, max_capacity=0, current_capacity=0.0
+            )
+            inv.parameters = {"FUNC_BAT_SHARED": False}
+            members.append(inv)
+        group.inverters = members
+
+        assert group.battery_soc == expected
+
+    def test_battery_soc_empty_separate_bank_with_capacity_unknown_setting(
+        self, mock_client: LuxpowerClient, mock_station: Mock
+    ) -> None:
+        """No parameters loaded: an empty bank without capacity still counts."""
+        group = self._group(mock_client, mock_station)
         group.inverters = [
             self._create_mock_inverter_with_battery(
                 soc=85, max_capacity=600, current_capacity=510.0
@@ -666,7 +738,43 @@ class TestParallelGroupAggregateBattery:
             self._create_mock_inverter_with_battery(soc=0, max_capacity=0, current_capacity=0.0),
         ]
 
-        assert group.battery_soc == 85.0
+        assert group.battery_soc == 42.5
+
+    def test_battery_soc_weights_fresh_soc_not_cached_remaining_capacity(
+        self, mock_client: LuxpowerClient, mock_station: Mock
+    ) -> None:
+        """Weighting uses each member's SOC reading, not a stale remaining-Ah figure.
+
+        Both members report a fresh 10 %; their remaining capacity is a stale
+        320/400 Ah from an earlier 80 % sample.
+        """
+        group = self._group(mock_client, mock_station)
+        group.inverters = [
+            self._create_mock_inverter_with_battery(
+                soc=10, max_capacity=400, current_capacity=320.0
+            ),
+            self._create_mock_inverter_with_battery(
+                soc=10, max_capacity=400, current_capacity=320.0
+            ),
+        ]
+
+        assert group.battery_soc == 10.0
+
+    def test_battery_soc_weighting_not_skewed_by_whole_ah_rounding(
+        self, mock_client: LuxpowerClient, mock_station: Mock
+    ) -> None:
+        """Two 280 Ah banks at 21 % read 21.0, not 21.1 from 59 Ah rounding."""
+        group = self._group(mock_client, mock_station)
+        group.inverters = [
+            self._create_mock_inverter_with_battery(
+                soc=21, max_capacity=280, current_capacity=59.0
+            ),
+            self._create_mock_inverter_with_battery(
+                soc=21, max_capacity=280, current_capacity=59.0
+            ),
+        ]
+
+        assert group.battery_soc == 21.0
 
     def test_battery_soc_ignores_missing_or_out_of_range_readings(
         self, mock_client: LuxpowerClient, mock_station: Mock
