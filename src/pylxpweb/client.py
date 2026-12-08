@@ -67,6 +67,10 @@ _LOGGER = logging.getLogger(__name__)
 # replaying it immediately cannot succeed and still counts against the account.
 _API_BLOCKED_MESSAGE = "apiBlocked"
 
+# Largest exponent _handle_request_error evaluates; beyond it the delay is
+# saturated at max_delay for any sane base/factor configuration.
+_MAX_BACKOFF_EXPONENT = 64
+
 
 class LuxpowerClient:
     """Luxpower/EG4 Inverter API Client.
@@ -428,9 +432,16 @@ class LuxpowerClient:
         max_delay = self._backoff_config["max_delay"]
         factor = self._backoff_config["exponential_factor"]
 
-        self._current_backoff_delay = min(
-            base_delay * (factor ** (self._consecutive_errors - 1)), max_delay
-        )
+        # Saturate before exponentiating: a long run of errors (for example a
+        # day of apiBlocked refusals) would otherwise overflow the float power
+        # (OverflowError at ~1025 consecutive errors) and escape the
+        # LuxpowerError hierarchy (joyfulhouse/eg4_web_monitor#734 review).
+        exponent = min(self._consecutive_errors - 1, _MAX_BACKOFF_EXPONENT)
+        try:
+            delay = base_delay * (factor**exponent)
+        except OverflowError:
+            delay = max_delay
+        self._current_backoff_delay = min(delay, max_delay)
 
         error_msg = f": {error}" if error else ""
         _LOGGER.warning(

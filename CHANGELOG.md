@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and record it as a request error so the client backs off before its next
   request. Previously the refusal left the backoff untouched, letting a polling
   caller replay it at full rate (joyfulhouse/eg4_web_monitor#734).
+- Bound the client's exponential backoff calculation so a long run of request
+  errors (about 1,025 consecutive) no longer raises `OverflowError` outside the
+  `LuxpowerError` hierarchy; the delay stays capped at its maximum.
 
 ## [0.10.0b15] - 2026-11-11
 

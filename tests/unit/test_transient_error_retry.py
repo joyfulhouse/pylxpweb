@@ -298,6 +298,38 @@ class TestApiBlocked:
         assert client._current_backoff_delay == client._backoff_config["max_delay"]
 
     @pytest.mark.asyncio
+    async def test_sustained_api_blocked_never_escapes_the_error_hierarchy(
+        self, client: LuxpowerClient, mock_session: Mock
+    ) -> None:
+        """A day of refusals must keep raising the typed error (no OverflowError).
+
+        The unbounded ``factor ** errors`` overflowed a float at the 1,025th
+        consecutive error, and the generic handler re-entered the same
+        computation, so a raw OverflowError escaped ``LuxpowerAPIError``.
+        """
+        mock_session.request = Mock(side_effect=lambda *a, **kw: _blocked_response_cm())
+
+        with patch("pylxpweb.client.asyncio.sleep", new_callable=AsyncMock):
+            for _ in range(1100):
+                with pytest.raises(LuxpowerAPIBlockedError):
+                    await client._request("POST", "/test/endpoint")
+
+        assert mock_session.request.call_count == 1100
+        assert client._consecutive_errors == 1100
+        assert client._current_backoff_delay == client._backoff_config["max_delay"]
+
+    def test_backoff_saturates_for_any_error_count(self, client: LuxpowerClient) -> None:
+        """The delay helper itself is bounded for very long error runs."""
+        client._consecutive_errors = 10_000_000
+        client._handle_request_error()
+        assert client._current_backoff_delay == client._backoff_config["max_delay"]
+
+        client._backoff_config["exponential_factor"] = 1e300
+        client._consecutive_errors = 5
+        client._handle_request_error()
+        assert client._current_backoff_delay == client._backoff_config["max_delay"]
+
+    @pytest.mark.asyncio
     async def test_success_after_api_blocked_resets_backoff(
         self, client: LuxpowerClient, mock_session: Mock
     ) -> None:
