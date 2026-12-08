@@ -665,28 +665,52 @@ class ParallelGroup:
 
     @property
     def battery_soc(self) -> float:
-        """Get weighted average state of charge across all batteries.
+        """Get the group state of charge across all battery banks.
 
-        SOC is calculated as: (total current capacity / total max capacity) * 100
-        This provides a capacity-weighted average rather than a simple average,
-        which is more accurate when batteries have different capacities.
+        Members take part when their bank reports a valid SOC (0-100). A
+        member with no capacity *and* an SOC of 0 carries no evidence of a
+        charged bank (for example a shared-battery secondary off the BMS bus)
+        and is left out.
+
+        When every participating bank reports a capacity, SOC is the
+        capacity-weighted average: (total current capacity / total max
+        capacity) * 100. This is more accurate than a simple average when
+        banks have different capacities.
+
+        When any participating bank reports no capacity (``max_capacity`` of
+        0, e.g. a cloud ``maxBatteryCharge`` of 0), weighting would give that
+        bank a weight of zero and the group SOC would silently become the SOC
+        of the remaining banks (eg4_web_monitor#725: two off-grid inverters
+        with separate banks, one reporting 0 Ah, showed the other bank's 93 %
+        instead of the portal's 76 %). In that case the group SOC is the simple
+        average of the participating banks' SOC readings.
 
         Returns:
-            Weighted average SOC percentage (0-100), or 0.0 if no battery data.
+            Group SOC percentage (0-100), or 0.0 if no member has a usable
+            SOC reading.
         """
-        total_current = 0.0
-        total_max = 0.0
-
+        participants = []
         for inverter in self.inverters:
-            if inverter.battery_bank:
-                current = inverter.battery_bank.current_capacity or 0
-                max_cap = inverter.battery_bank.max_capacity or 0
-                total_current += current
-                total_max += max_cap
+            bank = inverter.battery_bank
+            if not bank:
+                continue
+            soc = bank.soc
+            if soc is None or not 0 <= soc <= 100:
+                continue
+            max_cap = bank.max_capacity or 0
+            if soc == 0 and max_cap <= 0:
+                continue
+            participants.append((float(soc), max_cap, bank.current_capacity or 0))
 
-        if total_max > 0:
+        if not participants:
+            return 0.0
+
+        if all(max_cap > 0 for _, max_cap, _ in participants):
+            total_current = float(sum(current for _, _, current in participants))
+            total_max = float(sum(max_cap for _, max_cap, _ in participants))
             return round((total_current / total_max) * 100, 1)
-        return 0.0
+
+        return round(sum(soc for soc, _, _ in participants) / len(participants), 1)
 
     @property
     def battery_max_capacity(self) -> int:

@@ -586,6 +586,147 @@ class TestParallelGroupAggregateBattery:
         # (100 + 300) / (200 + 400) * 100 = 66.666...
         assert group.battery_soc == 66.7
 
+    def test_battery_soc_separate_banks_one_capacity_missing(
+        self, mock_client: LuxpowerClient, mock_station: Mock
+    ) -> None:
+        """A member reporting 0 Ah must not vanish from the group SOC (eg4_web_monitor#725).
+
+        Shapes from the reporter's hybrid diagnostics: the dongle-backed member
+        reports 93 % with 372/400 Ah, the cloud-only member reports 60 % with
+        0/0 Ah. Weighting made the group SOC 93.0; the portal showed 76.
+        """
+        group = ParallelGroup(
+            client=mock_client,
+            station=mock_station,
+            name="A",
+            first_device_serial="1234567890",
+        )
+        group.inverters = [
+            self._create_mock_inverter_with_battery(
+                soc=93, max_capacity=400, current_capacity=372.0
+            ),
+            self._create_mock_inverter_with_battery(soc=60, max_capacity=0, current_capacity=0.0),
+        ]
+
+        assert group.battery_soc == 76.5
+
+    def test_battery_soc_separate_banks_all_capacities_known(
+        self, mock_client: LuxpowerClient, mock_station: Mock
+    ) -> None:
+        """Cloud-only shape from the same site keeps capacity weighting (eg4_web_monitor#725)."""
+        group = ParallelGroup(
+            client=mock_client,
+            station=mock_station,
+            name="A",
+            first_device_serial="1234567890",
+        )
+        group.inverters = [
+            self._create_mock_inverter_with_battery(
+                soc=41, max_capacity=500, current_capacity=205.0
+            ),
+            self._create_mock_inverter_with_battery(
+                soc=39, max_capacity=400, current_capacity=156.0
+            ),
+        ]
+
+        # (205 + 156) / (500 + 400) * 100 = 40.11
+        assert group.battery_soc == 40.1
+
+    def test_battery_soc_all_capacities_missing_uses_simple_average(
+        self, mock_client: LuxpowerClient, mock_station: Mock
+    ) -> None:
+        """With no capacity anywhere the SOC readings still produce a value, not 0.0."""
+        group = ParallelGroup(
+            client=mock_client,
+            station=mock_station,
+            name="A",
+            first_device_serial="1234567890",
+        )
+        group.inverters = [
+            self._create_mock_inverter_with_battery(soc=80, max_capacity=0, current_capacity=0.0),
+            self._create_mock_inverter_with_battery(soc=70, max_capacity=0, current_capacity=0.0),
+        ]
+
+        assert group.battery_soc == 75.0
+
+    def test_battery_soc_shared_bank_secondary_without_evidence(
+        self, mock_client: LuxpowerClient, mock_station: Mock
+    ) -> None:
+        """A secondary with neither capacity nor charge does not dilute the bank SOC."""
+        group = ParallelGroup(
+            client=mock_client,
+            station=mock_station,
+            name="A",
+            first_device_serial="1234567890",
+        )
+        group.inverters = [
+            self._create_mock_inverter_with_battery(
+                soc=85, max_capacity=600, current_capacity=510.0
+            ),
+            self._create_mock_inverter_with_battery(soc=0, max_capacity=0, current_capacity=0.0),
+        ]
+
+        assert group.battery_soc == 85.0
+
+    def test_battery_soc_ignores_missing_or_out_of_range_readings(
+        self, mock_client: LuxpowerClient, mock_station: Mock
+    ) -> None:
+        """Unknown or impossible SOC readings are left out of the fallback average."""
+        group = ParallelGroup(
+            client=mock_client,
+            station=mock_station,
+            name="A",
+            first_device_serial="1234567890",
+        )
+        no_soc = self._create_mock_inverter_with_battery(max_capacity=0, current_capacity=0.0)
+        no_soc.battery_bank.soc = None
+        group.inverters = [
+            self._create_mock_inverter_with_battery(
+                soc=64, max_capacity=400, current_capacity=256.0
+            ),
+            no_soc,
+            self._create_mock_inverter_with_battery(soc=255, max_capacity=0, current_capacity=0.0),
+        ]
+
+        assert group.battery_soc == 64.0
+
+    def test_battery_soc_member_without_soc_does_not_take_part(
+        self, mock_client: LuxpowerClient, mock_station: Mock
+    ) -> None:
+        """A bank with no SOC reading is left out even if it reports capacity."""
+        group = ParallelGroup(
+            client=mock_client,
+            station=mock_station,
+            name="A",
+            first_device_serial="1234567890",
+        )
+        offline = self._create_mock_inverter_with_battery(max_capacity=200, current_capacity=140.0)
+        offline.battery_bank.soc = None
+        group.inverters = [
+            self._create_mock_inverter_with_battery(
+                soc=80, max_capacity=300, current_capacity=240.0
+            ),
+            offline,
+        ]
+
+        assert group.battery_soc == 80.0
+
+    def test_battery_soc_no_battery_data(
+        self, mock_client: LuxpowerClient, mock_station: Mock
+    ) -> None:
+        """No member battery data keeps the documented 0.0 result."""
+        group = ParallelGroup(
+            client=mock_client,
+            station=mock_station,
+            name="A",
+            first_device_serial="1234567890",
+        )
+        no_bank = Mock()
+        no_bank.battery_bank = None
+        group.inverters = [no_bank]
+
+        assert group.battery_soc == 0.0
+
     def test_battery_max_capacity_sum(
         self, mock_client: LuxpowerClient, mock_station: Mock
     ) -> None:
