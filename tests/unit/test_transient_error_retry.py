@@ -8,7 +8,7 @@ import pytest
 
 from pylxpweb import LuxpowerClient
 from pylxpweb.constants import MAX_TRANSIENT_ERROR_RETRIES, TRANSIENT_ERROR_MESSAGES
-from pylxpweb.exceptions import LuxpowerAPIError
+from pylxpweb.exceptions import LuxpowerAPIBlockedError, LuxpowerAPIError
 
 
 @pytest.fixture
@@ -224,6 +224,122 @@ class TestTransientErrorRetry:
         result = await client._request("POST", "/test/endpoint")
         assert result == {"success": True, "data": "test_data"}
         assert mock_session.request.call_count == 3
+
+
+def _blocked_response_cm() -> AsyncMock:
+    """One HTTP 200 ``apiBlocked`` portal refusal as an async context manager."""
+    response = Mock()
+    response.status = 200
+    response.json = AsyncMock(return_value={"success": False, "msg": "apiBlocked"})
+    response.raise_for_status = Mock()
+    cm = AsyncMock()
+    cm.__aenter__.return_value = response
+    cm.__aexit__.return_value = None
+    return cm
+
+
+class TestApiBlocked:
+    """apiBlocked is terminal per call but must slow the client down.
+
+    joyfulhouse/eg4_web_monitor#734: blocked replies used to leave the backoff
+    state untouched, so a caller polling every few seconds replayed the refusal
+    at full rate (~51k requests/day), each one counted against the account.
+    """
+
+    @pytest.mark.asyncio
+    async def test_api_blocked_raises_dedicated_subclass(
+        self, client: LuxpowerClient, mock_session: Mock
+    ) -> None:
+        """Existing ``LuxpowerAPIError`` handlers keep catching it."""
+        mock_session.request = Mock(return_value=_blocked_response_cm())
+
+        with pytest.raises(LuxpowerAPIBlockedError, match="apiBlocked") as excinfo:
+            await client._request("POST", "/test/endpoint")
+
+        assert isinstance(excinfo.value, LuxpowerAPIError)
+        assert mock_session.request.call_count == 1
+
+    @pytest.mark.asyncio
+    async def test_repeated_api_blocked_replies_escalate_backoff(
+        self, client: LuxpowerClient, mock_session: Mock
+    ) -> None:
+        """Each blocked call makes one request and backs the next one off."""
+        mock_session.request = Mock(side_effect=lambda *a, **kw: _blocked_response_cm())
+
+        with patch("pylxpweb.client.asyncio.sleep", new_callable=AsyncMock) as sleep:
+            delays: list[float] = []
+            for _ in range(4):
+                with pytest.raises(LuxpowerAPIBlockedError):
+                    await client._request("POST", "/test/endpoint")
+                delays.append(client._current_backoff_delay)
+
+        # One network request per call: never replayed immediately.
+        assert mock_session.request.call_count == 4
+        assert client._consecutive_errors == 4
+        assert delays == [1.0, 2.0, 4.0, 8.0]
+        # The backoff is applied before every request after the first refusal.
+        slept = [call.args[0] for call in sleep.await_args_list]
+        assert len(slept) == 3
+        for applied, expected in zip(slept, delays[:3], strict=True):
+            assert expected <= applied <= expected + client._backoff_config["jitter"]
+
+    @pytest.mark.asyncio
+    async def test_api_blocked_backoff_is_capped(
+        self, client: LuxpowerClient, mock_session: Mock
+    ) -> None:
+        """A long run of refusals settles at the configured maximum delay."""
+        mock_session.request = Mock(side_effect=lambda *a, **kw: _blocked_response_cm())
+
+        with patch("pylxpweb.client.asyncio.sleep", new_callable=AsyncMock):
+            for _ in range(12):
+                with pytest.raises(LuxpowerAPIBlockedError):
+                    await client._request("POST", "/test/endpoint")
+
+        assert client._current_backoff_delay == client._backoff_config["max_delay"]
+
+    @pytest.mark.asyncio
+    async def test_success_after_api_blocked_resets_backoff(
+        self, client: LuxpowerClient, mock_session: Mock
+    ) -> None:
+        """Recovery: the first successful request clears the blocked backoff."""
+        ok = Mock()
+        ok.status = 200
+        ok.json = AsyncMock(return_value={"success": True, "data": "test_data"})
+        ok.raise_for_status = Mock()
+        ok_cm = AsyncMock()
+        ok_cm.__aenter__.return_value = ok
+        ok_cm.__aexit__.return_value = None
+        mock_session.request = Mock(side_effect=[_blocked_response_cm(), ok_cm])
+
+        with patch("pylxpweb.client.asyncio.sleep", new_callable=AsyncMock):
+            with pytest.raises(LuxpowerAPIBlockedError):
+                await client._request("POST", "/test/endpoint")
+            assert client._current_backoff_delay > 0
+            result = await client._request("POST", "/test/endpoint")
+
+        assert result == {"success": True, "data": "test_data"}
+        assert client._consecutive_errors == 0
+        assert client._current_backoff_delay == 0.0
+
+    @pytest.mark.asyncio
+    async def test_other_non_transient_errors_do_not_back_off(
+        self, client: LuxpowerClient, mock_session: Mock
+    ) -> None:
+        """Scope: only apiBlocked changes; e.g. REMOTE_SET_ERROR is unchanged."""
+        response = Mock()
+        response.status = 200
+        response.json = AsyncMock(return_value={"success": False, "msg": "REMOTE_SET_ERROR"})
+        response.raise_for_status = Mock()
+        cm = AsyncMock()
+        cm.__aenter__.return_value = response
+        cm.__aexit__.return_value = None
+        mock_session.request = Mock(return_value=cm)
+
+        with pytest.raises(LuxpowerAPIError) as excinfo:
+            await client._request("POST", "/test/endpoint")
+
+        assert not isinstance(excinfo.value, LuxpowerAPIBlockedError)
+        assert client._current_backoff_delay == 0.0
 
 
 class TestTransientErrorConstants:

@@ -53,6 +53,7 @@ from .endpoints import (
     PlantEndpoints,
 )
 from .exceptions import (
+    LuxpowerAPIBlockedError,
     LuxpowerAPIError,
     LuxpowerAuthError,
     LuxpowerConnectionError,
@@ -61,6 +62,10 @@ from .models import LoginResponse
 from .provenance import _HTTPResponse, _utc_now
 
 _LOGGER = logging.getLogger(__name__)
+
+# Portal refusal for an operation the account may not perform. Not transient:
+# replaying it immediately cannot succeed and still counts against the account.
+_API_BLOCKED_MESSAGE = "apiBlocked"
 
 
 class LuxpowerClient:
@@ -650,6 +655,16 @@ class LuxpowerClient:
                             cache_key=cache_key,
                             cache_endpoint=cache_endpoint,
                             _retry_count=_retry_count + 1,
+                        )
+
+                    if _API_BLOCKED_MESSAGE in error_msg:
+                        # Never retried, but recorded as a request error so the
+                        # client backs off before its next request instead of
+                        # letting a polling caller replay the refusal at full
+                        # rate (joyfulhouse/eg4_web_monitor#734).
+                        self._handle_request_error()
+                        raise LuxpowerAPIBlockedError(
+                            f"API error (HTTP {response.status}): {error_msg}"
                         )
 
                     # Non-transient error or max retries exceeded
