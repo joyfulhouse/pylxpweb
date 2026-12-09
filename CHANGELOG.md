@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0b16] - 2026-12-09
+
 ### Added
 
 - `BaseInverter.parameter_freshness`: per-setting freshness and provenance for
@@ -3239,7 +3241,8 @@ ac_power = inverter.ac_charge_power_limit  # Property access (uses 1-hour cache)
 - **v0.1.1** (2025-11-15): Bug fixes and improvements
 - **v0.1.0** (2025-11-14): Initial release with core functionality
 
-[Unreleased]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b15...HEAD
+[Unreleased]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b16...HEAD
+[0.10.0b16]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b15...v0.10.0b16
 [0.10.0b15]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b14...v0.10.0b15
 [0.10.0b12]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b11...v0.10.0b12
 [0.10.0b11]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b10...v0.10.0b11
