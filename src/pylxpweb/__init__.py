@@ -87,6 +87,14 @@ from .models import (
     MonthlyEnergyHistory,
     OperatingMode,
 )
+from .parameter_freshness import (
+    ParameterFreshness,
+    ParameterKeyObservation,
+    ParameterReadResult,
+    ParameterSource,
+    parameter_keys_for_register,
+    parameter_register,
+)
 from .transports.data import (
     BatteryBankData,
     BatteryData,
@@ -147,4 +155,11 @@ __all__ = [
     "InverterModelInfo",
     "InverterFamily",
     "GridType",
+    # Parameter-cache freshness / provenance (eg4_web_monitor#724)
+    "ParameterFreshness",
+    "ParameterKeyObservation",
+    "ParameterReadResult",
+    "ParameterSource",
+    "parameter_keys_for_register",
+    "parameter_register",
 ]

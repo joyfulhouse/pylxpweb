@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `BaseInverter.parameter_freshness`: per-setting freshness and provenance for
+  the parameter cache (joyfulhouse/eg4_web_monitor#724). Each installed
+  parameter read gets a monotonic generation and a `ParameterReadResult`
+  (source `"local"`/`"cloud"`, completeness, registers refreshed, keys
+  returned, write-during-read flag). Each key gets the source, generation and
+  holding register of the read that last returned it. A register re-read by a
+  newer read supersedes older keys for it in either naming, so a carried
+  alias left by a partial read (#282 carry-forward) or a cloud-fallback refill
+  can be told apart from the fresh value (`is_current`,
+  `current_keys_for_register`). `parameter_register` /
+  `parameter_keys_for_register` map names to registers per source, including
+  the AC Charge registers 68-71 whose local names are cloud window-2 fields.
+  `parameters` keeps its shape and contents. The snapshot is withheld (None)
+  once `parameters` is replaced or any key or value is changed outside the
+  library's fetch.
+
 ### Fixed
 
 - Raise `LuxpowerAPIBlockedError` (a `LuxpowerAPIError` subclass, so existing
