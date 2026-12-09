@@ -231,6 +231,34 @@ class TestReadRecords:
         assert freshness.unknown_keys() == {"HOLD_SYSTEM_CHARGE_SOC_LIMIT"}
 
     @pytest.mark.asyncio
+    async def test_in_place_value_change_drops_the_snapshot(self) -> None:
+        """Codex #416 L1: replacing an existing value in place (no key added
+        or removed) must not keep provenance the library never read — here
+        a cloud-format window-2 hour under reg 68's local name."""
+        rig = Rig()
+        await rig.fetch()
+        params = rig.inverter.parameters
+        assert params is not None
+        original = params["HOLD_AC_CHARGE_START_HOUR_1"]
+
+        params["HOLD_AC_CHARGE_START_HOUR_1"] = "13"
+        assert rig.inverter.parameter_freshness is None
+        params["HOLD_AC_CHARGE_START_HOUR_1"] = original + 1  # same type
+        assert rig.inverter.parameter_freshness is None
+        params["HOLD_AC_CHARGE_START_HOUR_1"] = float(original)  # equal, new type
+        assert rig.inverter.parameter_freshness is None
+        params["HOLD_AC_CHARGE_START_HOUR_1"] = original  # restored exactly
+        assert rig.inverter.parameter_freshness is not None
+
+        # An edited value is not carried forward with the old provenance.
+        params["HOLD_SYSTEM_CHARGE_SOC_LIMIT"] = 50
+        rig.local[125] = TimeoutError()
+        freshness = await rig.fetch()
+        assert freshness.observation("HOLD_SYSTEM_CHARGE_SOC_LIMIT") is None
+        assert freshness.unknown_keys() == {"HOLD_SYSTEM_CHARGE_SOC_LIMIT"}
+        assert rig.inverter.parameters["HOLD_SYSTEM_CHARGE_SOC_LIMIT"] == 50  # type: ignore[index]
+
+    @pytest.mark.asyncio
     async def test_write_during_read_is_flagged(self) -> None:
         rig = Rig()
 

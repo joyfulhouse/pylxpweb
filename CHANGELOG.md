@@ -21,7 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `current_keys_for_register`). `parameter_register` /
   `parameter_keys_for_register` map names to registers per source, including
   the AC Charge registers 68-71 whose local names are cloud window-2 fields.
-  `parameters` keeps its shape and contents.
+  `parameters` keeps its shape and contents. The snapshot is withheld (None)
+  once `parameters` is replaced or any key or value is changed outside the
+  library's fetch.
 
 ## [0.10.0b15] - 2026-11-11
 

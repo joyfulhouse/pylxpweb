@@ -1539,7 +1539,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             source=source,
             range_results=range_results,
             failed_ranges=failed_ranges,
-            installed_keys=parameters,
+            installed=parameters,
             write_during_read=write_during_read,
         )
         self._parameter_freshness_dict = parameters
@@ -1559,15 +1559,18 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
 
         Returns:
             The snapshot describing the current ``parameters`` dict, or None
-            when there is none or ``parameters`` was replaced or its keys
-            changed outside the library's parameter fetch.
+            when there is none or ``parameters`` was replaced, or any of its
+            keys or values was changed, outside the library's parameter fetch
+            (a value the library did not read has no provenance). A read
+            following such a change starts without history for the carried
+            keys (:meth:`ParameterFreshness.unknown_keys`).
         """
         freshness = self._parameter_freshness
         if (
             freshness is None
             or self.parameters is None
             or self.parameters is not self._parameter_freshness_dict
-            or freshness.keys() != self.parameters.keys()
+            or not freshness.describes(self.parameters)
         ):
             return None
         return freshness

@@ -227,6 +227,7 @@ class ParameterFreshness:
 
     last_read: ParameterReadResult
     _described: frozenset[str] = field(repr=False)
+    _values: Mapping[str, object] = field(repr=False)
     _keys: Mapping[str, ParameterKeyObservation] = field(repr=False)
     _register_generations: Mapping[int, int] = field(repr=False)
     _register_sources: Mapping[int, ParameterSource] = field(repr=False)
@@ -235,6 +236,21 @@ class ParameterFreshness:
     def generation(self) -> int:
         """Generation of the newest installed read."""
         return self.last_read.generation
+
+    def describes(self, parameters: Mapping[str, object]) -> bool:
+        """Whether ``parameters`` still holds exactly the values described.
+
+        False once a key was added or removed or any value was changed in
+        place (including a same-value change of type, e.g. ``13`` to
+        ``"13"``): the snapshot only vouches for values the library read.
+        """
+        if parameters.keys() != self._described:
+            return False
+        for key, value in self._values.items():
+            current = parameters[key]
+            if current is not value and (type(current) is not type(value) or current != value):
+                return False
+        return True
 
     def keys(self) -> frozenset[str]:
         """Keys of the described dict (some may lack an observation)."""
@@ -295,10 +311,10 @@ class ParameterFreshness:
         source: ParameterSource,
         range_results: Iterable[tuple[int, int, Mapping[str, object]]],
         failed_ranges: Iterable[str],
-        installed_keys: Iterable[str],
+        installed: Mapping[str, object],
         write_during_read: bool = False,
     ) -> ParameterFreshness:
-        """Build the snapshot for a read that installed ``installed_keys``.
+        """Build the snapshot for a read that installed ``installed``.
 
         Args:
             previous: Snapshot describing the dict this read merged over, or
@@ -307,8 +323,9 @@ class ParameterFreshness:
             source: The reader that ran.
             range_results: ``(start, count, values)`` per SUCCESSFUL range.
             failed_ranges: Failed ranges as ``"start-end"`` strings.
-            installed_keys: Keys of the dict being installed (fresh plus any
-                carried-forward keys).
+            installed: The dict being installed (fresh plus any carried-forward
+                values); the snapshot keeps a shallow copy to detect later
+                in-place edits (:meth:`describes`).
             write_during_read: See :attr:`ParameterReadResult.write_during_read`.
         """
         failed = tuple(failed_ranges)
@@ -332,7 +349,7 @@ class ParameterFreshness:
                             span = (low, high)
                 fresh[key] = ParameterKeyObservation(source, generation, register, span)
 
-        described = frozenset(installed_keys)
+        described = frozenset(installed)
         keys: dict[str, ParameterKeyObservation] = {}
         for key in described:
             observation = fresh.get(key)
@@ -359,6 +376,7 @@ class ParameterFreshness:
                 write_during_read=write_during_read,
             ),
             _described=described,
+            _values=MappingProxyType(dict(installed)),
             _keys=MappingProxyType(keys),
             _register_generations=MappingProxyType(register_generations),
             _register_sources=MappingProxyType(register_sources),
