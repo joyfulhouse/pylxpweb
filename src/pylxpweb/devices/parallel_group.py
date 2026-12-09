@@ -663,31 +663,12 @@ class ParallelGroup:
                 total += inverter.battery_bank.battery_power
         return total
 
-    @staticmethod
-    def _shares_battery(inverter: Any) -> bool:
-        """Whether the inverter's Share Battery setting (FUNC_BAT_SHARED) is on.
-
-        Unknown (no parameters loaded, or no such key) is treated as not shared:
-        a missing capacity alone is not evidence of a shared bank.
-        """
-        params = getattr(inverter, "parameters", None)
-        if not isinstance(params, dict):
-            return False
-        value = params.get("FUNC_BAT_SHARED")
-        if not isinstance(value, (bool, int, str)):
-            return False
-        return str(value).strip().lower() in {"1", "true", "on"}
-
     @property
     def battery_soc(self) -> float:
         """Get the group state of charge across all battery banks.
 
-        Members take part when their bank reports a valid SOC (0-100), including
-        0 % (an empty independent bank must pull the group down). A member whose
-        Share Battery setting (``FUNC_BAT_SHARED``) is on *and* whose bank
-        reports no capacity is a shared-bank secondary; its reading duplicates
-        the bank it shares, so it is left out as long as another member remains.
-        Without that setting no member is excluded.
+        Every member whose bank reports a valid SOC (0-100) takes part,
+        including 0 %: an empty independent bank must pull the group down.
 
         When every participating bank reports a capacity, SOC is the
         capacity-weighted average of the members' current SOC readings:
@@ -703,11 +684,18 @@ class ParallelGroup:
         instead of the portal's 76 %). In that case the group SOC is the simple
         average of the participating banks' SOC readings.
 
+        No member is excluded as a shared-battery duplicate: neither the Share
+        Battery setting (on for primary and secondaries alike) nor a missing
+        capacity identifies which member owns the bank. On a shared bank whose
+        secondaries report a different SOC (e.g. 0 %) without capacity, the
+        simple average therefore reads low; under-reporting is the safer
+        failure for low-SOC automations than discarding a real bank.
+
         Returns:
             Group SOC percentage (0-100), or 0.0 if no member has a usable
             SOC reading.
         """
-        participants: list[tuple[float, float, bool]] = []
+        participants: list[tuple[float, float]] = []
         for inverter in self.inverters:
             bank = inverter.battery_bank
             if not bank:
@@ -715,22 +703,17 @@ class ParallelGroup:
             soc = bank.soc
             if soc is None or not 0 <= soc <= 100:
                 continue
-            max_cap = float(bank.max_capacity or 0)
-            secondary = max_cap <= 0 and self._shares_battery(inverter)
-            participants.append((float(soc), max_cap, secondary))
+            participants.append((float(soc), float(bank.max_capacity or 0)))
 
-        independent = [p for p in participants if not p[2]]
-        if independent:
-            participants = independent
         if not participants:
             return 0.0
 
-        if all(max_cap > 0 for _, max_cap, _ in participants):
-            weighted = sum(soc * max_cap for soc, max_cap, _ in participants)
-            total_max = sum(max_cap for _, max_cap, _ in participants)
+        if all(max_cap > 0 for _, max_cap in participants):
+            weighted = sum(soc * max_cap for soc, max_cap in participants)
+            total_max = sum(max_cap for _, max_cap in participants)
             return round(weighted / total_max, 1)
 
-        return round(sum(soc for soc, _, _ in participants) / len(participants), 1)
+        return round(sum(soc for soc, _ in participants) / len(participants), 1)
 
     @property
     def battery_max_capacity(self) -> int:

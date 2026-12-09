@@ -661,10 +661,53 @@ class TestParallelGroupAggregateBattery:
             first_device_serial="1234567890",
         )
 
-    def test_battery_soc_shared_bank_secondary_identified_by_setting(
+    def test_battery_soc_sharing_primary_without_capacity_is_kept(
         self, mock_client: LuxpowerClient, mock_station: Mock
     ) -> None:
-        """A Share Battery secondary without capacity does not dilute the bank SOC."""
+        """Share Battery on + missing capacity does not drop the CAN primary.
+
+        The primary's setting has loaded, the secondary's has not. The setting
+        is on for primary and secondaries alike, so it cannot identify a
+        duplicate; both readings are averaged.
+        """
+        group = self._group(mock_client, mock_station)
+        primary = self._create_mock_inverter_with_battery(
+            soc=80, max_capacity=0, current_capacity=0.0, battery_count=1
+        )
+        primary.parameters = {"FUNC_BAT_SHARED": True}
+        secondary = self._create_mock_inverter_with_battery(
+            soc=0, max_capacity=0, current_capacity=0.0, battery_count=0
+        )
+        secondary.parameters = None
+        group.inverters = [primary, secondary]
+
+        assert group.battery_soc == 40.0
+
+    def test_battery_soc_three_members_sharing_primary_without_capacity(
+        self, mock_client: LuxpowerClient, mock_station: Mock
+    ) -> None:
+        """Three members, partially loaded settings: nobody is excluded."""
+        group = self._group(mock_client, mock_station)
+        primary = self._create_mock_inverter_with_battery(
+            soc=90, max_capacity=0, current_capacity=0.0, battery_count=1
+        )
+        primary.parameters = {"FUNC_BAT_SHARED": True}
+        second = self._create_mock_inverter_with_battery(
+            soc=60, max_capacity=0, current_capacity=0.0, battery_count=0
+        )
+        second.parameters = {"FUNC_BAT_SHARED": True}
+        third = self._create_mock_inverter_with_battery(
+            soc=30, max_capacity=0, current_capacity=0.0, battery_count=0
+        )
+        third.parameters = None
+        group.inverters = [primary, second, third]
+
+        assert group.battery_soc == 60.0
+
+    def test_battery_soc_shared_bank_secondary_reads_low_documented(
+        self, mock_client: LuxpowerClient, mock_station: Mock
+    ) -> None:
+        """Documented trade-off: a 0 % sharing secondary without capacity is averaged."""
         group = self._group(mock_client, mock_station)
         primary = self._create_mock_inverter_with_battery(
             soc=85, max_capacity=600, current_capacity=510.0
@@ -676,23 +719,7 @@ class TestParallelGroupAggregateBattery:
         secondary.parameters = {"FUNC_BAT_SHARED": True}
         group.inverters = [primary, secondary]
 
-        assert group.battery_soc == 85.0
-
-    def test_battery_soc_all_members_shared_without_capacity_still_reports(
-        self, mock_client: LuxpowerClient, mock_station: Mock
-    ) -> None:
-        """If every member is a sharing member without capacity, average them all."""
-        group = self._group(mock_client, mock_station)
-        members = []
-        for soc in (62, 60):
-            inv = self._create_mock_inverter_with_battery(
-                soc=soc, max_capacity=0, current_capacity=0.0
-            )
-            inv.parameters = {"FUNC_BAT_SHARED": 1}
-            members.append(inv)
-        group.inverters = members
-
-        assert group.battery_soc == 61.0
+        assert group.battery_soc == 42.5
 
     @pytest.mark.parametrize(
         ("socs", "expected"),
