@@ -68,6 +68,7 @@ from .endpoints import (
     parse_export,
 )
 from .exceptions import (
+    LuxpowerAPIBlockedError,
     LuxpowerAPIError,
     LuxpowerAuthError,
     LuxpowerConnectionError,
@@ -109,6 +110,7 @@ except PackageNotFoundError:
 __all__ = [
     "LuxpowerClient",
     "LuxpowerError",
+    "LuxpowerAPIBlockedError",
     "LuxpowerAPIError",
     "LuxpowerAuthError",
     "LuxpowerConnectionError",
