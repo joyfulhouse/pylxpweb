@@ -24,6 +24,7 @@ from pylxpweb.constants import (
 )
 from pylxpweb.exceptions import LuxpowerAPIError, LuxpowerConnectionError, LuxpowerDeviceError
 from pylxpweb.models import OperatingMode
+from pylxpweb.parameter_freshness import ParameterFreshness, ParameterSource
 from pylxpweb.provenance import EnergyProvenance, unknown_provenance
 from pylxpweb.transports.data import (
     BatteryBankData,
@@ -143,6 +144,12 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         # parameter throttle — can use this to retry sooner instead of serving
         # a degraded snapshot for the whole refresh interval.
         self.parameters_complete: bool = True
+        # Per-setting freshness of ``parameters`` (eg4_web_monitor#724): which
+        # read last returned each key, from which source, for which register.
+        # Paired with the exact dict it describes; see parameter_freshness.
+        self._parameter_read_generation = 0
+        self._parameter_freshness: ParameterFreshness | None = None
+        self._parameter_freshness_dict: dict[str, Any] | None = None
 
         # Battery metadata cache (cloud-supplemented for hybrid mode)
         # Stores battery_type, battery_type_text, model keyed by battery serial
@@ -1320,12 +1327,14 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                     ]
 
                     failed_ranges: list[str] = []
+                    local_range_results: list[tuple[int, int, dict[str, Any]]] = []
                     for start, count in register_groups:
                         try:
                             # Use read_named_parameters to get properly decoded parameter names
                             # e.g., {"FUNC_EPS_EN": True, "FUNC_AC_CHARGE": False, ...}
                             named_params = await self._transport.read_named_parameters(start, count)
                             all_parameters.update(named_params)
+                            local_range_results.append((start, count, named_params))
                         except Exception as err:
                             failed_ranges.append(f"{start}-{start + count - 1}")
                             _LOGGER.debug(
@@ -1359,7 +1368,15 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                                 self.serial_number,
                                 ", ".join(failed_ranges),
                             )
-                        self.parameters = all_parameters
+                        self._install_parameters(
+                            all_parameters,
+                            source="local",
+                            range_results=local_range_results,
+                            failed_ranges=failed_ranges,
+                            write_during_read=(
+                                self._parameters_write_seq != write_seq_at_read_start
+                            ),
+                        )
                         if (
                             not failed_ranges
                             and self._parameters_write_seq == write_seq_at_read_start
@@ -1422,6 +1439,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                     range_starts = (0, MAX_REGISTERS_PER_READ, 240)
                     all_parameters = {}
                     failed_cloud_ranges: list[str] = []
+                    cloud_range_results: list[tuple[int, int, dict[str, Any]]] = []
                     for start, response in zip(range_starts, responses, strict=True):
                         if isinstance(response, BaseException):
                             failed_cloud_ranges.append(
@@ -1436,6 +1454,9 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                             )
                         else:
                             all_parameters.update(response.parameters)
+                            cloud_range_results.append(
+                                (start, MAX_REGISTERS_PER_READ, response.parameters)
+                            )
 
                     self.parameters_complete = not failed_cloud_ranges
                     # Only update if we got at least some parameters
@@ -1455,7 +1476,15 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                                 self.serial_number,
                                 ", ".join(failed_cloud_ranges),
                             )
-                        self.parameters = all_parameters
+                        self._install_parameters(
+                            all_parameters,
+                            source="cloud",
+                            range_results=cloud_range_results,
+                            failed_ranges=failed_cloud_ranges,
+                            write_during_read=(
+                                self._parameters_write_seq != write_seq_at_read_start
+                            ),
+                        )
                         if (
                             not failed_cloud_ranges
                             and self._parameters_write_seq == write_seq_at_read_start
@@ -1486,6 +1515,62 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                 # Catch transport errors as well
                 self.parameters_complete = False
                 _LOGGER.debug("Failed to fetch parameters for %s: %s", self.serial_number, err)
+
+    def _install_parameters(
+        self,
+        parameters: dict[str, Any],
+        *,
+        source: ParameterSource,
+        range_results: list[tuple[int, int, dict[str, Any]]],
+        failed_ranges: list[str],
+        write_during_read: bool,
+    ) -> None:
+        """Install a read's parameter dict together with its freshness snapshot.
+
+        Runs inside ``_parameters_cache_lock`` with no await, so
+        ``parameters`` and ``parameter_freshness`` always change together.
+        A carried-forward dict (#282) keeps the previous snapshot's
+        observations for the keys this read did not return.
+        """
+        self._parameter_read_generation += 1
+        self._parameter_freshness = ParameterFreshness.from_read(
+            self.parameter_freshness,
+            generation=self._parameter_read_generation,
+            source=source,
+            range_results=range_results,
+            failed_ranges=failed_ranges,
+            installed_keys=parameters,
+            write_during_read=write_during_read,
+        )
+        self._parameter_freshness_dict = parameters
+        self.parameters = parameters
+
+    @property
+    def parameter_freshness(self) -> ParameterFreshness | None:
+        """Per-setting freshness of :attr:`parameters` (eg4_web_monitor#724).
+
+        Says, for each key in ``parameters``, which read last returned it
+        (local raw registers or the cloud's named parameters), its read
+        generation and the holding register it belongs to, and whether a
+        newer read of that register superseded it — so consumers can tell a
+        carried, stale alias from a fresh value after partial reads,
+        cloud-fallback refills and link flaps. ``parameters`` itself is
+        unchanged.
+
+        Returns:
+            The snapshot describing the current ``parameters`` dict, or None
+            when there is none or ``parameters`` was replaced or its keys
+            changed outside the library's parameter fetch.
+        """
+        freshness = self._parameter_freshness
+        if (
+            freshness is None
+            or self.parameters is None
+            or self.parameters is not self._parameter_freshness_dict
+            or freshness.keys() != self.parameters.keys()
+        ):
+            return None
+        return freshness
 
     def to_device_info(self) -> DeviceInfo:
         """Convert to device info model.
