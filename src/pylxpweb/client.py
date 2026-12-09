@@ -53,6 +53,7 @@ from .endpoints import (
     PlantEndpoints,
 )
 from .exceptions import (
+    LuxpowerAPIBlockedError,
     LuxpowerAPIError,
     LuxpowerAuthError,
     LuxpowerConnectionError,
@@ -61,6 +62,14 @@ from .models import LoginResponse
 from .provenance import _HTTPResponse, _utc_now
 
 _LOGGER = logging.getLogger(__name__)
+
+# Portal refusal for an operation the account may not perform. Not transient:
+# replaying it immediately cannot succeed and still counts against the account.
+_API_BLOCKED_MESSAGE = "apiBlocked"
+
+# Largest exponent _handle_request_error evaluates; beyond it the delay is
+# saturated at max_delay for any sane base/factor configuration.
+_MAX_BACKOFF_EXPONENT = 64
 
 
 class LuxpowerClient:
@@ -423,9 +432,16 @@ class LuxpowerClient:
         max_delay = self._backoff_config["max_delay"]
         factor = self._backoff_config["exponential_factor"]
 
-        self._current_backoff_delay = min(
-            base_delay * (factor ** (self._consecutive_errors - 1)), max_delay
-        )
+        # Saturate before exponentiating: a long run of errors (for example a
+        # day of apiBlocked refusals) would otherwise overflow the float power
+        # (OverflowError at ~1025 consecutive errors) and escape the
+        # LuxpowerError hierarchy (joyfulhouse/eg4_web_monitor#734 review).
+        exponent = min(self._consecutive_errors - 1, _MAX_BACKOFF_EXPONENT)
+        try:
+            delay = base_delay * (factor**exponent)
+        except OverflowError:
+            delay = max_delay
+        self._current_backoff_delay = min(delay, max_delay)
 
         error_msg = f": {error}" if error else ""
         _LOGGER.warning(
@@ -650,6 +666,16 @@ class LuxpowerClient:
                             cache_key=cache_key,
                             cache_endpoint=cache_endpoint,
                             _retry_count=_retry_count + 1,
+                        )
+
+                    if _API_BLOCKED_MESSAGE in error_msg:
+                        # Never retried, but recorded as a request error so the
+                        # client backs off before its next request instead of
+                        # letting a polling caller replay the refusal at full
+                        # rate (joyfulhouse/eg4_web_monitor#734).
+                        self._handle_request_error()
+                        raise LuxpowerAPIBlockedError(
+                            f"API error (HTTP {response.status}): {error_msg}"
                         )
 
                     # Non-transient error or max retries exceeded
