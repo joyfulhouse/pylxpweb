@@ -7,6 +7,7 @@ grid interconnection, UPS functionality, smart loads, and AC coupling.
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
@@ -68,6 +69,7 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
         # Runtime data (private - use properties for access)
         self._runtime: MidboxRuntime | None = None
         self._transport_runtime: MidboxRuntimeData | None = None
+        self._runtime_from_http = False
 
         # Timestamp of last accepted runtime data (for daily energy bounds).
         self._runtime_cache_time: datetime | None = None
@@ -81,8 +83,14 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
 
     @property
     def transport_runtime(self) -> MidboxRuntimeData | None:
-        """Runtime data from the local transport, or None when not transport-backed."""
-        return self._transport_runtime
+        """Return runtime without borrowing cloud counters for a local stream."""
+        snapshot = self._transport_runtime
+        if snapshot is not None and self.has_local_transport and self._runtime_from_http:
+            from pylxpweb.transports.data import MID_ENERGY_FIELDS
+
+            hidden: dict[str, Any] = dict.fromkeys(MID_ENERGY_FIELDS)
+            return replace(snapshot, **hidden, provenance={})
+        return snapshot
 
     def set_max_system_power(self, total_kw: float) -> None:
         """Set the max system power behind this GridBOSS.
@@ -188,36 +196,14 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
         return mid_device
 
     def _validate_runtime_energy(self, new_runtime: MidboxRuntimeData) -> bool:
-        """Validate lifetime and daily energy in a new runtime read.
-
-        Checks lifetime monotonicity first, then daily bounds.  Both must
-        pass for the new data to be accepted.
-
-        Args:
-            new_runtime: Freshly-read MidboxRuntimeData to validate.
-
-        Returns:
-            True if the data should be accepted, False if it should be
-            rejected (caller keeps cached data).
-        """
-        if self._transport_runtime is not None and not self._is_energy_valid(
-            self._transport_runtime.lifetime_energy_values(),
-            new_runtime.lifetime_energy_values(),
-        ):
-            return False
-        prev_daily = (
-            self._transport_runtime.daily_energy_values()
-            if self._transport_runtime is not None
-            else None
-        )
-        return self._is_daily_energy_valid(
-            new_runtime.daily_energy_values(),
-            prev_daily,
-        )
+        """Validate a converted HTTP read against the last cloud counters only."""
+        return self._accept_energy_snapshot(new_runtime, self._http_energy_history)
 
     def _on_local_transport_detached(self) -> None:
         """Drop transport-derived MID data after detachment."""
+        super()._on_local_transport_detached()
         self._transport_runtime = None
+        self._runtime = None
         self._runtime_cache_time = None
 
     async def refresh(self) -> None:
@@ -265,18 +251,13 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
                         self.serial_number,
                     )
                     return
-                prev_lifetime = (
-                    self._transport_runtime.lifetime_energy_values()
-                    if self._transport_runtime is not None
-                    else None
-                )
-                if not self._validate_runtime_energy(runtime_data):
-                    return  # keep cached runtime
+                if not self._accept_energy_snapshot(runtime_data, self._local_energy_history):
+                    return
+                self._runtime_from_http = False
                 now = datetime.now()
                 self._transport_runtime = runtime_data
                 self._runtime_cache_time = now
                 self._last_refresh = now
-                self._note_energy_accepted(prev_lifetime, runtime_data.lifetime_energy_values())
                 _LOGGER.debug(
                     "Refreshed MID device %s via transport",
                     self.serial_number,
@@ -314,6 +295,12 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
             from pylxpweb.transports.data import MidboxRuntimeData
 
             runtime = await self._client.api.devices.get_midbox_runtime(self.serial_number)
+            if (
+                self.has_local_transport
+                and not self._runtime_from_http
+                and self._transport_runtime is not None
+            ):
+                return
             if runtime.lost:
                 # The portal says the dongle is offline and is serving a
                 # frozen register mirror — arm the energy catch-up widening
@@ -324,19 +311,14 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
             # Extract isOffGrid from deviceData (primary inverter's data)
             if runtime.deviceData is not None:
                 new_runtime.off_grid = runtime.deviceData.isOffGrid
-            prev_lifetime = (
-                self._transport_runtime.lifetime_energy_values()
-                if self._transport_runtime is not None
-                else None
-            )
-            if not self._validate_runtime_energy(new_runtime):
+            if not self._validate_runtime_energy(new_runtime) and not self.has_local_transport:
                 return  # keep cached runtime
             now = datetime.now()
+            self._runtime_from_http = True
             self._runtime = runtime
             self._transport_runtime = new_runtime
             self._runtime_cache_time = now
             self._last_refresh = now
-            self._note_energy_accepted(prev_lifetime, new_runtime.lifetime_energy_values())
         except Exception as err:
             _LOGGER.warning(
                 "Failed to fetch MID device runtime for %s: %s",
