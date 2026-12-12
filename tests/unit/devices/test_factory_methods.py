@@ -86,6 +86,28 @@ class TestBaseInverterFromModbusTransport:
         assert inverter.model == "12000XP"  # Default for SNA series
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("code", "name", "kw"),
+        [(38, "EG4-6KXP", 6), (54, "EG4-12KXP", 12), (2102, "EG4-12KXP", 12)],
+    )
+    async def test_dongle_offgrid_rating_six(
+        self, mock_transport: MagicMock, code: int, name: str, kw: int
+    ) -> None:
+        """The same HOLD_MODEL rating code denotes different XP capacities."""
+        mock_transport.read_parameters.side_effect = [{19: code}, {0: 0x0AC1, 1: 9}]
+        inverter = await BaseInverter.from_dongle_transport(mock_transport)
+        assert inverter.model == name
+        assert inverter.power_rating_kw == kw
+
+    @pytest.mark.asyncio
+    async def test_6000xp_without_model_registers(self, mock_transport: MagicMock) -> None:
+        """Type 38 alone identifies the model but supplies no measured rating code."""
+        mock_transport.read_parameters.side_effect = [{19: 38}, {}]
+        inverter = await BaseInverter.from_dongle_transport(mock_transport)
+        assert inverter.model == "6000XP"
+        assert inverter.power_rating_kw == 0
+
+    @pytest.mark.asyncio
     async def test_connects_transport_if_needed(self, mock_transport: MagicMock) -> None:
         """Test that factory connects transport if not connected."""
         mock_transport.is_connected = False

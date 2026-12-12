@@ -797,6 +797,16 @@ class TestBaseInverterFeatureDetection:
         assert sna_inverter.supports_split_phase is False
 
     @pytest.mark.asyncio
+    async def test_6000xp_rating_six_limits(self, sna_inverter: ConcreteInverter) -> None:
+        """A 6000XP reporting rating 6 must not inherit the 12 kW limits."""
+        sna_inverter.parameters["HOLD_DEVICE_TYPE_CODE"] = "38"
+        await sna_inverter.detect_features()
+        assert sna_inverter.power_rating_kw == 6
+        assert sna_inverter._rated_power_kw == 6
+        assert sna_inverter._max_energy_delta == 9
+        assert sna_inverter._max_power_watts == 12000
+
+    @pytest.mark.asyncio
     async def test_feature_properties_after_detection(self, sna_inverter: ConcreteInverter) -> None:
         """Test feature properties after detection."""
         await sna_inverter.detect_features()

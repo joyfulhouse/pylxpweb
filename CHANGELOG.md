@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Decode HOLD_MODEL rating 6 on device type 38 as a 6 kW 6000XP, not a
+  12 kW unit. Keep the detected off-grid rating available after local discovery
+  and use the device-specific rating for the public power property
+  (joyfulhouse/eg4_web_monitor#740).
+
 ## [0.10.0b16] - 2026-12-09
 
 ### Added

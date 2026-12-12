@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Any
 
 from pylxpweb.constants import (
     DEVICE_TYPE_CODE_GRIDBOSS,
+    DEVICE_TYPE_CODE_SNA_6000XP,
     MAX_REGISTERS_PER_READ,
     ONGRID_DISCHARGE_CUTOFF_SOC_MAX,
     ONGRID_DISCHARGE_CUTOFF_SOC_MIN,
@@ -475,6 +476,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         device_type_code = 0
         model_family = InverterFamily.UNKNOWN
         detected_model = model
+        model_info = InverterModelInfo()
 
         try:
             # Read holding register 19 (HOLD_DEVICE_TYPE_CODE)
@@ -528,7 +530,11 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                     if model_family == InverterFamily.EG4_HYBRID:
                         detected_model = "18KPV"
                     elif model_family == InverterFamily.EG4_OFFGRID:
-                        detected_model = "12000XP"
+                        detected_model = (
+                            "6000XP"
+                            if device_type_code == DEVICE_TYPE_CODE_SNA_6000XP
+                            else "12000XP"
+                        )
                     elif model_family == InverterFamily.LXP:
                         detected_model = "LXP"
                     else:
@@ -581,6 +587,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         # Set detected features using from_device_type_code() which applies
         # all family defaults (split_phase, three_phase_capable, etc.)
         inverter._features = InverterFeatures.from_device_type_code(device_type_code)
+        if model_family == InverterFamily.EG4_OFFGRID:
+            inverter._features.model_info = model_info
         inverter._features_detected = True
 
         # Propagate the model's PV (MPPT) string count to the transport so it
@@ -5472,7 +5480,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             >>> inverter.power_rating_kw
             12
         """
-        return self._features.model_info.power_rating_kw
+        return self._features.model_info.get_power_rating_kw(self.device_type_code)
 
     @property
     def is_us_version(self) -> bool:
