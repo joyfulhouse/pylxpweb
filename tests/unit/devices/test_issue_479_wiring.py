@@ -74,29 +74,29 @@ class TestArmingTriggers:
     async def test_lost_cloud_runtime_arms_stale(self, mock_client) -> None:
         inverter = ConcreteInverter(mock_client, "1234567890", "TestModel")
         mock_client.api.devices.get_inverter_runtime = AsyncMock(return_value=_runtime(lost=True))
-        assert inverter._energy_source_stale is False
+        assert inverter._http_energy_history.stale is False
         await inverter._fetch_runtime_http()
-        assert inverter._energy_source_stale is True
+        assert inverter._http_energy_history.stale is True
 
     @pytest.mark.asyncio
     async def test_online_cloud_runtime_does_not_arm(self, mock_client) -> None:
         inverter = ConcreteInverter(mock_client, "1234567890", "TestModel")
         mock_client.api.devices.get_inverter_runtime = AsyncMock(return_value=_runtime(lost=False))
         await inverter._fetch_runtime_http()
-        assert inverter._energy_source_stale is False
+        assert inverter._http_energy_history.stale is False
 
     def test_link_down_transition_arms_stale(self, mock_client) -> None:
         inverter = ConcreteInverter(mock_client, "1234567890", "TestModel")
         for _ in range(TRANSPORT_LINK_DOWN_THRESHOLD):
             inverter._record_transport_read_failure()
         assert inverter.transport_link_down is True
-        assert inverter._energy_source_stale is True
+        assert inverter._local_energy_history.stale is True
 
     def test_single_transport_failure_does_not_arm(self, mock_client) -> None:
         """Transient blips deliberately fall back to the 5-strike self-heal."""
         inverter = ConcreteInverter(mock_client, "1234567890", "TestModel")
         inverter._record_transport_read_failure()
-        assert inverter._energy_source_stale is False
+        assert inverter._local_energy_history.stale is False
 
     @pytest.mark.asyncio
     async def test_lost_midbox_runtime_arms_stale(self, mock_client) -> None:
@@ -109,11 +109,11 @@ class TestArmingTriggers:
             midboxData=Mock(),
         )
         mock_client.api.devices.get_midbox_runtime = AsyncMock(return_value=runtime)
-        assert mid._energy_source_stale is False
+        assert mid._http_energy_history.stale is False
         # from_http_response on the Mock midboxData raises inside the guarded
         # try — the arming must already have happened before conversion.
         await mid._refresh_via_http()
-        assert mid._energy_source_stale is True
+        assert mid._http_energy_history.stale is True
 
 
 class TestCommitSiteEndToEnd:
@@ -134,7 +134,7 @@ class TestCommitSiteEndToEnd:
         # frozen so the change window is 5h old.
         mock_client.api.devices.get_inverter_runtime = AsyncMock(return_value=_runtime(lost=True))
         await inverter._fetch_runtime_http()
-        inverter._lifetime_energy_change_monotonic = time.monotonic() - 5 * 3600
+        inverter._http_energy_history.lifetime_change = time.monotonic() - 5 * 3600
 
         # Reconnect: +27.7 kWh catch-up accepted on the FIRST read.
         recovery = _energy(42157)  # 4215.7 kWh
@@ -142,9 +142,9 @@ class TestCommitSiteEndToEnd:
         mock_client.api.devices.get_inverter_energy = AsyncMock(return_value=recovery)
         await inverter._fetch_energy_http()
         assert inverter._energy is recovery
-        assert inverter._energy_reject_count == 0
+        assert inverter._http_energy_history.reject_count == 0
         # The commit disarmed the evidence and re-armed the window.
-        assert inverter._energy_source_stale is False
+        assert inverter._http_energy_history.stale is False
 
     @pytest.mark.asyncio
     async def test_same_delta_without_evidence_rejected(self, mock_client) -> None:
@@ -156,10 +156,10 @@ class TestCommitSiteEndToEnd:
         mock_client.api.devices.get_inverter_energy = AsyncMock(return_value=baseline)
         await inverter._fetch_energy_http()
 
-        inverter._lifetime_energy_change_monotonic = time.monotonic() - 5 * 3600
+        inverter._http_energy_history.lifetime_change = time.monotonic() - 5 * 3600
         spike = _energy(42157)
         inverter._energy_cache_time = None
         mock_client.api.devices.get_inverter_energy = AsyncMock(return_value=spike)
         await inverter._fetch_energy_http()
         assert inverter._energy is baseline  # cached data kept
-        assert inverter._energy_reject_count == 1
+        assert inverter._http_energy_history.reject_count == 1

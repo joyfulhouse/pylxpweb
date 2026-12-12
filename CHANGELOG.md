@@ -13,6 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   12 kW unit. Expose the detected off-grid rating after local discovery without
   adding partial ratings to the system-level validation inputs
   (joyfulhouse/eg4_web_monitor#740).
+- Keep local and HTTP energy validation histories separate across outages
+  (#396). While configured for local readings, inverter and MID daily and
+  lifetime counters and their provenance are unavailable without an accepted
+  local sample. Cloud runtime fallback continues, but a delayed cloud sample
+  cannot establish a daily reset. The selected device stream remains the
+  authority for its own resets, including the first local read after midnight.
+  Cloud-only devices and the separate parallel-group endpoint retain their
+  existing source policy. This does not repair previously recorded statistics.
 
 ## [0.10.0b16] - 2026-12-09
 

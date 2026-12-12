@@ -418,7 +418,7 @@ class TestBaseDeviceWarmUp:
     def test_counter_resets_on_device_recreation(self) -> None:
         """New device instance starts with fresh warm-up counter."""
         dev = _make_device()
-        assert dev._energy_validation_calls == 0
+        assert dev._http_energy_history.validation_calls == 0
 
     def test_daily_warmup_skips_delta_but_enforces_cap(self) -> None:
         """Warm-up skips the delta check but keeps the absolute cap.
@@ -435,7 +435,7 @@ class TestBaseDeviceWarmUp:
         assert dev._is_daily_energy_valid(plausible, None)
         # Warm-up seeds the change clock so the first gated read has a
         # bounded window instead of the lenient absolute cap.
-        assert dev._daily_energy_change_monotonic is not None
+        assert dev._http_energy_history.daily_change is not None
         corrupt_daily = {"charge_energy_today": 6549.2}  # > 18*24*2 = 864
         assert not dev._is_daily_energy_valid(corrupt_daily, None)
 
@@ -556,7 +556,7 @@ class TestDailyEnergyChangeTracking:
         dev = self._make()
         curr = {"charge_energy_today": 8.8}
         assert dev._is_daily_energy_valid(curr, None)
-        assert dev._daily_energy_change_monotonic is not None
+        assert dev._http_energy_history.daily_change is not None
 
     def test_spike_after_seeding_rejected(self) -> None:
         """A corrupt spike right after the seeding read is rejected.
@@ -575,31 +575,31 @@ class TestDailyEnergyChangeTracking:
         dev = self._make()
         values = {"charge_energy_today": 5.0}
         assert dev._is_daily_energy_valid(values, values)  # seeds clock
-        seeded = dev._daily_energy_change_monotonic
+        seeded = dev._http_energy_history.daily_change
         assert dev._is_daily_energy_valid(values, values)
-        assert dev._daily_energy_change_monotonic == seeded
+        assert dev._http_energy_history.daily_change == seeded
 
     def test_increase_stamps_change_time(self) -> None:
         """An accepted daily increase advances the change clock."""
         dev = self._make()
         prev = {"charge_energy_today": 5.0}
         assert dev._is_daily_energy_valid(prev, None)  # seeds clock
-        seeded = dev._daily_energy_change_monotonic
+        seeded = dev._http_energy_history.daily_change
         assert seeded is not None
         curr = {"charge_energy_today": 5.1}
         assert dev._is_daily_energy_valid(curr, prev)
-        assert dev._daily_energy_change_monotonic is not None
-        assert dev._daily_energy_change_monotonic >= seeded
+        assert dev._http_energy_history.daily_change is not None
+        assert dev._http_energy_history.daily_change >= seeded
 
     def test_decrease_does_not_stamp_change_time(self) -> None:
         """Midnight reset (decrease) does not advance the change clock."""
         dev = self._make()
         prev = {"charge_energy_today": 12.0}
         assert dev._is_daily_energy_valid(prev, None)  # seeds clock
-        seeded = dev._daily_energy_change_monotonic
+        seeded = dev._http_energy_history.daily_change
         curr = {"charge_energy_today": 0.0}
         assert dev._is_daily_energy_valid(curr, prev)
-        assert dev._daily_energy_change_monotonic == seeded
+        assert dev._http_energy_history.daily_change == seeded
 
     def test_elapsed_from_last_change_not_last_read(self) -> None:
         """Elapsed is computed from the change clock, not read time.
@@ -608,7 +608,7 @@ class TestDailyEnergyChangeTracking:
         The elapsed window should cover all 60s.
         """
         dev = self._make()
-        dev._daily_energy_change_monotonic = time.monotonic() - 60
+        dev._http_energy_history.daily_change = time.monotonic() - 60
 
         prev = {"charge_energy_today": 5.0}
         curr = {"charge_energy_today": 5.1}
@@ -632,14 +632,14 @@ class TestDailyEnergyChangeTracking:
         for _ in range(6):
             assert dev._is_daily_energy_valid(values, values)
         # Simulate 60s having passed since the seed
-        dev._daily_energy_change_monotonic = time.monotonic() - 60
+        dev._http_energy_history.daily_change = time.monotonic() - 60
         tick = {"charge_energy_today": 5.6}
         assert dev._is_daily_energy_valid(tick, values)
 
     def test_short_elapsed_with_min_delta_floor(self) -> None:
         """Very short elapsed (1s) still accepts 0.1 kWh due to floor."""
         dev = self._make()
-        dev._daily_energy_change_monotonic = time.monotonic() - 1
+        dev._http_energy_history.daily_change = time.monotonic() - 1
 
         prev = {"charge_energy_today": 5.0}
         curr = {"charge_energy_today": 5.1}
@@ -651,7 +651,7 @@ class TestDailyEnergyChangeTracking:
     def test_corrupt_spike_rejected_despite_long_elapsed(self) -> None:
         """Large corrupt spike still rejected even with generous elapsed."""
         dev = self._make()
-        dev._daily_energy_change_monotonic = time.monotonic() - 60
+        dev._http_energy_history.daily_change = time.monotonic() - 60
 
         prev = {"charge_energy_today": 0.0}
         curr = {"charge_energy_today": 6549.2}
@@ -725,16 +725,16 @@ class TestLifetimeCatchupWidening:
         # 10 kW inverter → per-cycle cap 15 kWh (rated_kw * 1.5), matching
         # the exact #479 report ("delta 27.7 > 15 max").
         dev._max_energy_delta = 15.0
-        dev._lifetime_energy_change_monotonic = time.monotonic() - window_hours * 3600
-        dev._energy_source_stale = stale
+        dev._http_energy_history.lifetime_change = time.monotonic() - window_hours * 3600
+        dev._http_energy_history.stale = stale
         return dev
 
     def test_first_call_seeds_change_clock(self) -> None:
         """The first validated read seeds the window at 'now'."""
         dev = _make_device()
-        assert dev._lifetime_energy_change_monotonic is None
+        assert dev._http_energy_history.lifetime_change is None
         assert dev._is_energy_valid({}, {"pv_energy_total": 4188.0})
-        assert dev._lifetime_energy_change_monotonic is not None
+        assert dev._http_energy_history.lifetime_change is not None
 
     def test_normal_cadence_keeps_tight_cap(self) -> None:
         """With a fresh change clock the per-cycle cap still rejects 27.7."""
@@ -742,7 +742,7 @@ class TestLifetimeCatchupWidening:
         prev = {"pv_energy_total": 4188.0}
         curr = {"pv_energy_total": 4215.7}  # +27.7 > 15
         assert not dev._is_energy_valid(prev, curr)
-        assert dev._energy_reject_count == 1
+        assert dev._http_energy_history.reject_count == 1
 
     def test_catchup_delta_accepted_after_outage_gap(self) -> None:
         """The #479 scenario: 5h lost-flagged outage, +27.7 kWh accepted.
@@ -754,7 +754,7 @@ class TestLifetimeCatchupWidening:
         prev = {"pv_energy_total": 4188.0}
         curr = {"pv_energy_total": 4215.7}
         assert dev._is_energy_valid(prev, curr)
-        assert dev._energy_reject_count == 0
+        assert dev._http_energy_history.reject_count == 0
 
     def test_idle_window_without_outage_evidence_keeps_tight_cap(self) -> None:
         """No armed evidence → no widening, even after a 12h idle window.
@@ -767,7 +767,7 @@ class TestLifetimeCatchupWidening:
         prev = {"pv_energy_total": 4188.0}
         curr = {"pv_energy_total": 4188.0 + 102.4}
         assert not dev._is_energy_valid(prev, curr)
-        assert dev._energy_reject_count == 1
+        assert dev._http_energy_history.reject_count == 1
 
     def test_widened_cap_still_rejects_gross_corruption(self) -> None:
         """A 0xFFFF-scale jump exceeds even the widened cap."""
@@ -800,40 +800,40 @@ class TestLifetimeCatchupWidening:
         (and the armed evidence) intact for the next read.
         """
         dev = self._make(stale=True, window_hours=5.0)
-        seeded = dev._lifetime_energy_change_monotonic
+        seeded = dev._http_energy_history.lifetime_change
         prev = {"pv_energy_total": 4188.0}
         curr = {"pv_energy_total": 4215.7}
         assert dev._is_energy_valid(prev, curr)
-        assert dev._lifetime_energy_change_monotonic == seeded
-        assert dev._energy_source_stale is True
+        assert dev._http_energy_history.lifetime_change == seeded
+        assert dev._http_energy_history.stale is True
 
     def test_note_energy_accepted_rearms_and_disarms(self) -> None:
         """A committed increase re-arms the window and clears the evidence."""
         dev = self._make(stale=True, window_hours=5.0)
-        seeded = dev._lifetime_energy_change_monotonic
+        seeded = dev._http_energy_history.lifetime_change
         dev._note_energy_accepted({"pv_energy_total": 4188.0}, {"pv_energy_total": 4215.7})
-        assert dev._lifetime_energy_change_monotonic > seeded
-        assert dev._energy_source_stale is False
+        assert dev._http_energy_history.lifetime_change > seeded
+        assert dev._http_energy_history.stale is False
 
     def test_frozen_commit_keeps_window_and_evidence(self) -> None:
         """curr == prev (outage freeze) must NOT re-arm or disarm."""
         dev = self._make(stale=True, window_hours=1.0)
-        seeded = dev._lifetime_energy_change_monotonic
+        seeded = dev._http_energy_history.lifetime_change
         frozen = {"pv_energy_total": 4188.0}
         dev._note_energy_accepted(dict(frozen), dict(frozen))
-        assert dev._lifetime_energy_change_monotonic == seeded
-        assert dev._energy_source_stale is True
+        assert dev._http_energy_history.lifetime_change == seeded
+        assert dev._http_energy_history.stale is True
 
     def test_first_commit_with_no_prev_is_a_noop(self) -> None:
         """prev None (first read) cannot re-arm — nothing to compare."""
         dev = self._make(stale=True, window_hours=1.0)
-        seeded = dev._lifetime_energy_change_monotonic
+        seeded = dev._http_energy_history.lifetime_change
         dev._note_energy_accepted(None, {"pv_energy_total": 4188.0})
-        assert dev._lifetime_energy_change_monotonic == seeded
-        assert dev._energy_source_stale is True
+        assert dev._http_energy_history.lifetime_change == seeded
+        assert dev._http_energy_history.stale is True
 
     def test_note_energy_source_stale_arms(self) -> None:
         dev = _make_device()
-        assert dev._energy_source_stale is False
+        assert dev._http_energy_history.stale is False
         dev._note_energy_source_stale()
-        assert dev._energy_source_stale is True
+        assert dev._http_energy_history.stale is True

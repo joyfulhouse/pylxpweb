@@ -11,6 +11,7 @@ import asyncio
 import logging
 import time
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Never, TypeVar
 
@@ -99,7 +100,21 @@ if TYPE_CHECKING:
     from collections.abc import Awaitable
 
     from pylxpweb import LuxpowerClient
+    from pylxpweb.transports.data import InverterEnergyData, MidboxRuntimeData
     from pylxpweb.transports.protocol import InverterTransport, TerminalInverterTransport
+
+
+@dataclass
+class _EnergyHistory:
+    """One source's last committed counters and their validation state."""
+
+    lifetime: dict[str, float | None] | None = None
+    daily: dict[str, float | None] | None = None
+    reject_count: int = 0
+    validation_calls: int = 0
+    daily_change: float | None = None
+    lifetime_change: float | None = None
+    stale: bool = False
 
 
 class BaseDevice(ABC):
@@ -173,14 +188,8 @@ class BaseDevice(ABC):
         # from the CONF_DATA_VALIDATION option.
         self.validate_data: bool = False
 
-        # Energy monotonicity validation counter (consecutive rejections).
-        # Shared by BaseInverter and MIDDevice for lifetime energy checks.
-        self._energy_reject_count: int = 0
-
-        # Warm-up counter: first N energy reads establish baseline without
-        # validation.  Prevents false rejections on startup when prev=None
-        # transitions to real data with large deltas.
-        self._energy_validation_calls: int = 0
+        self._http_energy_history = _EnergyHistory()
+        self._local_energy_history = _EnergyHistory()
 
         # Max energy delta (kWh) for spike detection.  Subclasses override
         # with rated_power_kw * 1.5 once device capabilities are known.
@@ -196,28 +205,6 @@ class BaseDevice(ABC):
         # detect_features() (inverters) or set_max_system_power() (MID).
         # Zero means unknown — validation falls back to DEFAULT_RATED_POWER_KW.
         self._rated_power_kw: float = 0.0
-
-        # Tracks when daily energy values last *increased* (not just last read).
-        # Used for elapsed_seconds in daily bounds validation so the window
-        # reflects the actual accumulation period, not the polling interval.
-        # Only updated when an accepted read contains a daily value increase.
-        # Monotonic clock — wall-clock (DST/NTP) steps must not move the window.
-        self._daily_energy_change_monotonic: float | None = None
-
-        # Tracks when a lifetime energy counter last *increased* on a
-        # COMMITTED read (_note_energy_accepted).  Used by _is_energy_valid
-        # to widen the per-cycle monotonicity spike cap after an outage:
-        # while a device is offline the cloud serves its counters frozen,
-        # so on reconnect the true value arrives as one large — but
-        # legitimate — catch-up delta (eg4_web_monitor#479).  Monotonic
-        # clock; None until the first validated read seeds it.
-        self._lifetime_energy_change_monotonic: float | None = None
-        # Outage evidence gate for that widening: armed by a cloud payload
-        # flagged lost or a transport link-down transition, disarmed when a
-        # committed read shows a counter increase.  Without this gate a
-        # merely-idle device (every counter flat overnight) would widen its
-        # own spike cap and weaken the always-on corruption canary.
-        self._energy_source_stale: bool = False
 
         # ===== Transport link health (eg4-57g / integration #226) =====
         # Consecutive transport-read failures and last-success timestamp.
@@ -583,8 +570,10 @@ class BaseDevice(ABC):
         return
 
     def _on_local_transport_detached(self) -> None:
-        """Apply subclass state changes after a capability is detached."""
-        return
+        """Allow bounded catch-up when either inactive stream is next read."""
+        for history in (self._local_energy_history, self._http_energy_history):
+            if history.lifetime is not None:
+                history.stale = True
 
     @property
     def is_local_only(self) -> bool:
@@ -709,7 +698,7 @@ class BaseDevice(ABC):
             )
             # Sustained outage evidence: the recovery read may carry a large
             # legitimate catch-up energy delta (eg4_web_monitor#479).
-            self._note_energy_source_stale()
+            self._local_energy_history.stale = True
             self._on_transport_link_down()
 
     def _on_transport_link_down(self) -> None:
@@ -741,10 +730,30 @@ class BaseDevice(ABC):
         self._record_transport_read_success()
         return result
 
+    def _accept_energy_snapshot(
+        self,
+        snapshot: InverterEnergyData | MidboxRuntimeData,
+        history: _EnergyHistory,
+    ) -> bool:
+        """Commit only after both checks pass; link loss clears publication, not history."""
+        lifetime = snapshot.lifetime_energy_values()
+        daily = snapshot.daily_energy_values()
+        if history.lifetime is not None and not self._is_energy_valid(
+            history.lifetime, lifetime, history
+        ):
+            return False
+        if not self._is_daily_energy_valid(daily, history.daily, history):
+            return False
+        self._note_energy_accepted(history.lifetime, lifetime, history)
+        history.lifetime = lifetime
+        history.daily = daily
+        return True
+
     def _is_energy_valid(
         self,
         prev_values: dict[str, float | None],
         curr_values: dict[str, float | None],
+        history: _EnergyHistory | None = None,
     ) -> bool:
         """Check whether new lifetime energy values pass monotonicity validation.
 
@@ -756,13 +765,13 @@ class BaseDevice(ABC):
         previous values to compare against, so no warm-up bypass applies
         here either.
 
-        Updates ``_energy_reject_count`` and ``_energy_validation_calls``
+        Updates ``history.reject_count`` and ``history.validation_calls``
         (the warm-up counter consumed by ``_is_daily_energy_valid``) as
         side-effects.
 
-        When outage evidence is armed (``_energy_source_stale``), the spike
+        When outage evidence is armed (``history.stale``), the spike
         cap is widened by the time since a lifetime counter last increased
-        on a committed read (``_lifetime_energy_change_monotonic``, capped
+        on a committed read (``history.lifetime_change``, capped
         at ``MAX_ELAPSED_HOURS``).  ``_max_energy_delta`` is
         ``rated_power_kw * 1.5`` — an hour of full rated output with the
         50% safety margin — so ``max_delta * elapsed_hours`` preserves that
@@ -780,25 +789,27 @@ class BaseDevice(ABC):
         Returns:
             True if the data should be accepted, False if it should be rejected.
         """
-        self._energy_validation_calls += 1
+        if history is None:
+            history = self._http_energy_history
+        history.validation_calls += 1
 
         max_delta = self._max_energy_delta
-        if self._lifetime_energy_change_monotonic is None:
+        if history.lifetime_change is None:
             # Seed on the first validated read so restarts never grant a
             # spuriously wide window (first reads pass trivially anyway —
             # there is no previous value to compare against).
-            self._lifetime_energy_change_monotonic = time.monotonic()
-        elif self._energy_source_stale:
+            history.lifetime_change = time.monotonic()
+        elif history.stale:
             elapsed_hours = min(
-                (time.monotonic() - self._lifetime_energy_change_monotonic) / 3600.0,
+                (time.monotonic() - history.lifetime_change) / 3600.0,
                 MAX_ELAPSED_HOURS,
             )
             max_delta = max(max_delta, self._max_energy_delta * elapsed_hours)
 
-        result, self._energy_reject_count = validate_energy_monotonicity(
+        result, history.reject_count = validate_energy_monotonicity(
             prev_values,
             curr_values,
-            self._energy_reject_count,
+            history.reject_count,
             self.serial_number,
             max_delta=max_delta,
         )
@@ -808,7 +819,7 @@ class BaseDevice(ABC):
         """Arm the catch-up widening: served energy data is known stale.
 
         Called on outage evidence only — a cloud runtime payload flagged
-        ``lost`` or a transport link-down transition.  A plain failed fetch
+        ``lost``. Local link-down separately arms the local history.  A plain failed fetch
         deliberately does NOT arm it: transient blips fall back to the
         pre-existing 5-strike self-heal, keeping the always-on corruption
         canary tight (an armed gate plus an idle window would let moderate
@@ -818,12 +829,13 @@ class BaseDevice(ABC):
         counter increase — a recovery cannot disarm it earlier, because the
         catch-up delta arrives before any increase can commit.
         """
-        self._energy_source_stale = True
+        self._http_energy_history.stale = True
 
     def _note_energy_accepted(
         self,
         prev_values: dict[str, float | None] | None,
         curr_values: dict[str, float | None],
+        history: _EnergyHistory | None = None,
     ) -> None:
         """Re-arm the widening window after a snapshot is COMMITTED.
 
@@ -840,8 +852,10 @@ class BaseDevice(ABC):
         previous snapshot exists, so without this seed a restart during an
         outage would leave the clock None until the second read.
         """
-        if self._lifetime_energy_change_monotonic is None:
-            self._lifetime_energy_change_monotonic = time.monotonic()
+        if history is None:
+            history = self._http_energy_history
+        if history.lifetime_change is None:
+            history.lifetime_change = time.monotonic()
         if prev_values is None:
             return
         for key, curr in curr_values.items():
@@ -849,24 +863,25 @@ class BaseDevice(ABC):
                 continue
             prev = prev_values.get(key)
             if prev is not None and curr > prev:
-                self._lifetime_energy_change_monotonic = time.monotonic()
-                self._energy_source_stale = False
+                history.lifetime_change = time.monotonic()
+                history.stale = False
                 return
 
     def _is_daily_energy_valid(
         self,
         curr_values: dict[str, float | None],
         prev_values: dict[str, float | None] | None,
+        history: _EnergyHistory | None = None,
     ) -> bool:
         """Check whether daily energy values are within plausible bounds.
 
-        Computes elapsed time from ``_daily_energy_change_monotonic`` — the
+        Computes elapsed time from ``history.daily_change`` — the
         last time a daily energy value *increased* — rather than from the
         last accepted read.  This prevents false rejections when a register
         sits unchanged for several polls and then ticks by the minimum
         resolution (0.1 kWh).
 
-        On acceptance, updates ``_daily_energy_change_monotonic`` if any
+        On acceptance, updates ``history.daily_change`` if any
         daily value increased so the next window starts from this point.
 
         Gated by ``validate_data`` toggle and warm-up period (counter
@@ -875,6 +890,8 @@ class BaseDevice(ABC):
         has a bounded window instead of falling back to the lenient
         absolute cap.
         """
+        if history is None:
+            history = self._http_energy_history
         if not self.validate_data:
             return True
 
@@ -884,12 +901,9 @@ class BaseDevice(ABC):
         # but still enforce the absolute daily cap so a corrupt spike can
         # never slip through unchecked.  Seeds the change clock so the
         # next read gets a real elapsed window.
-        if (
-            self._energy_validation_calls <= WARMUP_READS
-            or self._daily_energy_change_monotonic is None
-        ):
-            if self._daily_energy_change_monotonic is None:
-                self._daily_energy_change_monotonic = time.monotonic()
+        if history.validation_calls <= WARMUP_READS or history.daily_change is None:
+            if history.daily_change is None:
+                history.daily_change = time.monotonic()
             return validate_daily_energy_bounds(
                 curr_values=curr_values,
                 device_id=self.serial_number,
@@ -899,7 +913,7 @@ class BaseDevice(ABC):
             )
 
         # Compute elapsed from last value change, not last read.
-        elapsed = time.monotonic() - self._daily_energy_change_monotonic
+        elapsed = time.monotonic() - history.daily_change
 
         valid = validate_daily_energy_bounds(
             curr_values=curr_values,
@@ -916,7 +930,7 @@ class BaseDevice(ABC):
                     continue
                 prev = prev_values.get(key)
                 if prev is not None and curr > prev:
-                    self._daily_energy_change_monotonic = time.monotonic()
+                    history.daily_change = time.monotonic()
                     break
 
         return valid

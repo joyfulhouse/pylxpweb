@@ -325,23 +325,26 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         Runtime properties prefer ``_transport_*`` data whenever present, so
         a dead link would otherwise keep serving the last local read forever
         as if it were fresh (eg4-57g / integration #226).  Clearing the
-        caches makes the properties fall back to HTTP data in hybrid mode
-        (kept moving by ``_refresh_http_fallback``) and return None in
-        local-only mode (the consumer marks the device unavailable).  The
+        caches makes runtime fall back to HTTP data in hybrid mode. Energy
+        remains unavailable until the local stream returns. The
         transport itself stays attached — reads keep being attempted every
         cycle and a successful probe repopulates these caches immediately.
         """
         self._transport_runtime = None
         self._transport_energy = None
+        self._energy_cache_time = None
         self._transport_battery = None
 
     def _on_local_transport_attached(self) -> None:
         """Apply transport-specific cache TTLs after public attachment."""
+        self._energy_cache_time = None
         self.set_transport_cache_ttls()
 
     def _on_local_transport_detached(self) -> None:
         """Drop local data and restore cloud cache TTLs after detachment."""
+        super()._on_local_transport_detached()
         self._on_transport_link_down()
+        self._energy = None
         self._runtime_cache_ttl = timedelta(seconds=30)
         self._energy_cache_ttl = timedelta(minutes=5)
         self._battery_cache_ttl = timedelta(seconds=30)
@@ -1012,61 +1015,40 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                         self.serial_number,
                     )
                     return
-                prev_lifetime = (
-                    self._transport_energy.lifetime_energy_values()
-                    if self._transport_energy is not None
-                    else None
-                )
-                if prev_lifetime is not None and not self._is_energy_valid(
-                    prev_lifetime,
-                    transport_data.lifetime_energy_values(),
-                ):
-                    return  # keep cached energy data
-                prev_daily = (
-                    self._transport_energy.daily_energy_values()
-                    if self._transport_energy is not None
-                    else None
-                )
-                if not self._is_daily_energy_valid(
-                    transport_data.daily_energy_values(),
-                    prev_daily,
-                ):
-                    return  # keep cached energy data
-                self._transport_energy = transport_data
-                self._energy_cache_time = datetime.now()
-                self._note_energy_accepted(prev_lifetime, transport_data.lifetime_energy_values())
+                self._commit_transport_energy(transport_data)
             except Exception as err:
                 # Keep existing cached data on transport errors
                 _LOGGER.debug("Failed to fetch energy data for %s: %s", self.serial_number, err)
 
+    def _commit_transport_energy(self, energy: InverterEnergyData) -> None:
+        """Only a local observation can populate a locally configured counter stream."""
+        if energy.from_cloud is True:
+            from pylxpweb.transports.http import HTTPTransport
+
+            if isinstance(self._transport, HTTPTransport):
+                if self._accept_energy_snapshot(energy, self._http_energy_history):
+                    self._transport_energy = energy
+                    self._energy_cache_time = datetime.now()
+                return
+            self._transport_energy = None
+            self._energy_cache_time = None
+            self._local_energy_history.stale = True
+            self._accept_energy_snapshot(energy, self._http_energy_history)
+            return
+        if self._accept_energy_snapshot(energy, self._local_energy_history):
+            self._transport_energy = energy
+            self._energy_cache_time = datetime.now()
+
     async def _fetch_energy_http(self) -> None:
-        """Fetch energy data from the HTTP API with caching and validation."""
+        """Keep the HTTP baseline current, without refreshing an attached local cache."""
         async with self._energy_cache_lock:
             try:
                 energy_data = await self._client.api.devices.get_inverter_energy(self.serial_number)
                 curr = InverterEnergyData.from_http_response(energy_data)
-                prev = (
-                    InverterEnergyData.from_http_response(self._energy)
-                    if self._energy is not None
-                    else None
-                )
-                if prev is not None and not self._is_energy_valid(
-                    prev.lifetime_energy_values(),
-                    curr.lifetime_energy_values(),
-                ):
-                    return  # keep cached energy data
-                prev_daily = prev.daily_energy_values() if prev is not None else None
-                if not self._is_daily_energy_valid(
-                    curr.daily_energy_values(),
-                    prev_daily,
-                ):
-                    return  # keep cached energy data
-                self._energy = energy_data
-                self._energy_cache_time = datetime.now()
-                self._note_energy_accepted(
-                    prev.lifetime_energy_values() if prev is not None else None,
-                    curr.lifetime_energy_values(),
-                )
+                if self._accept_energy_snapshot(curr, self._http_energy_history):
+                    self._energy = energy_data
+                    if not self.has_local_transport:
+                        self._energy_cache_time = datetime.now()
             except Exception as err:
                 # Keep existing cached data on API/connection errors
                 _LOGGER.debug("Failed to fetch energy data for %s: %s", self.serial_number, err)
@@ -1178,45 +1160,9 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                     return
             self._transport_runtime = runtime
             self._runtime_cache_time = datetime.now()
-            # Energy monotonicity: accept runtime regardless, but keep
-            # cached energy if lifetime counters are corrupt.
-            # On first refresh (_transport_energy is None) there is no
-            # prior baseline for monotonicity.  When validate_data is
-            # enabled the is_corrupt() gate above already rejected any
-            # corrupt first read, so energy_valid is unconditionally True
-            # here.  When validate_data is disabled, first reads are always
-            # accepted.
-            # The energy lock serializes the validate-then-assign sequence
-            # against _fetch_energy() from a concurrent external refresh()
-            # (e.g. a manual refresh button overlapping a poll), so the
-            # prev-baseline comparison and reject counters cannot interleave.
             async with self._energy_cache_lock:
-                prev_lifetime = (
-                    self._transport_energy.lifetime_energy_values()
-                    if self._transport_energy is not None
-                    else None
-                )
-                if prev_lifetime is None:
-                    energy_valid = True
-                else:
-                    energy_valid = self._is_energy_valid(
-                        prev_lifetime,
-                        energy.lifetime_energy_values(),
-                    )
-                if energy_valid:
-                    prev_daily = (
-                        self._transport_energy.daily_energy_values()
-                        if self._transport_energy is not None
-                        else None
-                    )
-                    energy_valid = self._is_daily_energy_valid(
-                        energy.daily_energy_values(),
-                        prev_daily,
-                    )
-                if energy_valid:
-                    self._transport_energy = energy
-                    self._energy_cache_time = datetime.now()
-                    self._note_energy_accepted(prev_lifetime, energy.lifetime_energy_values())
+                if not self.transport_link_down:
+                    self._commit_transport_energy(energy)
             if battery is not None:
                 # Accept battery data only if it passes canary checks.
                 # Corrupt battery data is silently skipped, preserving the
@@ -1657,6 +1603,15 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         return float(cloud_val) if cloud_val is not None else None
 
     @property
+    def _published_http_energy(self) -> EnergyInfo | None:
+        """Never substitute a delayed cloud counter for an attached local stream.
+
+        The portal gives no counter day. Only the selected device stream can
+        report its own daily reset; an HTTP receipt is not evidence of midnight.
+        """
+        return None if self.has_local_transport else self._energy
+
+    @property
     def energy_provenance(self) -> dict[str, EnergyProvenance]:
         """Return provenance for the available public energy properties.
 
@@ -1687,8 +1642,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                     continue
                 provenance = self._transport_energy.provenance.get(transport_field)
                 field_name = transport_field
-            elif self._energy is not None:
-                provenance = self._energy.provenance.get(http_field)
+            elif self._published_http_energy is not None:
+                provenance = self._published_http_energy.provenance.get(http_field)
                 field_name = http_field
             else:
                 continue
@@ -1713,12 +1668,12 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             return float(val) if val is not None else None
 
         # Fall back to HTTP data
-        if self._energy is None:
+        if self._published_http_energy is None:
             return None
 
         from pylxpweb.constants import scale_energy_value
 
-        raw_value = getattr(self._energy, "todayYielding", 0)
+        raw_value = getattr(self._published_http_energy, "todayYielding", 0)
         return scale_energy_value("todayYielding", raw_value, to_kwh=True)
 
     @property
@@ -1734,12 +1689,12 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             return float(val) if val is not None else None
 
         # Fall back to HTTP data
-        if self._energy is None:
+        if self._published_http_energy is None:
             return None
 
         from pylxpweb.constants import scale_energy_value
 
-        raw_value = getattr(self._energy, "totalYielding", 0)
+        raw_value = getattr(self._published_http_energy, "totalYielding", 0)
         return scale_energy_value("totalYielding", raw_value, to_kwh=True)
 
     @property
@@ -1782,11 +1737,13 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         if self._transport_energy is not None:
             val = self._transport_energy.charge_energy_today
             return float(val) if val is not None else None
-        if self._energy is None:
+        if self._published_http_energy is None:
             return None
         from pylxpweb.constants import scale_energy_value
 
-        return scale_energy_value("todayCharging", self._energy.todayCharging, to_kwh=True)
+        return scale_energy_value(
+            "todayCharging", self._published_http_energy.todayCharging, to_kwh=True
+        )
 
     @property
     def energy_today_discharging(self) -> float | None:
@@ -1798,11 +1755,13 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         if self._transport_energy is not None:
             val = self._transport_energy.discharge_energy_today
             return float(val) if val is not None else None
-        if self._energy is None:
+        if self._published_http_energy is None:
             return None
         from pylxpweb.constants import scale_energy_value
 
-        return scale_energy_value("todayDischarging", self._energy.todayDischarging, to_kwh=True)
+        return scale_energy_value(
+            "todayDischarging", self._published_http_energy.todayDischarging, to_kwh=True
+        )
 
     @property
     def energy_today_import(self) -> float | None:
@@ -1814,11 +1773,13 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         if self._transport_energy is not None:
             val = self._transport_energy.grid_import_today
             return float(val) if val is not None else None
-        if self._energy is None:
+        if self._published_http_energy is None:
             return None
         from pylxpweb.constants import scale_energy_value
 
-        return scale_energy_value("todayImport", self._energy.todayImport, to_kwh=True)
+        return scale_energy_value(
+            "todayImport", self._published_http_energy.todayImport, to_kwh=True
+        )
 
     @property
     def energy_today_export(self) -> float | None:
@@ -1830,11 +1791,13 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         if self._transport_energy is not None:
             val = self._transport_energy.grid_export_today
             return float(val) if val is not None else None
-        if self._energy is None:
+        if self._published_http_energy is None:
             return None
         from pylxpweb.constants import scale_energy_value
 
-        return scale_energy_value("todayExport", self._energy.todayExport, to_kwh=True)
+        return scale_energy_value(
+            "todayExport", self._published_http_energy.todayExport, to_kwh=True
+        )
 
     @property
     def energy_today_usage(self) -> float | None:
@@ -1846,11 +1809,11 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         if self._transport_energy is not None:
             val = self._transport_energy.load_energy_today
             return float(val) if val is not None else None
-        if self._energy is None:
+        if self._published_http_energy is None:
             return None
         from pylxpweb.constants import scale_energy_value
 
-        return scale_energy_value("todayUsage", self._energy.todayUsage, to_kwh=True)
+        return scale_energy_value("todayUsage", self._published_http_energy.todayUsage, to_kwh=True)
 
     @property
     def energy_lifetime_charging(self) -> float | None:
@@ -1862,11 +1825,13 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         if self._transport_energy is not None:
             val = self._transport_energy.charge_energy_total
             return float(val) if val is not None else None
-        if self._energy is None:
+        if self._published_http_energy is None:
             return None
         from pylxpweb.constants import scale_energy_value
 
-        return scale_energy_value("totalCharging", self._energy.totalCharging, to_kwh=True)
+        return scale_energy_value(
+            "totalCharging", self._published_http_energy.totalCharging, to_kwh=True
+        )
 
     @property
     def energy_lifetime_discharging(self) -> float | None:
@@ -1878,11 +1843,13 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         if self._transport_energy is not None:
             val = self._transport_energy.discharge_energy_total
             return float(val) if val is not None else None
-        if self._energy is None:
+        if self._published_http_energy is None:
             return None
         from pylxpweb.constants import scale_energy_value
 
-        return scale_energy_value("totalDischarging", self._energy.totalDischarging, to_kwh=True)
+        return scale_energy_value(
+            "totalDischarging", self._published_http_energy.totalDischarging, to_kwh=True
+        )
 
     @property
     def energy_lifetime_import(self) -> float | None:
@@ -1894,11 +1861,13 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         if self._transport_energy is not None:
             val = self._transport_energy.grid_import_total
             return float(val) if val is not None else None
-        if self._energy is None:
+        if self._published_http_energy is None:
             return None
         from pylxpweb.constants import scale_energy_value
 
-        return scale_energy_value("totalImport", self._energy.totalImport, to_kwh=True)
+        return scale_energy_value(
+            "totalImport", self._published_http_energy.totalImport, to_kwh=True
+        )
 
     @property
     def energy_lifetime_export(self) -> float | None:
@@ -1910,11 +1879,13 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         if self._transport_energy is not None:
             val = self._transport_energy.grid_export_total
             return float(val) if val is not None else None
-        if self._energy is None:
+        if self._published_http_energy is None:
             return None
         from pylxpweb.constants import scale_energy_value
 
-        return scale_energy_value("totalExport", self._energy.totalExport, to_kwh=True)
+        return scale_energy_value(
+            "totalExport", self._published_http_energy.totalExport, to_kwh=True
+        )
 
     @property
     def energy_lifetime_usage(self) -> float | None:
@@ -1926,11 +1897,11 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         if self._transport_energy is not None:
             val = self._transport_energy.load_energy_total
             return float(val) if val is not None else None
-        if self._energy is None:
+        if self._published_http_energy is None:
             return None
         from pylxpweb.constants import scale_energy_value
 
-        return scale_energy_value("totalUsage", self._energy.totalUsage, to_kwh=True)
+        return scale_energy_value("totalUsage", self._published_http_energy.totalUsage, to_kwh=True)
 
     async def _update_battery_bank(self, battery_info: Any) -> None:
         """Update battery bank object from API data.

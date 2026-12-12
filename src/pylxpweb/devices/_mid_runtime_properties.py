@@ -29,6 +29,7 @@ from pylxpweb.transports.data import MID_ENERGY_FIELDS
 if TYPE_CHECKING:
     from pylxpweb.models import MidboxRuntime
     from pylxpweb.transports.data import MidboxRuntimeData
+    from pylxpweb.transports.protocol import InverterTransport
 
 
 def _safe_sum(*values: int | float | None) -> float | None:
@@ -51,6 +52,8 @@ class MIDRuntimePropertiesMixin:
     _runtime: MidboxRuntime | None
     _transport_runtime: MidboxRuntimeData | None
     serial_number: str
+    _runtime_from_http: bool
+    _local_transport: InverterTransport | None
 
     @property
     def energy_provenance(self) -> dict[str, EnergyProvenance]:
@@ -61,6 +64,8 @@ class MIDRuntimePropertiesMixin:
         as unknown, matching the numeric getters' partial-sum behavior.
         """
         result: dict[str, EnergyProvenance] = {}
+        if self._local_transport is not None and self._runtime_from_http:
+            return result
         source_id = f"mid:{self.serial_number}"
         for transport_attr, http_attr in MID_ENERGY_FIELDS.items():
             public_attr = "e_" + transport_attr.replace("_energy", "")
@@ -72,7 +77,7 @@ class MIDRuntimePropertiesMixin:
                 result[public_attr] = tr.provenance.get(transport_attr) or unknown_provenance(
                     source_id, field_name=transport_attr
                 )
-            elif self._runtime is not None:
+            elif self._local_transport is None and self._runtime is not None:
                 data = self._runtime.midboxData
                 if getattr(data, http_attr) is not None:
                     result[public_attr] = data.provenance.get(http_attr) or unknown_provenance(
@@ -107,6 +112,10 @@ class MIDRuntimePropertiesMixin:
         may not be loaded yet while HTTP data is already available.
         """
         tr = self._transport_runtime
+        if transport_attr in MID_ENERGY_FIELDS and self._local_transport is not None:
+            if self._runtime_from_http or tr is None:
+                return None
+            return cast("float | None", getattr(tr, transport_attr, None))
         if tr is not None:
             val = cast("float | None", getattr(tr, transport_attr, None))
             if val is not None:

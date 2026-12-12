@@ -174,7 +174,7 @@ class GenericInverter(BaseInverter):
                 )
 
         # Energy sensors
-        if self._energy:
+        if self._transport_energy is not None or self._published_http_energy is not None:
             # Today's Production
             entities.append(
                 Entity(

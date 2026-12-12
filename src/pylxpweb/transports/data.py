@@ -774,6 +774,8 @@ class InverterEnergyData:
     # Missing entries mean unknown provenance; construction is not acquisition.
     provenance: dict[str, EnergyProvenance] = field(default_factory=dict, kw_only=True)
 
+    from_cloud: bool = field(default=False, kw_only=True)
+
     # Daily energy (kWh)
     pv_energy_today: float | None = None
     pv1_energy_today: float | None = None
@@ -913,6 +915,7 @@ class InverterEnergyData:
 
         return cls(
             timestamp=datetime.now(),
+            from_cloud=True,
             # Daily - API returns 0.1 kWh units, scale to kWh
             provenance={
                 target: energy.provenance[source]
@@ -1006,7 +1009,7 @@ class InverterEnergyData:
             kwargs.get("pv6_energy_total"),
         )
 
-        return cls(timestamp=datetime.now(), provenance={}, **kwargs)
+        return cls(timestamp=datetime.now(), provenance={}, from_cloud=False, **kwargs)
 
 
 @dataclass

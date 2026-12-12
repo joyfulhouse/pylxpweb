@@ -145,7 +145,7 @@ async def test_rejected_read_keeps_accepted_value_and_provenance(
     accepted = InverterEnergyData(
         pv_energy_today=8.0, pv_energy_total=80.0, provenance={"pv_energy_today": old}
     )
-    inverter._transport_energy = accepted
+    inverter._commit_transport_energy(accepted)
     inverter._energy_cache_time = BEFORE_MIDNIGHT
     candidate = InverterEnergyData(
         pv_energy_today=1.0,
