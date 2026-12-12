@@ -204,6 +204,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         # ===== Feature Detection =====
         # Detected inverter features and capabilities
         self._features: InverterFeatures = InverterFeatures()
+        self._discovered_xp_rating_kw = 0
         self._features_detected: bool = False
 
     def _is_cache_expired(
@@ -588,7 +589,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         # all family defaults (split_phase, three_phase_capable, etc.)
         inverter._features = InverterFeatures.from_device_type_code(device_type_code)
         if model_family == InverterFamily.EG4_OFFGRID:
-            inverter._features.model_info = model_info
+            inverter._discovered_xp_rating_kw = model_info.get_power_rating_kw(device_type_code)
         inverter._features_detected = True
 
         # Propagate the model's PV (MPPT) string count to the transport so it
@@ -5480,7 +5481,12 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             >>> inverter.power_rating_kw
             12
         """
-        return self._features.model_info.get_power_rating_kw(self.device_type_code)
+        if self.model_family == InverterFamily.EG4_OFFGRID:
+            return (
+                self._features.model_info.get_power_rating_kw(self.device_type_code)
+                or self._discovered_xp_rating_kw
+            )
+        return self._features.model_info.power_rating_kw
 
     @property
     def is_us_version(self) -> bool:

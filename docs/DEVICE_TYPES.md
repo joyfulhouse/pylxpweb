@@ -261,6 +261,14 @@ positions are shown for reference:
 
 The `power_rating` field is an internal code that varies by device family:
 
+**EG4 6000XP (device type 38):**
+| Code | kW | Model |
+|------|-----|-------|
+| 4 or 6 | 6 | 6000XP (`EG4-6KXP`) |
+
+For type 38, rating 6 was reported on two physical 6000XP units in
+joyfulhouse/eg4_web_monitor#740. This is not a general SNA mapping.
+
 **EG4 Off-Grid Series (device type 54):**
 | Code | kW | Model |
 |------|-----|-------|
@@ -283,7 +291,10 @@ The `power_rating` field is an internal code that varies by device family:
 > family, adding an offset of 8 to the base value (0→8 for FB21, 1→9 for FB18).
 
 > **Important**: Use `InverterModelInfo.get_power_rating_kw(device_type_code)` for accurate
-> family-aware power rating. The `power_rating_kw` property only works for EG4 Off-Grid series.
+> family-aware power rating. `InverterModelInfo.power_rating_kw` uses the legacy
+> type-54 mapping and cannot disambiguate type 38. `BaseInverter.power_rating_kw`
+> incorporates local XP discovery without treating it as a complete inventory
+> for system-level validation.
 
 ### Example Decoding
 

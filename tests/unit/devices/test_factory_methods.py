@@ -98,6 +98,18 @@ class TestBaseInverterFromModbusTransport:
         inverter = await BaseInverter.from_dongle_transport(mock_transport)
         assert inverter.model == name
         assert inverter.power_rating_kw == kw
+        assert inverter.features.model_info.get_power_rating_kw(code) == 0
+
+    @pytest.mark.asyncio
+    async def test_discovery_does_not_publish_partial_system_rating(
+        self, mock_transport: MagicMock
+    ) -> None:
+        """Local discovery isn't a complete inventory for GridBOSS validation."""
+        mock_transport.read_parameters.side_effect = [{19: 10284}, {0: 0x8600, 1: 0x109}]
+        inverter = await BaseInverter.from_dongle_transport(mock_transport)
+        assert inverter.model == "FlexBOSS21"
+        assert inverter.power_rating_kw == 0
+        assert inverter.features.model_info.get_power_rating_kw(10284) == 0
 
     @pytest.mark.asyncio
     async def test_6000xp_without_model_registers(self, mock_transport: MagicMock) -> None:
