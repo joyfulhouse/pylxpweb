@@ -437,6 +437,7 @@ class InverterModelInfo:
         Note:
             Power rating codes are interpreted differently by device family:
             - EG4 Off-Grid (DEVICE_TYPE_CODE_SNA=54): 6=12kW, 8=18kW
+            - EG4 6000XP (DEVICE_TYPE_CODE_SNA_6000XP=38): 6=6kW
             - PV Series (DEVICE_TYPE_CODE_PV_SERIES=2092): 2=12kW, 6=18kW
             - FlexBOSS (DEVICE_TYPE_CODE_FLEXBOSS=10284): 8=21kW, 9=18kW
             - LXP-LB (DEVICE_TYPE_CODE_LXP_LB=44): 4=10kW
@@ -460,6 +461,9 @@ class InverterModelInfo:
         if device_type_code == DEVICE_TYPE_CODE_LXP_LB:
             lxp_lb_rating_map = {4: 10}
             return lxp_lb_rating_map.get(self.power_rating, 0)
+
+        if device_type_code == DEVICE_TYPE_CODE_SNA_6000XP and self.power_rating == 6:
+            return 6
 
         # EG4 Off-Grid Series (SNA) and others - use default mapping
         return self.power_rating_kw
