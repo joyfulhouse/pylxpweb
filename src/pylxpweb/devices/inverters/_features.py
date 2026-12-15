@@ -701,6 +701,8 @@ class InverterFeatures:
             >>> InverterFeatures.from_family(InverterFamily.LXP, 44).split_phase
             True
         """
+        if device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+            return cls.from_device_type_code(device_type_code)
         if (
             device_type_code is not None
             and DEVICE_TYPE_CODE_TO_FAMILY.get(device_type_code) == family

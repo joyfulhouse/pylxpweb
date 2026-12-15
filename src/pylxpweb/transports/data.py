@@ -346,6 +346,8 @@ class InverterRuntimeData:
         frame._single_phase_eps = True
         frame.eps_voltage_s = frame.eps_voltage_t = None
         frame.eps_l1_voltage = frame.eps_l2_voltage = None
+        frame.eps_l1_power = frame.eps_l2_power = None
+        frame.eps_l1_apparent_power = frame.eps_l2_apparent_power = None
         return frame
 
     # Pre-clamp raw values for corruption detection (populated by __post_init__)

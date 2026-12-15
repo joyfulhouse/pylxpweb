@@ -71,3 +71,54 @@ async def test_eps_and_unrelated_canaries_keep_good_cache() -> None:
         await inverter._fetch_runtime()
         assert inverter.eps_voltage_r == 230.1
     assert InverterModelInfo(power_rating=6).get_model_name(16390) == "SNA PRO-EU"
+
+
+async def test_read_only_on_redetection() -> None:
+    from pylxpweb.devices.inverters import InverterFeatures
+
+    inverter, _ = await discover()
+    inverter.parameters = {
+        "HOLD_DEVICE_TYPE_CODE": 16390,
+        "SNA_HOLD_QUICK_CHARGE_MINUTE": 0,
+        "_12K_HOLD_GRID_PEAK_SHAVING_POWER": 0,
+        "FUNC_DRMS_EN": 1,
+    }
+    features = await inverter.detect_features(force=True)
+    assert features.model_info.raw_value == 0x00011AE5
+    assert not features.quick_charge_minute
+    assert not features.discharge_recovery_hysteresis
+    assert not features.grid_peak_shaving
+    assert not features.drms_support
+    for family in (InverterFamily.UNKNOWN, InverterFamily.EG4_OFFGRID):
+        rebuilt = InverterFeatures.from_family(family, 16390)
+        assert rebuilt is not None
+        assert rebuilt.model_family == InverterFamily.UNKNOWN
+        assert not rebuilt.split_phase
+
+
+async def test_unknown_transport_decodes_without_leg_power(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pylxpweb.transports.dongle import DongleTransport
+
+    transport = DongleTransport(
+        "localhost", "TESTDONGLE", "TESTDEVICE", inverter_family=InverterFamily.UNKNOWN
+    )
+    transport.split_phase = True
+    monkeypatch.setattr(transport, "connect", AsyncMock())
+    monkeypatch.setattr(
+        transport, "read_parameters", AsyncMock(side_effect=[{19: 16390}, {0: 6885, 1: 1}])
+    )
+    monkeypatch.setattr(
+        transport,
+        "_read_register_groups",
+        AsyncMock(
+            return_value={20: 2301, 127: 6760, 128: 0, 129: 900, 130: 900, 131: 920, 132: 920}
+        ),
+    )
+    inverter = await BaseInverter.from_dongle_transport(transport)
+    await inverter._fetch_runtime()
+    assert inverter.eps_voltage_r == 230.1
+    assert inverter.eps_power_l1 is inverter.eps_power_l2 is None
+    assert inverter.eps_apparent_power_l1 is inverter.eps_apparent_power_l2 is None
+    assert inverter.eps_power != 1800
+    assert inverter.transport_runtime is not None
+    assert inverter.transport_runtime.eps_l1_power is None

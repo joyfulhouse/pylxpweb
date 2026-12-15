@@ -567,6 +567,14 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         if detected_model is None:
             detected_model = "Unknown"
 
+        if device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+            # UNKNOWN selects an empty register set. None keeps the standard
+            # input decoder without assigning a control family to this device.
+            if hasattr(transport, "inverter_family"):
+                transport.inverter_family = None
+            if hasattr(transport, "split_phase"):
+                transport.split_phase = False
+
         # Update transport's inverter_family to match detected family
         # This ensures the correct register map is used for read_runtime/read_energy
         # Even if the transport was created with a different/default family
@@ -5305,6 +5313,9 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         if isinstance(device_type_code, str):
             device_type_code = int(device_type_code)
 
+        if not device_type_code and self.device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+            return self._features
+        previous = self._features
         # Create features from device type code (applies family defaults)
         self._features = InverterFeatures.from_device_type_code(device_type_code)
 
@@ -5312,8 +5323,12 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         # The API returns individual decoded fields like HOLD_MODEL_lithiumType
         self._features.model_info = InverterModelInfo.from_parameters(self.parameters)
 
-        # Layer 3: Runtime probing for optional features
-        await self._probe_optional_features()
+        # Shared parameter names cannot demonstrate support on this layout.
+        if device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+            if previous.device_type_code == device_type_code and previous.model_info.raw_value:
+                self._features.model_info = previous.model_info
+        else:
+            await self._probe_optional_features()
 
         self._features_detected = True
 

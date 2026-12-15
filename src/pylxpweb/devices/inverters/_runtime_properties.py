@@ -288,12 +288,14 @@ class InverterRuntimePropertiesMixin:
         return self._raw_int("eps_power", "peps")
 
     @property
-    def eps_power_l1(self) -> int:
+    def eps_power_l1(self) -> int | None:
         """Get EPS L1 power in watts.
 
         Prefers direct register 129 read when available. Falls back to
         voltage-ratio computation for older firmware or GridBOSS setups.
         """
+        if self._features.device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+            return None
         if self._transport_runtime is not None:
             val = self._transport_runtime.eps_l1_power
             if val is not None:
@@ -304,12 +306,14 @@ class InverterRuntimePropertiesMixin:
         return self._runtime.pEpsL1N
 
     @property
-    def eps_power_l2(self) -> int:
+    def eps_power_l2(self) -> int | None:
         """Get EPS L2 power in watts.
 
         Prefers direct register 130 read when available. Falls back to
         voltage-ratio computation for older firmware or GridBOSS setups.
         """
+        if self._features.device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+            return None
         if self._transport_runtime is not None:
             val = self._transport_runtime.eps_l2_power
             if val is not None:
@@ -322,11 +326,15 @@ class InverterRuntimePropertiesMixin:
     @property
     def eps_apparent_power_l1(self) -> int | None:
         """Get EPS L1 apparent power in VA (reg 131)."""
+        if self._features.device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+            return None
         return self._raw_int("eps_l1_apparent_power", "sEpsL1N")
 
     @property
     def eps_apparent_power_l2(self) -> int | None:
         """Get EPS L2 apparent power in VA (reg 132)."""
+        if self._features.device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+            return None
         return self._raw_int("eps_l2_apparent_power", "sEpsL2N")
 
     def _compute_eps_leg_power(self, leg: str) -> int:
