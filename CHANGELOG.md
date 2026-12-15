@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0b19] - 2026-12-15
+
+### Fixed
+
+- The firmware runner reports a parallel backup warning immediately (#424).
+  It stops before starting the affected component. After operator confirmation
+  and backup preparation, callers can pass the returned `parallel_warning`
+  as `parallel_acknowledgement` for that device and offer. Other denials
+  remain in force. The library leaves EPS control to the caller.
+
 ## [0.10.0b18] - 2026-12-14
 
 ### Fixed

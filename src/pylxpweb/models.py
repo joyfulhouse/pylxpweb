@@ -1407,7 +1407,7 @@ class UpdateEligibilityStatus(BaseModel):
     @property
     def is_allowed(self) -> bool:
         """Check if device is allowed to update."""
-        return self.msg == UpdateEligibilityMessage.ALLOW_TO_UPDATE
+        return self.success and self.msg == UpdateEligibilityMessage.ALLOW_TO_UPDATE
 
 
 class FirmwareUpdateInfo(BaseModel):
@@ -1596,6 +1596,14 @@ class FirmwareUpdateInfo(BaseModel):
         )
 
 
+class ParallelFirmwareWarning(BaseModel, frozen=True):
+    """Device and offer requiring an operator decision about backup power."""
+
+    serial_number: str = Field(min_length=1, repr=False, exclude=True)
+    installed_version: str = Field(min_length=1)
+    target_version: str = Field(min_length=1)
+
+
 class FirmwareUpdateRunResult(BaseModel):
     """Outcome of a run-to-completion firmware update orchestration.
 
@@ -1623,6 +1631,7 @@ class FirmwareUpdateRunResult(BaseModel):
     steps_run: int
     message: str
     final_version: str | None = None
+    parallel_warning: ParallelFirmwareWarning | None = None
 
 
 # Dongle Connection Status Models

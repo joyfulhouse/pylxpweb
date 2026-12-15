@@ -1699,3 +1699,68 @@ async def test_read_device_firmware_code_does_not_swallow_everything() -> None:
 
     with pytest.raises(RuntimeError, match="not an API failure"):
         await host._read_device_firmware_code()
+
+
+@pytest.mark.asyncio
+async def test_warn_parallel_requires_explicit_decision_for_each_invocation() -> None:
+    warn = UpdateEligibilityMessage.WARN_PARALLEL
+    device = ScriptedDevice(
+        checks=[STEP1_PENDING, STEP1_PENDING, STEP2_PENDING, UP_TO_DATE, STEP1_PENDING],
+        eligibility=[warn] * 4,
+    )
+    blocked = await device.run_firmware_update_to_completion()
+    assert not blocked.success and blocked.parallel_warning and device.start_calls == 0
+    assert device.serial_number not in blocked.model_dump_json()
+    done = await device.run_firmware_update_to_completion(
+        parallel_acknowledgement=blocked.parallel_warning, poll_interval=0, start_grace=0
+    )
+    assert done.success and done.steps_run == 2
+    assert (await device.run_firmware_update_to_completion()).parallel_warning
+    assert device.start_calls == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "reason", ["serial", "installed", "target", "failed", "busy", "denied", "unknown"]
+)
+async def test_parallel_decision_cannot_override_other_interlocks(reason: str) -> None:
+    warn = UpdateEligibilityMessage.WARN_PARALLEL
+    device = ScriptedDevice(checks=[STEP1_PENDING, STEP1_PENDING], eligibility=[warn])
+    decision = (await device.run_firmware_update_to_completion()).parallel_warning
+    assert decision
+    if reason == "serial":
+        device.serial_number = "different"
+    elif reason == "installed":
+        device._checks = [STEP2_PENDING]
+    elif reason == "target":
+        device._checks = [_info(STEP1_PENDING.installed_version, "other")]
+    elif reason == "failed":
+        from unittest.mock import AsyncMock
+
+        device._update_eligibility_status = AsyncMock(
+            return_value=UpdateEligibilityStatus(success=False, msg=warn)
+        )
+    else:
+        device._eligibility = [
+            {
+                "busy": UpdateEligibilityMessage.PARALLEL_GROUP_UPDATING,
+                "denied": UpdateEligibilityMessage.NOT_ALLOWED_IN_PARALLEL,
+                "unknown": UpdateEligibilityMessage.UNKNOWN,
+            }[reason]
+        ]
+    result = await device.run_firmware_update_to_completion(parallel_acknowledgement=decision)
+    assert not result.success and not result.parallel_warning and device.start_calls == 0
+
+
+@pytest.mark.asyncio
+async def test_unexpected_parallel_warning_between_steps_stops_without_busy_retry() -> None:
+    device = ScriptedDevice(
+        checks=[STEP1_PENDING, STEP2_PENDING],
+        eligibility=[True, UpdateEligibilityMessage.WARN_PARALLEL],
+    )
+    result = await device.run_firmware_update_to_completion(poll_interval=0, start_grace=0)
+    assert (
+        result.parallel_warning
+        and result.parallel_warning.installed_version == STEP2_PENDING.installed_version
+    )
+    assert result.steps_run == device.start_calls == 1
