@@ -69,6 +69,7 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
         # Runtime data (private - use properties for access)
         self._runtime: MidboxRuntime | None = None
         self._transport_runtime: MidboxRuntimeData | None = None
+        self._fallback_voltages: MidboxRuntimeData | None = None
         self._runtime_from_http = False
 
         # Timestamp of last accepted runtime data (for daily energy bounds).
@@ -85,6 +86,8 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
     def transport_runtime(self) -> MidboxRuntimeData | None:
         """Return runtime without borrowing cloud counters for a local stream."""
         snapshot = self._transport_runtime
+        if snapshot is None:
+            return self._fallback_voltages
         if snapshot is not None and self.has_local_transport and self._runtime_from_http:
             from pylxpweb.transports.data import MID_ENERGY_FIELDS
 
@@ -203,6 +206,7 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
         """Drop transport-derived MID data after detachment."""
         super()._on_local_transport_detached()
         self._transport_runtime = None
+        self._fallback_voltages = None
         self._runtime = None
         self._runtime_cache_time = None
 
@@ -254,6 +258,7 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
                 if not self._accept_energy_snapshot(runtime_data, self._local_energy_history):
                     return
                 self._runtime_from_http = False
+                self._fallback_voltages = None
                 now = datetime.now()
                 self._transport_runtime = runtime_data
                 self._runtime_cache_time = now
@@ -311,8 +316,29 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
             # Extract isOffGrid from deviceData (primary inverter's data)
             if runtime.deviceData is not None:
                 new_runtime.off_grid = runtime.deviceData.isOffGrid
-            if not self._validate_runtime_energy(new_runtime) and not self.has_local_transport:
-                return  # keep cached runtime
+            self._fallback_voltages = None
+            if not self._validate_runtime_energy(new_runtime):
+                # A rejected frame must not advance the accepted read identity
+                # or replace Smart Port modes. Keep only voltage telemetry
+                # during a local outage with no accepted runtime to serve.
+                if (
+                    self.has_local_transport
+                    and self._transport_runtime is None
+                    and not runtime.lost
+                ):
+                    self._fallback_voltages = MidboxRuntimeData(
+                        timestamp=new_runtime.timestamp,
+                        grid_voltage=new_runtime.grid_voltage,
+                        grid_l1_voltage=new_runtime.grid_l1_voltage,
+                        grid_l2_voltage=new_runtime.grid_l2_voltage,
+                        ups_voltage=new_runtime.ups_voltage,
+                        ups_l1_voltage=new_runtime.ups_l1_voltage,
+                        ups_l2_voltage=new_runtime.ups_l2_voltage,
+                        gen_voltage=new_runtime.gen_voltage,
+                        gen_l1_voltage=new_runtime.gen_l1_voltage,
+                        gen_l2_voltage=new_runtime.gen_l2_voltage,
+                    )
+                return
             now = datetime.now()
             self._runtime_from_http = True
             self._runtime = runtime
@@ -336,6 +362,7 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
         marks the device unavailable (eg4-57g / integration #226).
         """
         self._transport_runtime = None
+        self._fallback_voltages = None
 
     # All properties are provided by MIDRuntimePropertiesMixin
 

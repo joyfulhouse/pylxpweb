@@ -151,6 +151,44 @@ async def test_mid_http_runtime_does_not_replace_local_counters() -> None:
     assert mid.e_load_total is None
 
 
+async def test_rejected_mid_fallback_cannot_replace_smart_port_state() -> None:
+    """A failed validation must never create a fresh port observation (#641)."""
+    client = Mock()
+    sample = Path(__file__).parent / "mid/samples/midbox_4524850115.json"
+    cloud = MidboxRuntime.model_validate_json(sample.read_bytes())
+    cloud.midboxData.smartPort1Status = 1
+    read = client.api.devices.get_midbox_runtime = AsyncMock(return_value=cloud)
+    mid = MIDDevice(client, "A", "GridBOSS")
+    mid.validate_data = True
+    mid.set_max_system_power(12)
+    await mid._refresh_via_http()
+    mid._transport = Mock()
+    mid._transport.read_midbox_runtime = AsyncMock(
+        return_value=MidboxRuntimeData(smart_port_1_status=2)
+    )
+    await mid.refresh()
+    assert mid.smart_port1_status == 2
+    accepted = mid._last_refresh
+    _down(mid)
+    rejected = cloud.model_copy(deep=True)
+    rejected.midboxData.eLoadTodayL1 = 9_000_000
+    rejected.midboxData.smartPort1Status = 0
+    read.return_value = rejected
+    await mid._refresh_via_http()
+    assert mid._runtime is cloud
+    assert mid._last_refresh == accepted
+    assert mid._transport_runtime is None
+    assert mid.smart_port1_status != 0
+    assert mid.e_load_today is None
+    assert mid.energy_provenance == {}
+    fresh = cloud.model_copy(deep=True)
+    fresh.midboxData.smartPort1Status = 2
+    read.return_value = fresh
+    await mid._refresh_via_http()
+    assert mid._runtime is fresh
+    assert mid.smart_port1_status == 2
+
+
 async def test_dedicated_http_transport_is_a_cloud_only_stream() -> None:
     client = Mock()
     client.login = AsyncMock()
