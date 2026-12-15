@@ -122,6 +122,7 @@ if TYPE_CHECKING:
         FirmwareDeviceInfo,
         FirmwareUpdateInfo,
         FirmwareUpdateRunResult,
+        ParallelFirmwareWarning,
         UpdateEligibilityStatus,
     )
 
@@ -722,6 +723,7 @@ class FirmwareUpdateMixin(_FirmwareMixinBase):
         busy_grace: float = 900.0,
         corroboration_retries: int = 3,
         preflight_confirm_delay: float = 10.0,
+        parallel_acknowledgement: ParallelFirmwareWarning | None = None,
     ) -> FirmwareUpdateRunResult:
         """Run firmware updates until the device converges on the latest version.
 
@@ -760,6 +762,10 @@ class FirmwareUpdateMixin(_FirmwareMixinBase):
         still settling, and the bounded retry budget applies.
 
         Args:
+            parallel_acknowledgement: A prior result's parallel_warning, only after
+                explicit operator confirmation and any required backup preparation.
+                Applies to this invocation and matching offer only. This method
+                never changes EPS settings. Never persist approval across runs.
             try_fast_mode: Attempt fast update mode on each run.
             poll_interval: Seconds between progress polls while a step is
                 installing.
@@ -824,7 +830,11 @@ class FirmwareUpdateMixin(_FirmwareMixinBase):
         # Import here to avoid circular imports
         from pylxpweb.endpoints.firmware import FIRMWARE_UP_TO_DATE_MESSAGES
         from pylxpweb.exceptions import LuxpowerAPIError
-        from pylxpweb.models import FirmwareUpdateRunResult, UpdateEligibilityMessage
+        from pylxpweb.models import (
+            FirmwareUpdateRunResult,
+            ParallelFirmwareWarning,
+            UpdateEligibilityMessage,
+        )
 
         # Eligibility refusals that waiting cannot clear. deviceUpdating /
         # parallelGroupUpdating describe a device that is busy right now and
@@ -1121,6 +1131,23 @@ class FirmwareUpdateMixin(_FirmwareMixinBase):
             )
 
         for _ in range(max_steps):
+            # Re-check even when eligibility changes to allowToUpdate after
+            # EPS preparation. Component steps can advance the installed code.
+            if parallel_acknowledgement is not None and (
+                parallel_acknowledgement.serial_number != self.serial_number
+                or parallel_acknowledgement.target_version != info.latest_version
+                or (
+                    steps_run == 0
+                    and parallel_acknowledgement.installed_version != info.installed_version
+                )
+            ):
+                return FirmwareUpdateRunResult(
+                    success=False,
+                    converged=False,
+                    steps_run=steps_run,
+                    message="Device or firmware offer changed. Review the update again.",
+                    final_version=info.installed_version,
+                )
             before = _progress_key(info)
             _LOGGER.debug(
                 "Firmware chain for %s: step %d, installed=%s, target=%s, needRunStep flags=%s",
@@ -1170,6 +1197,21 @@ class FirmwareUpdateMixin(_FirmwareMixinBase):
                     eligibility = await self._update_eligibility_status()
                     eligible = eligibility.is_allowed
                     denial = eligibility.msg
+                    if denial == UpdateEligibilityMessage.WARN_PARALLEL and eligibility.success:
+                        if parallel_acknowledgement is None:
+                            return FirmwareUpdateRunResult(
+                                success=False,
+                                converged=False,
+                                steps_run=steps_run,
+                                message="Review backup power (warnParallel).",
+                                final_version=info.installed_version,
+                                parallel_warning=ParallelFirmwareWarning(
+                                    serial_number=self.serial_number,
+                                    installed_version=info.installed_version,
+                                    target_version=info.latest_version,
+                                ),
+                            )
+                        eligible = True
                 except LuxpowerAPIError as err:
                     if not _is_device_busy_error(err):
                         raise
