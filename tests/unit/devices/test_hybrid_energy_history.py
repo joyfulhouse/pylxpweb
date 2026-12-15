@@ -14,6 +14,7 @@ from pylxpweb.models import EnergyInfo, MidboxRuntime
 from pylxpweb.provenance import EnergyProvenance
 from pylxpweb.transports.data import InverterEnergyData, InverterRuntimeData, MidboxRuntimeData
 from pylxpweb.transports.http import HTTPTransport
+from pylxpweb.transports.protocol import TerminalInverterTransport
 
 
 def _down(device: BaseDevice) -> None:
@@ -161,6 +162,19 @@ async def test_dedicated_http_transport_is_a_cloud_only_stream() -> None:
     assert inverter.total_energy_today == 7.2
     assert inverter.energy_provenance["total_energy_today"].source == "http"
     assert inverter._energy_cache_time is not None
+
+    local = Mock(spec=TerminalInverterTransport, serial="A", is_connected=True)
+    local.read_energy = AsyncMock(
+        side_effect=[OSError("offline"), InverterEnergyData(pv_energy_today=8.4)]
+    )
+    await inverter.attach_local_transport(local)
+    for _ in range(2):
+        assert inverter.transport_energy is None
+        assert inverter.total_energy_today is None
+        assert inverter.total_energy_lifetime is None
+        assert inverter.energy_provenance == {}
+        await inverter._fetch_energy()
+    assert inverter.total_energy_today == 8.4
 
 
 async def test_delayed_mid_fallback_cannot_replace_recovered_local() -> None:

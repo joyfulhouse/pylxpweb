@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   local sample. Cloud runtime fallback continues, but a delayed cloud sample
   cannot establish a daily reset. The selected device stream remains the
   authority for its own resets, including the first local read after midnight.
+  Replacing a dedicated HTTP connection with a local transport also clears
+  its cached cloud counters immediately, even if the first local read fails.
   Cloud-only devices and the separate parallel-group endpoint retain their
   existing source policy. This does not repair previously recorded statistics.
 

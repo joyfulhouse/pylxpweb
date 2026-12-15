@@ -337,6 +337,10 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
 
     def _on_local_transport_attached(self) -> None:
         """Apply transport-specific cache TTLs after public attachment."""
+        # Direct replacement skips detach. A dedicated HTTP transport may
+        # have populated this slot before the local stream took ownership.
+        if self._transport_energy is not None and self._transport_energy.from_cloud:
+            self._transport_energy = None
         self._energy_cache_time = None
         self.set_transport_cache_ttls()
 
