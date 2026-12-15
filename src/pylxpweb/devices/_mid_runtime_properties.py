@@ -51,6 +51,7 @@ class MIDRuntimePropertiesMixin:
 
     _runtime: MidboxRuntime | None
     _transport_runtime: MidboxRuntimeData | None
+    _fallback_voltages: MidboxRuntimeData | None
     serial_number: str
     _runtime_from_http: bool
     _local_transport: InverterTransport | None
@@ -111,7 +112,7 @@ class MIDRuntimePropertiesMixin:
         supporting hybrid mode where holding register data (parameters)
         may not be loaded yet while HTTP data is already available.
         """
-        tr = self._transport_runtime
+        tr = self._transport_runtime or self._fallback_voltages
         if transport_attr in MID_ENERGY_FIELDS and self._local_transport is not None:
             if self._runtime_from_http or tr is None:
                 return None

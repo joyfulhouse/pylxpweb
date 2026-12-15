@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0b18] - 2026-12-14
+
+### Fixed
+
+- GridBOSS with a local transport: a rejected cloud fallback no longer
+  replaces the accepted Smart Port modes or advances the refresh timestamp.
+  In 0.10.0b17 this could make a rejected reading look authoritative to a
+  consumer performing entity cleanup. Voltage measurements can still be
+  shown during an outage without promoting the rejected configuration.
+  Use this preview in place of 0.10.0b17 for hybrid GridBOSS installations.
+
 ## [0.10.0b17] - 2026-12-14
 
 ### Changed
@@ -3264,7 +3275,8 @@ ac_power = inverter.ac_charge_power_limit  # Property access (uses 1-hour cache)
 - **v0.1.1** (2025-11-15): Bug fixes and improvements
 - **v0.1.0** (2025-11-14): Initial release with core functionality
 
-[Unreleased]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b17...HEAD
+[Unreleased]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b18...HEAD
+[0.10.0b18]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b17...v0.10.0b18
 [0.10.0b17]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b16...v0.10.0b17
 [0.10.0b16]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b15...v0.10.0b16
 [0.10.0b15]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b14...v0.10.0b15
