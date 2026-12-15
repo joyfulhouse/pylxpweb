@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import logging
 import warnings
+from copy import copy
 from dataclasses import dataclass, field, fields
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
@@ -336,6 +337,17 @@ class InverterRuntimeData:
     parallel_phase: int | None = None  # 0=R, 1=S, 2=T
     parallel_number: int | None = None  # unit ID in parallel system (0-255)
 
+    _single_phase_eps: bool = field(default=False, init=False, repr=False)
+
+    def with_single_phase_eps(self) -> InverterRuntimeData:
+        """Keep only EPS R voltage on the #760 layout, before validation."""
+        # replace() re-runs __post_init__ and loses raw SOC/SOH canaries.
+        frame = copy(self)
+        frame._single_phase_eps = True
+        frame.eps_voltage_s = frame.eps_voltage_t = None
+        frame.eps_l1_voltage = frame.eps_l2_voltage = None
+        return frame
+
     # Pre-clamp raw values for corruption detection (populated by __post_init__)
     _raw_soc: int | None = field(default=None, repr=False)
     _raw_soh: int | None = field(default=None, repr=False)
@@ -434,6 +446,7 @@ class InverterRuntimeData:
         for label, v in (
             ("grid_l1_voltage", self.grid_l1_voltage),
             ("grid_l2_voltage", self.grid_l2_voltage),
+            ("eps_voltage_r", self.eps_voltage_r if self._single_phase_eps else None),
             ("eps_l1_voltage", self.eps_l1_voltage),
             ("eps_l2_voltage", self.eps_l2_voltage),
         ):

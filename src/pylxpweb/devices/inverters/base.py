@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Any
 from pylxpweb.constants import (
     DEVICE_TYPE_CODE_GRIDBOSS,
     DEVICE_TYPE_CODE_SNA_6000XP,
+    DEVICE_TYPE_CODE_SNA_PRO_EU,
     MAX_REGISTERS_PER_READ,
     ONGRID_DISCHARGE_CUTOFF_SOC_MAX,
     ONGRID_DISCHARGE_CUTOFF_SOC_MIN,
@@ -509,6 +510,9 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                     transport.serial,
                 )
 
+                if device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+                    detected_model = model_info.get_model_name(device_type_code)
+
                 # Read HOLD_MODEL (registers 0-1) for specific model name.
                 # This differentiates e.g. FlexBOSS18 vs FlexBOSS21, 12KPV vs 18KPV.
                 try:
@@ -595,6 +599,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         # Set detected features using from_device_type_code() which applies
         # all family defaults (split_phase, three_phase_capable, etc.)
         inverter._features = InverterFeatures.from_device_type_code(device_type_code)
+        if device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+            inverter._features.model_info = model_info
         if model_family == InverterFamily.EG4_OFFGRID:
             inverter._discovered_xp_rating_kw = model_info.get_power_rating_kw(device_type_code)
         inverter._features_detected = True
@@ -967,6 +973,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             try:
                 # Use transport for direct local communication
                 transport_data = await self._tracked_transport_read(self._transport.read_runtime())
+                if self.device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+                    transport_data = transport_data.with_single_phase_eps()
                 if self.validate_data and transport_data.is_corrupt(
                     max_power_watts=self._max_power_watts,
                 ):
@@ -1148,6 +1156,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             if combined_fn is None:
                 return
             runtime, energy, battery = await self._tracked_transport_read(combined_fn())
+            if self.device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+                runtime = runtime.with_single_phase_eps()
             if self.validate_data:
                 if runtime.is_corrupt(max_power_watts=self._max_power_watts):
                     _LOGGER.warning(
@@ -5461,6 +5471,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                 self._features.model_info.get_power_rating_kw(self.device_type_code)
                 or self._discovered_xp_rating_kw
             )
+        if self.device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+            return 0
         return self._features.model_info.power_rating_kw
 
     @property

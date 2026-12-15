@@ -1837,6 +1837,8 @@ DEVICE_TYPE_CODE_SNA = 54  # SNA Series (e.g., SNA12K-US, 12000XP, 6000XP)
 DEVICE_TYPE_CODE_SNA_6000XP = 38
 # Exact 12000XP field report (eg4_web_monitor#659); high-bit semantics are unknown.
 DEVICE_TYPE_CODE_SNA_12000XP = 2102
+# CHAA-0606 single-phase measurements only (eg4_web_monitor#760).
+DEVICE_TYPE_CODE_SNA_PRO_EU = 0x4006
 DEVICE_TYPE_CODE_PV_SERIES = 2092  # PV Series (e.g., 12KPV, 18KPV)
 DEVICE_TYPE_CODE_LXP_EU = 12  # LXP-EU Series (e.g., LXP-EU 12K)
 # GEN-LB-EU 3.6K, reported on the EU cloud portal (eg4_web_monitor#612).

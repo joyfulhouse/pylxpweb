@@ -41,7 +41,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from pylxpweb.constants import derive_pv_current, scale_runtime_value
+from pylxpweb.constants import DEVICE_TYPE_CODE_SNA_PRO_EU, derive_pv_current, scale_runtime_value
 from pylxpweb.transports.data import BATTERY_TEMPERATURE_SENTINEL_C
 
 from ._features import InverterFamily
@@ -50,10 +50,13 @@ if TYPE_CHECKING:
     from pylxpweb.models import InverterRuntime
     from pylxpweb.transports.data import InverterRuntimeData
 
+    from ._features import InverterFeatures
+
 
 class InverterRuntimePropertiesMixin:
     """Mixin providing runtime property accessors for inverters."""
 
+    _features: InverterFeatures
     _runtime: InverterRuntime | None
     _transport_runtime: InverterRuntimeData | None
 
@@ -263,11 +266,15 @@ class InverterRuntimePropertiesMixin:
     @property
     def eps_voltage_s(self) -> float | None:
         """Get EPS voltage phase S in volts."""
+        if self._features.device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+            return None
         return self._scaled_float("eps_voltage_s", "vepss")
 
     @property
     def eps_voltage_t(self) -> float | None:
         """Get EPS voltage phase T in volts."""
+        if self._features.device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+            return None
         return self._scaled_float("eps_voltage_t", "vepst")
 
     @property
