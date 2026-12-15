@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0b17] - 2026-12-14
+
+### Changed
+
+- CI uses astral-sh/setup-uv 10.4.2 (#413, Dependabot).
+
 ### Fixed
 
 - Decode HOLD_MODEL rating 6 on device type 38 as a 6 kW 6000XP, not a
@@ -3256,7 +3262,8 @@ ac_power = inverter.ac_charge_power_limit  # Property access (uses 1-hour cache)
 - **v0.1.1** (2025-11-15): Bug fixes and improvements
 - **v0.1.0** (2025-11-14): Initial release with core functionality
 
-[Unreleased]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b16...HEAD
+[Unreleased]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b17...HEAD
+[0.10.0b17]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b16...v0.10.0b17
 [0.10.0b16]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b15...v0.10.0b16
 [0.10.0b15]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b14...v0.10.0b15
 [0.10.0b12]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b11...v0.10.0b12
