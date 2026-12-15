@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0b20] - 2026-12-15
+
+### Fixed
+
+- Read single-phase EPS voltage on SNA PRO-EU units reporting device type
+  0x4006. The three CHAA-0606 samples from joyfulhouse/eg4_web_monitor#760
+  now retain the 230.1 V reading. Unrelated input words previously caused
+  valid frames to be rejected as implausible split-phase voltages.
+- Identify the observed rating 7 as SNA PRO-EU 6.5K without assigning an XP
+  register map, write capability or power ceiling.
+
 ## [0.10.0b19] - 2026-12-15
 
 ### Fixed
