@@ -26,6 +26,7 @@ from pylxpweb.constants import (
     DEVICE_TYPE_CODE_SNA,
     DEVICE_TYPE_CODE_SNA_6000XP,
     DEVICE_TYPE_CODE_SNA_12000XP,
+    DEVICE_TYPE_CODE_SNA_PRO_EU,
 )
 from pylxpweb.registers.inverter_input import pv_string_count_for_model
 
@@ -462,6 +463,10 @@ class InverterModelInfo:
             lxp_lb_rating_map = {4: 10}
             return lxp_lb_rating_map.get(self.power_rating, 0)
 
+        if device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+            # A single nameplate cannot establish a rating table or power limits.
+            return 0
+
         if device_type_code == DEVICE_TYPE_CODE_SNA_6000XP and self.power_rating == 6:
             return 6
 
@@ -497,6 +502,9 @@ class InverterModelInfo:
         Returns:
             Model name string (e.g., "12KPV", "18KPV", "FlexBOSS21")
         """
+        if device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+            return "SNA PRO-EU 6.5K" if self.power_rating == 7 else "SNA PRO-EU"
+
         kw = self.get_power_rating_kw(device_type_code)
 
         # EG4 PV Series
@@ -627,6 +635,12 @@ class InverterFeatures:
             # else: register count is 0 (UNKNOWN family, no register model) —
             # leave the dataclass default (3) untouched per rule 3 above.
 
+        # #760 identifies the EPS layout only. Do not assign an XP register
+        # family or grant its controls based on an SNA portal page.
+        if device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+            features.grid_type = GridType.SINGLE_PHASE
+            return features
+
         # Set grid type based on family
         if family in (InverterFamily.EG4_OFFGRID, InverterFamily.EG4_HYBRID):
             # EG4 inverters in US markets use split-phase (120V/240V)
@@ -687,6 +701,8 @@ class InverterFeatures:
             >>> InverterFeatures.from_family(InverterFamily.LXP, 44).split_phase
             True
         """
+        if device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
+            return cls.from_device_type_code(device_type_code)
         if (
             device_type_code is not None
             and DEVICE_TYPE_CODE_TO_FAMILY.get(device_type_code) == family
