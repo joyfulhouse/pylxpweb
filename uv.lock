@@ -1835,11 +1835,11 @@ wheels = [
 
 [[package]]
 name = "types-xlrd"
-version = "2.0.0.20261122"
+version = "2.0.0.20261206"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/50/06/cfd3d3422d553e4ccad8955e6aa8072fd1c6c0807f96665252d3efb2ee9d/types_xlrd-2.0.0.20261122.tar.gz", hash = "sha256:0f6549c257ad5045d7fcbd7c864c24b628e5dfa4e2a5c4aa0ddc832857aa0dde", size = 14211, upload-time = "2026-11-22T08:57:33.327Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9c/cd/c8f0407499bd87e3ea8a3706720b56d31baf8079b20bc191801e31467fff/types_xlrd-2.0.0.20261206.tar.gz", hash = "sha256:7f7edefaadbae253c1dffcfa94e2636d6d2d44220654a538acc17e15b801bf62", size = 14284, upload-time = "2026-12-06T09:35:29.805Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/50/95/e434674131d10e70dde8ee5adb3786ce4eac97dc671d166056c5f9007754/types_xlrd-2.0.0.20261122-py3-none-any.whl", hash = "sha256:17967e851c4bc22a167dbc95d19525b2e5c1908e87c9252190aa45170160fdc4", size = 16970, upload-time = "2026-11-22T08:57:32.379Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/aa/eea2629507139fd372910c3c3ac8d4f19ebdacbe464c65a6388beb088dbb/types_xlrd-2.0.0.20261206-py3-none-any.whl", hash = "sha256:aa707b3036dc912291e09b234e3fbcb0dcf1dd5f4bd21b71388078e09ac35b78", size = 16973, upload-time = "2026-12-06T09:35:29.106Z" },
 ]
 
 [[package]]
