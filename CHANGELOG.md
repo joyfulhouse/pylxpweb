@@ -19,6 +19,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   refuses reads without touching the host's link. Owned links keep their existing error accounting. `backend="pymodbus"` with a
   factory is rejected (#363).
 
+### Changed
+
+- The `modbus-connection` extra now requires `tmodbus>=1.1.0` and
+  `modbus-connection[tmodbus]>=4.12.7` (previously 0.6.2 and 4.10.0). Home
+  Assistant 2026.11.0 pins these versions. tmodbus 1.1.0 waits for the
+  link's release in `close()`, so pylxpweb no longer needs its owned-link
+  release gate (#345).
+- Requests on an owned modbus-connection link now run to completion even if
+  their caller is cancelled, and the next request and the owned close wait
+  for them. This stops a caller cancelled during modbus-connection's own
+  desync drop from letting a replacement serial or ESPHome link open before
+  the old one is released. A `check_link()` timeout could trigger this, and
+  the removed gate used to cover it. Host-shared units are unaffected.
+
+### Removed
+
+- The private `ReleaseGatedModbusConnection` wrapper, its
+  `_connect_client` override and its reads of tmodbus/serialx internals.
+  Owned links now use the plain `ModbusConnection`. The bounded close wait
+  stays: a close that has not finished within `LINK_RELEASE_TIMEOUT_SECONDS`
+  still blocks a replacement dial on that transport.
+
 ## [0.10.0b21] - 2026-12-18
 
 ### Fixed

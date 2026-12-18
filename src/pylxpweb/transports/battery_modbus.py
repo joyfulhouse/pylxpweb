@@ -367,8 +367,11 @@ class BatteryModbusTransport:
         assert self._client is not None
         if unit_id not in self._units:
             if self._backend == "modbus_connection":
+                # Share the owner's settler: every unit rides one owned link.
+                owner = self._link_owner
                 unit: RegisterClient = ModbusConnectionUnit(
-                    cast("ModbusConnection", self._client).for_unit(unit_id)
+                    cast("ModbusConnection", self._client).for_unit(unit_id),
+                    settler=owner.settler if isinstance(owner, ModbusConnectionUnit) else None,
                 )
             else:
                 unit = PymodbusUnit(self._client, unit_id)
