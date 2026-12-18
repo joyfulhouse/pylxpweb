@@ -528,3 +528,52 @@ class TestCapacityReconstruction:
     def test_subtraction_rejects_negative_result(self) -> None:
         assert EG4MasterProtocol.compute_master_remaining(400, [210, 200]) is None
         assert EG4MasterProtocol.compute_master_remaining(0, [0]) == 0
+
+
+def _pack(index: int, remaining: float | None = 28, designed: float = 280) -> BatteryData:
+    return BatteryData(battery_index=index, current_capacity=remaining, max_capacity=designed)
+
+
+class TestReconstructionOutcome:
+    """reconstruct_with_slaves() names why master SOC/capacity is known or withheld (#384)."""
+
+    @pytest.mark.parametrize(
+        ("raw", "slaves", "attested", "outcome"),
+        [
+            (
+                {21: 79, 26: 464, 27: 18464, 33: 5600},
+                [_pack(1, 224), _pack(2, 223)],
+                True,
+                "reconstructed",
+            ),
+            ({21: 10, 26: 8400, 27: 18464, 33: 5600}, [_pack(1), _pack(2)], False, "not_attested"),
+            ({21: 10, 27: 18464, 33: 5600}, [_pack(1), _pack(2)], True, "missing_registers"),
+            ({26: 65536, 27: 56000, 33: 5600}, [_pack(1)], True, "invalid_registers"),
+            ({26: 5600, 27: 56000, 33: 0}, [_pack(1)], True, "missing_designed_capacity"),
+            ({26: 8400, 27: 18464, 33: 5600}, [_pack(1), _pack(1)], True, "duplicate_identity"),
+            ({26: 8400, 27: 18464, 33: 5600}, [_pack(0), _pack(1)], True, "duplicate_identity"),
+            ({26: 5600, 27: 56000, 33: 5600}, [_pack(1, None)], True, "slave_capacity_unknown"),
+            ({26: 5600, 27: 56000, 33: 5600}, [_pack(1, 281)], True, "slave_capacity_invalid"),
+            # The #384 example with a third pack unseen: register 27 disagrees.
+            ({26: 8400, 27: 18464, 33: 5600}, [_pack(1)], True, "full_capacity_mismatch"),
+            ({21: 10, 26: 8000, 27: 14464, 33: 16000}, [], True, "no_unique_remaining"),
+            ({26: 10, 27: 56000, 33: 5600}, [_pack(1)], True, "no_unique_remaining"),
+        ],
+    )
+    def test_outcome_and_data_match_decode_with_slaves(
+        self,
+        raw: dict[int, int],
+        slaves: list[BatteryData],
+        attested: bool,
+        outcome: str,
+    ) -> None:
+        protocol = EG4MasterProtocol()
+        data, reason = protocol.reconstruct_with_slaves(raw, slaves, topology_complete=attested)
+        assert reason == outcome
+        assert data == protocol.decode_with_slaves(raw, slaves, topology_complete=attested)
+        if outcome == "reconstructed":
+            assert data.soc is not None
+            assert data.current_capacity is not None
+        else:
+            assert data.soc is None
+            assert data.current_capacity is None
