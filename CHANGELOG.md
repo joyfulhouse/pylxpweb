@@ -16,6 +16,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   turnaround when it schedules a shared endpoint. The counters are
   diagnostic only and do not change scheduling (#350).
 
+- `BatteryModbusTransport(unit_factory=...)` runs battery reads on a
+  host-owned Modbus link, such as Home Assistant's `async_get_unit`. The
+  factory is called once per unit ID for the transport's lifetime. Borrowed
+  handles are never closed and there is no owned-link fallback. On a
+  borrowed link, only link errors can trigger a recycle (`unit.disconnect()`);
+  exception responses, short replies and refused acquisitions cannot, and a
+  tripped gate recycles the link once. After `disconnect()` the transport
+  refuses reads without touching the host's link. Owned links keep their existing error accounting. `backend="pymodbus"` with a
+  factory is rejected (#363).
+
 ### Changed
 
 - The `modbus-connection` extra now requires `tmodbus>=1.1.0` and
