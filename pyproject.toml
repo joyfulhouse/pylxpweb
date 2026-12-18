@@ -66,7 +66,7 @@ pylxpweb-modbus-diag = "pylxpweb.cli.modbus_diag:main"
 # workflow's digest-pinned BUILD_IMAGE (uv build --offline cannot fetch a
 # different backend). Bump ONLY together with BUILD_IMAGE and the
 # test_release_workflow.py pins. Dependabot is configured to ignore it.
-requires = ["uv_build==0.9.30"]
+requires = ["uv_build==0.14.0"]
 build-backend = "uv_build"
 
 [tool.ruff]
