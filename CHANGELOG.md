@@ -29,6 +29,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stays: a close that has not finished within `LINK_RELEASE_TIMEOUT_SECONDS`
   still blocks a replacement dial on that transport.
 
+## [0.10.0b21] - 2026-12-18
+
+### Fixed
+
+- `set_inverter_ac_couple_end_soc` accepts 101 as well as 0-100 and the 255
+  sentinel. The Luxpower portal's End SOC help text documents 101 as keeping
+  the AC couple bypass on after the battery is full
+  (joyfulhouse/eg4_web_monitor#768). Whether the cloud stores 101 and the
+  firmware honours it is unverified. Start SOC stays 0-100.
+
 ## [0.10.0b20] - 2026-12-15
 
 ### Fixed
