@@ -77,8 +77,22 @@ teardown modbus-connection performs — `close()`, `disconnect()` and its own
 drop after a desynchronised response — awaits that close. A link the peer
 drops is already released when the connection hears of it.
 
+One window remains. modbus-connection drops a desynchronised link inside the
+failing request: `disconnect()` clears its client, then awaits the close. If
+that request's caller is cancelled during the close, the close keeps running
+in the background, and the cleared client would let the next request dial a
+replacement while a serial or ESPHome link is still held. A `wait_for` around
+the request, such as `check_link()`'s probe timeout or a host's coordinator
+timeout, is enough to trigger this. pylxpweb therefore runs every request on an
+owned connection as a shielded task (`RequestSettler`, shared by all unit
+adapters on that connection). A cancelled caller returns at once, but its
+request, and any drop it triggers, finishes within the backend's own timeout.
+The next request and the owned close wait for it first. As a result a cancelled
+write that was already queued may still be sent; for an owned single-transport
+link it is normally already on the wire when cancellation lands.
+
 pylxpweb therefore no longer wraps owned connections in a release gate or
-reads private tmodbus/serialx layout. An owned transport still bounds its
+reads private tmodbus/serialx layout; the request settler uses only public API. An owned transport still bounds its
 close wait (`LINK_RELEASE_TIMEOUT_SECONDS`): if the close has not finished at
 that bound, `disconnect()` returns with a warning and the transport refuses to
 dial a replacement until the close completes. A borrowed host connection is
@@ -88,7 +102,9 @@ Hardware-free regressions in `tests/unit/transports/test_modbus_link_release.py`
 run the real transports, `ModbusConnection` and tmodbus over a fake OS
 resource whose release can be held. They cover close then redial, cancelled
 close, a close outliving the bound, failed open, and redial after a desync
-drop or a connection loss. Ten of them fail on tmodbus 0.6.2 without the old
-gate. They are software regressions, not hardware validation.
+drop or a connection loss. Twelve of the original seventeen fail on tmodbus
+0.6.2 without the old gate. Further cases cover a caller cancelled during a
+desync drop, including `check_link()`'s timeout, an owned close after one, and
+battery units sharing one link; all of them fail without the request settler. They are software regressions, not hardware validation.
 [Issue #345](https://github.com/joyfulhouse/pylxpweb/issues/345) tracked the
 upstream fix ([tmodbus #153](https://github.com/wlcrs/tmodbus/issues/153)).

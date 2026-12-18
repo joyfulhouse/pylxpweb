@@ -38,6 +38,7 @@ __all__ = [
     "RegisterInvalidResponse",
     "RegisterLinkError",
     "RegisterTimeoutError",
+    "RequestSettler",
     "normalize_backend",
     "owned_modbus_connection",
     "patch_pymodbus_tid_validation",
@@ -393,6 +394,51 @@ def _modbus_connection_exceptions() -> Any:
     return exceptions
 
 
+class RequestSettler:
+    """Keeps requests on one owned connection running past a cancelled caller.
+
+    modbus-connection drops a desynchronised link inside the failing request
+    (``disconnect()`` clears its client, then awaits the close). If that
+    request's caller is cancelled mid-close, for example by a ``wait_for``
+    timeout, the close keeps running in the background while the cleared
+    client lets the next request dial a replacement, so a serial or ESPHome
+    link could be opened twice. Running each request as a shielded task and
+    making the next request and the owned close wait for it closes that
+    window without touching modbus-connection or tmodbus internals: the
+    cancelled caller returns at once, and its request (and any drop it
+    triggers) finishes within the backend's own timeout first.
+
+    One settler is shared by every adapter on the same owned connection.
+    """
+
+    def __init__(self) -> None:
+        self._tasks: set[asyncio.Task[Any]] = set()
+
+    @property
+    def pending(self) -> list[asyncio.Task[Any]]:
+        """Requests still running, including ones whose caller was cancelled."""
+        return [task for task in self._tasks if not task.done()]
+
+    async def settled(self) -> None:
+        """Wait (cancellably) until no request on the connection is running."""
+        while pending := self.pending:
+            await asyncio.wait(pending)
+
+    async def run(self, func: Any, *args: Any) -> Any:
+        """Run ``func(*args)`` after earlier requests settle; survive caller cancellation."""
+        await self.settled()
+        task = asyncio.ensure_future(func(*args))
+        self._tasks.add(task)
+        task.add_done_callback(self._forget)
+        return await asyncio.shield(task)
+
+    def _forget(self, task: asyncio.Task[Any]) -> None:
+        self._tasks.discard(task)
+        # Observe the outcome so an abandoned request never warns at shutdown.
+        if not task.cancelled():
+            task.exception()
+
+
 class ModbusConnectionUnit:
     """:class:`RegisterClient` over a ``modbus_connection.ModbusUnit``.
 
@@ -404,9 +450,19 @@ class ModbusConnectionUnit:
     next request, which is the documented recovery path for shared units.
     """
 
-    def __init__(self, unit: ModbusUnitLike, *, connection: Any | None = None) -> None:
+    def __init__(
+        self,
+        unit: ModbusUnitLike,
+        *,
+        connection: Any | None = None,
+        settler: RequestSettler | None = None,
+    ) -> None:
         self._unit = unit
         self._connection = connection
+        # Owned links settle requests (see RequestSettler); adapters for other
+        # units on the same owned connection pass the owner's settler. A
+        # host-shared unit has none: its host owns that lifecycle.
+        self._settler = settler if settler is not None or connection is None else RequestSettler()
         self._close_task: asyncio.Task[None] | None = None
         # Fixed by the first teardown wait, so a cancelled, repeated or
         # concurrent aclose() never restarts the bound.
@@ -417,6 +473,11 @@ class ModbusConnectionUnit:
     @property
     def owns_link(self) -> bool:
         return self._connection is not None
+
+    @property
+    def settler(self) -> RequestSettler | None:
+        """The request settler shared by adapters on this owned connection."""
+        return self._settler
 
     @property
     def released(self) -> bool:
@@ -439,6 +500,8 @@ class ModbusConnectionUnit:
     async def recycle(self) -> None:
         """Drop the link (shared or owned); the next request re-dials."""
         try:
+            if self._settler is not None:
+                await self._settler.settled()
             await self._unit.disconnect()
         except Exception as err:  # recycle is best-effort by contract
             _LOGGER.debug("Modbus unit recycle raised %s: %s", type(err).__name__, err)
@@ -476,6 +539,10 @@ class ModbusConnectionUnit:
             )
 
     async def _close_connection(self, connection: Any) -> None:
+        # A request whose caller was cancelled may still be dropping a
+        # desynchronised link; close only after it settles (bounded by aclose).
+        if self._settler is not None:
+            await self._settler.settled()
         try:
             await connection.close()
         except Exception as err:  # teardown must not raise
@@ -483,10 +550,11 @@ class ModbusConnectionUnit:
 
     # -- helpers -------------------------------------------------------------
 
-    @staticmethod
-    async def _call(func: Any, *args: Any) -> Any:
+    async def _call(self, func: Any, *args: Any) -> Any:
         exc = _modbus_connection_exceptions()
         try:
+            if self._settler is not None:
+                return await self._settler.run(func, *args)
             return await func(*args)
         except exc.ModbusExceptionError as err:
             code = getattr(err, "exception_code", None)
@@ -520,9 +588,11 @@ def owned_modbus_connection(params: Any, *, timeout: float) -> Any:
     performs — ``close()``, ``disconnect()``, and its own drop after a
     desynchronised response — awaits the transport's connection-lost event,
     which serialx fires only after the descriptor is closed or the ESPHome
-    API has disconnected. A link is therefore released by the time the
-    awaited teardown returns, and the next dial cannot overlap it. A link the
-    peer drops is likewise already released when the connection hears of it.
+    API has disconnected. A link the peer drops is already released when the
+    connection hears of it. The one window left is a caller cancelled while
+    the connection awaits its own drop; :class:`RequestSettler` (used by every
+    adapter on an owned connection) keeps that request running so the next
+    dial and the owned close wait for the release.
     """
     from modbus_connection.tmodbus import ModbusConnection
 

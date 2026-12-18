@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Assistant 2026.11.0 pins these versions. tmodbus 1.1.0 waits for the
   link's release in `close()`, so pylxpweb no longer needs its owned-link
   release gate (#345).
+- Requests on an owned modbus-connection link now run to completion even if
+  their caller is cancelled, and the next request and the owned close wait
+  for them. This stops a caller cancelled during modbus-connection's own
+  desync drop from letting a replacement serial or ESPHome link open before
+  the old one is released. A `check_link()` timeout could trigger this, and
+  the removed gate used to cover it. Host-shared units are unaffected.
 
 ### Removed
 

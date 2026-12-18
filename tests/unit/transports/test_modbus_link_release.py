@@ -21,7 +21,7 @@ from typing import Any
 
 import pytest
 
-from pylxpweb.transports import _modbus_client
+from pylxpweb.transports import _modbus_base, _modbus_client
 from pylxpweb.transports.exceptions import TransportConnectionError, TransportReadError
 from pylxpweb.transports.modbus import ModbusTransport
 from pylxpweb.transports.modbus_serial import ModbusSerialTransport
@@ -291,3 +291,116 @@ async def test_cancelled_close_does_not_restart_the_bound(
     first.release.set()
     await asyncio.wait_for(again, 1.0)
     assert transport._draining_units == []
+
+
+# ----------------------------------------------------------------------
+# A caller cancelled while modbus-connection awaits its own desync drop.
+# The connection has already cleared its client, so without RequestSettler
+# the next request would dial while the old link is still held.
+# ----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("kind", KINDS)
+async def test_cancelled_request_during_desync_drop(kind: str, wire_factory: Any) -> None:
+    wire: FakeWire = wire_factory(kind)
+    wire.hold_release = True
+    transport = _transport(kind)
+    await transport.connect()
+    first = wire.links[0]
+    first.desync_next = True
+    read = asyncio.create_task(transport.read_parameters(0, 1))
+    await _until(first.is_closing)
+    read.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await read
+
+    following = asyncio.create_task(transport.read_parameters(0, 1))
+    assert await _blocked(following)
+    assert wire.open_attempts == 1
+    first.release.set()
+    assert await asyncio.wait_for(following, 1.0) == {0: 0}
+    assert wire.open_attempts == 2
+    assert wire.max_open == 1
+    wire.links[1].release.set()
+    await transport.disconnect()
+
+
+@pytest.mark.parametrize("kind", KINDS)
+async def test_check_link_timeout_during_desync_drop(
+    kind: str, wire_factory: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(_modbus_base, "LINK_PROBE_TIMEOUT_SECONDS", 0.05)
+    wire: FakeWire = wire_factory(kind)
+    wire.hold_release = True
+    transport = _transport(kind)
+    await transport.connect()
+    first = wire.links[0]
+    first.desync_next = True
+    assert await transport.check_link() is False
+
+    following = asyncio.create_task(transport.read_parameters(0, 1))
+    assert await _blocked(following)
+    assert wire.open_attempts == 1
+    first.release.set()
+    assert await asyncio.wait_for(following, 1.0) == {0: 0}
+    assert wire.max_open == 1
+    wire.links[1].release.set()
+    await transport.disconnect()
+
+
+@pytest.mark.parametrize("kind", KINDS)
+async def test_owned_close_waits_for_an_abandoned_drop(kind: str, wire_factory: Any) -> None:
+    """disconnect() then connect() after a cancelled desync drop cannot overlap it."""
+    wire: FakeWire = wire_factory(kind)
+    wire.hold_release = True
+    transport = _transport(kind)
+    await transport.connect()
+    first = wire.links[0]
+    first.desync_next = True
+    read = asyncio.create_task(transport.read_parameters(0, 1))
+    await _until(first.is_closing)
+    read.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await read
+
+    reconnect = asyncio.create_task(_reconnect(transport))
+    assert await _blocked(reconnect)
+    assert wire.open_attempts == 1
+    first.release.set()
+    await asyncio.wait_for(reconnect, 1.0)
+    assert wire.open_attempts == 2
+    assert wire.max_open == 1
+    wire.links[1].release.set()
+    await transport.disconnect()
+
+
+async def _reconnect(transport: ModbusTransport | ModbusSerialTransport) -> None:
+    await transport.disconnect()
+    await transport.connect()
+
+
+async def test_battery_units_share_one_settler(wire_factory: Any) -> None:
+    """A cancelled drop on one battery unit holds back requests to every unit."""
+    from pylxpweb.transports.battery_modbus import BatteryModbusTransport
+
+    wire: FakeWire = wire_factory("tcp")
+    wire.hold_release = True
+    transport = BatteryModbusTransport("10.0.0.1", backend="modbus_connection")
+    await transport.connect()
+    first = wire.links[0]
+    assert await transport._read_registers(0, 1, 2) == [0]
+    first.desync_next = True
+    read = asyncio.create_task(transport._read_registers(0, 1, 2))
+    await _until(first.is_closing)
+    read.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await read
+
+    other = asyncio.create_task(transport._read_registers(0, 1, 3))
+    assert await _blocked(other)
+    assert wire.open_attempts == 1
+    first.release.set()
+    assert await asyncio.wait_for(other, 1.0) == [0]
+    assert wire.max_open == 1
+    wire.links[1].release.set()
+    await transport.disconnect()
