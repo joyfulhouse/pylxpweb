@@ -9,19 +9,15 @@ other consumers of that link must tolerate reconnection.
 
 ## Request serialization is per connection
 
-In `modbus-connection` 4.12.3 and 4.12.5, unit requests run inside the connection's
-`Pacer.paced()` context. Its lock serializes requests even when
-`message_spacing` is zero. Two unit handles from the same connection,
-including handles for different unit IDs, therefore do not pipeline their
-requests. tmodbus's ability to match TCP transaction IDs does not change
-that guarantee at the shared-unit API.
-
-The minimum supported `modbus-connection` 4.10.0 bypasses its pacing lock
-when spacing is zero. Its tmodbus TCP factory still uses `AsyncSmartTransport`,
-whose communication lock serializes requests on that connection. The scheduling
-regression exercises both real lock layers and stubs only the underlying wire;
-it covers 4.10.0, 4.12.3, and 4.12.5 with tmodbus 0.6.2. This guarantee does not
-describe an application using tmodbus's bare TCP transport directly.
+In `modbus-connection` 4.12.3 and later (the supported floor is 4.12.7), unit
+requests run inside the connection's `Pacer.paced()` context. Its lock
+serializes requests even when `message_spacing` is zero. Two unit handles from
+the same connection, including handles for different unit IDs, therefore do not
+pipeline their requests. tmodbus's ability to match TCP transaction IDs does not
+change that guarantee at the shared-unit API. The scheduling regression
+exercises the real lock layers and stubs only the underlying wire. This
+guarantee does not describe an application using tmodbus's bare TCP transport
+directly.
 
 | Scope | Guarantee |
 | --- | --- |
@@ -94,25 +90,44 @@ document does not establish that a particular host implements one.
 
 ## Close completion and owned-link release
 
-As checked on 2026-10-20, tmodbus 0.6.2 is the latest published release. Its
-async RTU and TCP transport `close()` methods call the underlying synchronous
-`close()` without waiting for resource release. serialx can finish releasing
-the descriptor or ESPHome connection later. An already-closing transport also
-returns immediately from tmodbus's `close()`.
+The `modbus-connection` extra requires tmodbus 1.1.0, modbus-connection 4.12.7
+and serialx 1.8.2 or later. tmodbus 1.1.0's async RTU and TCP `close()` wait
+for the transport's connection-lost event, including when the link is already
+closing. serialx (checked in 1.8.2, 1.11.0, 1.12.0 and 1.15.1) fires
+`connection_lost` only after the descriptor is closed or the ESPHome API has
+disconnected, and drains a failed or cancelled open before raising. Every
+teardown modbus-connection performs — `close()`, `disconnect()` and its own
+drop after a desynchronised response — awaits that close. A link the peer
+drops is already released when the connection hears of it.
 
-pylxpweb retains its owned-connection release gate: an observable pending
-release prevents a replacement link from dialing, even if the bounded close
-wait expires. The gate uses private upstream layout and is not an
-endpoint-wide scheduler. A borrowed host connection does not pass through
-pylxpweb's owned-connection gate; its host must manage lifecycle safety.
-Plain asyncio TCP transports do not expose the same `wait_closed()` hook,
-so the gate must not be interpreted as proof of TCP peer-side release.
+One window remains. modbus-connection drops a desynchronised link inside the
+failing request: `disconnect()` clears its client, then awaits the close. If
+that request's caller is cancelled during the close, the close keeps running
+in the background, and the cleared client would let the next request dial a
+replacement while a serial or ESPHome link is still held. A `wait_for` around
+the request, such as `check_link()`'s probe timeout or a host's coordinator
+timeout, is enough to trigger this. pylxpweb therefore runs every request on an
+owned connection as a shielded task (`RequestSettler`, shared by all unit
+adapters on that connection). A cancelled caller returns at once, but its
+request, and any drop it triggers, finishes within the backend's own timeout.
+The next request and the owned close wait for it first. As a result a cancelled
+write that was already queued may still be sent; for an owned single-transport
+link it is normally already on the wire when cancellation lands.
 
-[Issue #345](https://github.com/joyfulhouse/pylxpweb/issues/345) remains blocked
-on an upstream release with a public, verified close-completion contract.
-The upstream request and no-hardware reproduction are recorded in
-[tmodbus #153](https://github.com/wlcrs/tmodbus/issues/153).
-Before removing the gate, validate normal close, repeated/already-closing
-close, cancellation, failed open cleanup, and reconnect on the supported
-dependency versions. Updating documentation or testing a development commit
-does not establish that the fix has shipped.
+pylxpweb therefore no longer wraps owned connections in a release gate or
+reads private tmodbus/serialx layout; the request settler uses only public API. An owned transport still bounds its
+close wait (`LINK_RELEASE_TIMEOUT_SECONDS`): if the close has not finished at
+that bound, `disconnect()` returns with a warning and the transport refuses to
+dial a replacement until the close completes. A borrowed host connection is
+closed and recycled by its host, which must manage that lifecycle.
+
+Hardware-free regressions in `tests/unit/transports/test_modbus_link_release.py`
+run the real transports, `ModbusConnection` and tmodbus over a fake OS
+resource whose release can be held. They cover close then redial, cancelled
+close, a close outliving the bound, failed open, and redial after a desync
+drop or a connection loss. Twelve of the original seventeen fail on tmodbus
+0.6.2 without the old gate. Further cases cover a caller cancelled during a
+desync drop, including `check_link()`'s timeout, an owned close after one, and
+battery units sharing one link; all of them fail without the request settler. They are software regressions, not hardware validation.
+[Issue #345](https://github.com/joyfulhouse/pylxpweb/issues/345) tracked the
+upstream fix ([tmodbus #153](https://github.com/wlcrs/tmodbus/issues/153)).

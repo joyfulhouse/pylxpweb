@@ -906,11 +906,11 @@ wheels = [
 
 [[package]]
 name = "modbus-connection"
-version = "4.12.3"
+version = "4.12.8"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/d5/13/f7338f692f4ca5c9d5206e47d7ac4fdf358e45fc28445b7d223a08342151/modbus_connection-4.12.3.tar.gz", hash = "sha256:252213d5dac1fc7b2aadcb7fd105cf3657f6432225ae42c9c15eb84d62b9fb6d", size = 278311, upload-time = "2026-09-28T09:07:34.5Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e0/45/e706b451d3c9a85ed505312e7ffde7a97c11b86b2f53d28e0c47a66ad638/modbus_connection-4.12.8.tar.gz", hash = "sha256:f85988a409d8fbd7d1ff89db9eddab5b443ce456a4e0838291dff0bdfcca2b1c", size = 281189, upload-time = "2026-11-20T17:51:11.085Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ff/5b/70976163d4b17ac645d3fb576a515ae08170bffc274b3e114178839d45a9/modbus_connection-4.12.3-py3-none-any.whl", hash = "sha256:3389426f0e71867e84cf74300439e268a4aa7bfefe798a608d04994e1483b9e6", size = 86603, upload-time = "2026-09-28T09:07:32.31Z" },
+    { url = "https://files.pythonhosted.org/packages/fc/0e/6df53de56c6c0a98226e701ec1efa139f59960efdaf02cebfa19d12bd7e2/modbus_connection-4.12.8-py3-none-any.whl", hash = "sha256:40fa4b71dc311f77c9f3a3bdcdf79d050508f4e9de495dbc336ae49c73ad6391", size = 87272, upload-time = "2026-11-20T17:51:09.935Z" },
 ]
 
 [package.optional-dependencies]
@@ -1453,8 +1453,8 @@ dev = [
 requires-dist = [
     { name = "aiohttp", specifier = ">=3.13.2" },
     { name = "aioresponses", marker = "extra == 'dev'", specifier = ">=0.7.8" },
-    { name = "modbus-connection", extras = ["tmodbus"], marker = "extra == 'dev'", specifier = ">=4.10.0" },
-    { name = "modbus-connection", extras = ["tmodbus"], marker = "extra == 'modbus-connection'", specifier = ">=4.10.0" },
+    { name = "modbus-connection", extras = ["tmodbus"], marker = "extra == 'dev'", specifier = ">=4.12.7" },
+    { name = "modbus-connection", extras = ["tmodbus"], marker = "extra == 'modbus-connection'", specifier = ">=4.12.7" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.18.2" },
     { name = "pydantic", specifier = ">=2.12.0" },
     { name = "pylxpweb", extras = ["modbus-connection"], marker = "extra == 'esphome'" },
@@ -1466,7 +1466,7 @@ requires-dist = [
     { name = "serialx", marker = "extra == 'modbus-connection'", specifier = ">=1.8.2" },
     { name = "serialx", extras = ["esphome"], marker = "extra == 'dev'", specifier = ">=1.8.2" },
     { name = "serialx", extras = ["esphome"], marker = "extra == 'esphome'", specifier = ">=1.8.2" },
-    { name = "tmodbus", marker = "extra == 'modbus-connection'", specifier = ">=0.6.2" },
+    { name = "tmodbus", marker = "extra == 'modbus-connection'", specifier = ">=1.1.0" },
     { name = "types-xlrd", marker = "extra == 'dev'", specifier = ">=2.0.0" },
     { name = "xlrd", marker = "extra == 'dev'", specifier = ">=2.0.1" },
     { name = "xlrd", marker = "extra == 'parse'", specifier = ">=2.0.1" },
@@ -1478,7 +1478,7 @@ provides-extras = ["parse", "modbus-connection", "esphome", "dev"]
 build = [{ name = "pyinstaller", specifier = ">=6.17.0" }]
 dev = [
     { name = "aioresponses", specifier = ">=0.7.8" },
-    { name = "modbus-connection", extras = ["tmodbus"], specifier = ">=4.10.0" },
+    { name = "modbus-connection", extras = ["tmodbus"], specifier = ">=4.12.7" },
     { name = "pytest", specifier = ">=9.0.1" },
     { name = "pytest-asyncio", specifier = ">=1.3.0" },
     { name = "pytest-cov", specifier = ">=7.0.0" },

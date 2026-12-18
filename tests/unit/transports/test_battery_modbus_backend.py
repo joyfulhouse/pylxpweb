@@ -11,7 +11,6 @@ import pytest
 from modbus_connection import ModbusTcpParams
 from modbus_connection import exceptions as mc_exc
 from modbus_connection.tmodbus import ModbusConnection
-from tmodbus.exceptions import HeaderMismatchError
 
 from pylxpweb.transports import _modbus_client, battery_modbus
 from pylxpweb.transports._modbus_client import (
@@ -22,8 +21,8 @@ from pylxpweb.transports.battery_modbus import BatteryModbusTransport
 from pylxpweb.transports.exceptions import TransportConnectionError
 from pylxpweb.transports.modbus import ModbusTransport
 
+from ._held_links import FakeWire
 from .test_link_down_fake_server import FakeModbusServer
-from .test_modbus_client_seam import _LinkFactory
 
 
 @pytest.mark.parametrize("backend", [None, "auto", " PyModbus "])
@@ -148,46 +147,49 @@ async def test_modbus_connection_owned_error_gate_reconnect(failure: Exception |
 
 
 @pytest.fixture
-def battery_links(monkeypatch: pytest.MonkeyPatch) -> _LinkFactory:
-    """Reuse the seam's controlled links beneath the real owned connection."""
-    factory = _LinkFactory()
-
-    async def connect_client(self: ModbusConnection) -> object:
-        return await factory.connect_client()
-
-    monkeypatch.setattr(ModbusConnection, "_connect_client", connect_client)
+async def battery_wire(monkeypatch: pytest.MonkeyPatch) -> FakeWire:
+    """Held-release TCP links beneath the real owned connection and real tmodbus."""
+    wire = FakeWire("tcp")
+    wire.hold_release = True
+    wire.install(monkeypatch)
     monkeypatch.setattr(_modbus_client, "LINK_RELEASE_TIMEOUT_SECONDS", 0.01)
-    return factory
+    return wire
 
 
 @pytest.fixture
-async def connected_battery(battery_links: _LinkFactory) -> AsyncIterator[BatteryModbusTransport]:
+async def connected_battery(battery_wire: FakeWire) -> AsyncIterator[BatteryModbusTransport]:
     transport = BatteryModbusTransport("127.0.0.1", backend="modbus_connection")
     try:
         await transport.connect()
         yield transport
     finally:
-        for client in battery_links.clients:
-            client.link.release.set()
+        for link in battery_wire.links:
+            link.release.set()
         await transport.disconnect()
 
 
 async def test_owned_release_blocks_replacement_until_released(
-    battery_links: _LinkFactory, connected_battery: BatteryModbusTransport
+    battery_wire: FakeWire, connected_battery: BatteryModbusTransport
 ) -> None:
     """A bounded disconnect keeps the held owner; repeated connects cannot redial."""
-    assert len(battery_links.clients) == 1
+    assert battery_wire.open_attempts == 1
     await connected_battery.disconnect()
     assert not connected_battery.is_connected
     for _ in range(2):
         with pytest.raises(TransportConnectionError, match="still being released"):
             await connected_battery.connect()
-    assert len(battery_links.clients) == 1
-    battery_links.clients[0].link.release.set()
-    await asyncio.sleep(0)
+    assert battery_wire.open_attempts == 1
+    battery_wire.links[0].release.set()
+    await asyncio.wait_for(_until_released(battery_wire), 1.0)
     await connected_battery.connect()
-    assert len(battery_links.clients) == 2
+    assert battery_wire.open_attempts == 2
+    assert battery_wire.max_open == 1
     assert connected_battery.is_connected
+
+
+async def _until_released(wire: FakeWire) -> None:
+    while wire.open_links:
+        await asyncio.sleep(0)
 
 
 async def test_cancelled_owned_connect_closes_late_socket(
@@ -355,15 +357,19 @@ async def test_missing_owned_backend_extra_matches_inverter_install_hint() -> No
 
 
 async def test_owned_connection_automatic_redial_honors_release(
-    battery_links: _LinkFactory, connected_battery: BatteryModbusTransport
+    battery_wire: FakeWire, connected_battery: BatteryModbusTransport
 ) -> None:
-    """Backend desync recovery also passes through owned_modbus_connection's gate."""
-    first = battery_links.clients[0]
-    first.error = HeaderMismatchError("desync", response_bytes=b"")
-    assert await connected_battery._read_registers(0, 1, 1) is None
-    assert await connected_battery._read_registers(0, 1, 2) is None
-    assert len(battery_links.clients) == 1
-    first.link.release.set()
-    await asyncio.sleep(0)
+    """modbus-connection's drop after a desync awaits the release before redialing."""
+    first = battery_wire.links[0]
+    first.desync_next = True
+    read = asyncio.create_task(connected_battery._read_registers(0, 1, 1))
+    while not first.is_closing():
+        await asyncio.sleep(0)
+    done, _ = await asyncio.wait([read], timeout=0.05)
+    assert not done
+    assert battery_wire.open_attempts == 1
+    first.release.set()
+    assert await asyncio.wait_for(read, 1.0) is None
     assert await connected_battery._read_registers(0, 1, 2) == [0]
-    assert len(battery_links.clients) == 2
+    assert battery_wire.open_attempts == 2
+    assert battery_wire.max_open == 1
