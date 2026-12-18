@@ -858,9 +858,8 @@ class TestInverterACCoupleSocLimitsCloud:
     async def test_set_inverter_ac_couple_end_soc_101_accepted(
         self, control: ControlEndpoints
     ) -> None:
-        """END accepts 101, the portal's documented "keep AC coupling after
-        full" value (eg4_web_monitor#768: Luxpower portal help text and an
-        LXP-LB-BR 10kW field showing 101)."""
+        """END accepts 101, which the Luxpower portal help text documents as
+        keeping AC coupling after full (eg4_web_monitor#768)."""
         control.write_parameter = AsyncMock(return_value=SuccessResponse(success=True))
 
         result = await control.set_inverter_ac_couple_end_soc(SERIAL, 101)
