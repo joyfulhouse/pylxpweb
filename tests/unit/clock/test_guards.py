@@ -122,17 +122,33 @@ def test_schedule_boundary_padding() -> None:
     assert not _check(WriteKind.TRIM, near).ok  # minute 59 anyway
     trim = _trim_reading(datetime(2027, 5, 1, 17, 1, 20), 10)
     result = _check(WriteKind.TRIM, trim, boundaries=(time(17, 2),))
-    assert result.reason == "inverter_near_schedule_boundary"
+    assert result.reason == "schedule_boundary_in_span"
     assert _check(WriteKind.TRIM, trim, boundaries=(time(17, 5),)).ok
-    dst = _trim_reading(datetime(2027, 3, 20, 14, 20, 20), -3600)
-    result = _check(WriteKind.DST_STEP, dst, boundaries=(time(14, 23),))
-    assert result.reason == "target_near_schedule_boundary"
-    assert _check(WriteKind.DST_STEP, dst, boundaries=(time(14, 30),)).ok
-    # Midnight-adjacent boundary is circular.
     late = _trim_reading(datetime(2027, 5, 1, 23, 27, 20), 0)
     assert _check(WriteKind.TRIM, late, boundaries=(time(23, 28),)).reason == (
-        "inverter_near_schedule_boundary"
+        "schedule_boundary_in_span"
     )
+
+
+@pytest.mark.parametrize(
+    ("boundary", "blocked"),
+    [
+        (time(13, 50), True),  # inside the jumped hour: would be skipped
+        (time(14, 0), True),
+        (time(14, 23), True),  # within the 5 min pad after the target
+        (time(13, 16), True),  # within the 5 min pad before the inverter clock
+        (time(14, 30), False),
+        (time(13, 10), False),
+        (time(0, 0), False),
+    ],
+)
+def test_dst_step_refuses_boundary_anywhere_in_jumped_span(boundary: time, blocked: bool) -> None:
+    """Spring-forward from 13:20 to 14:20 must not jump over a schedule edge."""
+    dst = _trim_reading(datetime(2027, 3, 20, 14, 20, 20), -3600)
+    result = _check(WriteKind.DST_STEP, dst, boundaries=(boundary,))
+    assert result.ok is not blocked
+    if blocked:
+        assert result.reason == "schedule_boundary_in_span"
 
 
 def test_trim_offset_too_large() -> None:
@@ -245,3 +261,33 @@ def test_sweep_dst_step_keeps_date() -> None:
         assert result.words[1] & 0xFF == reading.words[1] & 0xFF
         assert local_wall(LA, reading.utc_mid).time() < CFG.dst_deadline
     assert passed > 300
+
+
+def test_one_second_sweep_across_hour_boundary() -> None:
+    """1 s resolution across 14:57-15:02 against every offset in +/-5 min at 1 s."""
+    passed = 0
+    start = datetime(2027, 5, 1, 14, 57)
+    for second in range(0, 300):
+        ha_local = start + timedelta(seconds=second)
+        at = _utc_for_local(ha_local)
+        for error_s in range(-300, 301):
+            reading = local_reading(LA, at, timedelta(seconds=error_s))
+            send = reading.utc_mid + timedelta(seconds=1)
+            result = check_write_guards(
+                kind=WriteKind.TRIM,
+                reading=reading,
+                send_utc=send,
+                tz=LA,
+                target_theta=utc_offset(LA, send),
+                compensation=COMP,
+                epoch=None,
+                config=CFG,
+            )
+            if not result.ok:
+                continue
+            passed += 1
+            assert result.words is not None and result.target_wall is not None
+            assert result.words[:2] == reading.words[:2]
+            assert result.target_wall.hour == reading.inverter_wall.hour
+            assert abs(result.target_wall - (local_wall(LA, send) + COMP)) < timedelta(seconds=1)
+    assert passed > 1000

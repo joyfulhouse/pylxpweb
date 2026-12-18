@@ -19,6 +19,8 @@ from .zone import ZoneEpoch, require_utc
 
 STATE_VERSION = 1
 STATE_LOSS_TRIM_SUSPEND = timedelta(hours=24)
+RECENT_READINGS_MAX = 3
+TRIM_HISTORY_MAX = 16
 
 
 class Phase(StrEnum):
@@ -119,6 +121,7 @@ class WriteIntent:
     verified_theta: timedelta | None = None
     tick_checked: bool = False
     reason: str | None = None
+    theta_before: timedelta | None = None
 
     @property
     def dispatched(self) -> bool:
@@ -147,6 +150,7 @@ class WriteIntent:
             "verified_theta": _seconds(self.verified_theta),
             "tick_checked": self.tick_checked,
             "reason": self.reason,
+            "theta_before": _seconds(self.theta_before),
         }
 
     @classmethod
@@ -169,6 +173,7 @@ class WriteIntent:
             verified_theta=_parse_seconds(data.get("verified_theta")),
             tick_checked=bool(data.get("tick_checked", False)),
             reason=data.get("reason"),
+            theta_before=_parse_seconds(data.get("theta_before")),
         )
 
 
@@ -179,6 +184,27 @@ class ReadingSnapshot:
     utc_mid: datetime
     theta: timedelta
     rtt_s: float
+
+
+@dataclass(frozen=True, slots=True)
+class TrimRecord:
+    """One verified trim: when, and the clock's offset before and after."""
+
+    at: datetime
+    theta_before: timedelta | None
+    theta_after: timedelta
+
+
+def _snapshot_dict(item: ReadingSnapshot) -> dict[str, Any]:
+    return {"utc_mid": _dt(item.utc_mid), "theta": _seconds(item.theta), "rtt_s": item.rtt_s}
+
+
+def _parse_snapshot(data: Any) -> ReadingSnapshot:
+    at = _parse_dt(data["utc_mid"])
+    theta = _parse_seconds(data["theta"])
+    if at is None or theta is None:
+        raise ValueError("incomplete reading")
+    return ReadingSnapshot(at, theta, float(data["rtt_s"]))
 
 
 @dataclass(frozen=True, slots=True)
@@ -209,6 +235,8 @@ class DeviceClockState:
     intent: WriteIntent | None = None
     drift_samples: tuple[tuple[datetime, float], ...] = field(default=())
     would_write_key: str | None = None
+    recent_readings: tuple[ReadingSnapshot, ...] = ()
+    trim_history: tuple[TrimRecord, ...] = ()
 
     @classmethod
     def initial(cls, now_utc: datetime) -> DeviceClockState:
@@ -259,13 +287,16 @@ class DeviceClockState:
             "correct_back_forbidden": self.correct_back_forbidden,
             "latch_reason": None if self.latch_reason is None else self.latch_reason.value,
             "cloud_flip_utc": _dt(self.cloud_flip_utc),
-            "last_reading": None
-            if last is None
-            else {
-                "utc_mid": _dt(last.utc_mid),
-                "theta": _seconds(last.theta),
-                "rtt_s": last.rtt_s,
-            },
+            "last_reading": None if last is None else _snapshot_dict(last),
+            "recent_readings": [_snapshot_dict(item) for item in self.recent_readings],
+            "trim_history": [
+                {
+                    "at": _dt(item.at),
+                    "theta_before": _seconds(item.theta_before),
+                    "theta_after": _seconds(item.theta_after),
+                }
+                for item in self.trim_history
+            ],
             "external_events": [_dt(item) for item in self.external_events],
             "trim_writes": [_dt(item) for item in self.trim_writes],
             "trim_suspended_until": _dt(self.trim_suspended_until),
@@ -304,13 +335,15 @@ class DeviceClockState:
                 raise ValueError("incomplete epoch")
             epoch = ZoneEpoch(transition, before, after)
         last_data = data.get("last_reading")
-        last: ReadingSnapshot | None = None
-        if last_data is not None:
-            at = _parse_dt(last_data["utc_mid"])
-            theta = _parse_seconds(last_data["theta"])
-            if at is None or theta is None:
-                raise ValueError("incomplete reading")
-            last = ReadingSnapshot(at, theta, float(last_data["rtt_s"]))
+        last = None if last_data is None else _parse_snapshot(last_data)
+        recent = tuple(_parse_snapshot(item) for item in data.get("recent_readings", []))
+        trims: list[TrimRecord] = []
+        for item in data.get("trim_history", []):
+            at = _parse_dt(item["at"])
+            after = _parse_seconds(item["theta_after"])
+            if at is None or after is None:
+                raise ValueError("incomplete trim record")
+            trims.append(TrimRecord(at, _parse_seconds(item.get("theta_before")), after))
         latch = data.get("latch_reason")
         intent = data.get("intent")
         drift: list[tuple[datetime, float]] = []
@@ -354,4 +387,6 @@ class DeviceClockState:
             intent=None if intent is None else WriteIntent.from_dict(intent),
             drift_samples=tuple(drift),
             would_write_key=data.get("would_write_key"),
+            recent_readings=recent,
+            trim_history=tuple(trims),
         )

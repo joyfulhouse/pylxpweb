@@ -763,3 +763,88 @@ def test_trim_candidate_cleared_by_dst_episode() -> None:
     regressed = run(first.state, stale(at + 10 * MIN), trim_enabled=True)
     assert regressed.state.phase is Phase.DST_GRACE
     assert regressed.state.trim_candidate is None
+
+
+def test_external_set_inside_trim_window_stands_down_without_hybrid() -> None:
+    """An 11 s set late in the window is under the revert allowance but still counts."""
+    at = utc(2027, 6, 10, 16)
+    due = _trim_ready(at)
+    assert isinstance(due.decision, WriteRequest)
+    trimmed, readback = execute(due.state, due.decision, synced(at + HOUR, timedelta(seconds=40)))
+    t = readback.utc_mid + 22 * HOUR
+    before = run(trimmed, synced(t, timedelta(seconds=1)), trim_enabled=True)
+    assert IssueSignal.TRIM_EXTERNAL_SETTER not in before.issue_signals
+    jumped = run(before.state, synced(t + HOUR, timedelta(seconds=12)), trim_enabled=True)
+    assert any(e.kind == "external_set" for e in jumped.events)
+    assert IssueSignal.TRIM_EXTERNAL_SETTER in jumped.issue_signals
+    assert jumped.state.trim_suspend_reason == "external_setter"
+
+
+def test_hybrid_small_external_set_suspends_trim_end_to_end() -> None:
+    at = utc(2027, 6, 10, 16)
+    state = idle_state(at)
+    a = run(state, synced(at, timedelta(seconds=2)), hybrid=True, trim_enabled=True).state
+    b = run(a, synced(at + HOUR, timedelta(seconds=15)), hybrid=True, trim_enabled=True)
+    assert any(e.kind == "external_set" for e in b.events)
+    c = run(b.state, synced(at + 2 * HOUR, timedelta(seconds=45)), hybrid=True, trim_enabled=True)
+    assert c.decision == Defer("trim_suspended:external_setter_hybrid")
+
+
+def test_ha_authority_waives_hybrid_precondition_but_revert_still_fires() -> None:
+    at = utc(2027, 6, 10, 16)
+    kw: dict[str, Any] = {"hybrid": True, "ha_authority": True, "trim_enabled": True}
+    state = idle_state(at).with_changes(external_events=(at - 2 * 24 * HOUR,))
+    first = run(state, synced(at, timedelta(seconds=40)), **kw)
+    due = run(first.state, synced(at + HOUR, timedelta(seconds=40)), **kw)
+    assert isinstance(due.decision, WriteRequest)
+    trimmed, readback = execute(due.state, due.decision, synced(at + HOUR, timedelta(seconds=40)))
+    pulled = run(trimmed, synced(readback.utc_mid + 3 * HOUR, timedelta(seconds=9)), **kw)
+    assert IssueSignal.TRIM_EXTERNAL_SETTER in pulled.issue_signals
+
+
+def test_trim_history_and_recent_readings_recorded() -> None:
+    at = utc(2027, 6, 10, 16)
+    due = _trim_ready(at)
+    assert isinstance(due.decision, WriteRequest)
+    trimmed, readback = execute(due.state, due.decision, synced(at + HOUR, timedelta(seconds=40)))
+    assert len(trimmed.trim_history) == 1
+    record = trimmed.trim_history[0]
+    assert record.theta_before is not None
+    assert abs(record.theta_before - utc_offset(LA, at) - timedelta(seconds=40)) < timedelta(
+        seconds=1
+    )
+    assert record.theta_after == readback.theta
+    assert 1 <= len(trimmed.recent_readings) <= 3
+    more = trimmed
+    for i in range(5):
+        more = run(more, synced(readback.utc_mid + (i + 1) * HOUR)).state
+    assert len(more.recent_readings) == 3
+
+
+@pytest.mark.parametrize("case", ["grace", "watch", "latched", "stale", "unknown"])
+def test_trim_never_decided_outside_idle_in_sync(case: str) -> None:
+    at = utc(2027, 6, 10, 16)
+    error = timedelta(seconds=40)
+    if case == "grace":
+        state = run(DeviceClockState.initial(at), stale(at)).state
+        reading = stale(at + HOUR)
+    elif case == "watch":
+        state, back = _stepped(at)
+        reading = synced(back.utc_mid + HOUR, error)
+    elif case == "latched":
+        state = idle_state(at).with_changes(phase=Phase.LATCHED, latch_reason=LatchReason.CONFLICT)
+        reading = synced(at, error)
+    elif case == "stale":
+        state = idle_state(at)
+        reading = local_reading(LA, at, -HOUR + error)
+    else:
+        state = idle_state(at)
+        reading = local_reading(LA, at, 40 * MIN)
+    for step in range(4):
+        result = run(state, reading, trim_enabled=True)
+        assert not (
+            isinstance(result.decision, WriteRequest) and result.decision.kind is WriteKind.TRIM
+        )
+        state = result.state
+        reading = reading_at(reading.utc_mid + HOUR, reading.theta - timedelta(milliseconds=500))
+        assert step >= 0

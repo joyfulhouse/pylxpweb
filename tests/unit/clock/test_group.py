@@ -101,3 +101,22 @@ def test_rollback_results() -> None:
     split, signals = record_rollback_result(plan, SERIAL, ok=False)
     assert split.status is GroupStatus.SPLIT
     assert IssueSignal.GROUP_SPLIT in signals
+
+
+def test_preflight() -> None:
+    from pylxpweb.clock.group import MemberPreflight, preflight_group_dst_step
+    from pylxpweb.clock.model import Bucket
+
+    hour = timedelta(hours=1)
+    ok = MemberPreflight(Bucket.STALE_DST, hour, healthy=True, in_scope=True)
+    assert preflight_group_dst_step({SERIAL: ok, SERIAL_B: ok}).ok
+    assert preflight_group_dst_step({}).reason == "no_members"
+    synced = MemberPreflight(Bucket.IN_SYNC, hour, healthy=True, in_scope=True)
+    result = preflight_group_dst_step({SERIAL: ok, SERIAL_B: synced})
+    assert (result.ok, result.reason, result.members) == (False, "member_not_stale", (SERIAL_B,))
+    sick = MemberPreflight(Bucket.STALE_DST, hour, healthy=False, in_scope=True)
+    assert preflight_group_dst_step({SERIAL: ok, THIRD: sick}).reason == "member_unhealthy"
+    out = MemberPreflight(Bucket.STALE_DST, hour, healthy=True, in_scope=False)
+    assert preflight_group_dst_step({SERIAL: ok, THIRD: out}).reason == "member_out_of_scope"
+    half = MemberPreflight(Bucket.STALE_DST, hour / 2, healthy=True, in_scope=True)
+    assert preflight_group_dst_step({SERIAL: ok, THIRD: half}).reason == "step_mismatch"

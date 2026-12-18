@@ -11,13 +11,14 @@ Trim is per member and never rolls back; nothing here applies to it.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field, replace
-from datetime import datetime, tzinfo
+from datetime import datetime, timedelta, tzinfo
 from enum import StrEnum
 from types import MappingProxyType
 
 from .config import ClockDisciplineConfig
+from .model import Bucket
 from .policy import IssueSignal
 from .zone import local_wall, require_utc
 
@@ -57,6 +58,48 @@ class GroupClockState:
         """Stepped members not yet rolled back (reverse order: primary last)."""
         done = set(self.rolled_back) | set(self.rollback_failed)
         return tuple(member for member in reversed(self.stepped) if member not in done)
+
+
+@dataclass(frozen=True, slots=True)
+class MemberPreflight:
+    """What a group step needs to know about one member before any write."""
+
+    bucket: Bucket | None
+    step: timedelta | None
+    healthy: bool
+    in_scope: bool
+
+
+@dataclass(frozen=True, slots=True)
+class GroupPreflight:
+    """Outcome of the group preflight; ``ok`` False means no member is written."""
+
+    ok: bool
+    reason: str | None
+    members: tuple[str, ...] = ()
+
+
+def preflight_group_dst_step(members: Mapping[str, MemberPreflight]) -> GroupPreflight:
+    """Every member must be stale, share one step, be healthy and be in scope.
+
+    Any difference means no write for the whole group (a host raises an
+    issue), so members never end up on different hours.
+    """
+    if not members:
+        return GroupPreflight(False, "no_members")
+    checks: tuple[tuple[str, Callable[[MemberPreflight], bool]], ...] = (
+        ("member_unhealthy", lambda m: m.healthy),
+        ("member_out_of_scope", lambda m: m.in_scope),
+        ("member_not_stale", lambda m: m.bucket is Bucket.STALE_DST),
+    )
+    for reason, passes in checks:
+        failing = tuple(sorted(serial for serial, m in members.items() if not passes(m)))
+        if failing:
+            return GroupPreflight(False, reason, failing)
+    steps = {m.step for m in members.values()}
+    if len(steps) != 1 or None in steps:
+        return GroupPreflight(False, "step_mismatch", tuple(sorted(members)))
+    return GroupPreflight(True, None, tuple(sorted(members)))
 
 
 def plan_group_dst_step(

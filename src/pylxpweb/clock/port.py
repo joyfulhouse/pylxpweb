@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
-from contextlib import AbstractAsyncContextManager
+from contextlib import AbstractAsyncContextManager, nullcontext
 from datetime import UTC, datetime
 from typing import Any, Protocol, runtime_checkable
 
@@ -52,6 +52,10 @@ class ClockPort(Protocol):
 
     def transaction(self) -> AbstractAsyncContextManager[None]:
         """Exclusive use of the transport for read, guards and write."""
+        ...
+
+    def readback_admission(self) -> AbstractAsyncContextManager[None]:
+        """Admission for the single post-write readback (outside ``transaction``)."""
         ...
 
 
@@ -155,3 +159,7 @@ class TransportClockPort:
             raise ClockUnavailable("transport has no exclusive() section")
         section: AbstractAsyncContextManager[None] = exclusive()
         return section
+
+    def readback_admission(self) -> AbstractAsyncContextManager[None]:
+        """No admission control without a host scheduler; hosts override this."""
+        return nullcontext()

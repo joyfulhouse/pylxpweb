@@ -7,7 +7,8 @@ so that a stale H12/H13 can never be paired with a new H14:
 * the inverter's predicted second is inside ``[10, 45]`` and both predicted
   and target minutes inside ``[1, 58]``;
 * both clocks are inside ``[00:30, 23:30)`` on the same date;
-* neither clock is within the schedule-boundary padding;
+* no schedule boundary lies in the span between the two clocks, padded
+  (5 min for a DST-class write, 1 min for a trim);
 * a trim keeps year, month, day and hour, and its encoded H12/H13 equal the
   words just read;
 * a DST-class write keeps H12 and the H13 day byte, moves the clock by the
@@ -58,13 +59,19 @@ def _minutes_of_day(value: time | datetime) -> float:
     return value.hour * 60 + value.minute + value.second / 60
 
 
-def _near_boundary(wall: datetime, boundaries: Iterable[time], pad: timedelta) -> time | None:
+def _boundary_in_span(
+    a: datetime, b: datetime, boundaries: Iterable[time], pad: timedelta
+) -> time | None:
+    """First boundary inside ``[min(a, b) - pad, max(a, b) + pad]`` (same-day walls).
+
+    The caller has already required both walls to be on the same date and
+    inside ``[00:30, 23:30)``, so the padded span never wraps midnight.
+    """
     pad_min = pad.total_seconds() / 60
-    here = _minutes_of_day(wall)
+    lo = min(_minutes_of_day(a), _minutes_of_day(b)) - pad_min
+    hi = max(_minutes_of_day(a), _minutes_of_day(b)) + pad_min
     for boundary in boundaries:
-        distance = abs(here - _minutes_of_day(boundary))
-        distance = min(distance, 1440 - distance)
-        if distance < pad_min:
+        if lo <= _minutes_of_day(boundary) <= hi:
             return boundary
     return None
 
@@ -140,10 +147,10 @@ def check_write_guards(
     if inv_pred.date() != target.date():
         return _fail("date_mismatch", target, inv_pred)
 
+    # A schedule edge anywhere in the jumped span would be skipped or fire twice.
     pad = config.schedule_pad_dst if kind.is_dst else config.schedule_pad_trim
-    for wall, label in ((inv_pred, "inverter"), (target, "target")):
-        if _near_boundary(wall, boundaries, pad) is not None:
-            return _fail(f"{label}_near_schedule_boundary", target, inv_pred)
+    if _boundary_in_span(inv_pred, target, boundaries, pad) is not None:
+        return _fail("schedule_boundary_in_span", target, inv_pred)
 
     try:
         words = encode_clock(target)

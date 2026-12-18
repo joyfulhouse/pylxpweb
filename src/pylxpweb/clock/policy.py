@@ -29,11 +29,14 @@ from .drift import fit_drift
 from .errors import ClockError
 from .model import Bucket, ClockReading, classify, external_jump
 from .state import (
+    RECENT_READINGS_MAX,
+    TRIM_HISTORY_MAX,
     DeviceClockState,
     IntentStatus,
     LatchReason,
     Phase,
     ReadingSnapshot,
+    TrimRecord,
     WriteIntent,
     WriteKind,
 )
@@ -306,11 +309,13 @@ def begin_intent(
         IntentStatus.DISPATCHED,
     ):
         raise ClockError("a clock write is already in flight")
+    last = state.last_reading
     return state.with_changes(
         intent=WriteIntent(
             kind=request.kind,
             target_theta=request.target_theta,
             created_utc=require_utc(now_utc),
+            theta_before=None if last is None else last.theta,
         )
     )
 
@@ -453,11 +458,14 @@ def verify_readback(
     elif intent.kind is WriteKind.ROLLBACK:
         changes.update(phase=Phase.LATCHED, latch_reason=LatchReason.GROUP_ROLLBACK)
     else:
+        record = TrimRecord(now, intent.theta_before, readback.theta)
+        history = [item for item in state.trim_history if now - item.at < config.trim_budget_window]
         changes.update(
             last_trim_utc=now,
             last_trim_theta=readback.theta,
             trim_candidate=None,
             trim_candidate_sign=0,
+            trim_history=(*history, record)[-TRIM_HISTORY_MAX:],
         )
     return VerifyOutcome(state.with_changes(**changes), True, error, allowed, signals)
 
@@ -562,6 +570,12 @@ def _external_checks(acc: _Acc, reading: ClockReading, config: ClockDisciplineCo
                 trim_candidate_sign=0,
             )
             acc.event("external_set", f"{jump.total_seconds():+.1f}s")
+            trim_at = state.last_trim_utc
+            if trim_at is not None and reading.utc_mid - trim_at <= config.trim_revert_window:
+                # Any external set inside the post-trim window ends the tug-of-war.
+                acc.state = _suspend_trim(acc.state, acc.now, "external_setter", config)
+                acc.signal(IssueSignal.TRIM_EXTERNAL_SETTER)
+                acc.event("trim_reverted", "external_set")
 
     state = acc.state
     if state.last_trim_utc is not None and state.last_trim_theta is not None:
@@ -593,9 +607,11 @@ def _record_sample(
             for sample in samples
             if reading.utc_mid - sample[0] <= config.drift_history_window
         ][-config.drift_history_max :]
+    snapshot = ReadingSnapshot(reading.utc_mid, reading.theta, reading.rtt_s)
     acc.update(
         drift_samples=tuple(samples),
-        last_reading=ReadingSnapshot(reading.utc_mid, reading.theta, reading.rtt_s),
+        last_reading=snapshot,
+        recent_readings=(*acc.state.recent_readings, snapshot)[-RECENT_READINGS_MAX:],
     )
 
 
