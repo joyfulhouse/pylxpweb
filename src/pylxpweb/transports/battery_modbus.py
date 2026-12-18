@@ -19,13 +19,13 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from typing import TYPE_CHECKING, Self, cast
+from typing import TYPE_CHECKING, Literal, Self, cast
 
 from pymodbus.client import AsyncModbusTcpClient
 
 from pylxpweb.battery_protocols.base import BatteryProtocol
 from pylxpweb.battery_protocols.detection import detect_protocol
-from pylxpweb.battery_protocols.eg4_master import EG4MasterProtocol
+from pylxpweb.battery_protocols.eg4_master import EG4MasterProtocol, MasterReconstruction
 from pylxpweb.battery_protocols.eg4_slave import EG4SlaveProtocol
 from pylxpweb.transports._modbus_client import (
     ModbusConnectionUnit,
@@ -79,6 +79,15 @@ _PROTOCOL_MAP: dict[str, type[BatteryProtocol]] = {
     "eg4_master": EG4MasterProtocol,
     "eg4_slave": EG4SlaveProtocol,
 }
+
+type BusMasterReconstruction = MasterReconstruction | Literal["no_master", "units_missing"]
+"""Outcome of :meth:`BatteryModbusTransport.read_all`'s master reconstruction.
+
+Adds two bus-level outcomes to :data:`MasterReconstruction`: ``"no_master"``
+(no EG4 master responded) and ``"units_missing"`` (``topology_complete=True``
+but a configured or remembered unit did not respond; see
+``master_reconstruction_missing_units``).
+"""
 
 
 def _initial_block_requirement(protocol: BatteryProtocol) -> int:
@@ -155,6 +164,9 @@ class BatteryModbusTransport:
         if topology_complete and unit_ids is None:
             raise ValueError("topology_complete requires explicit unit_ids for every physical pack")
         self.topology_complete = topology_complete
+        # Outcome of the latest read_all() master reconstruction (diagnostic only).
+        self.master_reconstruction: BusMasterReconstruction | None = None
+        self.master_reconstruction_missing_units: tuple[int, ...] = ()
         self.host = host
         self.port = port
         self.unit_ids = unit_ids
@@ -727,23 +739,29 @@ class BatteryModbusTransport:
         required_slave_ids = (
             remembered_unit_ids - {master_uid} if master_uid is not None else remembered_unit_ids
         )
-        if (
-            master_uid is not None
-            and master_data is not None
-            and self.topology_complete
-            and self.unit_ids is not None
-            and decoded_slave_ids.issuperset(
-                required_slave_ids | (set(self.unit_ids) - {master_uid})
-            )
-        ):
+        if self.unit_ids is not None:
+            required_slave_ids |= set(self.unit_ids) - {master_uid}
+        missing = tuple(sorted(required_slave_ids - decoded_slave_ids))
+        outcome: BusMasterReconstruction
+        if master_uid is None or master_data is None:
+            outcome = "no_master"
+        elif not self.topology_complete or self.unit_ids is None:
+            outcome = "not_attested"
+        elif missing:
+            outcome = "units_missing"
+        else:
             master_proto = self._get_protocol(master_uid, raw_by_unit[master_uid])
             if isinstance(master_proto, EG4MasterProtocol):
-                master_data = master_proto.decode_with_slaves(
+                master_data, outcome = master_proto.reconstruct_with_slaves(
                     raw_by_unit[master_uid],
                     slave_results,
                     battery_index=master_uid - 1,
                     topology_complete=True,
                 )
+            else:  # pragma: no cover - master_uid is only set for the master protocol
+                outcome = "no_master"
+        self.master_reconstruction = outcome
+        self.master_reconstruction_missing_units = missing if master_uid is not None else ()
 
         # Overlay inverter BMS data onto master (fills RS485 gaps)
         if master_data is not None and inverter_bms_data is not None:

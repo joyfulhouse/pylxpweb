@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `EG4MasterProtocol.reconstruct_with_slaves()` returns the decoded master
+  together with a `MasterReconstruction` outcome. The outcome explains why the
+  master's own SOC and remaining capacity were recovered or withheld, for
+  example `"not_attested"`, `"full_capacity_mismatch"` or
+  `"no_unique_remaining"`. After each `read_all()`,
+  `BatteryModbusTransport.master_reconstruction` and
+  `master_reconstruction_missing_units` record the latest outcome, with
+  `"units_missing"` and `"no_master"` added at the bus level. The outcome is
+  diagnostic only, and `decode_with_slaves()` results are unchanged. See the
+  consumer contract in `docs/BATTERY_RS485_PROTOCOLS.md` (#384).
+
 ## [0.10.0b20] - 2026-12-15
 
 ### Fixed

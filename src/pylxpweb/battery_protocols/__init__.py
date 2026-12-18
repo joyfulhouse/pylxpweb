@@ -14,7 +14,7 @@ from .base import (
     signed_int16,
 )
 from .detection import detect_protocol
-from .eg4_master import EG4MasterProtocol
+from .eg4_master import EG4MasterProtocol, MasterReconstruction
 from .eg4_slave import EG4SlaveProtocol
 
 __all__ = [
@@ -23,6 +23,7 @@ __all__ = [
     "BatteryRegisterBlock",
     "EG4MasterProtocol",
     "EG4SlaveProtocol",
+    "MasterReconstruction",
     "decode_ascii",
     "detect_protocol",
     "signed_int16",
