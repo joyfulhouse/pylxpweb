@@ -14,9 +14,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   factory is called once per unit ID for the transport's lifetime. Borrowed
   handles are never closed and there is no owned-link fallback. On a
   borrowed link, only link errors can trigger a recycle (`unit.disconnect()`);
-  exception responses, short replies and refused acquisitions cannot. Owned
-  links keep their existing error accounting. `backend="pymodbus"` with a
+  exception responses, short replies and refused acquisitions cannot, and a
+  tripped gate recycles the link once. After `disconnect()` the transport
+  refuses reads without touching the host's link. Owned links keep their existing error accounting. `backend="pymodbus"` with a
   factory is rejected (#363).
+
+## [0.10.0b21] - 2026-12-18
+
+### Fixed
+
+- `set_inverter_ac_couple_end_soc` accepts 101 as well as 0-100 and the 255
+  sentinel. The Luxpower portal's End SOC help text documents 101 as keeping
+  the AC couple bypass on after the battery is full
+  (joyfulhouse/eg4_web_monitor#768). Whether the cloud stores 101 and the
+  firmware honours it is unverified. Start SOC stays 0-100.
 
 ## [0.10.0b20] - 2026-12-15
 

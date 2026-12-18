@@ -2524,33 +2524,50 @@ class ControlEndpoints(BaseEndpoint):
 
         Args:
             inverter_sn: Inverter serial number
-            percent: Battery SOC (%) to stop the AC-coupled source (0-100), OR
-                exactly 255 — the observed disabled / "never stop" sentinel.
-                Four factory-state register probes (12KPV, FlexBOSS18/21) read
-                END=255 paired with START=100, so 255 must remain writable to
-                restore that state (same spirit as the SOC-101 "never stop"
-                carve-out on ``set_ac_charge_soc_limits``). START has no such
-                sentinel — its disabled pair reads 100, not 255.
+            percent: Battery SOC (%) to stop the AC-coupled source (0-100),
+                101, OR exactly 255.
+
+                * 101 — the Luxpower portal's End SOC help text reads "In
+                  off grid mode, it exits AC couple after SOC reaches End
+                  SOC. Set to 101%, allowing the AC Couple bypass to take load
+                  after being fully charged" (eg4_web_monitor#768, reporter
+                  screenshot, which also shows 101 typed into the field but
+                  not that it was submitted). SOC never exceeds 100, so the
+                  stop threshold is never reached — the same top-of-range
+                  carve-out as ``set_ac_charge_soc_limits``. Whether the cloud
+                  stores 101 and the firmware honours it is unverified; the
+                  cloud/device rejection stays authoritative.
+                * 255 — observed in four factory-state register probes (12KPV,
+                  FlexBOSS18/21) as END=255 paired with START=100, and treated
+                  as a disabled / "never stop" sentinel (meaning inferred from
+                  that pairing). It must remain writable to restore that
+                  state.
+
+                START has neither carve-out — its disabled pair reads 100.
             client_type: Client type (WEB/APP)
 
         Returns:
             SuccessResponse: Operation result
 
         Raises:
-            ValueError: If percent is outside 0-100 and not the 255 sentinel
+            ValueError: If percent is outside 0-101 and not the 255 sentinel
 
         Example:
             >>> # Stop the AC-coupled source when SOC reaches 95%
             >>> await client.control.set_inverter_ac_couple_end_soc(
             ...     "1234567890", 95
             ... )
+            >>> # Keep the AC-coupled source running after the battery is full
+            >>> await client.control.set_inverter_ac_couple_end_soc(
+            ...     "1234567890", 101
+            ... )
             >>> # Disable the stop threshold ("never stop") sentinel
             >>> await client.control.set_inverter_ac_couple_end_soc(
             ...     "1234567890", 255
             ... )
         """
-        if not (0 <= percent <= 100 or percent == 255):
-            raise ValueError(f"percent must be 0-100 or 255 (disabled), got {percent}")
+        if not (0 <= percent <= 101 or percent == 255):
+            raise ValueError(f"percent must be 0-101 or 255 (disabled), got {percent}")
 
         return await self.write_parameter(
             inverter_sn,
@@ -2608,8 +2625,10 @@ class ControlEndpoints(BaseEndpoint):
 
         Returns:
             Dictionary with ``start_soc``, ``end_soc`` and ``enabled``.
-            ``start_soc``/``end_soc`` are the whole percent (or the ``end_soc``
-            255 "disabled/never-stop" sentinel), or ``None`` when the param is
+            ``start_soc``/``end_soc`` are the whole percent (``end_soc`` may
+            also read 101, which the portal help text documents as keeping AC
+            coupling after full, or the 255 "disabled/never-stop" sentinel), or
+            ``None`` when the param is
             absent (the grid-tied family that lacks these reports neither) or
             non-numeric. ``None`` is used instead of 0 because 0 is itself a
             legal writable SOC. ``enabled`` is the
