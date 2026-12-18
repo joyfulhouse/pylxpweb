@@ -406,27 +406,50 @@ class RequestSettler:
     making the next request and the owned close wait for it closes that
     window without touching modbus-connection or tmodbus internals: the
     cancelled caller returns at once, and its request (and any drop it
-    triggers) finishes within the backend's own timeout first.
+    triggers) keeps running until the backend finishes it.
+
+    The wait for an abandoned request is bounded by
+    ``LINK_RELEASE_TIMEOUT_SECONDS``, measured from the first wait on it. A
+    request that would start after the bound raises :class:`RegisterLinkError`
+    without dialing; later requests fail at once until the abandoned one
+    finishes. A release that never completes therefore cannot hang reads.
 
     One settler is shared by every adapter on the same owned connection.
     """
 
     def __init__(self) -> None:
         self._tasks: set[asyncio.Task[Any]] = set()
+        # Fixed by the first wait on an unsettled set; cleared once it settles,
+        # so cancelling and re-waiting, or a later request, cannot restart it.
+        self._deadline: float | None = None
 
     @property
     def pending(self) -> list[asyncio.Task[Any]]:
         """Requests still running, including ones whose caller was cancelled."""
         return [task for task in self._tasks if not task.done()]
 
-    async def settled(self) -> None:
-        """Wait (cancellably) until no request on the connection is running."""
+    async def settled(self) -> bool:
+        """Wait (cancellably) until no request on the connection is running.
+
+        Returns False, leaving the requests running, if they are still
+        pending at the bound (see the class docstring).
+        """
         while pending := self.pending:
-            await asyncio.wait(pending)
+            if self._deadline is None:
+                self._deadline = time.monotonic() + LINK_RELEASE_TIMEOUT_SECONDS
+            await _wait_until(list(pending), self._deadline)
+            if self.pending and time.monotonic() >= self._deadline:
+                return False
+        self._deadline = None
+        return True
 
     async def run(self, func: Any, *args: Any) -> Any:
         """Run ``func(*args)`` after earlier requests settle; survive caller cancellation."""
-        await self.settled()
+        if not await self.settled():
+            raise RegisterLinkError(
+                f"previous Modbus request still running after "
+                f"{LINK_RELEASE_TIMEOUT_SECONDS:.1f}s; not dialing a replacement link"
+            )
         task = asyncio.ensure_future(func(*args))
         self._tasks.add(task)
         task.add_done_callback(self._forget)
@@ -500,8 +523,10 @@ class ModbusConnectionUnit:
     async def recycle(self) -> None:
         """Drop the link (shared or owned); the next request re-dials."""
         try:
-            if self._settler is not None:
-                await self._settler.settled()
+            if self._settler is not None and not await self._settler.settled():
+                # Dropping now would let a redial race the abandoned release.
+                _LOGGER.debug("Modbus unit recycle skipped: a previous request has not settled")
+                return
             await self._unit.disconnect()
         except Exception as err:  # recycle is best-effort by contract
             _LOGGER.debug("Modbus unit recycle raised %s: %s", type(err).__name__, err)
@@ -540,9 +565,11 @@ class ModbusConnectionUnit:
 
     async def _close_connection(self, connection: Any) -> None:
         # A request whose caller was cancelled may still be dropping a
-        # desynchronised link; close only after it settles (bounded by aclose).
+        # desynchronised link; close only after it settles. aclose() bounds the
+        # caller's wait; this task keeps waiting so ``released`` stays honest.
         if self._settler is not None:
-            await self._settler.settled()
+            while pending := self._settler.pending:
+                await asyncio.wait(pending)
         try:
             await connection.close()
         except Exception as err:  # teardown must not raise

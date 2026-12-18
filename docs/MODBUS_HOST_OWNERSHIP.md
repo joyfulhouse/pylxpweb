@@ -86,8 +86,12 @@ the request, such as `check_link()`'s probe timeout or a host's coordinator
 timeout, is enough to trigger this. pylxpweb therefore runs every request on an
 owned connection as a shielded task (`RequestSettler`, shared by all unit
 adapters on that connection). A cancelled caller returns at once, but its
-request, and any drop it triggers, finishes within the backend's own timeout.
-The next request and the owned close wait for it first. As a result a cancelled
+request, and any drop it triggers, keeps running until the backend finishes it.
+The next request, a recycle and the owned close wait for it first. That wait is
+bounded by `LINK_RELEASE_TIMEOUT_SECONDS`, measured from the first wait: past it,
+a request raises `RegisterLinkError` without dialing, and later requests fail at
+once until the abandoned request finishes, so a release that never completes
+cannot hang reads. As a result a cancelled
 write that was already queued may still be sent; for an owned single-transport
 link it is normally already on the wire when cancellation lands.
 

@@ -29,6 +29,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stays: a close that has not finished within `LINK_RELEASE_TIMEOUT_SECONDS`
   still blocks a replacement dial on that transport.
 
+### Fixed
+
+- A request on an owned Modbus connection no longer waits without bound for
+  an earlier request whose caller was cancelled while it dropped a
+  desynchronised link. After `LINK_RELEASE_TIMEOUT_SECONDS` (measured from the
+  first wait), the request raises a read error without dialing, and later
+  requests fail at once until the abandoned drop releases the link. A recycle
+  in that state is skipped rather than racing the release.
+
 ## [0.10.0b21] - 2026-12-18
 
 ### Fixed

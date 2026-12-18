@@ -404,3 +404,91 @@ async def test_battery_units_share_one_settler(wire_factory: Any) -> None:
     assert wire.max_open == 1
     wire.links[1].release.set()
     await transport.disconnect()
+
+
+@pytest.mark.parametrize("kind", KINDS)
+async def test_unreleased_abandoned_drop_fails_reads_instead_of_hanging(
+    kind: str, wire_factory: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A drop whose release never completes bounds the next request's wait."""
+    monkeypatch.setattr(_modbus_client, "LINK_RELEASE_TIMEOUT_SECONDS", 0.1)
+    wire: FakeWire = wire_factory(kind)
+    wire.hold_release = True
+    transport = _transport(kind)
+    await transport.connect()
+    first = wire.links[0]
+    first.desync_next = True
+    read = asyncio.create_task(transport.read_parameters(0, 1))
+    await _until(first.is_closing)
+    read.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await read
+
+    # The first waiter gives up at the bound instead of hanging...
+    with pytest.raises((TransportReadError, TransportConnectionError)):
+        await asyncio.wait_for(transport.read_parameters(0, 1), 1.0)
+    # ...and later requests fail at once: the bound is not restarted.
+    loop = asyncio.get_running_loop()
+    started = loop.time()
+    with pytest.raises((TransportReadError, TransportConnectionError)):
+        await transport.read_parameters(0, 1)
+    assert loop.time() - started < 0.05
+    assert wire.open_attempts == 1
+
+    # Once the abandoned drop releases, the next request redials one link.
+    first.release.set()
+    await _until(lambda: first.released)
+    assert await asyncio.wait_for(transport.read_parameters(0, 1), 1.0) == {0: 0}
+    assert wire.open_attempts == 2
+    assert wire.max_open == 1
+    wire.links[1].release.set()
+    await transport.disconnect()
+
+
+async def test_settler_bound_restarts_after_it_settles(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(_modbus_client, "LINK_RELEASE_TIMEOUT_SECONDS", 0.05)
+    settler = _modbus_client.RequestSettler()
+    gate = asyncio.Event()
+    stuck = asyncio.create_task(settler.run(gate.wait))
+    await asyncio.sleep(0)
+    stuck.cancel()
+    assert await settler.settled() is False
+    with pytest.raises(_modbus_client.RegisterLinkError):
+        await settler.run(asyncio.sleep, 0)
+    gate.set()
+    assert await settler.settled() is True
+
+    # A new abandoned request gets a fresh, full bound.
+    gate2 = asyncio.Event()
+    stuck2 = asyncio.create_task(settler.run(gate2.wait))
+    await asyncio.sleep(0)
+    stuck2.cancel()
+    waiter = asyncio.create_task(settler.settled())
+    assert await _blocked(waiter, 0.02)
+    gate2.set()
+    assert await waiter is True
+
+
+async def test_recycle_skips_the_drop_while_an_abandoned_request_runs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(_modbus_client, "LINK_RELEASE_TIMEOUT_SECONDS", 0.05)
+
+    class _Unit:
+        disconnects = 0
+
+        async def disconnect(self) -> None:
+            self.disconnects += 1
+
+    unit = _Unit()
+    settler = _modbus_client.RequestSettler()
+    adapter = _modbus_client.ModbusConnectionUnit(unit, settler=settler)
+    gate = asyncio.Event()
+    stuck = asyncio.create_task(settler.run(gate.wait))
+    await asyncio.sleep(0)
+    stuck.cancel()
+    await adapter.recycle()
+    assert unit.disconnects == 0
+    gate.set()
+    await adapter.recycle()
+    assert unit.disconnects == 1
