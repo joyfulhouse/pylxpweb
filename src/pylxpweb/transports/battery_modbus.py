@@ -19,6 +19,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Self, cast
 
 from pymodbus.client import AsyncModbusTcpClient
@@ -28,10 +29,13 @@ from pylxpweb.battery_protocols.detection import detect_protocol
 from pylxpweb.battery_protocols.eg4_master import EG4MasterProtocol
 from pylxpweb.battery_protocols.eg4_slave import EG4SlaveProtocol
 from pylxpweb.transports._modbus_client import (
+    ModbusBackend,
     ModbusConnectionUnit,
+    ModbusUnitLike,
     PymodbusUnit,
     RegisterClient,
     RegisterExceptionResponse,
+    normalize_backend,
     owned_modbus_connection,
     resolve_backend,
 )
@@ -111,6 +115,10 @@ _MIN_INITIAL_REGISTERS = max(
 )
 
 
+class _UnitAcquisitionError(Exception):
+    """A host ``unit_factory`` raised while acquiring a unit handle."""
+
+
 class BatteryModbusTransport:
     """Direct RS485 connection to battery BMS units.
 
@@ -137,6 +145,18 @@ class BatteryModbusTransport:
         inverter_serial: Serial number of the inverter these batteries belong to.
         timeout: Modbus connection and read timeout in seconds.
         backend: Wire backend: auto (pymodbus), pymodbus, or modbus_connection.
+        unit_factory: Host-owned link (#363). A synchronous callable returning a
+            ``modbus_connection``-style unit handle for a unit ID, for example
+            Home Assistant's ``async_get_unit`` bound to an entry and link. It
+            must only acquire a handle, never await network I/O. The transport
+            calls it at most once per unit ID for its lifetime, including IDs
+            whose probe missed, and caches the handle across disconnect and
+            reconnect. The host must also memoize per entry/link/ID across
+            transport recreation. Selects ``modbus_connection``; combining it
+            with ``backend="pymodbus"`` is an error. Borrowed handles are never
+            closed, there is no fallback to an owned link, and only link
+            errors (timeouts, connection or protocol failures) count toward
+            recycling the host's link with ``unit.disconnect()``.
     """
 
     def __init__(
@@ -151,6 +171,7 @@ class BatteryModbusTransport:
         *,
         backend: str = "auto",
         topology_complete: bool = False,
+        unit_factory: Callable[[int], ModbusUnitLike] | None = None,
     ) -> None:
         if topology_complete and unit_ids is None:
             raise ValueError("topology_complete requires explicit unit_ids for every physical pack")
@@ -163,7 +184,20 @@ class BatteryModbusTransport:
         self.protocol_name = protocol
         self.inverter_serial = inverter_serial
         self.timeout = timeout
-        self._backend = resolve_backend(backend)
+        if unit_factory is not None and not callable(unit_factory):
+            raise TypeError("unit_factory must be a callable taking a unit ID")
+        self._backend: ModbusBackend
+        if unit_factory is None:
+            self._backend = resolve_backend(backend)
+        elif normalize_backend(backend) == "pymodbus":
+            raise ValueError("unit_factory cannot be used with the pymodbus backend")
+        else:
+            self._backend = "modbus_connection"
+        self._unit_factory = unit_factory
+        # Borrowed per-unit handles, kept for the transport's lifetime.
+        self._borrowed_units: dict[int, RegisterClient] = {}
+        # Link-level probe failures in the current scan (aggregated per scan).
+        self._probe_link_failures = 0
         self._client: AsyncModbusTcpClient | ModbusConnection | None = None
         self._units: dict[int, RegisterClient] = {}
         # Only this adapter closes the shared link; per-unit adapters do I/O.
@@ -193,6 +227,9 @@ class BatteryModbusTransport:
     @property
     def is_connected(self) -> bool:
         """Check if transport is connected to the RS485 bridge."""
+        if self._unit_factory is not None:
+            # A borrowed link is opened lazily by its host on the next request.
+            return self._connected
         return self._connected and self._client is not None and bool(self._client.connected)
 
     async def __aenter__(self) -> Self:
@@ -221,6 +258,15 @@ class BatteryModbusTransport:
 
     async def _connect_locked(self) -> None:
         """Establish a connection while the caller holds the operation lock."""
+        if self._unit_factory is not None:
+            # The host owns the link: nothing to dial, and never an owned fallback.
+            self._connected = True
+            _LOGGER.info(
+                "Using host-owned Modbus link for battery RS485 bridge at %s:%d",
+                self.host,
+                self.port,
+            )
+            return
         if self._backend == "modbus_connection":
             await self._disconnect_locked()
             if self._draining_owner is not None:
@@ -285,6 +331,9 @@ class BatteryModbusTransport:
     async def _disconnect_locked(self) -> None:
         """Close the connection while the caller holds the operation lock."""
         self._connected = False
+        if self._unit_factory is not None:
+            # Borrowed handles are detached, never closed; the cache survives.
+            return
         if self._backend == "modbus_connection":
             if self._link_owner is not None:
                 self._draining_owner = self._link_owner
@@ -304,6 +353,15 @@ class BatteryModbusTransport:
 
     def _unit_for(self, unit_id: int) -> RegisterClient:
         """Cache per-unit I/O adapters on the shared link."""
+        if self._unit_factory is not None:
+            borrowed = self._borrowed_units.get(unit_id)
+            if borrowed is None:
+                try:
+                    handle = self._unit_factory(unit_id)
+                except Exception as err:
+                    raise _UnitAcquisitionError(str(err)) from err
+                borrowed = self._borrowed_units[unit_id] = ModbusConnectionUnit(handle)
+            return borrowed
         assert self._client is not None
         if unit_id not in self._units:
             if self._backend == "modbus_connection":
@@ -348,6 +406,14 @@ class BatteryModbusTransport:
                     self.port,
                     self._consecutive_errors,
                 )
+
+            if self._unit_factory is not None:
+                # Only link errors reach this gate on a borrowed link. Drop the
+                # host's link once per distinct handle; the next request re-dials.
+                for handle in list(self._borrowed_units.values()):
+                    await handle.recycle()
+                self._consecutive_errors = 0
+                return
 
             await self._disconnect_locked()
             try:
@@ -454,9 +520,12 @@ class BatteryModbusTransport:
             List of register values, or None on error/timeout/short read.
         """
         required = count if minimum is None else minimum
-        if not self._client:
-            if not probe:
-                self._consecutive_errors += 1
+        linked = self._connected if self._unit_factory is not None else bool(self._client)
+        if not linked:
+            if probe:
+                self._probe_link_failures += 1
+            else:
+                self._count_failure(link=True)
                 self._degrade_unit(unit_id, start, required, 0)
             return None
         try:
@@ -482,7 +551,7 @@ class BatteryModbusTransport:
                     len(registers),
                 )
                 if not probe:
-                    self._consecutive_errors += 1
+                    self._count_failure(link=False)
                     self._degrade_unit(unit_id, start, required, len(registers))
                 return None
             if not probe:
@@ -492,15 +561,35 @@ class BatteryModbusTransport:
         except RegisterExceptionResponse:
             _LOGGER.debug("Modbus error response: unit=%d start=%d count=%d", unit_id, start, count)
             if not probe:
-                self._consecutive_errors += 1
+                self._count_failure(link=False)
+                self._degrade_unit(unit_id, start, required, 0)
+            return None
+        except _UnitAcquisitionError as err:
+            # The host refused a handle (for example a sharing conflict). That
+            # is not a link fault: never recycle the host's link for it.
+            _LOGGER.debug("Host refused Modbus unit %d: %s", unit_id, err)
+            if not probe:
                 self._degrade_unit(unit_id, start, required, 0)
             return None
         except Exception:
             _LOGGER.debug("Read failed: unit=%d start=%d count=%d", unit_id, start, count)
-            if not probe:
-                self._consecutive_errors += 1
+            if probe:
+                self._probe_link_failures += 1
+            else:
+                self._count_failure(link=True)
                 self._degrade_unit(unit_id, start, required, 0)
             return None
+
+    def _count_failure(self, *, link: bool) -> None:
+        """Advance the reconnect gate for a failed non-probe read.
+
+        An owned link counts every failure, as before. A borrowed host link
+        counts only link failures: recycling it drops the host's connection
+        for every consumer, which an exception response or short reply from
+        one unit (the device answered) must never cause (#363).
+        """
+        if link or self._unit_factory is None:
+            self._consecutive_errors += 1
 
     def _get_protocol(self, unit_id: int, raw_regs: dict[int, int]) -> BatteryProtocol:
         """Get the protocol for a unit, auto-detecting if needed.
@@ -563,6 +652,7 @@ class BatteryModbusTransport:
 
         async with self._operation_lock:
             responding: list[int] = []
+            self._probe_link_failures = 0
             for uid in range(1, self.max_units + 1):
                 # Individual non-responding IDs are expected discovery misses,
                 # not unit degradation or separate bus faults (#248).
@@ -587,8 +677,11 @@ class BatteryModbusTransport:
                 # Previously seeing units and now seeing none is the strongest
                 # form of this signal, but a first-ever empty scan also deserves
                 # reporting as likely bridge/bus failure or misconfiguration.
-                # Count once per scan, never once per expected probe miss.
-                self._consecutive_errors += 1
+                # Count once per scan, never once per expected probe miss. On a
+                # borrowed link only a scan with a link-level miss counts: units
+                # that all refused still prove the host's link is alive (#363).
+                if self._unit_factory is None or self._probe_link_failures:
+                    self._consecutive_errors += 1
                 if not self._empty_scan_warned:
                     self._empty_scan_warned = True
                     _LOGGER.warning(

@@ -53,5 +53,38 @@ Home Assistant entry unload closes the connection. The installed-HA CI test
 calls the real `async_get_unit`, uses a loopback Modbus server, and verifies
 this lifecycle with two consumers on every supported HA matrix row.
 
+### Battery RS485 bridges
+
+`BatteryModbusTransport` takes a `unit_factory` instead of a single unit,
+because it addresses several unit IDs and discovers them by scanning. The
+factory must be synchronous and only acquire a handle. The transport calls it
+at most once per unit ID for its lifetime, including IDs whose scan probe
+missed, and keeps the handles across `disconnect()`/`connect()`. Home Assistant
+takes a hold per `async_get_unit` call until entry unload, so the host must also
+memoize handles per entry, link and unit ID across transport recreation:
+
+```python
+handles: dict[int, ModbusUnit] = {}  # stored on the config entry's runtime data
+
+def unit_for(unit_id: int) -> ModbusUnit:
+    if unit_id not in handles:
+        handles[unit_id] = async_get_unit(hass, entry, params, unit_id)
+    return handles[unit_id]
+
+bus = BatteryModbusTransport(host=host, unit_factory=unit_for)
+```
+
+A factory selects the `modbus_connection` backend, and `backend="pymodbus"`
+with a factory raises `ValueError`. pylxpweb never closes a borrowed handle and
+never falls back to an owned link. A factory that raises is treated as an
+unavailable unit, not as a link fault. On a borrowed link, only link errors
+count toward the reconnect gate: timeouts and connection or protocol failures.
+An empty scan counts only if a probe hit a link error. Exception responses and
+short replies prove that the device answered, so they never cause a recycle.
+When the gate trips, the transport recycles through `unit.disconnect()`, which
+drops the host's connection for every consumer; the host re-dials on the next
+request. The behaviour is covered by hardware-free tests in
+`tests/unit/transports/test_battery_unit_factory.py`.
+
 These tests establish dependency and API compatibility. They do not validate
 a specific physical gateway's transaction-ID behavior or firmware.
