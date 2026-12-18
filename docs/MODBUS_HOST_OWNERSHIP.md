@@ -80,7 +80,15 @@ is long while `operation_wait` stays small. The queueing is then in the host. A
 large `operation_wait` points to another operation on the same transport, for
 example a background parameter fetch. A large `frame_round_trip` compared with
 the bytes moved points to gateway or device turnaround. Nested operations, such
-as a read inside a read-modify-write, count once. The counters never influence
+as a read inside a read-modify-write, count once.
+
+Three gaps are known. `connect()`, and on TCP `disconnect()`, hold the
+operation lock but are not counted, so a reconnect shows up only as other
+operations' `operation_wait`. A frame whose caller is cancelled, for example by a host's
+`wait_for`, is not recorded in either frame counter. On an owned connection,
+`frame_round_trip` also includes any wait for an abandoned request to settle
+(see "Close completion" below) and the lazy re-dial of a dropped link, so one
+slow frame after a drop is not by itself turnaround evidence. The counters never influence
 scheduling, retries or reconnects, and they are not gateway latency evidence
 until a host records them on the target device.
 

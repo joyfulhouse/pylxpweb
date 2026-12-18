@@ -75,6 +75,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   now say that `master_reconstruction_missing_units` is filled for every
   outcome once a master answers, that a missing unit is any unit without
   decodable data, and how to list the PEP 695 aliases' members.
+- The transport timing docs list the counters' known gaps: uncounted
+  `connect()`/`disconnect()` lock holds, unrecorded cancelled frames, and
+  settler waits or lazy re-dials inside `frame_round_trip` (#350).
 
 ## [0.10.0b21] - 2026-12-18
 
