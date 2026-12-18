@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0b22] - 2026-12-18
+
 ### Added
 
 - Modbus TCP and serial transports expose read-only timing counters through
