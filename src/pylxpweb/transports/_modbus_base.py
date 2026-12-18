@@ -22,7 +22,9 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import time
 from collections.abc import AsyncIterator, Awaitable
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from ._modbus_client import (
@@ -49,6 +51,7 @@ from .exceptions import (
 )
 from .observation import RegisterObserver
 from .protocol import LINK_PROBE_TIMEOUT_SECONDS, BaseTransport
+from .timing import TransportTiming
 
 if TYPE_CHECKING:
     from pylxpweb.devices.inverters._features import InverterFamily
@@ -167,6 +170,8 @@ class BaseModbusTransport(RegisterDataMixin, BaseTransport):
         self._op_guard_depth: int = 0
         self._shutdown_requested = False
         self._draining_units: list[RegisterClient] = []
+        # Diagnostic counters only (see timing.py); nothing reads them back.
+        self._timing = TransportTiming()
 
     # ------------------------------------------------------------------
     # Properties
@@ -229,6 +234,28 @@ class BaseModbusTransport(RegisterDataMixin, BaseTransport):
             raise TransportConnectionError(f"Transport not connected for {self._serial}")
         return self._unit
 
+    def timing_snapshot(self) -> TransportTiming:
+        """Return this transport's operation-lock and frame timing counters.
+
+        Diagnostic only (see :mod:`pylxpweb.transports.timing`): a host can
+        compare ``operation_wait`` (queueing behind another operation on this
+        transport) with ``frame_round_trip`` (time on the wire, plus any wait
+        in a shared connection's request lock) to find where a slow call
+        spent its time.
+        """
+        return self._timing
+
+    def reset_timing(self) -> None:
+        """Zero the timing counters returned by :meth:`timing_snapshot`."""
+        self._timing = TransportTiming()
+
+    def _record_frame(self, started: float, *, failed: bool) -> None:
+        elapsed = time.monotonic() - started
+        timing = replace(self._timing, frame_round_trip=self._timing.frame_round_trip.add(elapsed))
+        if failed:
+            timing = replace(timing, frame_failure=timing.frame_failure.add(elapsed))
+        self._timing = timing
+
     async def _request[T](self, call: Awaitable[T]) -> T:
         """Await a register request, checking the session before reading the reply.
 
@@ -237,7 +264,14 @@ class BaseModbusTransport(RegisterDataMixin, BaseTransport):
         dropped session, as before the seam, rather than a read/write error.
         """
         try:
-            return await call
+            started = time.monotonic()
+            try:
+                result = await call
+            except Exception:
+                self._record_frame(started, failed=True)
+                raise
+            self._record_frame(started, failed=False)
+            return result
         except (RegisterExceptionResponse, RegisterInvalidResponse) as err:
             if err.__cause__ is not None or (
                 self._unit is not None and not self._shutdown_requested
@@ -611,7 +645,12 @@ class BaseModbusTransport(RegisterDataMixin, BaseTransport):
     @contextlib.asynccontextmanager
     async def _op_guard(self) -> AsyncIterator[None]:
         """Check reconnect once while holding the outermost operation boundary."""
+        outermost = not self._op_lock.held_by_current_task()
+        requested = time.monotonic()
         async with self._op_lock:
+            acquired = time.monotonic()
+            if outermost:
+                self._record_operation(wait=acquired - requested)
             self._op_guard_depth += 1
             try:
                 if self._op_guard_depth == 1:
@@ -619,6 +658,16 @@ class BaseModbusTransport(RegisterDataMixin, BaseTransport):
                 yield
             finally:
                 self._op_guard_depth -= 1
+                if outermost:
+                    self._record_operation(hold=time.monotonic() - acquired)
+
+    def _record_operation(self, *, wait: float | None = None, hold: float | None = None) -> None:
+        timing = self._timing
+        if wait is not None:
+            timing = replace(timing, operation_wait=timing.operation_wait.add(wait))
+        if hold is not None:
+            timing = replace(timing, operation_hold=timing.operation_hold.add(hold))
+        self._timing = timing
 
     # ------------------------------------------------------------------
     # Public operation boundaries: one reconnect check per complete operation

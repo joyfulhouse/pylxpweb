@@ -61,6 +61,29 @@ intervals, and recovery after cancellation/reconnect/unload. Use events or a
 fake clock to verify ordering; gateway-specific timing still requires evidence
 from the target device.
 
+## Measuring where a slow operation waits
+
+`ModbusTransport` and `ModbusSerialTransport` keep read-only timing counters.
+`transport.timing_snapshot()` returns a `TransportTiming`, and
+`transport.reset_timing()` zeroes it. Each field is a `DurationStats` with
+`count`, `total_seconds`, `max_seconds`, `last_seconds` and `mean_seconds`:
+
+| Field | Measures |
+| --- | --- |
+| `operation_wait` | Time a public operation waited for this transport's operation lock, i.e. queueing behind another operation on the same transport. |
+| `operation_hold` | Time each operation then held that lock, across all its frames, retries and backoff. |
+| `frame_round_trip` | Each register request, from send to response or error. On a shared host connection this also includes waiting in that connection's request lock behind other consumers. |
+| `frame_failure` | The subset of frames that ended in an error or timeout. |
+
+A host scheduler can compare these with its own admission wait. Suppose its gate wait
+is long while `operation_wait` stays small. The queueing is then in the host. A
+large `operation_wait` points to another operation on the same transport, for
+example a background parameter fetch. A large `frame_round_trip` compared with
+the bytes moved points to gateway or device turnaround. Nested operations, such
+as a read inside a read-modify-write, count once. The counters never influence
+scheduling, retries or reconnects, and they are not gateway latency evidence
+until a host records them on the target device.
+
 [Issue #350](https://github.com/joyfulhouse/pylxpweb/issues/350) tracks the host
 dependency. pylxpweb does not supply a global endpoint scheduler, and this
 document does not establish that a particular host implements one.

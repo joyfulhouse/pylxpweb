@@ -102,6 +102,7 @@ from .protocol import (
     TerminalInverterTransport,
     TerminalTransport,
 )
+from .timing import DurationStats, TransportTiming
 
 if TYPE_CHECKING:
     from .battery_modbus import BatteryModbusTransport, BusMasterReconstruction
@@ -148,6 +149,9 @@ __all__ = [
     "RegisterObserver",
     "RegisterSegment",
     "RegisterSpace",
+    # Timing diagnostics (#350)
+    "DurationStats",
+    "TransportTiming",
     # Transport implementations
     "HTTPTransport",
     "ModbusTransport",

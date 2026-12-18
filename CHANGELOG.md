@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Modbus TCP and serial transports expose read-only timing counters through
+  `timing_snapshot()` and `reset_timing()`. The `TransportTiming` snapshot
+  covers operation-lock wait and hold time, per-frame round trip, and failed
+  frames. A host can use it to tell queueing inside pylxpweb from gateway
+  turnaround when it schedules a shared endpoint. The counters are
+  diagnostic only and do not change scheduling (#350).
+
 - `EG4MasterProtocol.reconstruct_with_slaves()` returns the decoded master
   together with a `MasterReconstruction` outcome. The outcome explains why the
   master's own SOC and remaining capacity were recovered or withheld, for
