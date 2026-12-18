@@ -8,6 +8,7 @@ fail the test if called).
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 from unittest.mock import patch
 
@@ -274,3 +275,19 @@ async def test_gate_trip_after_a_scan_recycles_once() -> None:
         unit.error = None
     await transport.read_all()
     assert link.disconnects == 1
+
+
+async def test_detached_scan_neither_probes_nor_warns(caplog: pytest.LogCaptureFixture) -> None:
+    link = _HostLink()
+    _bank(link)
+    transport = BatteryModbusTransport("10.0.0.5", max_units=4, unit_factory=link.factory)
+    await transport.connect()
+    assert await transport.scan_units() == [1, 2]
+    await transport.disconnect()
+    requests = link.requests
+    with caplog.at_level(logging.INFO, logger="pylxpweb.transports.battery_modbus"):
+        assert await transport.scan_units() == []
+    assert link.requests == requests
+    assert transport._consecutive_errors == 0
+    assert transport._discovered_unit_ids == [1, 2]
+    assert not [r for r in caplog.records if r.levelno >= logging.INFO]

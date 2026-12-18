@@ -59,8 +59,9 @@ this lifecycle with two consumers on every supported HA matrix row.
 `BatteryModbusTransport` takes a `unit_factory` instead of a single unit,
 because it addresses several unit IDs and discovers them by scanning. The
 factory must be synchronous and only acquire a handle. The transport calls it
-at most once per unit ID for its lifetime, including IDs whose scan probe
-missed, and keeps the handles across `disconnect()`/`connect()`. Home Assistant
+once per unit ID for its lifetime, including IDs whose scan probe missed, and
+keeps the handles across `disconnect()`/`connect()`. Only a call that raised is
+retried, on the next read of that unit ID. Home Assistant
 takes a hold per `async_get_unit` call until entry unload, so the host must also
 memoize handles per entry, link and unit ID across transport recreation:
 
