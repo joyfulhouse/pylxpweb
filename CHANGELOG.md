@@ -61,6 +61,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   first wait), the request raises a read error without dialing, and later
   requests fail at once until the abandoned drop releases the link. A recycle
   in that state is skipped rather than racing the release.
+- `BatteryModbusTransport.read_all()` clears `master_reconstruction` and
+  `master_reconstruction_missing_units` when it starts, so a poll that raises
+  no longer leaves the previous poll's outcome behind (#384).
+- `BusMasterReconstruction` is exported from `pylxpweb.transports`. The docs
+  now say that `master_reconstruction_missing_units` is filled for every
+  outcome once a master answers, that a missing unit is any unit without
+  decodable data, and how to list the PEP 695 aliases' members.
 
 ## [0.10.0b21] - 2026-12-18
 

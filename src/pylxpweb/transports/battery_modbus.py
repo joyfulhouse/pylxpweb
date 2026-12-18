@@ -88,9 +88,19 @@ type BusMasterReconstruction = MasterReconstruction | Literal["no_master", "unit
 """Outcome of :meth:`BatteryModbusTransport.read_all`'s master reconstruction.
 
 Adds two bus-level outcomes to :data:`MasterReconstruction`: ``"no_master"``
-(no EG4 master responded) and ``"units_missing"`` (``topology_complete=True``
-but a configured or remembered unit did not respond; see
-``master_reconstruction_missing_units``).
+(no EG4 master returned decodable data, including when no read reached the
+bus, such as on a disconnected transport) and ``"units_missing"``
+(``topology_complete=True`` but a configured or remembered unit returned no
+decodable data: no response, an exception response or a frame that failed to
+decode; see ``master_reconstruction_missing_units``).
+
+Whenever a master answered, ``master_reconstruction_missing_units`` lists such
+units for every outcome, including ``"not_attested"``, so a consumer can check
+an inventory before opting in. Both attributes are cleared to ``None``/``()``
+when ``read_all()`` starts, so they never describe an earlier poll if it raises.
+This is a PEP 695 alias whose value is ``MasterReconstruction | Literal[...]``:
+``typing.get_args(BusMasterReconstruction.__value__)`` returns those two parts,
+and ``get_args`` on each part's value lists its strings.
 """
 
 
@@ -813,6 +823,9 @@ class BatteryModbusTransport:
         Returns:
             List of BatteryData objects for responding units, master first.
         """
+        # Never leave a previous poll's outcome behind if this one raises.
+        self.master_reconstruction = None
+        self.master_reconstruction_missing_units = ()
         if self.unit_ids is not None:
             units = self.unit_ids
         elif self._discovered_unit_ids is not None:

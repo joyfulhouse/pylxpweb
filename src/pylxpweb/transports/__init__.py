@@ -36,7 +36,7 @@ Usage:
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from .capabilities import (
     DONGLE_CAPABILITIES,
@@ -104,19 +104,21 @@ from .protocol import (
 )
 
 if TYPE_CHECKING:
-    from .battery_modbus import BatteryModbusTransport
+    from .battery_modbus import BatteryModbusTransport, BusMasterReconstruction
+
+_LAZY_BATTERY_EXPORTS = ("BatteryModbusTransport", "BusMasterReconstruction")
 
 
-def __getattr__(name: str) -> type[BatteryModbusTransport]:
-    """Lazy import for BatteryModbusTransport to avoid circular dependency.
+def __getattr__(name: str) -> Any:
+    """Lazy import for the battery_modbus exports to avoid a circular dependency.
 
     The battery_modbus module imports from battery_protocols, which imports
     from transports.data, creating a circular dependency at import time.
     """
-    if name == "BatteryModbusTransport":
-        from .battery_modbus import BatteryModbusTransport
+    if name in _LAZY_BATTERY_EXPORTS:
+        from . import battery_modbus
 
-        return BatteryModbusTransport
+        return getattr(battery_modbus, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
@@ -153,6 +155,7 @@ __all__ = [
     "DongleTransport",
     "HybridTransport",
     "BatteryModbusTransport",
+    "BusMasterReconstruction",
     # Discovery utilities
     "DeviceDiscoveryInfo",
     "HOLD_DEVICE_TYPE_CODE",

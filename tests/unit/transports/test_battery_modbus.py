@@ -1377,6 +1377,30 @@ class TestReadAllWithSlaves:
         assert transport.master_reconstruction_missing_units == ()
 
     @pytest.mark.asyncio
+    async def test_raising_poll_clears_the_previous_outcome(self) -> None:
+        transport = BatteryModbusTransport(host="10.100.3.27", unit_ids=[1, 2])
+        transport.master_reconstruction = "reconstructed"
+        transport.master_reconstruction_missing_units = (2,)
+        transport._read_unit_raw = AsyncMock(side_effect=RuntimeError("boom"))  # type: ignore[method-assign]
+
+        with pytest.raises(RuntimeError):
+            await transport.read_all()
+
+        assert transport.master_reconstruction is None
+        assert transport.master_reconstruction_missing_units == ()
+
+    def test_bus_outcome_alias_is_exported(self) -> None:
+        from typing import get_args
+
+        from pylxpweb.battery_protocols import MasterReconstruction
+        from pylxpweb.transports import BusMasterReconstruction
+
+        protocol_part, bus_part = get_args(BusMasterReconstruction.__value__)
+        assert protocol_part is MasterReconstruction
+        assert set(get_args(bus_part)) == {"no_master", "units_missing"}
+        assert "reconstructed" in get_args(MasterReconstruction.__value__)
+
+    @pytest.mark.asyncio
     async def test_declared_single_battery_reconstructs_capacity_and_voltage(self) -> None:
         """A declared one-battery bank recovers individual capacity from register 26."""
         transport = BatteryModbusTransport(host="10.100.3.27", unit_ids=[1], topology_complete=True)
