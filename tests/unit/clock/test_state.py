@@ -191,3 +191,9 @@ def test_i1_strict_restore_keeps_valid_blob() -> None:
     """The strict parsers still accept everything ``to_dict()`` produces."""
     state = _full_state().with_changes(trim_candidate_sign=1, correct_back_used=False)
     assert DeviceClockState.from_dict(state.to_dict(), now_utc=NOW) == state
+
+
+def test_r2_far_target_wall_restores_as_state_loss() -> None:
+    """Round 2 #4: a far-off naive target_wall would overflow verify_readback."""
+    blob = _intent_with(target_wall="9999-12-31T23:59:59")
+    assert DeviceClockState.from_dict(blob, now_utc=NOW) == DeviceClockState.fresh_after_loss(NOW)

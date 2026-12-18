@@ -112,14 +112,21 @@ class GroupClockState:
             return items
 
         order = serials("order")
-        if not order or len(set(order)) != len(order):
-            raise ValueError("order must list distinct members")
+        if not order:
+            raise ValueError("order must list members")
         stepped, rolled, failed = (
             serials("stepped"),
             serials("rolled_back"),
             serials("rollback_failed"),
         )
-        if not set(stepped) <= set(order) or not set(rolled) | set(failed) <= set(stepped):
+        for items in (order, stepped, rolled, failed):
+            if len(set(items)) != len(items):
+                raise ValueError("member lists must not repeat a serial")
+        if (
+            not set(stepped) <= set(order)
+            or not set(rolled) | set(failed) <= set(stepped)
+            or set(rolled) & set(failed)
+        ):
             raise ValueError("member lists disagree with the order")
         attempts_raw = data.get("attempts", {})
         if not isinstance(attempts_raw, dict) or not set(attempts_raw) <= set(order):
@@ -181,7 +188,7 @@ def preflight_group_dst_step(members: Mapping[str, MemberPreflight]) -> GroupPre
         if failing:
             return GroupPreflight(False, reason, failing)
     steps = {m.step for m in members.values()}
-    if len(steps) != 1 or None in steps:
+    if len(steps) != 1 or None in steps or timedelta(0) in steps:
         return GroupPreflight(False, "step_mismatch", tuple(sorted(members)))
     return GroupPreflight(True, None, tuple(sorted(members)))
 
@@ -223,7 +230,7 @@ def record_member_success(state: GroupClockState, member: str) -> GroupClockStat
     if member in state.stepped:
         return state
     stepped = (*state.stepped, member)
-    status = GroupStatus.COMPLETE if len(stepped) == len(state.order) else state.status
+    status = GroupStatus.COMPLETE if set(stepped) >= set(state.order) else state.status
     return replace(state, stepped=stepped, status=status, next_retry_utc=None)
 
 

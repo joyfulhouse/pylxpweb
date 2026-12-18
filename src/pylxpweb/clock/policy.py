@@ -579,11 +579,19 @@ def _own_write_since(state: DeviceClockState, since: datetime) -> bool:
     return sent >= since and intent.status is not IntentStatus.VERIFIED
 
 
-def _external_checks(acc: _Acc, reading: ClockReading, config: ClockDisciplineConfig) -> None:
+def _external_checks(
+    acc: _Acc, reading: ClockReading, config: ClockDisciplineConfig, *, own_write: bool
+) -> None:
+    """Detect clock moves we did not make.
+
+    ``own_write`` is decided by the caller before an epoch change can
+    discard the intent, so our own unverified write from just before a
+    transition is never read as an external set.
+    """
     state = acc.state
     ppm = _drift_ppm(state, config)
     last = state.last_reading
-    if last is not None and not _own_write_since(state, last.utc_mid):
+    if last is not None and not own_write:
         earlier = ClockReading(
             words=(0, 0, 0),
             inverter_wall=(last.utc_mid + last.theta).replace(tzinfo=None),
@@ -824,11 +832,13 @@ def evaluate(state: DeviceClockState, reading: ClockReading | None, ctx: EvalCon
     # Resolve a write left unfinished by a crash first, so it is charged to the
     # epoch it was made in, never to the next one (I-7).
     _resolve_unfinished_intent(acc, config)
+    # Decided before _enter_epoch can discard the intent (round 2 D-3).
+    own_write = last is not None and _own_write_since(acc.state, last.utc_mid)
     if epoch != acc.state.epoch:
         _enter_epoch(acc, epoch, config)
 
     _tick_check(acc, reading, config)
-    _external_checks(acc, reading, config)
+    _external_checks(acc, reading, config, own_write=own_write)
 
     bucket = classify(reading, tz=ctx.tz, epoch=epoch, cap=config.tau_cap)
     offset = reading.offset(ctx.tz)

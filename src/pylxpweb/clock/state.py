@@ -100,6 +100,8 @@ def _parse_naive(value: Any) -> datetime | None:
     parsed = datetime.fromisoformat(value)
     if parsed.tzinfo is not None:
         raise ValueError("expected a naive wall-clock datetime")
+    if not PERSISTED_YEARS[0] <= parsed.year <= PERSISTED_YEARS[1]:
+        raise ValueError(f"wall-clock year {parsed.year} out of range")
     return parsed
 
 

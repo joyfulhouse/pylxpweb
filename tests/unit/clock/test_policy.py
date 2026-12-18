@@ -963,3 +963,57 @@ def test_i14_trim_writes_bounded() -> None:
     assert TRIM_PROVEN_WINDOW_COUNT <= TRIM_WRITES_KEPT
     with pytest.raises(ValueError, match="trim_budget_count"):
         ClockDisciplineConfig(trim_budget_count=TRIM_WRITES_KEPT + 1)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"midnight_band": timedelta(minutes=2), "schedule_pad_trim": timedelta(minutes=5)},
+        {"midnight_band": timedelta(minutes=4)},  # below the 5 min DST pad
+        {"group_retry_backoff": ()},
+        {"group_retry_backoff": (timedelta(0),)},
+    ],
+)
+def test_r2_config_refuses_unsafe_invariants(kwargs: dict[str, Any]) -> None:
+    """Round 2 #6: a pad wider than the midnight band, or an empty backoff."""
+    with pytest.raises(ValueError):
+        ClockDisciplineConfig(**kwargs)
+
+
+def test_r2_public_api_exports() -> None:
+    import pylxpweb.clock as clock
+
+    for name in (
+        "GroupPreflight",
+        "MemberPreflight",
+        "preflight_group_dst_step",
+        "TrimRecord",
+        "ReadingSnapshot",
+    ):
+        assert name in clock.__all__
+        assert getattr(clock, name) is not None
+
+
+@pytest.mark.parametrize("ours", [True, False])
+def test_r2_own_trim_across_transition_is_not_external(ours: bool) -> None:
+    """Round 2 D-3: our unverified trim just before fall-back, then a crash."""
+    state = idle_state(FALL - 10 * MIN)
+    if ours:
+        sent = FALL - 5 * MIN
+        state = begin_intent(state, _request(WriteKind.TRIM, -7 * HOUR), sent)
+        state = mark_dispatched(
+            state, sent_utc=sent, target_wall=datetime(2027, 11, 7, 1, 55, 20), words=(0, 0, 0)
+        )
+    # Restart after the transition: the clock moved +60 s since the last reading.
+    after = run(
+        state,
+        local_reading(LA, FALL + 10 * MIN, HOUR + timedelta(seconds=60)),
+        trim_enabled=True,
+        hybrid=True,
+    )
+    assert after.state.intent is None  # discarded with the old epoch
+    flagged = any(e.kind == "external_set" for e in after.events)
+    assert flagged is not ours
+    if ours:
+        assert after.state.trim_suspended_until is None
+        assert after.state.external_events == ()

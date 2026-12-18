@@ -19,7 +19,14 @@ from .errors import (
     ClockWriteNotPermitted,
     ClockWriteRejected,
 )
-from .group import GroupClockState, GroupStatus, plan_group_dst_step
+from .group import (
+    GroupClockState,
+    GroupPreflight,
+    GroupStatus,
+    MemberPreflight,
+    plan_group_dst_step,
+    preflight_group_dst_step,
+)
 from .guards import GuardResult, check_write_guards, compute_target
 from .manager import ClockDisciplineManager, ClockMode, MemberReport, TickReport
 from .model import Bucket, ClockReading, RawClockRead, classify, tolerance
@@ -38,7 +45,15 @@ from .policy import (
 )
 from .port import ClockPort, TransportClockPort
 from .scope import CLOCK_WRITE_SCOPE, ClockWriteCapability, write_capability
-from .state import DeviceClockState, IntentStatus, LatchReason, Phase, WriteKind
+from .state import (
+    DeviceClockState,
+    IntentStatus,
+    LatchReason,
+    Phase,
+    ReadingSnapshot,
+    TrimRecord,
+    WriteKind,
+)
 from .zone import ZoneEpoch, current_epoch
 
 __all__ = [
@@ -67,6 +82,7 @@ __all__ = [
     "EvalContext",
     "Evaluation",
     "GroupClockState",
+    "GroupPreflight",
     "GroupStatus",
     "GuardResult",
     "IntentStatus",
@@ -74,12 +90,15 @@ __all__ = [
     "Latch",
     "LatchReason",
     "MemberReport",
+    "MemberPreflight",
     "Noop",
     "Phase",
     "RawClockRead",
+    "ReadingSnapshot",
     "TickReport",
     "TransportClockPort",
     "TransportKind",
+    "TrimRecord",
     "WriteKind",
     "WriteRequest",
     "ZoneEpoch",
@@ -93,6 +112,7 @@ __all__ = [
     "fit_drift",
     "grace_deadline",
     "plan_group_dst_step",
+    "preflight_group_dst_step",
     "projected_writes_per_year",
     "tolerance",
     "write_capability",

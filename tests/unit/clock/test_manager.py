@@ -385,3 +385,65 @@ async def test_i6_wall_jump_inside_one_read_rejects_the_reading() -> None:
     member = (await manager.tick()).members[0]
     assert member.reading is None
     assert member.read_error == "ClockUnavailable"
+
+
+# ---------------------------------------------------------------------------
+# #439 review round 2 regressions
+# ---------------------------------------------------------------------------
+
+
+async def test_r2_reanchor_alone_reports_state_changed() -> None:
+    """Round 2 #1: a re-anchor must be persisted even when the read then fails."""
+    clock = Clock(utc(2027, 6, 10, 16))
+    port = FakePort(clock, -7 * HOUR)
+    port.fail = TransportReadError("timeout")
+    manager = _manager(clock, {SERIAL: port})
+    # Restored while the host was at 1970, so the stamps are implausible.
+    stale = DeviceClockState.fresh_after_loss(datetime(1970, 1, 1, tzinfo=UTC))
+    manager._states[SERIAL] = stale  # as if restored before NTP; restore() would re-anchor
+    report = await manager.tick()
+    assert report.members[0].decision == Defer("no_reading")
+    assert manager.states[SERIAL].manager_start == report.at
+    assert report.state_changed
+
+
+async def test_r2_second_jump_after_jump_during_reads_is_still_caught() -> None:
+    """Round 2 #2: the post-jump stamps are the next baseline, not None."""
+    clock = Clock(utc(2027, 6, 10, 16))
+    port = JumpingPort(clock, -7 * HOUR, jump=timedelta(seconds=60))
+    manager = _manager(clock, {SERIAL: port})
+    first = await manager.tick()
+    assert not first.host_trusted
+    port.jump = timedelta(0)
+    clock.advance(timedelta(minutes=15), wall_jump=timedelta(seconds=120))  # jumps again
+    second = await manager.tick()
+    assert not second.host_trusted
+    assert manager._host_good_streak == 0
+    # Recovery still needs two clean intervals after the last jump.
+    clock.advance(timedelta(minutes=15))
+    assert not (await manager.tick()).host_trusted
+    clock.advance(timedelta(minutes=15))
+    assert (await manager.tick()).host_trusted
+
+
+async def test_r2_untrusted_tick_never_reanchors() -> None:
+    """Round 2 D-1: re-anchoring waits until the host held steady across the reads."""
+    clock = Clock(utc(2027, 6, 10, 16))
+    port = JumpingPort(clock, -7 * HOUR, jump=timedelta(seconds=60))
+    manager = _manager(clock, {SERIAL: port})
+    stale = DeviceClockState.fresh_after_loss(datetime(1970, 1, 1, tzinfo=UTC))
+    manager._states[SERIAL] = stale
+    report = await manager.tick()
+    assert not report.host_trusted
+    assert manager.states[SERIAL] == stale
+    assert not report.state_changed
+
+
+async def test_r2_next_tick_due_uses_post_read_wall() -> None:
+    """Round 2 D-2: after a jump during the reads, schedule from the moved clock."""
+    clock = Clock(utc(2027, 6, 10, 16))
+    manager = _manager(clock, {SERIAL: JumpingPort(clock, -7 * HOUR, jump=HOUR)})
+    report = await manager.tick()
+    assert not report.host_trusted
+    assert report.next_tick_due == clock.now + timedelta(minutes=60)
+    assert report.next_tick_due - report.at == 2 * HOUR

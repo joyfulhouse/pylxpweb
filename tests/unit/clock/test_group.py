@@ -196,3 +196,43 @@ def test_group_state_bad_blob_is_unknown(change: dict[str, object]) -> None:
     )
     assert GroupClockState.from_dict({**plan.to_dict(), **change}) is None
     assert GroupClockState.from_dict(None) is None
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"stepped": [SERIAL, SERIAL]},
+        {"stepped": [SERIAL, SERIAL_B], "rolled_back": [SERIAL], "rollback_failed": [SERIAL]},
+        {"stepped": [SERIAL], "rolled_back": [SERIAL, SERIAL]},
+        {"stepped": [SERIAL], "rollback_failed": [SERIAL, SERIAL]},
+    ],
+)
+def test_r2_group_state_rejects_repeated_or_overlapping_members(
+    change: dict[str, object],
+) -> None:
+    """Round 2 #3: a repeated stepped member could otherwise complete the group early."""
+    plan = record_member_success(_plan(), SERIAL)
+    assert GroupClockState.from_dict({**plan.to_dict(), **change}) is None
+
+
+def test_r2_completion_needs_every_member_not_a_count() -> None:
+    plan = record_member_success(_plan(), SERIAL)
+    forced = GroupClockState(
+        epoch_transition=plan.epoch_transition,
+        order=plan.order,
+        started_on=plan.started_on,
+        stepped=(SERIAL, SERIAL),
+    )
+    after = record_member_success(forced, SERIAL_B)
+    assert after.status is GroupStatus.STEPPING
+    assert after.pending == (THIRD,)
+
+
+def test_r2_preflight_rejects_zero_step() -> None:
+    from pylxpweb.clock.group import MemberPreflight, preflight_group_dst_step
+    from pylxpweb.clock.model import Bucket
+
+    zero = MemberPreflight(Bucket.STALE_DST, timedelta(0), healthy=True, in_scope=True)
+    result = preflight_group_dst_step({SERIAL: zero, SERIAL_B: zero})
+    assert not result.ok
+    assert result.reason == "step_mismatch"

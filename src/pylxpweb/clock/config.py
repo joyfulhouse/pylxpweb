@@ -94,9 +94,20 @@ class ClockDisciplineConfig:
     drift_history_window: timedelta = timedelta(days=30)
 
     def __post_init__(self) -> None:
-        """Refuse budgets the bounded trim history could not enforce."""
+        """Refuse settings the policy and guards cannot honour.
+
+        Raises:
+            ValueError: A budget the bounded trim history cannot enforce, a
+                schedule pad wider than the midnight band (the span check
+                relies on the band so a padded span never wraps midnight),
+                or an empty or non-positive retry backoff.
+        """
         if not 0 <= self.trim_budget_count <= TRIM_WRITES_KEPT:
             raise ValueError(f"trim_budget_count must be within 0..{TRIM_WRITES_KEPT}")
+        if max(self.schedule_pad_dst, self.schedule_pad_trim) > self.midnight_band:
+            raise ValueError("schedule pads must not exceed midnight_band")
+        if not self.group_retry_backoff or min(self.group_retry_backoff) <= timedelta(0):
+            raise ValueError("group_retry_backoff needs at least one positive interval")
 
     def trim_floor(self, kind: TransportKind) -> timedelta:
         """Smallest trim threshold the transport's read precision supports."""

@@ -225,10 +225,18 @@ class ClockDisciplineManager:
         )
 
     def _span_trusted(self, start: tuple[datetime, float]) -> bool:
-        """Re-check the host across the member reads (I-6)."""
-        wall_span = (self._wall() - start[0]).total_seconds()
-        mono_span = self._monotonic() - start[1]
-        return abs(wall_span - mono_span) <= self._config.host_skew_max.total_seconds()
+        """Re-check the host across the member reads (I-6).
+
+        On a jump the post-jump stamps become the next tick's baseline, so a
+        second jump before that tick is still caught by its skew check.
+        """
+        end = (self._wall(), self._monotonic())
+        wall_span = (end[0] - start[0]).total_seconds()
+        mono_span = end[1] - start[1]
+        if abs(wall_span - mono_span) <= self._config.host_skew_max.total_seconds():
+            return True
+        self._last_host = end
+        return False
 
     def _next_tick(self, now: datetime) -> datetime:
         """Cadence, shortened so a fresh verify gets its tick check (S-M1)."""
@@ -266,19 +274,22 @@ class ClockDisciplineManager:
         """
         now = self._wall()
         start = (now, self._monotonic())
+        # Snapshot first: state_changed is judged against this, so a
+        # re-anchor alone is reported even when the read then fails.
+        before = dict(self._states)
         trusted, host_event = self._check_host(*start)
-        if trusted:
-            self._reanchor(now)
         events: list[ClockEvent] = [] if host_event is None else [host_event]
         reads = [(serial, port, *await self._read(port)) for serial, port in self._members.items()]
         if trusted and not self._span_trusted(start):
             trusted = False
             self._host_trusted = False
             self._host_good_streak = 0
-            self._last_host = None
             events.append(ClockEvent("host_clock_untrusted", self._wall(), "jump_during_reads"))
+        if trusted:
+            # Only once the host held steady across the reads: an untrusted
+            # tick never changes state.
+            self._reanchor(self._wall())
         reports: list[MemberReport] = []
-        changed = False
         for serial, port, reading, error in reads:
             state = self._states[serial]
             ctx = EvalContext(
@@ -317,8 +328,6 @@ class ClockDisciplineManager:
                     )
             if error is not None:
                 member_events.append(ClockEvent("read_failed", ctx.now_utc, error))
-            if new_state != state:
-                changed = True
             self._states[serial] = new_state
             reports.append(
                 MemberReport(
@@ -333,11 +342,13 @@ class ClockDisciplineManager:
                     read_error=error,
                 )
             )
+        changed = any(self._states[serial] != before.get(serial) for serial in self._states)
         return TickReport(
             at=now,
             host_trusted=trusted,
             members=tuple(reports),
             state_changed=changed,
-            next_tick_due=self._next_tick(now),
+            # From the host clock after the reads, which a jump may have moved.
+            next_tick_due=self._next_tick(self._wall()),
             events=tuple(events),
         )
