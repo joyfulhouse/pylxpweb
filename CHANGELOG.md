@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The `modbus-connection` extra now requires `tmodbus>=1.1.0` and
+  `modbus-connection[tmodbus]>=4.12.7` (previously 0.6.2 and 4.10.0). Home
+  Assistant 2026.11.0 pins these versions. tmodbus 1.1.0 waits for the
+  link's release in `close()`, so pylxpweb no longer needs its owned-link
+  release gate (#345).
+
+### Removed
+
+- The private `ReleaseGatedModbusConnection` wrapper, its
+  `_connect_client` override and its reads of tmodbus/serialx internals.
+  Owned links now use the plain `ModbusConnection`. The bounded close wait
+  stays: a close that has not finished within `LINK_RELEASE_TIMEOUT_SECONDS`
+  still blocks a replacement dial on that transport.
+
 ## [0.10.0b20] - 2026-12-15
 
 ### Fixed

@@ -8,10 +8,12 @@ when upgrading. Backend selection remains automatic for ESPHome URLs.
 
 ## Released Home Assistant versions
 
-Releases starting with 0.10.0b14 support Home Assistant 2026.10.0 and newer. Older HA versions
-are no longer part of the compatibility matrix. Library 0.10.0b13 and integration
-3.5.1-beta.20 retain their published requirements; upgrade HA before moving
-to later integration releases. Standalone Python 3.13 support is unchanged.
+Releases after 0.10.0b20 support Home Assistant 2026.11.0 and newer, the
+minimum of the eg4_web_monitor integration. The `modbus-connection` extra
+requires tmodbus 1.1.0 and modbus-connection 4.12.7, which HA 2026.10.x does
+not install. Releases 0.10.0b14 through 0.10.0b20 keep their published
+2026.10.0 support. Library 0.10.0b13 and integration 3.5.1-beta.20 retain
+their published requirements. Standalone Python 3.13 support is unchanged.
 
 The CI matrix fetches each release's actual `package_constraints.txt`, Modbus
 integration manifest, and the aioesphomeapi requirement from the ESPHome
@@ -21,15 +23,14 @@ checks the installed dependency graph, and runs the transport tests on Python
 
 | HA release | serialx | pymodbus | modbus-connection | tmodbus | aioesphomeapi |
 | --- | --- | --- | --- | --- | --- |
-| 2026.10.0 | 1.11.0 | 3.13.1 | 4.12.3 | 0.6.2 | 46.6.0 |
-| 2026.10.4 | 1.11.0 | 3.13.1 | 4.12.4 | 0.6.2 | 46.6.0 |
+| 2026.11.0 | 1.15.1 | 3.13.1 | 4.12.7 | 1.1.0 | 46.25.0 |
+| 2026.12.2 | 1.15.1 | 3.13.1 | 4.12.8 | 1.1.0 | 46.30.0 |
 
-The 2026.10.0 row was verified against released sources on 2026-10-20;
-the current stable 2026.10.4 row was verified on 2026-10-25. serialx 1.8.2 declares an
-ESPHome minimum of aioesphomeapi 44.17.0; 1.9.0 and 1.10.0 require 46.0.0;
-1.11.0 requires 46.5.0. These are version-specific upstream requirements,
-not one universal aioesphomeapi floor. HA's corresponding pins satisfy them.
-The earlier changelog's version-specific floors remain correct.
+Both rows were verified against released sources on 2026-12-18 (HA's
+`package_constraints.txt` and the Modbus and ESPHome integration manifests).
+serialx 1.15.1 declares an ESPHome minimum of aioesphomeapi 46.21.0, which
+both HA pins satisfy. Earlier serialx releases have different, version-specific
+aioesphomeapi floors; the earlier changelog's floors remain correct for them.
 
 ## Host-owned units
 

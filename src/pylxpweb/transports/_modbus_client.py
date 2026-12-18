@@ -20,7 +20,6 @@ backend-agnostic.
 from __future__ import annotations
 
 import asyncio
-import functools
 import logging
 import time
 from typing import Any, Literal, Protocol, runtime_checkable
@@ -421,8 +420,9 @@ class ModbusConnectionUnit:
 
     @property
     def released(self) -> bool:
-        closing = self._close_task is not None and not self._close_task.done()
-        return not closing and not _pending_releases(self._connection)
+        # The owned close awaits the link's connection-lost event (tmodbus >=
+        # 1.1.0), so a finished close task means the link is released.
+        return self._close_task is None or self._close_task.done()
 
     async def read_holding_registers(self, address: int, count: int) -> list[int]:
         return list(await self._call(self._unit.read_holding_registers, address, count))
@@ -458,24 +458,16 @@ class ModbusConnectionUnit:
     async def aclose(self) -> None:
         self.close()
         # One LINK_RELEASE_TIMEOUT_SECONDS budget covers the whole teardown:
-        # the close task (which first waits out an in-flight connect, then
-        # closes) and the release of every link the connection created.
-        # Nothing waited on is cancelled, so on expiry both keep running and
-        # ``released`` stays False until they finish. The budget is spent only
-        # once: after it has expired, later calls just check (a zero-length
-        # wait), so a link that stays held fails every redial fast instead of
-        # stalling each operation by the bound again. The deadline is fixed by
-        # the first wait, so cancelling and re-awaiting, or a concurrent
-        # waiter, cannot restart it.
+        # the close task first waits out an in-flight connect, then closes the
+        # link and (tmodbus >= 1.1.0) awaits its connection-lost event, which
+        # serialx fires only once the descriptor or ESPHome connection is
+        # released. The task is never cancelled, so on expiry it keeps running
+        # and ``released`` stays False until it finishes. The deadline is fixed
+        # by the first wait, so cancelling and re-awaiting, or a concurrent
+        # waiter, cannot restart it; after expiry later calls only check.
         if self._close_deadline is None:
             self._close_deadline = time.monotonic() + LINK_RELEASE_TIMEOUT_SECONDS
         await _wait_until([self._close_task] if self._close_task else [], self._close_deadline)
-        # Read only now: a connect in flight at close() records its link late.
-        # Each link's release keeps the deadline its first waiter (this
-        # teardown or an automatic redial) fixed, so one held link is waited
-        # on for one bound in total.
-        releases = _pending_releases(self._connection)
-        await _wait_until(releases, _release_deadline(self._connection, self._close_deadline))
         if not self.released and not self._release_wait_expired:
             self._release_wait_expired = True
             _LOGGER.warning(
@@ -520,148 +512,18 @@ async def _wait_until(steps: list[asyncio.Future[Any]], deadline: float) -> None
         await asyncio.wait(pending, timeout=max(0.0, deadline - time.monotonic()))
 
 
-def _pending_releases(connection: Any) -> list[asyncio.Future[Any]]:
-    """Releases still pending for links an owned connection created (none if shared)."""
-    releases = getattr(connection, "pending_releases", None)
-    return list(releases) if isinstance(releases, list) else []
-
-
-def _release_deadline(connection: Any, deadline: float) -> float:
-    """The deadline to wait for ``connection``'s pending releases, at most ``deadline``.
-
-    Each release's bound starts with its first waiter and is never extended,
-    so whichever waits on it later (teardown or a redial) shares that bound.
-    """
-    fix = getattr(connection, "release_deadline", None)
-    fixed = fix(deadline) if callable(fix) else None
-    return min(deadline, fixed) if isinstance(fixed, float) else deadline
-
-
 def owned_modbus_connection(params: Any, *, timeout: float) -> Any:
-    """Build an owned tmodbus ``ModbusConnection`` whose every dial waits for release.
+    """Build an owned tmodbus ``ModbusConnection`` for a transport.
 
-    See :func:`_release_gated_connection_class`.
+    No release gate wraps it: with the supported floors (tmodbus 1.1.0,
+    modbus-connection 4.12.7, serialx 1.8.2) every teardown the connection
+    performs — ``close()``, ``disconnect()``, and its own drop after a
+    desynchronised response — awaits the transport's connection-lost event,
+    which serialx fires only after the descriptor is closed or the ESPHome
+    API has disconnected. A link is therefore released by the time the
+    awaited teardown returns, and the next dial cannot overlap it. A link the
+    peer drops is likewise already released when the connection hears of it.
     """
-    from modbus_connection import ModbusSerialParams
-
-    cls = _release_gated_connection_class()
-    if not hasattr(cls, "pending_releases") and isinstance(params, ModbusSerialParams):
-        _warn_release_gate_absent()
-    return cls(params, timeout=timeout)
-
-
-@functools.cache
-def _warn_release_gate_absent() -> None:
-    """Warn (once per process) that owned serial redials are not release-gated."""
-    _LOGGER.warning(
-        "modbus-connection has no _connect_client hook (layout changed?); owned "
-        "serial redials are not gated on the previous link's release"
-    )
-
-
-@functools.cache
-def _release_gated_connection_class() -> type[Any]:
-    """The owned-connection class: every new link waits for the old one's release.
-
-    Root cause this works around (upstream: tmodbus ``close()`` should await
-    the serialx transport's ``wait_closed()``): tmodbus 0.6.2's transport
-    ``close()`` calls serialx's synchronous ``close()`` and returns, while
-    serialx (1.8.2 through 1.11.0) releases the descriptor or ESPHome
-    connection later in a background task. Any path that closes a link and
-    then dials — pylxpweb's own disconnect/connect, or modbus-connection's
-    automatic reconnect after it drops a desynchronised link — could otherwise
-    open the port again while the old one is still held.
-
-    The choke point is ``ModbusConnection._connect_client()`` (the private
-    hook every dial goes through in modbus-connection 4.10.0 through 4.12.3):
-    it records each new client's serialx link at creation and, before creating
-    the next one, waits up to ``LINK_RELEASE_TIMEOUT_SECONDS`` (never
-    cancelling) for every earlier link's release. A link still held at that
-    bound fails the dial with ``ModbusConnectionError``. asyncio TCP sockets
-    expose no ``wait_closed()``; with an empty write buffer they are closed by
-    the time a close waiter resumes (unsent data would delay that
-    unobservably), so they count as released at once. Without the hook
-    (another modbus-connection layout) the plain class is used ungated.
-    """
-    from modbus_connection import ModbusSerialParams
-    from modbus_connection.exceptions import ModbusConnectionError
     from modbus_connection.tmodbus import ModbusConnection
-    from tmodbus.client import AsyncModbusClient
 
-    if not callable(getattr(ModbusConnection, "_connect_client", None)):
-        _LOGGER.debug("modbus-connection has no _connect_client hook; link release is ungated")
-        return ModbusConnection
-
-    class ReleaseGatedModbusConnection(ModbusConnection):
-        def __init__(self, *args: Any, **kwargs: Any) -> None:
-            super().__init__(*args, **kwargs)
-            self._link_releases: list[asyncio.Future[Any]] = []
-            # Each release's wait deadline, fixed by its first waiter (a dial
-            # or teardown): later waits share it, so a link that stays held
-            # refuses each automatic redial at once instead of stalling it by
-            # the bound again.
-            self._release_deadlines: dict[asyncio.Future[Any], float] = {}
-            self._unobservable_logged = False
-
-        @property
-        def pending_releases(self) -> list[asyncio.Future[Any]]:
-            """Releases of links this connection created that have not happened yet."""
-            return [release for release in self._link_releases if not release.done()]
-
-        def release_deadline(self, default: float) -> float:
-            """Fix every pending release's deadline (``default`` if unset); return the latest."""
-            self._release_deadlines = {
-                release: self._release_deadlines.get(release, default)
-                for release in self.pending_releases
-            }
-            return max(self._release_deadlines.values(), default=default)
-
-        async def _connect_client(self, *args: Any, **kwargs: Any) -> AsyncModbusClient:
-            deadline = self.release_deadline(time.monotonic() + LINK_RELEASE_TIMEOUT_SECONDS)
-            await _wait_until(self.pending_releases, deadline)
-            self._link_releases = self.pending_releases
-            if self._link_releases:
-                target = getattr(self, "_target", "link")
-                raise ModbusConnectionError(f"previous link to {target} is still being released")
-            client = await super()._connect_client(*args, **kwargs)
-            release = _link_release(client)
-            if release is not None:
-                self._link_releases.append(release)
-            elif isinstance(self._params, ModbusSerialParams) and not self._unobservable_logged:
-                # A serial link always has a serialx wait_closed(); not finding
-                # it means the private tmodbus layout changed and the gate is off.
-                self._unobservable_logged = True
-                _LOGGER.warning(
-                    "Cannot observe serial link release for %s (tmodbus layout "
-                    "changed?); redials are not gated on it",
-                    getattr(self, "_target", "link"),
-                )
-            return client
-
-    return ReleaseGatedModbusConnection
-
-
-def _link_release(client: Any) -> asyncio.Future[Any] | None:
-    """Start observing a new tmodbus client's link release, if observable.
-
-    Reads the one private step tmodbus 0.6.2 offers no public accessor for:
-    ``client.transport.base_transport._transport``, the serialx transport.
-    Its ``wait_closed()`` only awaits the transport's own ``_closed_waiter``
-    future (serialx 1.8.2 through 1.11.0), so that future is observed directly:
-    a Task wrapping ``wait_closed()`` would stay pending for a link that never
-    releases, pinning the transport and warning at loop shutdown. Other
-    layouts fall back to that Task.
-    """
-    smart = getattr(client, "transport", None)
-    base = getattr(smart, "base_transport", smart)
-    link = getattr(base, "_transport", None)
-    wait_closed = getattr(link, "wait_closed", None)
-    if not callable(wait_closed):
-        return None
-    waiter = getattr(link, "_closed_waiter", None)
-    release: asyncio.Future[Any] = (
-        waiter if isinstance(waiter, asyncio.Future) else asyncio.ensure_future(wait_closed())
-    )
-    # Observe a failed release so asyncio does not warn; it still counts as done.
-    release.add_done_callback(lambda task: task.cancelled() or task.exception())
-    return release
+    return ModbusConnection(params, timeout=timeout)
