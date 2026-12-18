@@ -1328,6 +1328,53 @@ class TestReadAllWithSlaves:
         # Slaves unchanged
         assert results[1].soc == 80
         assert results[2].soc == 80
+        assert transport.master_reconstruction == "reconstructed"
+
+    @pytest.mark.asyncio
+    async def test_unattested_bank_reports_not_attested(self) -> None:
+        """Without topology_complete=True the master stays unknown and says why (#384)."""
+        transport = BatteryModbusTransport(host="10.100.3.27", unit_ids=[1])
+        assert transport.master_reconstruction is None
+        transport._client = AsyncMock()
+        transport._client.close = MagicMock()
+        transport._client.connected = True
+        transport._connected = True
+        transport._client.read_holding_registers = AsyncMock(
+            side_effect=[
+                _mock_result(_make_master_regs(soc=79, reg26=22400, reg27=28000)),
+                _mock_result([3310] * 16),
+            ]
+        )
+
+        results = await transport.read_all()
+
+        assert results[0].soc is None
+        assert results[0].current_capacity is None
+        assert transport.master_reconstruction == "not_attested"
+        assert transport.master_reconstruction_missing_units == ()
+
+    @pytest.mark.asyncio
+    async def test_no_responding_master_reports_no_master(self) -> None:
+        transport = BatteryModbusTransport(
+            host="10.100.3.27", unit_ids=[1, 2], topology_complete=True
+        )
+        transport._client = AsyncMock()
+        transport._client.close = MagicMock()
+        transport._client.connected = True
+        transport._connected = True
+        transport._client.read_holding_registers = AsyncMock(
+            side_effect=[
+                _mock_error(),
+                _mock_result(_make_slave_regs(soc=80, remaining=224)),
+                _mock_result([0] * 23),
+            ]
+        )
+
+        results = await transport.read_all()
+
+        assert len(results) == 1
+        assert transport.master_reconstruction == "no_master"
+        assert transport.master_reconstruction_missing_units == ()
 
     @pytest.mark.asyncio
     async def test_declared_single_battery_reconstructs_capacity_and_voltage(self) -> None:
@@ -1353,6 +1400,8 @@ class TestReadAllWithSlaves:
         assert results[0].voltage == pytest.approx(52.96)
         assert results[0].soc == 80
         assert results[0].current_capacity == 224
+        assert transport.master_reconstruction == "reconstructed"
+        assert transport.master_reconstruction_missing_units == ()
 
     @pytest.mark.asyncio
     async def test_failed_only_slave_keeps_master_soc_unknown(self) -> None:
@@ -1379,6 +1428,8 @@ class TestReadAllWithSlaves:
         assert results[0].voltage == pytest.approx(52.96)
         assert results[0].soc is None
         assert results[0].current_capacity is None
+        assert transport.master_reconstruction == "units_missing"
+        assert transport.master_reconstruction_missing_units == (2,)
 
     @pytest.mark.asyncio
     async def test_partial_slave_context_keeps_master_soc_unknown(self) -> None:
@@ -1406,6 +1457,8 @@ class TestReadAllWithSlaves:
         assert len(results) == 2
         assert results[0].soc is None
         assert results[0].current_capacity is None
+        assert transport.master_reconstruction == "units_missing"
+        assert transport.master_reconstruction_missing_units == (3,)
 
     @pytest.mark.asyncio
     async def test_auto_scan_remembers_a_missing_slave(self) -> None:
