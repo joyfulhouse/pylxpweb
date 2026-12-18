@@ -13,7 +13,7 @@ import inspect
 import logging
 import re
 import weakref
-from collections.abc import Callable, Coroutine
+from collections.abc import AsyncIterator, Callable, Coroutine
 from typing import TYPE_CHECKING, Any, Protocol, Self, cast, runtime_checkable
 
 from .observation import RegisterObservation, RegisterObserver, _RegisterCapture
@@ -337,6 +337,20 @@ class BaseTransport:
     def is_connected(self) -> bool:
         """Check if transport is connected."""
         return self._connected
+
+    @contextlib.asynccontextmanager
+    async def exclusive(self) -> AsyncIterator[None]:
+        """Hold the transport's operation lock across several calls.
+
+        The lock is task-reentrant. On transports whose public reads and
+        writes serialise on it (Modbus TCP, serial, dongle), the holder's own
+        calls inside the block run normally while other tasks wait. Use it to
+        keep a read-check-write sequence atomic (for example the clock reads
+        in ``pylxpweb.clock``). Keep the block short and never sleep inside
+        it.
+        """
+        async with self._op_lock:
+            yield
 
     @property
     def register_observation_error_count(self) -> int:

@@ -411,6 +411,16 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
         return channel
 
     @contextlib.asynccontextmanager
+    async def exclusive(self) -> AsyncIterator[None]:
+        """Hold the shared channel's operation lock across several calls.
+
+        The lock is per physical dongle, so sibling transports on the same
+        socket wait too.
+        """
+        async with self._operation():
+            yield
+
+    @contextlib.asynccontextmanager
     async def _operation(self) -> AsyncIterator[None]:
         """Serialise one multi-step operation on the channel's operation lock.
 

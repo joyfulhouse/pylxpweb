@@ -6,9 +6,10 @@ This module provides the HybridTransport class that combines a local transport
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import TYPE_CHECKING, Any, TypeVar
 
 from .capabilities import TransportCapabilities
@@ -119,6 +120,12 @@ class HybridTransport(BaseTransport):
     def local_transport(self) -> ModbusTransport | DongleTransport:
         """Get the underlying local transport."""
         return self._local
+
+    @contextlib.asynccontextmanager
+    async def exclusive(self) -> AsyncIterator[None]:
+        """Hold the local transport's operation lock (never the cloud side)."""
+        async with self._local.exclusive():
+            yield
 
     @property
     def http_transport(self) -> HTTPTransport:

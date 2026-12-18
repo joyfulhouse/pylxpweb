@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- New `pylxpweb.clock` package for the inverter clock in holding registers
+  12-14 (observe only, eg4_web_monitor#728). It decodes and encodes the
+  register words, classifies a reading against a time zone (in sync, stale
+  DST, doubled, unknown) and runs a pure DST-and-drift policy. Every write
+  the policy proposes is checked by dry-run pre-send guards. The packing is
+  inferred from captured dumps; nothing proves write semantics yet.
+  `ClockDisciplineManager` reports would-write events but runs only in observe
+  mode. `CLOCK_WRITE_SCOPE` is empty, and `TransportClockPort.write_words()`
+  always raises `ClockWriteNotPermitted`. Registers 12-14 are still absent
+  from the named-parameter write map.
+
+- `BaseInverter.read_clock()` reads the clock with one fresh local register
+  read and records its round trip. It never uses the parameter cache. Hybrid
+  transports read through their local side only, and the cloud API is
+  refused.
+
+- Transports gain a public `exclusive()` async context manager that holds the
+  transport's task-reentrant operation lock across several calls: the
+  Modbus operation guard, the shared dongle channel lock, or the local side
+  of a hybrid transport.
+
 ## [0.10.0b22] - 2026-12-18
 
 ### Added
