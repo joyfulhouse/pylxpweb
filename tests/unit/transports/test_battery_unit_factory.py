@@ -234,3 +234,43 @@ async def test_empty_scan_counts_only_link_misses(error: str, counts: bool) -> N
         )
     assert await transport.scan_units() == []
     assert transport._consecutive_errors == (1 if counts else 0)
+
+
+async def test_detached_transport_never_recycles_the_host_link() -> None:
+    """After disconnect(), reads are refused without touching the host's link."""
+    link = _HostLink()
+    _bank(link)
+    transport = BatteryModbusTransport("10.0.0.5", unit_ids=[1, 2], unit_factory=link.factory)
+    await transport.connect()
+    await transport.read_all()
+    await transport.disconnect()
+    requests = link.requests
+    for _ in range(3 * transport._max_consecutive_errors):
+        await transport.read_all()
+        await transport.read_unit(2)
+    assert transport._consecutive_errors == 0
+    assert link.disconnects == 0
+    assert link.requests == requests
+
+    # Even a tripped gate left over from before detaching does not recycle.
+    transport._consecutive_errors = transport._max_consecutive_errors
+    transport._last_link_failure_unit = 2
+    await transport._reconnect()
+    assert link.disconnects == 0
+
+
+async def test_gate_trip_after_a_scan_recycles_once() -> None:
+    link = _HostLink()
+    _bank(link)
+    transport = BatteryModbusTransport("10.0.0.5", max_units=8, unit_factory=link.factory)
+    await transport.connect()
+    assert await transport.scan_units() == [1, 2]
+    assert len(transport._borrowed_units) == 8
+    for unit in link.units.values():
+        unit.error = mc_exc.ModbusConnectionError("gateway reset")
+    for _ in range(transport._max_consecutive_errors):
+        assert await transport._read_registers(0, 1, 2) is None
+    for unit in link.units.values():
+        unit.error = None
+    await transport.read_all()
+    assert link.disconnects == 1

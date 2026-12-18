@@ -198,6 +198,8 @@ class BatteryModbusTransport:
         self._borrowed_units: dict[int, RegisterClient] = {}
         # Link-level probe failures in the current scan (aggregated per scan).
         self._probe_link_failures = 0
+        # Unit whose borrowed handle last saw a link error (the recycle target).
+        self._last_link_failure_unit: int | None = None
         self._client: AsyncModbusTcpClient | ModbusConnection | None = None
         self._units: dict[int, RegisterClient] = {}
         # Only this adapter closes the shared link; per-unit adapters do I/O.
@@ -409,8 +411,11 @@ class BatteryModbusTransport:
 
             if self._unit_factory is not None:
                 # Only link errors reach this gate on a borrowed link. Drop the
-                # host's link once per distinct handle; the next request re-dials.
-                for handle in list(self._borrowed_units.values()):
+                # host's link once, through the handle that last failed (all
+                # handles ride the host's one link); the next request re-dials.
+                # A detached transport never recycles a link it is not using.
+                handle = self._borrowed_units.get(self._last_link_failure_unit or -1)
+                if self._connected and handle is not None:
                     await handle.recycle()
                 self._consecutive_errors = 0
                 return
@@ -520,6 +525,10 @@ class BatteryModbusTransport:
             List of register values, or None on error/timeout/short read.
         """
         required = count if minimum is None else minimum
+        if self._unit_factory is not None and not self._connected:
+            # Detached from the host's link: not a link fault, so it must not
+            # advance the gate that recycles a connection other consumers use.
+            return None
         linked = self._connected if self._unit_factory is not None else bool(self._client)
         if not linked:
             if probe:
@@ -573,6 +582,8 @@ class BatteryModbusTransport:
             return None
         except Exception:
             _LOGGER.debug("Read failed: unit=%d start=%d count=%d", unit_id, start, count)
+            if self._unit_factory is not None:
+                self._last_link_failure_unit = unit_id
             if probe:
                 self._probe_link_failures += 1
             else:
