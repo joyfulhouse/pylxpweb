@@ -21,7 +21,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta, tzinfo
 
-from .codec import encode_clock
+from .codec import encode_clock, round_to_second
 from .config import ClockDisciplineConfig
 from .model import ClockReading, tolerance
 from .state import WriteKind
@@ -128,7 +128,9 @@ def check_write_guards(
         return _fail("rtt_too_high")
 
     inv_pred = predict_inverter_wall(reading, send)
-    target = compute_target(send, target_theta, compensation)
+    # Round first: the encoder writes whole seconds, so every window below
+    # must judge the value that is actually written (12:58:59.6 is 12:59:00).
+    target = round_to_second(compute_target(send, target_theta, compensation))
 
     lo_s, hi_s = config.second_window
     if not lo_s <= inv_pred.second <= hi_s:
@@ -175,9 +177,11 @@ def check_write_guards(
             return _fail("no_dst_epoch", target, inv_pred, words)
         if words[0] != reading.words[0] or (words[1] & 0xFF) != (reading.words[1] & 0xFF):
             return _fail("dst_date_words_changed", target, inv_pred, words)
+        # Signed: a step moves the clock by +S, a correct-back or rollback by -S.
+        expected = epoch.step if kind is WriteKind.DST_STEP else -epoch.step
         tau = tolerance(epoch, config.tau_cap)
-        if abs(abs(delta) - abs(epoch.step)) > tau:
-            return _fail("dst_step_size_mismatch", target, inv_pred, words)
+        if abs(delta - expected) > tau:
+            return _fail("dst_step_direction_or_size_mismatch", target, inv_pred, words)
         if local_wall(tz, send).time() >= config.dst_deadline:
             return _fail("after_dst_deadline", target, inv_pred, words)
 

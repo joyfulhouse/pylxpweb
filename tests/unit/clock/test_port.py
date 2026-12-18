@@ -179,3 +179,71 @@ async def test_inverter_read_clock_refuses_http_transport() -> None:
     inverter._transport = _http()
     with pytest.raises(ClockUnavailable):
         await inverter.read_clock()
+
+
+# ---------------------------------------------------------------------------
+# I-14: the real read_parameters path of each local transport, offline
+# ---------------------------------------------------------------------------
+
+
+def _pymodbus_unit(words: list[int]) -> tuple[Any, MagicMock]:
+    from pylxpweb.transports._modbus_client import PymodbusUnit
+
+    response = MagicMock()
+    response.isError.return_value = False
+    response.registers = list(words)
+    client = MagicMock()
+    client.read_holding_registers = AsyncMock(return_value=response)
+    return PymodbusUnit(client, 1), client
+
+
+@pytest.mark.parametrize("kind", ["tcp", "serial"])
+async def test_modbus_read_path_through_read_parameters(kind: str) -> None:
+    """No patch on the read helpers: _op_guard, _ensure_connected and FC03 all run."""
+    from pylxpweb.transports.exceptions import TransportConnectionError
+    from pylxpweb.transports.modbus_serial import ModbusSerialTransport
+
+    transport: Any = (
+        ModbusTransport(host="192.0.2.10", serial=SERIAL, retries=0)
+        if kind == "tcp"
+        else ModbusSerialTransport(port="/dev/null-test", serial=SERIAL, retries=0)
+    )
+    port = TransportClockPort(transport)
+    assert port.transport_kind is (
+        TransportKind.MODBUS_TCP if kind == "tcp" else TransportKind.SERIAL
+    )
+    # Not connected: the connection check is on the path, not bypassed.
+    with pytest.raises(TransportConnectionError):
+        await port.read_words()
+    unit, client = _pymodbus_unit(WORDS)
+    transport._unit = unit
+    transport._connected = True
+    async with port.transaction():  # the port's own section is re-entrant with the read
+        raw = await port.read_words()
+    assert raw.words == tuple(WORDS)
+    client.read_holding_registers.assert_awaited_once()
+    call = client.read_holding_registers.await_args
+    assert call.kwargs.get("address", call.args[0] if call.args else None) == 12
+    assert call.kwargs.get("count", call.args[1] if len(call.args) > 1 else None) == 3
+
+
+async def test_dongle_read_path_over_loopback() -> None:
+    """A real DongleTransport read of 12..14 against the loopback fake dongle."""
+    from tests.unit.transports.test_dongle_channel import FakeDongleServer, _make
+
+    fake = FakeDongleServer()
+    port_number = await fake.start()
+    dongle = _make(port_number, SERIAL)
+    try:
+        await dongle.connect()
+        port = TransportClockPort(dongle)
+        assert port.transport_kind is TransportKind.DONGLE
+        async with port.transaction():
+            raw = await port.read_words()
+        # The fake answers each register with its own address.
+        assert raw.words == (12, 13, 14)
+        assert [frame[1:] for frame in fake.frames] == [(3, 12)]
+        assert raw.received_mono >= raw.sent_mono
+    finally:
+        await dongle.async_shutdown()
+        await fake.stop()

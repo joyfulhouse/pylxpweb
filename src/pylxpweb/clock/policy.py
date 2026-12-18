@@ -24,7 +24,12 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, tzinfo
 from enum import StrEnum
 
-from .config import ClockDisciplineConfig, TransportKind
+from .config import (
+    TRIM_PROVEN_WINDOW_COUNT,
+    TRIM_WRITES_KEPT,
+    ClockDisciplineConfig,
+    TransportKind,
+)
 from .drift import fit_drift
 from .errors import ClockError
 from .model import Bucket, ClockReading, classify, external_jump
@@ -189,9 +194,10 @@ def grace_deadline(
     """
     t = require_utc(transition_utc)
     start = require_utc(manager_start)
+    flip = None if cloud_flip_utc is None else require_utc(cloud_flip_utc)
     base = t + config.grace
-    if cloud_flip_utc is not None and cloud_flip_utc >= t - CLOUD_FLIP_LOOKBACK:
-        base = max(base, require_utc(cloud_flip_utc) + config.cloud_quiet)
+    if flip is not None and flip >= t - CLOUD_FLIP_LOOKBACK:
+        base = max(base, flip + config.cloud_quiet)
     capped = min(base, max(t, start) + config.grace_cap)
     return max(capped, start + config.grace)
 
@@ -233,7 +239,17 @@ def _enter_epoch(acc: _Acc, epoch: ZoneEpoch | None, config: ClockDisciplineConf
         "would_write_key": None,
         "trim_candidate": None,
         "trim_candidate_sign": 0,
+        # A zone transition moves the expected offset; the post-trim revert
+        # watch compares against the old one and would misread it (I-9).
+        "last_trim_utc": None,
+        "last_trim_theta": None,
     }
+    stale_intent = acc.state.intent
+    if previous is not None and stale_intent is not None:
+        # The previous epoch's intent is finished by now (charged, verified,
+        # failed or ambiguous). Carried over it would fire the tick check or
+        # the ambiguous-step path against the new epoch's expectations (I-7).
+        changes["intent"] = None
     if _has_dst(epoch):
         assert epoch is not None
         changes["phase"] = Phase.DST_GRACE
@@ -244,6 +260,9 @@ def _enter_epoch(acc: _Acc, epoch: ZoneEpoch | None, config: ClockDisciplineConf
         changes["phase"] = Phase.IDLE
         changes["grace_until"] = None
     acc.update(**changes)
+    if "intent" in changes:
+        assert stale_intent is not None
+        acc.event("intent_discarded", f"{stale_intent.kind.value}:{stale_intent.status.value}")
     acc.event(
         "epoch_entered",
         None if epoch is None else epoch.transition_utc.isoformat(),
@@ -273,13 +292,27 @@ def trim_budget_available(
         return len(in_window) < config.trim_budget_count
     if _recent(state.trim_writes, now, config.trim_min_interval):
         return False
-    return len(in_window) < 8
+    return len(in_window) < TRIM_PROVEN_WINDOW_COUNT
 
 
 def _charge(state: DeviceClockState, kind: WriteKind, at: datetime) -> DeviceClockState:
+    """Charge one dispatched (or possibly dispatched) write to its budget.
+
+    Every DST-class write is charged here exactly once, at dispatch or when
+    an unsent-or-unknown intent turns ambiguous, so this is also where our own
+    hour step ends the post-trim revert watch: a DST write that times out but
+    lands must not read as an external setter (S-M2).
+    """
     if kind is WriteKind.TRIM:
-        return state.with_changes(trim_writes=(*state.trim_writes, at))
-    changes: dict[str, object] = {"epoch_writes": state.epoch_writes + 1}
+        # Bounded (I-14); the cap covers the largest per-window budget.
+        return state.with_changes(trim_writes=(*state.trim_writes, at)[-TRIM_WRITES_KEPT:])
+    changes: dict[str, object] = {
+        "epoch_writes": state.epoch_writes + 1,
+        "last_trim_utc": None,
+        "last_trim_theta": None,
+        "trim_candidate": None,
+        "trim_candidate_sign": 0,
+    }
     if kind is WriteKind.DST_CORRECT_BACK:
         changes["correct_back_used"] = True
     return state.with_changes(**changes)
@@ -729,7 +762,8 @@ def _evaluate_trim(
     config = ctx.config
     state = acc.state
     threshold = config.effective_trim_threshold(
-        ctx.trim_threshold or config.trim_threshold, ctx.transport_kind
+        config.trim_threshold if ctx.trim_threshold is None else ctx.trim_threshold,
+        ctx.transport_kind,
     )
     magnitude = abs(offset)
     if magnitude <= threshold or magnitude > config.trim_max_offset:
@@ -787,10 +821,12 @@ def evaluate(state: DeviceClockState, reading: ClockReading | None, ctx: EvalCon
     epoch = advance_epoch(
         ctx.tz, acc.state.epoch, None if last is None else last.utc_mid, reading.utc_mid
     )
+    # Resolve a write left unfinished by a crash first, so it is charged to the
+    # epoch it was made in, never to the next one (I-7).
+    _resolve_unfinished_intent(acc, config)
     if epoch != acc.state.epoch:
         _enter_epoch(acc, epoch, config)
 
-    _resolve_unfinished_intent(acc, config)
     _tick_check(acc, reading, config)
     _external_checks(acc, reading, config)
 
@@ -798,12 +834,8 @@ def evaluate(state: DeviceClockState, reading: ClockReading | None, ctx: EvalCon
     offset = reading.offset(ctx.tz)
     _record_sample(acc, reading, bucket, config)
 
-    if bucket is Bucket.UNKNOWN or (
-        bucket is Bucket.IN_SYNC and ctx.trim_enabled and abs(offset) > config.trim_max_offset
-    ):
-        acc.signal(IssueSignal.UNRECOGNISED_OFFSET)
-
     phase = acc.state.phase
+
     if phase is Phase.LATCHED:
         return acc.result(Noop("latched"), bucket, offset)
     if phase is Phase.DST_WATCH and epoch is not None:
@@ -813,7 +845,13 @@ def evaluate(state: DeviceClockState, reading: ClockReading | None, ctx: EvalCon
     if acc.state.phase is Phase.DST_GRACE and epoch is not None:
         return acc.result(_evaluate_grace(acc, reading, bucket, ctx, epoch), bucket, offset)
 
-    # IDLE
+    # IDLE. Only here does the general signal apply: in grace and watch the
+    # DST regime owns the reading and raises its own signal when it latches,
+    # so emitting it earlier would report a mid-step reading (I-12).
+    if bucket is Bucket.UNKNOWN or (
+        bucket is Bucket.IN_SYNC and ctx.trim_enabled and abs(offset) > config.trim_max_offset
+    ):
+        acc.signal(IssueSignal.UNRECOGNISED_OFFSET)
     if _has_dst(epoch) and bucket in (Bucket.STALE_DST, Bucket.DOUBLED):
         acc.update(
             phase=Phase.DST_GRACE,

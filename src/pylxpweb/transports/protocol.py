@@ -282,6 +282,23 @@ class TerminalTransport(Protocol):
 
 
 @runtime_checkable
+class ExclusiveTransport(Protocol):
+    """Optional capability: hold the transport's operation lock across calls.
+
+    Kept separate from ``InverterTransport`` on purpose. That protocol is
+    ``runtime_checkable`` and gates device attachment, so widening it would
+    make existing third-party transports fail the check. Code that needs an
+    atomic read-check-write sequence (``pylxpweb.clock``) checks for this
+    capability instead. ``BaseTransport`` and the built-in local transports
+    implement it.
+    """
+
+    def exclusive(self) -> contextlib.AbstractAsyncContextManager[None]:
+        """Return a task-reentrant exclusive section (see ``BaseTransport.exclusive``)."""
+        ...
+
+
+@runtime_checkable
 class TerminalInverterTransport(InverterTransport, TerminalTransport, Protocol):
     """Public caller-owned inverter capability with terminal shutdown.
 

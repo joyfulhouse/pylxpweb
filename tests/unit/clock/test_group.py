@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+import json
+from datetime import date, datetime, timedelta
+
+import pytest
 
 from pylxpweb.clock.config import ClockDisciplineConfig
 from pylxpweb.clock.group import (
+    GroupClockState,
     GroupStatus,
     plan_group_dst_step,
     record_member_failure,
@@ -24,8 +28,8 @@ T = utc(2027, 3, 14, 10)
 NOON = utc(2027, 3, 14, 19)  # 12:00 PDT
 
 
-def _plan():  # type: ignore[no-untyped-def]
-    return plan_group_dst_step([SERIAL_B, THIRD, SERIAL], SERIAL, T)
+def _plan(at: datetime = NOON) -> GroupClockState:
+    return plan_group_dst_step([SERIAL_B, THIRD, SERIAL], SERIAL, T, now_utc=at, tz=LA)
 
 
 def test_primary_first() -> None:
@@ -44,19 +48,25 @@ def test_all_succeed() -> None:
     assert record_member_success(plan, SERIAL) is plan
 
 
-def test_retry_backoff_then_rollback() -> None:
+def test_retry_backoff_then_hourly_until_cutoff() -> None:
+    """S-L2: after the backoff, retries repeat hourly until 21:00, then roll back."""
     plan = record_member_success(_plan(), SERIAL)
     now = NOON
-    expected = [5, 15, 30, 60]
-    for minutes in expected:
+    gaps: list[int] = []
+    while True:
         plan = record_member_failure(plan, SERIAL_B, now_utc=now, tz=LA, retryable=True, config=CFG)
-        assert plan.status is GroupStatus.STEPPING
-        assert plan.next_retry_utc == now + timedelta(minutes=minutes)
+        if plan.status is not GroupStatus.STEPPING:
+            break
+        assert plan.next_retry_utc is not None
+        gaps.append(int((plan.next_retry_utc - now).total_seconds() // 60))
         now = plan.next_retry_utc
-    plan = record_member_failure(plan, SERIAL_B, now_utc=now, tz=LA, retryable=True, config=CFG)
+    assert gaps[:4] == [5, 15, 30, 60]
+    assert set(gaps[4:]) == {60} and len(gaps) > 4
     assert plan.status is GroupStatus.ROLLING_BACK
-    assert plan.rollback_reason == "retries_exhausted"
+    assert plan.rollback_reason == "cutoff"
     assert plan.rollback_targets == (SERIAL,)
+    # The last retry ran before 21:00 PDT (04:00 UTC next day).
+    assert now < utc(2027, 3, 15, 4)
 
 
 def test_retry_past_cutoff_rolls_back() -> None:
@@ -120,3 +130,69 @@ def test_preflight() -> None:
     assert preflight_group_dst_step({SERIAL: ok, THIRD: out}).reason == "member_out_of_scope"
     half = MemberPreflight(Bucket.STALE_DST, hour / 2, healthy=True, in_scope=True)
     assert preflight_group_dst_step({SERIAL: ok, THIRD: half}).reason == "step_mismatch"
+
+
+def test_i4_plan_records_local_start_date() -> None:
+    assert _plan().started_on == date(2027, 3, 14)
+    # 18:00 PDT on the 14th is 01:00 UTC on the 15th; the local date counts.
+    assert _plan(utc(2027, 3, 15, 1)).started_on == date(2027, 3, 14)
+
+
+def test_i4_rollback_due_after_midnight_without_a_tick_at_cutoff() -> None:
+    plan = record_member_success(_plan(utc(2027, 3, 15, 3)), SERIAL)  # 20:00 PDT
+    # The host sleeps through 21:00 and wakes at 01:00 the next local day.
+    assert rollback_due(plan, now_utc=utc(2027, 3, 15, 8), tz=LA, config=CFG)
+
+
+def test_i4_retry_after_midnight_is_past_cutoff() -> None:
+    plan = record_member_success(_plan(utc(2027, 3, 15, 3)), SERIAL)  # 20:00 PDT
+    after_midnight = utc(2027, 3, 15, 7, 30)  # 00:30 PDT next day
+    plan = record_member_failure(
+        plan, SERIAL_B, now_utc=after_midnight, tz=LA, retryable=True, config=CFG
+    )
+    assert plan.status is GroupStatus.ROLLING_BACK
+    assert plan.rollback_reason == "cutoff"
+
+
+def test_group_state_round_trip() -> None:
+    plan = record_member_success(_plan(), SERIAL)
+    plan = record_member_failure(plan, SERIAL_B, now_utc=NOON, tz=LA, retryable=True, config=CFG)
+    blob = json.loads(json.dumps(plan.to_dict()))
+    assert GroupClockState.from_dict(blob) == plan
+    rolling, _ = record_rollback_result(start_rollback_at_cutoff(plan), SERIAL, ok=False)
+    assert GroupClockState.from_dict(json.loads(json.dumps(rolling.to_dict()))) == rolling
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"version": True},
+        {"version": 2},
+        {"order": []},
+        {"order": [SERIAL, SERIAL]},
+        {"order": [SERIAL, 7]},
+        {"stepped": ["2222222222"]},
+        {"rolled_back": [SERIAL_B]},
+        {"attempts": {SERIAL_B: True}},
+        {"attempts": {SERIAL_B: -1}},
+        {"attempts": {"2222222222": 1}},
+        {"attempts": [1]},
+        {"started_on": 20270314},
+        {"started_on": "not-a-date"},
+        {"status": "bogus"},
+        {"epoch_transition": "2027-03-14T10:00:00"},
+        {"next_retry_utc": 5},
+        {"rollback_reason": 5},
+    ],
+)
+def test_group_state_bad_blob_is_unknown(change: dict[str, object]) -> None:
+    plan = record_member_failure(
+        record_member_success(_plan(), SERIAL),
+        SERIAL_B,
+        now_utc=NOON,
+        tz=LA,
+        retryable=True,
+        config=CFG,
+    )
+    assert GroupClockState.from_dict({**plan.to_dict(), **change}) is None
+    assert GroupClockState.from_dict(None) is None

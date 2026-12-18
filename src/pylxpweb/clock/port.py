@@ -154,11 +154,12 @@ class TransportClockPort:
         Raises:
             ClockUnavailable: The transport has no exclusive section.
         """
-        exclusive = getattr(self._transport, "exclusive", None)
-        if not callable(exclusive):
+        from pylxpweb.transports.protocol import ExclusiveTransport
+
+        transport = self._transport
+        if not isinstance(transport, ExclusiveTransport):
             raise ClockUnavailable("transport has no exclusive() section")
-        section: AbstractAsyncContextManager[None] = exclusive()
-        return section
+        return transport.exclusive()
 
     def readback_admission(self) -> AbstractAsyncContextManager[None]:
         """No admission control without a host scheduler; hosts override this."""

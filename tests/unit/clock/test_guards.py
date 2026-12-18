@@ -61,7 +61,7 @@ def test_trim_ok_writes_exact_ha_time() -> None:
     reading = _trim_reading(datetime(2027, 5, 1, 14, 20, 0), 40)
     result = _check(WriteKind.TRIM, reading)
     assert result.ok, result.reason
-    assert result.target_wall == datetime(2027, 5, 1, 14, 20, 1, 50_000)
+    assert result.target_wall == datetime(2027, 5, 1, 14, 20, 1)  # rounded before checks
     assert result.words == encode_clock(datetime(2027, 5, 1, 14, 20, 1))
     assert result.words is not None
     assert result.words[:2] == reading.words[:2]
@@ -171,7 +171,7 @@ def test_trim_word_backstop() -> None:
 
 def test_dst_rejections() -> None:
     in_sync = _trim_reading(datetime(2027, 3, 20, 14, 20, 20), 0)
-    assert _check(WriteKind.DST_STEP, in_sync).reason == "dst_step_size_mismatch"
+    assert _check(WriteKind.DST_STEP, in_sync).reason == "dst_step_direction_or_size_mismatch"
     late = _trim_reading(datetime(2027, 3, 20, 21, 40, 20), -3600)
     assert _check(WriteKind.DST_STEP, late).reason == "after_dst_deadline"
     stale = _trim_reading(datetime(2027, 3, 20, 14, 20, 20), -3600)
@@ -291,3 +291,81 @@ def test_one_second_sweep_across_hour_boundary() -> None:
             assert result.target_wall.hour == reading.inverter_wall.hour
             assert abs(result.target_wall - (local_wall(LA, send) + COMP)) < timedelta(seconds=1)
     assert passed > 1000
+
+
+# --- Review round 1 regressions -------------------------------------------------
+
+
+def _fall_epoch_check(
+    kind: WriteKind, ha_local: datetime, error_s: float, boundaries: tuple[time, ...]
+) -> GuardResult:
+    """Guards in the fall-back epoch (after 2027-11-07), standard time -8 h."""
+    reading = _trim_reading(ha_local, error_s)
+    send = reading.utc_mid + timedelta(seconds=1)
+    return check_write_guards(
+        kind=kind,
+        reading=reading,
+        send_utc=send,
+        tz=LA,
+        target_theta=utc_offset(LA, send),
+        compensation=COMP,
+        epoch=current_epoch(LA, send),
+        config=CFG,
+        schedule_boundaries=boundaries,
+    )
+
+
+def test_s_h1_fall_back_across_interior_boundary() -> None:
+    """Inverter 04:30:20 on PDT, target 03:30:20 PST, AC-charge edge at 04:00."""
+    result = _fall_epoch_check(
+        WriteKind.DST_STEP, datetime(2027, 11, 10, 3, 30, 20), 3600, (time(4, 0),)
+    )
+    assert result.reason == "schedule_boundary_in_span"
+    assert _fall_epoch_check(WriteKind.DST_STEP, datetime(2027, 11, 10, 3, 30, 20), 3600, ()).ok
+
+
+def test_s_h1_spring_forward_over_window() -> None:
+    """Inverter 03:05:20 on PST, target 04:05:20 PDT, ToU window 03:15-03:45 inside."""
+    dst = _trim_reading(datetime(2027, 3, 20, 4, 5, 20), -3600)
+    for boundary in (time(3, 15), time(3, 45)):
+        assert _check(WriteKind.DST_STEP, dst, boundaries=(boundary,)).reason == (
+            "schedule_boundary_in_span"
+        )
+
+
+def test_s_h1_trim_across_interior_boundary() -> None:
+    """Inverter 03:28:20, target 03:32:20, schedule start 03:30 (>= 1m40s from both ends)."""
+    reading = _trim_reading(datetime(2027, 5, 1, 3, 32, 19), -240)
+    result = _check(WriteKind.TRIM, reading, boundaries=(time(3, 30),))
+    assert result.reason == "schedule_boundary_in_span"
+    assert _check(WriteKind.TRIM, reading).ok
+
+
+def test_i2_minute_window_judged_after_rounding() -> None:
+    """A 12:58:59.6 target encodes as 12:59:00 and must be refused."""
+    reading = _trim_reading(datetime(2027, 6, 10, 12, 58, 58, 600_000), -30)
+    result = _check(WriteKind.TRIM, reading, send_delay=1.0)
+    assert result.target_wall is not None
+    assert result.target_wall.microsecond == 0
+    assert result.reason == "target_minute_outside_window"
+
+
+def test_i2_midnight_band_judged_after_rounding() -> None:
+    reading = _trim_reading(datetime(2027, 6, 10, 23, 29, 58, 600_000), -30)
+    assert _check(WriteKind.TRIM, reading, send_delay=1.0).reason == "target_near_midnight"
+
+
+def test_i3_dst_direction_is_signed() -> None:
+    """In a +1 h epoch a step must move +1 h; correct-back and rollback must move -1 h."""
+    in_sync = _trim_reading(datetime(2027, 3, 20, 14, 20, 20), 0)
+    # Rollback from an in-sync clock "forward" to -6 h would double DST.
+    wrong = _check(WriteKind.ROLLBACK, in_sync, target_theta=timedelta(hours=-6))
+    assert wrong.reason == "dst_step_direction_or_size_mismatch"
+    wrong_cb = _check(WriteKind.DST_CORRECT_BACK, in_sync, target_theta=timedelta(hours=-6))
+    assert wrong_cb.reason == "dst_step_direction_or_size_mismatch"
+    right = _check(WriteKind.ROLLBACK, in_sync, target_theta=timedelta(hours=-8))
+    assert right.ok, right.reason
+    # A "step" backwards from a doubled clock is not a DST_STEP.
+    doubled = _trim_reading(datetime(2027, 3, 20, 14, 20, 20), 3600)
+    assert _check(WriteKind.DST_STEP, doubled).reason == "dst_step_direction_or_size_mismatch"
+    assert _check(WriteKind.DST_CORRECT_BACK, doubled).ok

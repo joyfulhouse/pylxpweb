@@ -6,6 +6,11 @@ from dataclasses import dataclass
 from datetime import time, timedelta
 from enum import StrEnum
 
+TRIM_WRITES_KEPT = 16
+"""Trim dispatch stamps kept in state; must cover every budget's window count."""
+TRIM_PROVEN_WINDOW_COUNT = 8
+"""Trims allowed per budget window once write effects are proven."""
+
 
 class TransportKind(StrEnum):
     """Local transport class, used for measurement-dependent floors."""
@@ -69,9 +74,17 @@ class ClockDisciplineConfig:
     schedule_pad_trim: timedelta = timedelta(minutes=1)
     verify_slack: timedelta = timedelta(seconds=2)
     tick_check_min: timedelta = timedelta(seconds=60)
-    tick_check_max: timedelta = timedelta(minutes=15)
-    """Beyond this a frozen clock is no longer distinguishable from a DST step."""
+    tick_check_max: timedelta = timedelta(minutes=20)
+    """Beyond this a frozen clock is no longer distinguishable from a DST step.
+
+    A frozen clock loses the elapsed time; it stays unlike any real step while
+    that is under the smallest step (30 min, Lord Howe), with margin.
+    """
     tick_check_slack: timedelta = timedelta(seconds=3)
+    tick_check_headroom: timedelta = timedelta(seconds=30)
+    """How long after ``tick_check_min`` the manager schedules the check read."""
+    read_skew_max: timedelta = timedelta(milliseconds=500)
+    """Largest host wall-vs-monotonic disagreement tolerated within one read."""
 
     # Cadence and history
     tick_active: timedelta = timedelta(minutes=15)
@@ -79,6 +92,11 @@ class ClockDisciplineConfig:
     drift_history_max: int = 240
     drift_sample_interval: timedelta = timedelta(hours=3)
     drift_history_window: timedelta = timedelta(days=30)
+
+    def __post_init__(self) -> None:
+        """Refuse budgets the bounded trim history could not enforce."""
+        if not 0 <= self.trim_budget_count <= TRIM_WRITES_KEPT:
+            raise ValueError(f"trim_budget_count must be within 0..{TRIM_WRITES_KEPT}")
 
     def trim_floor(self, kind: TransportKind) -> timedelta:
         """Smallest trim threshold the transport's read precision supports."""

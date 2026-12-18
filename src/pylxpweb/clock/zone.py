@@ -86,6 +86,9 @@ def current_epoch(
     )
 
 
+_JUST_BEFORE = timedelta(microseconds=1)
+
+
 def advance_epoch(
     tz: tzinfo,
     previous: ZoneEpoch | None,
@@ -100,6 +103,10 @@ def advance_epoch(
     epoch's transition, and both instants have that epoch's offset, no
     transition happened in between (the same at-most-one-per-day assumption
     as ``current_epoch``), so the previous epoch still holds.
+
+    The previous epoch must also be a real transition of ``tz``: an epoch
+    restored under another zone (Los Angeles state, now Phoenix) can share
+    the current offset without being one of this zone's transitions (I-5).
     """
     now = require_utc(now_utc)
     if (
@@ -110,6 +117,8 @@ def advance_epoch(
         and now - previous.transition_utc < horizon - timedelta(days=1)
         and utc_offset(tz, previous_utc) == previous.offset_after
         and utc_offset(tz, now) == previous.offset_after
+        and utc_offset(tz, previous.transition_utc) == previous.offset_after
+        and utc_offset(tz, previous.transition_utc - _JUST_BEFORE) == previous.offset_before
     ):
         return previous
     return current_epoch(tz, now, horizon=horizon)

@@ -119,3 +119,75 @@ def test_write_kind_is_dst() -> None:
     assert WriteKind.DST_STEP.is_dst
     assert WriteKind.ROLLBACK.is_dst
     assert not WriteKind.TRIM.is_dst
+
+
+def _intent_with(**changes: object) -> dict[str, object]:
+    blob = _full_state().to_dict()
+    return {**blob, "intent": {**blob["intent"], **changes}}
+
+
+@pytest.mark.parametrize(
+    ("label", "blob"),
+    [
+        ("version_true", {**_full_state().to_dict(), "version": True}),
+        ("version_float", {**_full_state().to_dict(), "version": 1.0}),
+        ("negative_epoch_writes", {**_full_state().to_dict(), "epoch_writes": -1}),
+        ("bool_epoch_writes", {**_full_state().to_dict(), "epoch_writes": True}),
+        ("string_bool", {**_full_state().to_dict(), "correct_back_used": "false"}),
+        ("int_bool", {**_full_state().to_dict(), "correct_back_forbidden": 0}),
+        ("sign_out_of_range", {**_full_state().to_dict(), "trim_candidate_sign": 5}),
+        ("reason_not_str", {**_full_state().to_dict(), "trim_suspend_reason": 7}),
+        ("bucket_not_str", {**_full_state().to_dict(), "settle_bucket": ["stale_dst"]}),
+        ("key_not_str", {**_full_state().to_dict(), "would_write_key": {"k": 1}}),
+        (
+            "nan_rtt",
+            {
+                **_full_state().to_dict(),
+                "last_reading": {"utc_mid": NOW.isoformat(), "theta": 1.0, "rtt_s": float("nan")},
+            },
+        ),
+        (
+            "inf_rtt",
+            {
+                **_full_state().to_dict(),
+                "last_reading": {"utc_mid": NOW.isoformat(), "theta": 1.0, "rtt_s": float("inf")},
+            },
+        ),
+        (
+            "negative_rtt",
+            {
+                **_full_state().to_dict(),
+                "last_reading": {"utc_mid": NOW.isoformat(), "theta": 1.0, "rtt_s": -0.1},
+            },
+        ),
+        ("inf_theta", {**_full_state().to_dict(), "last_trim_theta": float("inf")}),
+        ("nan_theta", {**_full_state().to_dict(), "last_trim_theta": float("nan")}),
+        ("overflow_theta", {**_full_state().to_dict(), "last_trim_theta": 1e300}),
+        ("nan_drift", {**_full_state().to_dict(), "drift_samples": [[NOW.isoformat(), "nan"]]}),
+        ("drift_triple", {**_full_state().to_dict(), "drift_samples": [[NOW.isoformat(), 1, 2]]}),
+        ("far_future", {**_full_state().to_dict(), "watch_until": "9999-12-31T23:59:59+00:00"}),
+        ("far_past", {**_full_state().to_dict(), "grace_until": "0001-01-01T00:00:00+00:00"}),
+        ("list_not_list", {**_full_state().to_dict(), "trim_writes": NOW.isoformat()}),
+        ("words_long", _intent_with(words=[1, 2, 3, 4])),
+        ("words_short", _intent_with(words=[1, 2])),
+        ("words_float", _intent_with(words=[1.5, 2, 3])),
+        ("words_bool", _intent_with(words=[True, 2, 3])),
+        ("words_big", _intent_with(words=[0x10000, 2, 3])),
+        ("words_negative", _intent_with(words=[-1, 2, 3])),
+        ("words_string", _intent_with(words="123")),
+        ("tick_checked_string", _intent_with(tick_checked="false")),
+        ("intent_reason_int", _intent_with(reason=3)),
+        ("intent_not_mapping", {**_full_state().to_dict(), "intent": ["dst_step"]}),
+        ("epoch_not_mapping", {**_full_state().to_dict(), "epoch": "x"}),
+    ],
+)
+def test_i1_strict_restore_rejects(label: str, blob: dict[str, object]) -> None:
+    """I-1: every malformed field restores as state loss instead of a coerced value."""
+    restored = DeviceClockState.from_dict(blob, now_utc=NOW)
+    assert restored == DeviceClockState.fresh_after_loss(NOW), label
+
+
+def test_i1_strict_restore_keeps_valid_blob() -> None:
+    """The strict parsers still accept everything ``to_dict()`` produces."""
+    state = _full_state().with_changes(trim_candidate_sign=1, correct_back_used=False)
+    assert DeviceClockState.from_dict(state.to_dict(), now_utc=NOW) == state

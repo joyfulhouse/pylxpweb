@@ -848,3 +848,118 @@ def test_trim_never_decided_outside_idle_in_sync(case: str) -> None:
         state = result.state
         reading = reading_at(reading.utc_mid + HOUR, reading.theta - timedelta(milliseconds=500))
         assert step >= 0
+
+
+# ---------------------------------------------------------------------------
+# #439 review round 1 regressions
+# ---------------------------------------------------------------------------
+
+
+def _with_trim_watch(at: datetime) -> DeviceClockState:
+    """An idle device that trimmed at ``at``, so the 24 h revert watch is armed."""
+    due = _trim_ready(at - HOUR)
+    assert isinstance(due.decision, WriteRequest)
+    trimmed, _ = execute(due.state, due.decision, synced(at, timedelta(seconds=40)))
+    assert trimmed.last_trim_utc is not None and trimmed.last_trim_theta is not None
+    return trimmed
+
+
+@pytest.mark.parametrize("outcome", ["dispatched", "ambiguous_pending", "ambiguous_dispatched"])
+@pytest.mark.parametrize("kind", [WriteKind.DST_STEP, WriteKind.DST_CORRECT_BACK])
+def test_s_m2_own_dst_write_ends_trim_revert_watch_without_verify(
+    outcome: str, kind: WriteKind
+) -> None:
+    """S-M2: a DST write that times out but lands is ours, not an external setter."""
+    at = utc(2027, 6, 10, 16)
+    state = _with_trim_watch(at)
+    send = at + 2 * HOUR
+    state = begin_intent(state, _request(kind), send)
+    if outcome != "ambiguous_pending":
+        state = mark_dispatched(
+            state, sent_utc=send, target_wall=datetime(2027, 6, 10, 11), words=(0, 0, 0)
+        )
+        assert state.last_trim_utc is None and state.last_trim_theta is None
+    if outcome != "dispatched":
+        state = mark_ambiguous(state, reason="timeout", config=CFG)
+    assert state.last_trim_utc is None
+    assert state.last_trim_theta is None
+    assert state.trim_candidate is None
+
+
+def test_i9_epoch_entry_clears_trim_revert_watch() -> None:
+    at = SPRING - 6 * HOUR
+    state = _with_trim_watch(at)
+    after = run(state, stale(SPRING + 30 * MIN), trim_enabled=True)
+    assert after.state.phase is Phase.DST_GRACE
+    assert after.state.last_trim_utc is None
+    assert after.state.last_trim_theta is None
+    assert IssueSignal.TRIM_EXTERNAL_SETTER not in after.issue_signals
+    assert after.state.trim_suspended_until is None
+
+
+def test_i7_unfinished_intent_is_charged_to_its_own_epoch_and_discarded() -> None:
+    before = FALL - 20 * MIN
+    state = idle_state(before)
+    pending = begin_intent(state, _request(WriteKind.DST_STEP), before)
+    after = run(pending, synced(FALL + 30 * MIN))
+    kinds = [e.kind for e in after.events]
+    assert kinds.index("intent_ambiguous") < kinds.index("intent_discarded")
+    assert kinds.index("intent_discarded") < kinds.index("epoch_entered")
+    assert after.state.intent is None
+    # Charged to the old epoch, so the new one starts with a full budget.
+    assert after.state.epoch_writes == 0
+    assert after.state.epoch is not None and after.state.epoch.transition_utc == FALL
+    assert after.state.phase is Phase.IDLE
+
+
+def test_i7_verified_intent_does_not_carry_into_next_epoch() -> None:
+    start = utc(2027, 6, 10, 16)
+    state, _ = _stepped(start)
+    assert state.intent is not None and state.intent.status is IntentStatus.VERIFIED
+    after = run(state, synced(FALL + 30 * MIN))
+    assert after.state.intent is None
+    assert not any(e.kind.startswith("tick_check") for e in after.events)
+
+
+def test_i11_zero_trim_threshold_is_not_the_default() -> None:
+    at = utc(2027, 6, 10, 16)
+    result = run(
+        idle_state(at),
+        synced(at, timedelta(seconds=8)),
+        trim_enabled=True,
+        trim_threshold=timedelta(0),
+        transport_kind=TransportKind.MODBUS_TCP,
+    )
+    # timedelta(0) is falsy; it must reach the 5 s Modbus floor, not the 30 s default.
+    assert result.decision == Defer("trim_confirming")
+
+
+def test_i12_unknown_offset_not_signalled_during_grace() -> None:
+    start = utc(2027, 6, 10, 16)
+    odd = local_reading(LA, start, timedelta(minutes=37))
+    first = run(DeviceClockState.initial(start), odd)
+    assert first.state.phase is Phase.DST_GRACE
+    assert IssueSignal.UNRECOGNISED_OFFSET not in first.issue_signals
+    later = run(first.state, local_reading(LA, start + 2 * HOUR + MIN, timedelta(minutes=37)))
+    assert later.issue_signals == (IssueSignal.UNRECOGNISED_OFFSET,)
+    assert later.state.latch_reason is LatchReason.UNKNOWN
+
+
+def test_i14_grace_deadline_refuses_naive_cloud_flip() -> None:
+    with pytest.raises(ValueError, match="aware"):
+        grace_deadline(SPRING, SPRING, datetime(2027, 3, 14, 3), CFG)
+
+
+def test_i14_trim_writes_bounded() -> None:
+    from pylxpweb.clock.config import TRIM_PROVEN_WINDOW_COUNT, TRIM_WRITES_KEPT
+    from pylxpweb.clock.policy import _charge
+
+    state = DeviceClockState.initial(utc(2027, 1, 1))
+    for day in range(TRIM_WRITES_KEPT * 3):
+        state = _charge(state, WriteKind.TRIM, utc(2027, 1, 1) + day * 24 * HOUR)
+    assert len(state.trim_writes) == TRIM_WRITES_KEPT
+    assert state.trim_writes[-1] == utc(2027, 1, 1) + (TRIM_WRITES_KEPT * 3 - 1) * 24 * HOUR
+    # The cap still covers every budget it enforces.
+    assert TRIM_PROVEN_WINDOW_COUNT <= TRIM_WRITES_KEPT
+    with pytest.raises(ValueError, match="trim_budget_count"):
+        ClockDisciplineConfig(trim_budget_count=TRIM_WRITES_KEPT + 1)

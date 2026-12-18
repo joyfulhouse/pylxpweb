@@ -12,8 +12,8 @@ import time
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta, tzinfo
+from datetime import time as dt_time
 from enum import StrEnum
-from typing import Any
 
 from pylxpweb.exceptions import LuxpowerError
 
@@ -31,7 +31,7 @@ from .policy import (
     note_cloud_dst_flip,
 )
 from .port import ClockPort
-from .state import DeviceClockState, Phase
+from .state import DeviceClockState, IntentStatus, Phase
 
 
 class ClockMode(StrEnum):
@@ -96,7 +96,7 @@ class ClockDisciplineManager:
         trim_threshold: timedelta | None = None,
         hybrid: bool = False,
         ha_authority: bool = False,
-        schedule_boundaries: Mapping[str, Iterable[Any]] | None = None,
+        schedule_boundaries: Mapping[str, Iterable[dt_time]] | None = None,
         wall: Callable[[], datetime] = _utc_now,
         monotonic: Callable[[], float] = time.monotonic,
     ) -> None:
@@ -154,16 +154,29 @@ class ClockDisciplineManager:
         for serial, state in self._states.items():
             self._states[serial] = note_cloud_dst_flip(state, at, self._config)
 
-    def dump_state(self) -> dict[str, Any]:
+    def dump_state(self) -> dict[str, object]:
         """Serialise every member's state for persistence."""
         return {serial: state.to_dict() for serial, state in self._states.items()}
 
-    def restore_state(self, data: Mapping[str, Any] | None) -> None:
+    def restore_state(self, data: Mapping[str, object] | None) -> None:
         """Restore persisted state; a missing or bad entry restarts as state loss."""
         now = self._wall()
         source = data if isinstance(data, Mapping) else {}
         for serial in self._members:
-            self._states[serial] = DeviceClockState.from_dict(source.get(serial), now_utc=now)
+            entry = source.get(serial)
+            self._states[serial] = DeviceClockState.from_dict(
+                entry if isinstance(entry, Mapping) else None, now_utc=now
+            )
+        if now.year >= self._config.host_min_year:
+            self._reanchor(now)
+
+    def _reanchor(self, now: datetime) -> None:
+        for serial, state in self._states.items():
+            self._states[serial] = state.reanchored(
+                now,
+                min_year=self._config.host_min_year,
+                trim_suspend=self._config.trim_suspend,
+            )
 
     def _check_host(self, now: datetime, mono: float) -> tuple[bool, ClockEvent | None]:
         config = self._config
@@ -189,8 +202,10 @@ class ClockDisciplineManager:
     async def _read(self, port: ClockPort) -> tuple[ClockReading | None, str | None]:
         try:
             raw = await port.read_words()
-            return ClockReading.from_raw(raw), None
+            skew = self._config.read_skew_max.total_seconds()
+            return ClockReading.from_raw(raw, skew_max_s=skew), None
         except (LuxpowerError, OSError, TimeoutError) as err:
+            # ClockError (decode failure, host jump mid-read) is a LuxpowerError.
             return None, type(err).__name__
 
     def _dry_run(
@@ -209,15 +224,63 @@ class ClockDisciplineManager:
             schedule_boundaries=self._schedule.get(serial, ()),
         )
 
+    def _span_trusted(self, start: tuple[datetime, float]) -> bool:
+        """Re-check the host across the member reads (I-6)."""
+        wall_span = (self._wall() - start[0]).total_seconds()
+        mono_span = self._monotonic() - start[1]
+        return abs(wall_span - mono_span) <= self._config.host_skew_max.total_seconds()
+
+    def _next_tick(self, now: datetime) -> datetime:
+        """Cadence, shortened so a fresh verify gets its tick check (S-M1)."""
+        config = self._config
+        active = any(
+            state.phase in (Phase.DST_GRACE, Phase.DST_WATCH) or state.trim_candidate is not None
+            for state in self._states.values()
+        )
+        due = now + (config.tick_active if active else config.tick_idle)
+        for state in self._states.values():
+            intent = state.intent
+            if (
+                intent is None
+                or intent.status is not IntentStatus.VERIFIED
+                or intent.tick_checked
+                or intent.verified_utc is None
+            ):
+                continue
+            deadline = intent.verified_utc + config.tick_check_max
+            if now >= deadline:
+                continue
+            check = max(
+                intent.verified_utc + config.tick_check_min + config.tick_check_headroom,
+                now + config.tick_check_headroom,
+            )
+            due = min(due, min(check, deadline))
+        return due
+
     async def tick(self) -> TickReport:
-        """Read every member once and evaluate. Never writes."""
+        """Read every member once and evaluate. Never writes.
+
+        All members are read first and the host clock is re-checked across
+        the reads, so a wall-clock jump during the reads distrusts the host
+        for this tick instead of skewing the readings taken after it.
+        """
         now = self._wall()
-        trusted, host_event = self._check_host(now, self._monotonic())
+        start = (now, self._monotonic())
+        trusted, host_event = self._check_host(*start)
+        if trusted:
+            self._reanchor(now)
+        events: list[ClockEvent] = [] if host_event is None else [host_event]
+        reads = [(serial, port, *await self._read(port)) for serial, port in self._members.items()]
+        if trusted and not self._span_trusted(start):
+            trusted = False
+            self._host_trusted = False
+            self._host_good_streak = 0
+            self._last_host = None
+            events.append(ClockEvent("host_clock_untrusted", self._wall(), "jump_during_reads"))
         reports: list[MemberReport] = []
         changed = False
-        for serial, port in self._members.items():
+        for serial, port, reading, error in reads:
             state = self._states[serial]
-            reading, error = await self._read(port)
             ctx = EvalContext(
                 tz=self._tz,
                 now_utc=self._wall(),
@@ -231,14 +294,20 @@ class ClockDisciplineManager:
             )
             result = evaluate(state, reading, ctx)
             new_state = result.state
-            events = list(result.events)
+            member_events = list(result.events)
             dry_run: GuardResult | None = None
             decision = result.decision
             if isinstance(decision, WriteRequest) and reading is not None:
                 dry_run = self._dry_run(serial, new_state, reading, decision)
-                if decision.key != new_state.would_write_key:
-                    new_state = new_state.with_changes(would_write_key=decision.key)
-                    events.append(
+                # Report a proposal once, plus once more when its guards first
+                # pass: a blocked report must not hide a later "guards ok"
+                # (I-13). Once ok is reported, a later block does not repeat.
+                previous = new_state.would_write_key
+                ok = dry_run.ok or previous == f"{decision.key}:ok"
+                key = f"{decision.key}:{'ok' if ok else 'blocked'}"
+                if key != previous:
+                    new_state = new_state.with_changes(would_write_key=key)
+                    member_events.append(
                         ClockEvent(
                             "would_write",
                             ctx.now_utc,
@@ -247,7 +316,7 @@ class ClockDisciplineManager:
                         )
                     )
             if error is not None:
-                events.append(ClockEvent("read_failed", ctx.now_utc, error))
+                member_events.append(ClockEvent("read_failed", ctx.now_utc, error))
             if new_state != state:
                 changed = True
             self._states[serial] = new_state
@@ -258,22 +327,17 @@ class ClockDisciplineManager:
                     decision=decision,
                     bucket=result.bucket,
                     offset=result.offset,
-                    events=tuple(events),
+                    events=tuple(member_events),
                     issue_signals=result.issue_signals,
                     dry_run=dry_run,
                     read_error=error,
                 )
             )
-        active = any(
-            state.phase in (Phase.DST_GRACE, Phase.DST_WATCH) or state.trim_candidate is not None
-            for state in self._states.values()
-        )
-        cadence = self._config.tick_active if active else self._config.tick_idle
         return TickReport(
             at=now,
             host_trusted=trusted,
             members=tuple(reports),
             state_changed=changed,
-            next_tick_due=now + cadence,
-            events=() if host_event is None else (host_event,),
+            next_tick_due=self._next_tick(now),
+            events=tuple(events),
         )

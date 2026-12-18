@@ -10,6 +10,7 @@ for 24 h.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from enum import StrEnum
@@ -21,6 +22,10 @@ STATE_VERSION = 1
 STATE_LOSS_TRIM_SUSPEND = timedelta(hours=24)
 RECENT_READINGS_MAX = 3
 TRIM_HISTORY_MAX = 16
+PERSISTED_YEARS = (1900, 2200)
+"""Accepted years for restored timestamps; 1970 host stamps are re-anchored later."""
+PERSISTED_SECONDS_MAX = 200 * 366 * 86400
+"""Largest restored offset or duration magnitude."""
 
 
 class Phase(StrEnum):
@@ -80,7 +85,11 @@ def _parse_dt(value: Any) -> datetime | None:
         return None
     if not isinstance(value, str):
         raise TypeError("expected an ISO datetime string")
-    return require_utc(datetime.fromisoformat(value))
+    parsed = require_utc(datetime.fromisoformat(value))
+    if not PERSISTED_YEARS[0] <= parsed.year <= PERSISTED_YEARS[1]:
+        # Far-off stamps parse but overflow later arithmetic (I-1).
+        raise ValueError(f"timestamp year {parsed.year} out of range")
+    return parsed
 
 
 def _parse_naive(value: Any) -> datetime | None:
@@ -101,9 +110,63 @@ def _seconds(value: timedelta | None) -> float | None:
 def _parse_seconds(value: Any) -> timedelta | None:
     if value is None:
         return None
+    seconds = _finite(value)
+    if abs(seconds) > PERSISTED_SECONDS_MAX:
+        raise ValueError("duration out of range")
+    return timedelta(seconds=seconds)
+
+
+# Strict parsers for persisted state (I-1). Persisted JSON is treated as
+# untrusted: Python's own coercions accept True as 1, "false" as True and
+# 1e309 as inf, so each field is checked for its exact type instead.
+
+
+def _finite(value: Any) -> float:
     if isinstance(value, bool) or not isinstance(value, int | float):
-        raise TypeError("expected a number of seconds")
-    return timedelta(seconds=float(value))
+        raise TypeError("expected a number")
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("expected a finite number")
+    return number
+
+
+def _int(value: Any, *, lo: int = 0, hi: int | None = None) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError("expected an integer")
+    if value < lo or (hi is not None and value > hi):
+        raise ValueError(f"integer {value} out of range")
+    return value
+
+
+def _bool(value: Any) -> bool:
+    if not isinstance(value, bool):
+        raise TypeError("expected a boolean")
+    return value
+
+
+def _opt_str(value: Any) -> str | None:
+    if value is not None and not isinstance(value, str):
+        raise TypeError("expected a string")
+    return value
+
+
+def _list(value: Any) -> list[Any]:
+    if not isinstance(value, list):
+        raise TypeError("expected a list")
+    return value
+
+
+def _words(value: Any) -> tuple[int, int, int] | None:
+    if value is None:
+        return None
+    items = _list(value)
+    if len(items) != 3:
+        raise ValueError("expected exactly three register words")
+    return (
+        _int(items[0], hi=0xFFFF),
+        _int(items[1], hi=0xFFFF),
+        _int(items[2], hi=0xFFFF),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,7 +219,8 @@ class WriteIntent:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> WriteIntent:
         """Restore from ``to_dict()`` output."""
-        words = data.get("words")
+        if not isinstance(data, dict):
+            raise TypeError("intent must be a mapping")
         target_theta = _parse_seconds(data["target_theta"])
         created = _parse_dt(data["created_utc"])
         if target_theta is None or created is None:
@@ -168,11 +232,11 @@ class WriteIntent:
             status=IntentStatus(data["status"]),
             sent_utc=_parse_dt(data.get("sent_utc")),
             target_wall=_parse_naive(data.get("target_wall")),
-            words=None if words is None else (int(words[0]), int(words[1]), int(words[2])),
+            words=_words(data.get("words")),
             verified_utc=_parse_dt(data.get("verified_utc")),
             verified_theta=_parse_seconds(data.get("verified_theta")),
-            tick_checked=bool(data.get("tick_checked", False)),
-            reason=data.get("reason"),
+            tick_checked=_bool(data.get("tick_checked", False)),
+            reason=_opt_str(data.get("reason")),
             theta_before=_parse_seconds(data.get("theta_before")),
         )
 
@@ -200,11 +264,16 @@ def _snapshot_dict(item: ReadingSnapshot) -> dict[str, Any]:
 
 
 def _parse_snapshot(data: Any) -> ReadingSnapshot:
+    if not isinstance(data, dict):
+        raise TypeError("reading must be a mapping")
     at = _parse_dt(data["utc_mid"])
     theta = _parse_seconds(data["theta"])
     if at is None or theta is None:
         raise ValueError("incomplete reading")
-    return ReadingSnapshot(at, theta, float(data["rtt_s"]))
+    rtt = _finite(data["rtt_s"])
+    if rtt < 0:
+        raise ValueError("negative rtt")
+    return ReadingSnapshot(at, theta, rtt)
 
 
 @dataclass(frozen=True, slots=True)
@@ -258,6 +327,39 @@ class DeviceClockState:
             trim_suspended_until=now + STATE_LOSS_TRIM_SUSPEND,
             trim_suspend_reason="state_lost",
         )
+
+    def reanchored(
+        self, now_utc: datetime, *, min_year: int, trim_suspend: timedelta
+    ) -> DeviceClockState:
+        """Re-stamp anchors taken while the host clock was implausible (I-10).
+
+        A host that boots at 1970 stamps ``manager_start`` and any state-loss
+        trim suspension at 1970, which would collapse the start-up grace and
+        end the suspension at once. Once the host is trusted again, anchors
+        from before ``min_year`` restart from ``now_utc``. Everything else is
+        stamped only by evaluations, which never run on an untrusted host.
+
+        Args:
+            now_utc: The trusted current time.
+            min_year: Earliest plausible host year.
+            trim_suspend: Suspension length for reasons other than state loss.
+
+        Returns:
+            The same state if nothing was implausible, else a re-anchored copy.
+        """
+        now = require_utc(now_utc)
+        changes: dict[str, Any] = {}
+        if self.manager_start.year < min_year:
+            changes["manager_start"] = now
+        until = self.trim_suspended_until
+        if until is not None and until.year < min_year:
+            length = (
+                STATE_LOSS_TRIM_SUSPEND
+                if self.trim_suspend_reason == "state_lost"
+                else trim_suspend
+            )
+            changes["trim_suspended_until"] = now + length
+        return self.with_changes(**changes) if changes else self
 
     def with_changes(self, **changes: Any) -> DeviceClockState:
         """Return a copy with fields replaced."""
@@ -315,12 +417,14 @@ class DeviceClockState:
         """Restore persisted state; anything unreadable yields ``fresh_after_loss``."""
         try:
             return cls._from_dict(data)
-        except (KeyError, TypeError, ValueError, IndexError, AttributeError):
+        except (KeyError, TypeError, ValueError, IndexError, AttributeError, OverflowError):
             return cls.fresh_after_loss(now_utc)
 
     @classmethod
     def _from_dict(cls, data: Any) -> DeviceClockState:
-        if not isinstance(data, dict) or data.get("version") != STATE_VERSION:
+        if not isinstance(data, dict):
+            raise TypeError("clock state must be a mapping")
+        if _int(data.get("version")) != STATE_VERSION:
             raise ValueError("unsupported clock state")
         manager_start = _parse_dt(data["manager_start"])
         if manager_start is None:
@@ -328,6 +432,8 @@ class DeviceClockState:
         epoch_data = data.get("epoch")
         epoch: ZoneEpoch | None = None
         if epoch_data is not None:
+            if not isinstance(epoch_data, dict):
+                raise TypeError("epoch must be a mapping")
             transition = _parse_dt(epoch_data["transition_utc"])
             before = _parse_seconds(epoch_data["offset_before"])
             after = _parse_seconds(epoch_data["offset_after"])
@@ -336,9 +442,11 @@ class DeviceClockState:
             epoch = ZoneEpoch(transition, before, after)
         last_data = data.get("last_reading")
         last = None if last_data is None else _parse_snapshot(last_data)
-        recent = tuple(_parse_snapshot(item) for item in data.get("recent_readings", []))
+        recent = tuple(_parse_snapshot(item) for item in _list(data.get("recent_readings", [])))
         trims: list[TrimRecord] = []
-        for item in data.get("trim_history", []):
+        for item in _list(data.get("trim_history", [])):
+            if not isinstance(item, dict):
+                raise TypeError("trim record must be a mapping")
             at = _parse_dt(item["at"])
             after = _parse_seconds(item["theta_after"])
             if at is None or after is None:
@@ -347,15 +455,16 @@ class DeviceClockState:
         latch = data.get("latch_reason")
         intent = data.get("intent")
         drift: list[tuple[datetime, float]] = []
-        for at_raw, value in data.get("drift_samples", []):
+        for sample in _list(data.get("drift_samples", [])):
+            at_raw, value = _list(sample)
             at = _parse_dt(at_raw)
             if at is None:
                 raise ValueError("drift sample without time")
-            drift.append((at, float(value)))
+            drift.append((at, _finite(value)))
 
         def stamps(key: str) -> tuple[datetime, ...]:
             out = []
-            for raw in data.get(key, []):
+            for raw in _list(data.get(key, [])):
                 parsed = _parse_dt(raw)
                 if parsed is None:
                     raise ValueError(f"null timestamp in {key}")
@@ -367,26 +476,26 @@ class DeviceClockState:
             phase=Phase(data["phase"]),
             epoch=epoch,
             grace_until=_parse_dt(data.get("grace_until")),
-            settle_bucket=data.get("settle_bucket"),
+            settle_bucket=_opt_str(data.get("settle_bucket")),
             settle_first=_parse_dt(data.get("settle_first")),
             watch_until=_parse_dt(data.get("watch_until")),
-            epoch_writes=int(data.get("epoch_writes", 0)),
-            correct_back_used=bool(data.get("correct_back_used", False)),
-            correct_back_forbidden=bool(data.get("correct_back_forbidden", False)),
+            epoch_writes=_int(data.get("epoch_writes", 0)),
+            correct_back_used=_bool(data.get("correct_back_used", False)),
+            correct_back_forbidden=_bool(data.get("correct_back_forbidden", False)),
             latch_reason=None if latch is None else LatchReason(latch),
             cloud_flip_utc=_parse_dt(data.get("cloud_flip_utc")),
             last_reading=last,
             external_events=stamps("external_events"),
             trim_writes=stamps("trim_writes"),
             trim_suspended_until=_parse_dt(data.get("trim_suspended_until")),
-            trim_suspend_reason=data.get("trim_suspend_reason"),
+            trim_suspend_reason=_opt_str(data.get("trim_suspend_reason")),
             trim_candidate=_parse_dt(data.get("trim_candidate")),
-            trim_candidate_sign=int(data.get("trim_candidate_sign", 0)),
+            trim_candidate_sign=_int(data.get("trim_candidate_sign", 0), lo=-1, hi=1),
             last_trim_utc=_parse_dt(data.get("last_trim_utc")),
             last_trim_theta=_parse_seconds(data.get("last_trim_theta")),
             intent=None if intent is None else WriteIntent.from_dict(intent),
             drift_samples=tuple(drift),
-            would_write_key=data.get("would_write_key"),
+            would_write_key=_opt_str(data.get("would_write_key")),
             recent_readings=recent,
             trim_history=tuple(trims),
         )

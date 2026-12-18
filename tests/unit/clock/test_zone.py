@@ -113,3 +113,40 @@ def test_advance_epoch_matches_full_scan(zone: str) -> None:
     # A long gap or no history falls back to the full scan.
     assert advance_epoch(tz, None, None, t) == current_epoch(tz, t)
     assert advance_epoch(tz, previous, t - timedelta(days=3), t) == current_epoch(tz, t)
+
+
+def test_i5_advance_epoch_revalidates_against_the_zone() -> None:
+    """An LA epoch shares Phoenix's summer offset but is not a Phoenix transition."""
+    from pylxpweb.clock.zone import advance_epoch
+
+    la = ZoneInfo("America/Los_Angeles")
+    phoenix = ZoneInfo("America/Phoenix")
+    t = utc(2027, 6, 10, 16)
+    la_epoch = current_epoch(la, t)
+    assert la_epoch is not None and la_epoch.offset_after == timedelta(hours=-7)
+    assert advance_epoch(phoenix, la_epoch, t - timedelta(hours=1), t) == current_epoch(phoenix, t)
+    assert advance_epoch(phoenix, la_epoch, t - timedelta(hours=1), t) != la_epoch
+    # The same zone still takes the fast path.
+    assert advance_epoch(la, la_epoch, t - timedelta(hours=1), t) is la_epoch
+
+
+def test_i5_zone_change_leaves_the_dst_regime() -> None:
+    from pylxpweb.clock.policy import EvalContext, evaluate
+    from pylxpweb.clock.state import DeviceClockState, Phase
+
+    from ._support import local_reading
+
+    la = ZoneInfo("America/Los_Angeles")
+    phoenix = ZoneInfo("America/Phoenix")
+    t = utc(2027, 6, 10, 16)
+    in_la = evaluate(
+        DeviceClockState.initial(t - timedelta(days=30)),
+        local_reading(la, t - timedelta(minutes=5), timedelta(0)),
+        EvalContext(tz=la, now_utc=t - timedelta(minutes=5)),
+    ).state
+    assert in_la.epoch is not None
+    moved = evaluate(
+        in_la, local_reading(phoenix, t, timedelta(0)), EvalContext(tz=phoenix, now_utc=t)
+    )
+    assert moved.state.epoch == current_epoch(phoenix, t)
+    assert moved.state.phase is Phase.IDLE

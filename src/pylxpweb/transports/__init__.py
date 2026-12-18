@@ -97,6 +97,7 @@ from .modbus_serial import ModbusSerialTransport
 from .observation import RegisterObservation, RegisterObserver, RegisterSegment, RegisterSpace
 from .protocol import (
     BaseTransport,
+    ExclusiveTransport,
     InverterTransport,
     RegisterObserverControl,
     TerminalInverterTransport,
@@ -139,6 +140,7 @@ __all__ = [
     "TransportType",
     "AttachResult",
     # Protocol
+    "ExclusiveTransport",
     "InverterTransport",
     "RegisterObserverControl",
     "TerminalInverterTransport",

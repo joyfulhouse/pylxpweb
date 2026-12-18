@@ -11,9 +11,12 @@ from datetime import datetime, timedelta, tzinfo
 from enum import StrEnum
 
 from .codec import decode_clock
+from .errors import ClockUnavailable
 from .zone import ZoneEpoch, require_utc, utc_offset
 
 HALF_SECOND = timedelta(milliseconds=500)
+READ_SKEW_MAX_S = 0.5
+"""Default for ``ClockReading.from_raw``; mirrors ``ClockDisciplineConfig.read_skew_max``."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,15 +42,27 @@ class ClockReading:
     rtt_s: float
 
     @classmethod
-    def from_raw(cls, raw: RawClockRead) -> ClockReading:
+    def from_raw(cls, raw: RawClockRead, *, skew_max_s: float = READ_SKEW_MAX_S) -> ClockReading:
         """Decode and timestamp a raw read.
+
+        Args:
+            raw: Words plus wall and monotonic stamps around the request.
+            skew_max_s: Largest tolerated wall-vs-monotonic disagreement.
 
         Raises:
             ClockDecodeError: The words do not decode.
+            ClockUnavailable: The host wall clock jumped during the read, so
+                the UTC midpoint cannot be trusted (I-6).
         """
         sent = require_utc(raw.sent_utc)
         received = require_utc(raw.received_utc)
-        rtt = max(0.0, raw.received_mono - raw.sent_mono)
+        mono_span = raw.received_mono - raw.sent_mono
+        wall_span = (received - sent).total_seconds()
+        if mono_span < 0 or abs(wall_span - mono_span) > skew_max_s:
+            raise ClockUnavailable(
+                f"host clock moved during the read (wall {wall_span:.3f}s, mono {mono_span:.3f}s)"
+            )
+        rtt = mono_span
         return cls(
             words=raw.words,
             inverter_wall=decode_clock(raw.words) + HALF_SECOND,

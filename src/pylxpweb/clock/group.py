@@ -2,9 +2,14 @@
 
 Members of a parallel group must agree on the hour, so a DST step runs
 group-wide: primary first, the rest after. A member that fails with a
-retryable error is retried at +5/+15/+30/+60 min until the group cutoff
-(21:00 local); a non-retryable failure or the cutoff rolls back every member
-that already stepped. A rollback that itself fails leaves the group split.
+retryable error is retried at +5/+15/+30/+60 min and then hourly, until the
+group cutoff (21:00 local on the day the step started); a non-retryable
+failure or the cutoff rolls back every member that already stepped. A
+rollback that itself fails leaves the group split.
+
+``GroupClockState`` serialises with ``to_dict()`` / ``from_dict()`` so a host
+restart mid-step resumes (or rolls back) instead of forgetting stepped
+members.
 
 Trim is per member and never rolls back; nothing here applies to it.
 """
@@ -13,14 +18,18 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timedelta, tzinfo
+from datetime import date, datetime, timedelta, tzinfo
 from enum import StrEnum
 from types import MappingProxyType
+from typing import Any
 
 from .config import ClockDisciplineConfig
 from .model import Bucket
 from .policy import IssueSignal
+from .state import _int, _list, _opt_str, _parse_dt
 from .zone import local_wall, require_utc
+
+GROUP_STATE_VERSION = 1
 
 
 class GroupStatus(StrEnum):
@@ -40,6 +49,8 @@ class GroupClockState:
 
     epoch_transition: datetime
     order: tuple[str, ...]
+    started_on: date
+    """Local date the step began; retries and the cutoff are on this date (I-4)."""
     status: GroupStatus = GroupStatus.STEPPING
     stepped: tuple[str, ...] = ()
     attempts: Mapping[str, int] = field(default_factory=lambda: MappingProxyType({}))
@@ -58,6 +69,79 @@ class GroupClockState:
         """Stepped members not yet rolled back (reverse order: primary last)."""
         done = set(self.rolled_back) | set(self.rollback_failed)
         return tuple(member for member in reversed(self.stepped) if member not in done)
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialise for persistence."""
+        return {
+            "version": GROUP_STATE_VERSION,
+            "epoch_transition": self.epoch_transition.isoformat(),
+            "order": list(self.order),
+            "started_on": self.started_on.isoformat(),
+            "status": self.status.value,
+            "stepped": list(self.stepped),
+            "attempts": dict(self.attempts),
+            "next_retry_utc": (
+                None if self.next_retry_utc is None else self.next_retry_utc.isoformat()
+            ),
+            "rollback_reason": self.rollback_reason,
+            "rolled_back": list(self.rolled_back),
+            "rollback_failed": list(self.rollback_failed),
+        }
+
+    @classmethod
+    def from_dict(cls, data: Any) -> GroupClockState | None:
+        """Restore ``to_dict()`` output; anything malformed returns ``None``.
+
+        ``None`` means the host does not know whether a step was in flight;
+        it must re-read every member and classify before acting.
+        """
+        try:
+            return cls._from_dict(data)
+        except (KeyError, TypeError, ValueError, OverflowError):
+            return None
+
+    @classmethod
+    def _from_dict(cls, data: Any) -> GroupClockState:
+        if not isinstance(data, dict) or _int(data.get("version")) != GROUP_STATE_VERSION:
+            raise ValueError("unsupported group state")
+
+        def serials(key: str) -> tuple[str, ...]:
+            items = tuple(_list(data.get(key, [])))
+            if not all(isinstance(item, str) for item in items):
+                raise TypeError(f"{key} must hold serial strings")
+            return items
+
+        order = serials("order")
+        if not order or len(set(order)) != len(order):
+            raise ValueError("order must list distinct members")
+        stepped, rolled, failed = (
+            serials("stepped"),
+            serials("rolled_back"),
+            serials("rollback_failed"),
+        )
+        if not set(stepped) <= set(order) or not set(rolled) | set(failed) <= set(stepped):
+            raise ValueError("member lists disagree with the order")
+        attempts_raw = data.get("attempts", {})
+        if not isinstance(attempts_raw, dict) or not set(attempts_raw) <= set(order):
+            raise ValueError("attempts must map members to counts")
+        transition = _parse_dt(data["epoch_transition"])
+        if transition is None:
+            raise ValueError("epoch_transition missing")
+        started = data["started_on"]
+        if not isinstance(started, str):
+            raise TypeError("started_on must be an ISO date")
+        return cls(
+            epoch_transition=transition,
+            order=order,
+            started_on=date.fromisoformat(started),
+            status=GroupStatus(data["status"]),
+            stepped=stepped,
+            attempts=MappingProxyType({k: _int(v) for k, v in attempts_raw.items()}),
+            next_retry_utc=_parse_dt(data.get("next_retry_utc")),
+            rollback_reason=_opt_str(data.get("rollback_reason")),
+            rolled_back=rolled,
+            rollback_failed=failed,
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,11 +187,35 @@ def preflight_group_dst_step(members: Mapping[str, MemberPreflight]) -> GroupPre
 
 
 def plan_group_dst_step(
-    members: Iterable[str], primary: str, epoch_transition: datetime
+    members: Iterable[str],
+    primary: str,
+    epoch_transition: datetime,
+    *,
+    now_utc: datetime,
+    tz: tzinfo,
 ) -> GroupClockState:
-    """Order a group step: primary first, then the rest in a stable order."""
+    """Order a group step: primary first, then the rest in a stable order.
+
+    Args:
+        members: Every member serial (the primary may be included).
+        primary: The member stepped first.
+        epoch_transition: The zone transition being followed.
+        now_utc: When the step starts; fixes the local date of the cutoff.
+        tz: Home Assistant time zone.
+    """
     others = sorted(member for member in set(members) if member != primary)
-    return GroupClockState(epoch_transition=require_utc(epoch_transition), order=(primary, *others))
+    return GroupClockState(
+        epoch_transition=require_utc(epoch_transition),
+        order=(primary, *others),
+        started_on=local_wall(tz, now_utc).date(),
+    )
+
+
+def _past_cutoff(
+    state: GroupClockState, at_utc: datetime, tz: tzinfo, config: ClockDisciplineConfig
+) -> bool:
+    local = local_wall(tz, at_utc)
+    return local.date() != state.started_on or local.time() >= config.group_cutoff
 
 
 def record_member_success(state: GroupClockState, member: str) -> GroupClockState:
@@ -138,21 +246,20 @@ def record_member_failure(
     retryable: bool,
     config: ClockDisciplineConfig,
 ) -> GroupClockState:
-    """A member's step failed; schedule a retry or start the rollback."""
+    """A member's step failed; schedule a retry or start the rollback.
+
+    Retries follow the backoff and then repeat its last (hourly) interval,
+    until the cutoff on the day the step started (S-L2, I-4).
+    """
     if not retryable:
         return _begin_rollback(state, "non_retryable_failure")
     now = require_utc(now_utc)
     count = state.attempts.get(member, 0) + 1
     attempts = MappingProxyType({**state.attempts, member: count})
     state = replace(state, attempts=attempts)
-    if count > len(config.group_retry_backoff):
-        return _begin_rollback(state, "retries_exhausted")
-    retry_at = now + config.group_retry_backoff[count - 1]
-    retry_local = local_wall(tz, retry_at)
-    if (
-        retry_local.date() != local_wall(tz, now).date()
-        or retry_local.time() >= config.group_cutoff
-    ):
+    backoff = config.group_retry_backoff
+    retry_at = now + backoff[min(count, len(backoff)) - 1]
+    if _past_cutoff(state, retry_at, tz, config):
         return _begin_rollback(state, "cutoff")
     return replace(state, next_retry_utc=retry_at)
 
@@ -160,10 +267,14 @@ def record_member_failure(
 def rollback_due(
     state: GroupClockState, *, now_utc: datetime, tz: tzinfo, config: ClockDisciplineConfig
 ) -> bool:
-    """Whether an unfinished step has reached the cutoff."""
+    """Whether an unfinished step has reached the cutoff.
+
+    Keyed on the date the step started, so a host that sleeps through
+    midnight still rolls back (I-4).
+    """
     if state.status is not GroupStatus.STEPPING:
         return False
-    return local_wall(tz, now_utc).time() >= config.group_cutoff
+    return _past_cutoff(state, now_utc, tz, config)
 
 
 def start_rollback_at_cutoff(state: GroupClockState) -> GroupClockState:

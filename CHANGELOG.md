@@ -28,7 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Transports gain a public `exclusive()` async context manager that holds the
   transport's task-reentrant operation lock across several calls: the
   Modbus operation guard, the shared dongle channel lock, or the local side
-  of a hybrid transport.
+  of a hybrid transport. The new runtime-checkable `ExclusiveTransport`
+  protocol names this capability. `InverterTransport` is unchanged, so
+  third-party transports without `exclusive()` still pass device attachment.
 
 ## [0.10.0b22] - 2026-12-18
 
