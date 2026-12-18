@@ -855,14 +855,30 @@ class TestInverterACCoupleSocLimitsCloud:
         )
 
     @pytest.mark.asyncio
-    @pytest.mark.parametrize("bad", [-1, 101, 254, 256])
+    async def test_set_inverter_ac_couple_end_soc_101_accepted(
+        self, control: ControlEndpoints
+    ) -> None:
+        """END accepts 101, the portal's documented "keep AC coupling after
+        full" value (eg4_web_monitor#768: Luxpower portal help text and an
+        LXP-LB-BR 10kW field showing 101)."""
+        control.write_parameter = AsyncMock(return_value=SuccessResponse(success=True))
+
+        result = await control.set_inverter_ac_couple_end_soc(SERIAL, 101)
+
+        assert result.success is True
+        control.write_parameter.assert_called_once_with(
+            SERIAL, "_12K_HOLD_AC_COUPLE_END_SOC", "101", client_type="WEB"
+        )
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("bad", [-1, 102, 254, 256])
     async def test_set_inverter_ac_couple_end_soc_invalid(
         self, control: ControlEndpoints, bad: int
     ) -> None:
-        """Values outside 0-100 that are not exactly 255 raise before any write
-        (101 and 254 prove 255 is a single sentinel, not an open upper range)."""
+        """Values outside 0-101 that are not exactly 255 raise before any write
+        (102 and 254 prove 255 is a single sentinel, not an open upper range)."""
         control.write_parameter = AsyncMock(return_value=SuccessResponse(success=True))
-        with pytest.raises(ValueError, match="percent must be 0-100 or 255"):
+        with pytest.raises(ValueError, match="percent must be 0-101 or 255"):
             await control.set_inverter_ac_couple_end_soc(SERIAL, bad)
         control.write_parameter.assert_not_called()
 
