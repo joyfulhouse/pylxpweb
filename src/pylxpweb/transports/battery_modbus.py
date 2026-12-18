@@ -99,8 +99,9 @@ units for every outcome, including ``"not_attested"``, so a consumer can check
 an inventory before opting in. Both attributes are cleared to ``None``/``()``
 when ``read_all()`` starts, so they never describe an earlier poll if it raises.
 This is a PEP 695 alias whose value is ``MasterReconstruction | Literal[...]``:
-``typing.get_args(BusMasterReconstruction.__value__)`` returns those two parts,
-and ``get_args`` on each part's value lists its strings.
+``typing.get_args(BusMasterReconstruction.__value__)`` returns those two parts.
+List the strings with ``get_args(MasterReconstruction.__value__)`` for the
+first part and ``get_args`` on the ``Literal`` itself for the second.
 """
 
 
@@ -306,7 +307,7 @@ class BatteryModbusTransport:
                 )
                 self._client = connection
                 self._link_owner = ModbusConnectionUnit(
-                    connection.for_unit(1), connection=connection
+                    connection.for_unit(1), connection=connection, request_timeout=self.timeout
                 )
                 self._units[1] = self._link_owner
                 await connection.connect()

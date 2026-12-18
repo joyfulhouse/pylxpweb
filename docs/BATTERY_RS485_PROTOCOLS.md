@@ -338,7 +338,9 @@ wants master SOC and remaining capacity must:
    rather than an earlier poll's outcome. `BusMasterReconstruction` (exported
    from `pylxpweb.transports`) and `MasterReconstruction` are PEP 695 aliases:
    `typing.get_args(MasterReconstruction.__value__)` lists its strings, and the
-   bus alias's value is `MasterReconstruction | Literal["no_master", "units_missing"]`. The other outcomes come from
+   bus alias's value is
+   `MasterReconstruction | Literal["no_master", "units_missing"]`. The other
+   outcomes come from
    `EG4MasterProtocol.reconstruct_with_slaves()`: `"full_capacity_mismatch"`
    (register 27 disagrees with the summed designed capacities, often an unlisted
    or extra pack), `"no_unique_remaining"` (no single register 26 wrap fits), and

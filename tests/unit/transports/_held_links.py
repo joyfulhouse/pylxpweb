@@ -30,6 +30,7 @@ class HeldLink(asyncio.WriteTransport):
         if not wire.hold_release:
             self.release.set()
         self.desync_next = False
+        self.reply_delay = 0.0
         self.requests = 0
 
     # -- transport API used by tmodbus -------------------------------------
@@ -40,7 +41,7 @@ class HeldLink(asyncio.WriteTransport):
         self.requests += 1
         reply = self._wire.reply(bytes(data), desync=self.desync_next)
         self.desync_next = False
-        asyncio.get_running_loop().call_soon(self._deliver, reply)
+        asyncio.get_running_loop().call_later(self.reply_delay, self._deliver, reply)
 
     def _deliver(self, reply: bytes) -> None:
         if not self._closing:
