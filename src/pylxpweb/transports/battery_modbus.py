@@ -88,9 +88,19 @@ type BusMasterReconstruction = MasterReconstruction | Literal["no_master", "unit
 """Outcome of :meth:`BatteryModbusTransport.read_all`'s master reconstruction.
 
 Adds two bus-level outcomes to :data:`MasterReconstruction`: ``"no_master"``
-(no EG4 master responded) and ``"units_missing"`` (``topology_complete=True``
-but a configured or remembered unit did not respond; see
-``master_reconstruction_missing_units``).
+(no EG4 master returned decodable data, including when no read reached the
+bus, such as on a disconnected transport) and ``"units_missing"``
+(``topology_complete=True`` but a configured or remembered unit returned no
+decodable data: no response, an exception response or a frame that failed to
+decode; see ``master_reconstruction_missing_units``).
+
+Whenever a master answered, ``master_reconstruction_missing_units`` lists such
+units for every outcome, including ``"not_attested"``, so a consumer can check
+an inventory before opting in. Both attributes are cleared to ``None``/``()``
+when ``read_all()`` starts, so they never describe an earlier poll if it raises.
+This is a PEP 695 alias whose value is ``MasterReconstruction | Literal[...]``:
+``typing.get_args(BusMasterReconstruction.__value__)`` returns those two parts,
+and ``get_args`` on each part's value lists its strings.
 """
 
 
@@ -158,10 +168,11 @@ class BatteryModbusTransport:
             ``modbus_connection``-style unit handle for a unit ID, for example
             Home Assistant's ``async_get_unit`` bound to an entry and link. It
             must only acquire a handle, never await network I/O. The transport
-            calls it at most once per unit ID for its lifetime, including IDs
-            whose probe missed, and caches the handle across disconnect and
-            reconnect. The host must also memoize per entry/link/ID across
-            transport recreation. Selects ``modbus_connection``; combining it
+            calls it once per unit ID for its lifetime, including IDs whose
+            probe missed, and caches the handle across disconnect and
+            reconnect; only a call that raised is retried, on the next read.
+            The host must also memoize per entry/link/ID across transport
+            recreation. Selects ``modbus_connection``; combining it
             with ``backend="pymodbus"`` is an error. Borrowed handles are never
             closed, there is no fallback to an owned link, and only link
             errors (timeouts, connection or protocol failures) count toward
@@ -429,7 +440,8 @@ class BatteryModbusTransport:
                 # host's link once, through the handle that last failed (all
                 # handles ride the host's one link); the next request re-dials.
                 # A detached transport never recycles a link it is not using.
-                handle = self._borrowed_units.get(self._last_link_failure_unit or -1)
+                failed = self._last_link_failure_unit
+                handle = None if failed is None else self._borrowed_units.get(failed)
                 if self._connected and handle is not None:
                     await handle.recycle()
                 self._consecutive_errors = 0
@@ -677,6 +689,11 @@ class BatteryModbusTransport:
             return self.unit_ids
 
         async with self._operation_lock:
+            if self._unit_factory is not None and not self._connected:
+                # Detached from the host's link: nothing was probed, so this is
+                # neither a bus fault nor a reason to touch discovery (#363).
+                _LOGGER.debug("Battery bus scan skipped: transport is disconnected")
+                return []
             responding: list[int] = []
             self._probe_link_failures = 0
             for uid in range(1, self.max_units + 1):
@@ -806,6 +823,9 @@ class BatteryModbusTransport:
         Returns:
             List of BatteryData objects for responding units, master first.
         """
+        # Never leave a previous poll's outcome behind if this one raises.
+        self.master_reconstruction = None
+        self.master_reconstruction_missing_units = ()
         if self.unit_ids is not None:
             units = self.unit_ids
         elif self._discovered_unit_ids is not None:

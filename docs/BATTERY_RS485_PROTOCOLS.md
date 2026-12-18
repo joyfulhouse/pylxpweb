@@ -327,9 +327,18 @@ wants master SOC and remaining capacity must:
 3. After each `read_all()`, read `transport.master_reconstruction` to learn why
    the master values are known or withheld. `"reconstructed"` is the only
    outcome that sets them. `"not_attested"` means the opt-in is off.
-   `"units_missing"` means a configured or remembered unit did not respond; its
-   IDs are in `transport.master_reconstruction_missing_units`. `"no_master"`
-   means no EG4 master answered. The other outcomes come from
+   `"units_missing"` means a configured or remembered unit returned no
+   decodable data (no response, an exception response or an undecodable frame);
+   its IDs are in `transport.master_reconstruction_missing_units`. Whenever a
+   master answered, that tuple lists such units for every outcome, including
+   `"not_attested"`, so the inventory can be checked before opting in.
+   `"no_master"` means no EG4 master returned decodable data, including when no
+   read reached the bus (for example, a disconnected transport). Both attributes
+   are cleared when `read_all()` starts, so a poll that raises leaves `None`
+   rather than an earlier poll's outcome. `BusMasterReconstruction` (exported
+   from `pylxpweb.transports`) and `MasterReconstruction` are PEP 695 aliases:
+   `typing.get_args(MasterReconstruction.__value__)` lists its strings, and the
+   bus alias's value is `MasterReconstruction | Literal["no_master", "units_missing"]`. The other outcomes come from
    `EG4MasterProtocol.reconstruct_with_slaves()`: `"full_capacity_mismatch"`
    (register 27 disagrees with the summed designed capacities, often an unlisted
    or extra pack), `"no_unique_remaining"` (no single register 26 wrap fits), and

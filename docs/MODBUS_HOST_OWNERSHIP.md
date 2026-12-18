@@ -80,7 +80,15 @@ is long while `operation_wait` stays small. The queueing is then in the host. A
 large `operation_wait` points to another operation on the same transport, for
 example a background parameter fetch. A large `frame_round_trip` compared with
 the bytes moved points to gateway or device turnaround. Nested operations, such
-as a read inside a read-modify-write, count once. The counters never influence
+as a read inside a read-modify-write, count once.
+
+Three gaps are known. `connect()`, and on TCP `disconnect()`, hold the
+operation lock but are not counted, so a reconnect shows up only as other
+operations' `operation_wait`. A frame whose caller is cancelled, for example by a host's
+`wait_for`, is not recorded in either frame counter. On an owned connection,
+`frame_round_trip` also includes any wait for an abandoned request to settle
+(see "Close completion" below) and the lazy re-dial of a dropped link, so one
+slow frame after a drop is not by itself turnaround evidence. The counters never influence
 scheduling, retries or reconnects, and they are not gateway latency evidence
 until a host records them on the target device.
 
@@ -109,8 +117,12 @@ the request, such as `check_link()`'s probe timeout or a host's coordinator
 timeout, is enough to trigger this. pylxpweb therefore runs every request on an
 owned connection as a shielded task (`RequestSettler`, shared by all unit
 adapters on that connection). A cancelled caller returns at once, but its
-request, and any drop it triggers, finishes within the backend's own timeout.
-The next request and the owned close wait for it first. As a result a cancelled
+request, and any drop it triggers, keeps running until the backend finishes it.
+The next request, a recycle and the owned close wait for it first. That wait is
+bounded by `LINK_RELEASE_TIMEOUT_SECONDS`, measured from the first wait: past it,
+a request raises `RegisterLinkError` without dialing, and later requests fail at
+once until the abandoned request finishes, so a release that never completes
+cannot hang reads. As a result a cancelled
 write that was already queued may still be sent; for an owned single-transport
 link it is normally already on the wire when cancellation lands.
 

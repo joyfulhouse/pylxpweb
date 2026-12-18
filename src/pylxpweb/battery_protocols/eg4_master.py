@@ -61,6 +61,9 @@ type MasterReconstruction = Literal[
 ]
 """Why ``decode_with_slaves`` did or did not recover the master's own SOC/capacity.
 
+This is a PEP 695 alias: use ``typing.get_args(MasterReconstruction.__value__)``
+for its members.
+
 Only ``"reconstructed"`` sets ``soc``/``current_capacity``; every other outcome
 leaves them ``None``. ``"not_attested"`` means the caller did not pass
 ``topology_complete=True``. The data-driven refusals are:

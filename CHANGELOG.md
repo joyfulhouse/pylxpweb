@@ -29,13 +29,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `BatteryModbusTransport(unit_factory=...)` runs battery reads on a
   host-owned Modbus link, such as Home Assistant's `async_get_unit`. The
-  factory is called once per unit ID for the transport's lifetime. Borrowed
-  handles are never closed and there is no owned-link fallback. On a
-  borrowed link, only link errors can trigger a recycle (`unit.disconnect()`);
-  exception responses, short replies and refused acquisitions cannot, and a
-  tripped gate recycles the link once. After `disconnect()` the transport
-  refuses reads without touching the host's link. Owned links keep their existing error accounting. `backend="pymodbus"` with a
-  factory is rejected (#363).
+  factory is called once per unit ID for the transport's lifetime; only a
+  call that raised is retried. Borrowed handles are never closed and there is
+  no owned-link fallback. On a borrowed link, only link errors can trigger a
+  recycle (`unit.disconnect()`); exception responses, short replies and
+  refused acquisitions cannot, and a tripped gate recycles the link once.
+  After `disconnect()` the transport refuses reads and skips scans without
+  touching the host's link. Owned links keep their existing error accounting.
+  `backend="pymodbus"` with a factory is rejected (#363).
 
 ### Changed
 
@@ -58,6 +59,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Owned links now use the plain `ModbusConnection`. The bounded close wait
   stays: a close that has not finished within `LINK_RELEASE_TIMEOUT_SECONDS`
   still blocks a replacement dial on that transport.
+
+### Fixed
+
+- A request on an owned Modbus connection no longer waits without bound for
+  an earlier request whose caller was cancelled while it dropped a
+  desynchronised link. After `LINK_RELEASE_TIMEOUT_SECONDS` (measured from the
+  first wait), the request raises a read error without dialing, and later
+  requests fail at once until the abandoned drop releases the link. A recycle
+  in that state is skipped rather than racing the release.
+- `BatteryModbusTransport.read_all()` clears `master_reconstruction` and
+  `master_reconstruction_missing_units` when it starts, so a poll that raises
+  no longer leaves the previous poll's outcome behind (#384).
+- `BusMasterReconstruction` is exported from `pylxpweb.transports`. The docs
+  now say that `master_reconstruction_missing_units` is filled for every
+  outcome once a master answers, that a missing unit is any unit without
+  decodable data, and how to list the PEP 695 aliases' members.
+- The transport timing docs list the counters' known gaps: uncounted
+  `connect()`/`disconnect()` lock holds, unrecorded cancelled frames, and
+  settler waits or lazy re-dials inside `frame_round_trip` (#350).
 
 ## [0.10.0b21] - 2026-12-18
 
