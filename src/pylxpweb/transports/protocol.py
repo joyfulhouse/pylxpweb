@@ -13,7 +13,7 @@ import inspect
 import logging
 import re
 import weakref
-from collections.abc import Callable, Coroutine
+from collections.abc import AsyncIterator, Callable, Coroutine
 from typing import TYPE_CHECKING, Any, Protocol, Self, cast, runtime_checkable
 
 from .observation import RegisterObservation, RegisterObserver, _RegisterCapture
@@ -282,6 +282,23 @@ class TerminalTransport(Protocol):
 
 
 @runtime_checkable
+class ExclusiveTransport(Protocol):
+    """Optional capability: hold the transport's operation lock across calls.
+
+    Kept separate from ``InverterTransport`` on purpose. That protocol is
+    ``runtime_checkable`` and gates device attachment, so widening it would
+    make existing third-party transports fail the check. Code that needs an
+    atomic read-check-write sequence (``pylxpweb.clock``) checks for this
+    capability instead. ``BaseTransport`` and the built-in local transports
+    implement it.
+    """
+
+    def exclusive(self) -> contextlib.AbstractAsyncContextManager[None]:
+        """Return a task-reentrant exclusive section (see ``BaseTransport.exclusive``)."""
+        ...
+
+
+@runtime_checkable
 class TerminalInverterTransport(InverterTransport, TerminalTransport, Protocol):
     """Public caller-owned inverter capability with terminal shutdown.
 
@@ -337,6 +354,20 @@ class BaseTransport:
     def is_connected(self) -> bool:
         """Check if transport is connected."""
         return self._connected
+
+    @contextlib.asynccontextmanager
+    async def exclusive(self) -> AsyncIterator[None]:
+        """Hold the transport's operation lock across several calls.
+
+        The lock is task-reentrant. On transports whose public reads and
+        writes serialise on it (Modbus TCP, serial, dongle), the holder's own
+        calls inside the block run normally while other tasks wait. Use it to
+        keep a read-check-write sequence atomic (for example the clock reads
+        in ``pylxpweb.clock``). Keep the block short and never sleep inside
+        it.
+        """
+        async with self._op_lock:
+            yield
 
     @property
     def register_observation_error_count(self) -> int:

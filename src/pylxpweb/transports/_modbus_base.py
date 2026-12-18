@@ -643,6 +643,12 @@ class BaseModbusTransport(RegisterDataMixin, BaseTransport):
     # ------------------------------------------------------------------
 
     @contextlib.asynccontextmanager
+    async def exclusive(self) -> AsyncIterator[None]:
+        """Hold the operation boundary (reconnect gate and op lock) across calls."""
+        async with self._op_guard():
+            yield
+
+    @contextlib.asynccontextmanager
     async def _op_guard(self) -> AsyncIterator[None]:
         """Check reconnect once while holding the outermost operation boundary."""
         outermost = not self._op_lock.held_by_current_task()

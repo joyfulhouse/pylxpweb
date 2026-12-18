@@ -73,6 +73,7 @@ _SUPPLEMENTAL_FEED_STALE_TTL_FACTOR = 2.5
 
 if TYPE_CHECKING:
     from pylxpweb import LuxpowerClient
+    from pylxpweb.clock.model import ClockReading
     from pylxpweb.models import EnergyInfo, InverterRuntime, QuickChargeStatus, SuccessResponse
     from pylxpweb.transports.protocol import InverterTransport
 
@@ -1992,6 +1993,32 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             updated_batteries.append(battery)
 
         self._battery_bank.batteries = updated_batteries
+
+    # ============================================================================
+    # Inverter clock (holding registers 12-14) - read only
+    # ============================================================================
+
+    async def read_clock(self) -> ClockReading:
+        """Read the inverter's wall clock with one fresh local register read.
+
+        Never served from the parameter cache: a clock value is only useful
+        with the time it was read. Hybrid transports read through their local
+        side; the cloud API is never used. There is no clock setter (see
+        ``pylxpweb.clock``).
+
+        Returns:
+            The decoded, timestamped reading.
+
+        Raises:
+            ClockUnavailable: No local transport, or the response lacked the registers.
+            ClockDecodeError: The registers do not hold a valid date and time.
+            TransportError: The read failed.
+        """
+        from pylxpweb.clock.model import ClockReading as _ClockReading
+        from pylxpweb.clock.port import TransportClockPort
+
+        raw = await TransportClockPort(self._transport).read_words()
+        return _ClockReading.from_raw(raw)
 
     # ============================================================================
     # Control Operations - Universal inverter controls
