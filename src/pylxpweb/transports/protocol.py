@@ -72,6 +72,10 @@ class _ReentrantAsyncLock:
         self._owner: asyncio.Task[object] | None = None
         self._depth: int = 0
 
+    def held_by_current_task(self) -> bool:
+        """Whether the running task already holds this lock (re-entry would not wait)."""
+        return self._owner is not None and self._owner is asyncio.current_task()
+
     async def __aenter__(self) -> _ReentrantAsyncLock:
         task = asyncio.current_task()
         if self._owner is task:
