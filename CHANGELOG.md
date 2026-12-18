@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0b21] - 2026-12-18
+
 ### Fixed
 
 - `set_inverter_ac_couple_end_soc` accepts 101 as well as 0-100 and the 255
