@@ -311,6 +311,38 @@ partial reads, and expiry of a silent configured unit cannot establish completen
 unknown because register 21 is the bank aggregate. Master cell-derived voltage
 and slave measurements remain available.
 
+#### Consumer contract: complete-inventory opt-in (#384)
+
+The library half of the opt-in is `BatteryModbusTransport(unit_ids=[...],
+topology_complete=True)`. `EG4MasterProtocol.decode_with_slaves(...,
+topology_complete=True)` is the same opt-in at the decoder. A consumer that
+wants master SOC and remaining capacity must:
+
+1. Obtain the physical inventory from the user or installer, not from
+   discovery. List every pack, including the master, in `unit_ids`. A
+   responding poll list or `scan_units()` result does not prove completeness.
+2. Pass `topology_complete=True` only for that confirmed inventory. Keep the
+   default `False` everywhere else; the master's SOC and remaining capacity then
+   stay `None`.
+3. After each `read_all()`, read `transport.master_reconstruction` to learn why
+   the master values are known or withheld. `"reconstructed"` is the only
+   outcome that sets them. `"not_attested"` means the opt-in is off.
+   `"units_missing"` means a configured or remembered unit did not respond; its
+   IDs are in `transport.master_reconstruction_missing_units`. `"no_master"`
+   means no EG4 master answered. The other outcomes come from
+   `EG4MasterProtocol.reconstruct_with_slaves()`: `"full_capacity_mismatch"`
+   (register 27 disagrees with the summed designed capacities, often an unlisted
+   or extra pack), `"no_unique_remaining"` (no single register 26 wrap fits), and
+   the register, capacity and identity validation refusals listed on
+   `MasterReconstruction`.
+4. Treat the outcome as a diagnostic, not an attestation. It never changes what
+   is reconstructed, and a persistent `"full_capacity_mismatch"` should prompt the
+   user to recheck the inventory rather than be worked around.
+
+These outcomes let a consumer validate the complete, partial, missing-unit and
+ambiguous cases offline, using recorded or synthetic registers, before it
+re-enables master measurements.
+
 `BatteryData.soc`, `Battery.soc`, remaining-capacity properties, and capacity
 percentages can now return `None`. The public `BatteryModule.soc` and
 `currentRemainCapacity` fields also preserve null when serialized. Bank SOC spread is unavailable when any pack's

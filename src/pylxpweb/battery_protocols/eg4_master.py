@@ -34,6 +34,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from decimal import Decimal
+from typing import Literal
 
 from pylxpweb.constants.scaling import ScaleFactor
 from pylxpweb.transports.data import BatteryData
@@ -44,6 +45,40 @@ from .base import (
     BatteryRegisterBlock,
     signed_int16,
 )
+
+type MasterReconstruction = Literal[
+    "reconstructed",
+    "not_attested",
+    "missing_registers",
+    "invalid_registers",
+    "missing_designed_capacity",
+    "duplicate_identity",
+    "slave_capacity_unknown",
+    "slave_capacity_invalid",
+    "full_capacity_mismatch",
+    "no_unique_remaining",
+    "inconsistent_remaining",
+]
+"""Why ``decode_with_slaves`` did or did not recover the master's own SOC/capacity.
+
+Only ``"reconstructed"`` sets ``soc``/``current_capacity``; every other outcome
+leaves them ``None``. ``"not_attested"`` means the caller did not pass
+``topology_complete=True``. The data-driven refusals are:
+
+- ``"missing_registers"``/``"invalid_registers"``: register 26, 27 or 33 is
+  absent or outside uint16.
+- ``"missing_designed_capacity"``: the master's designed capacity is not positive.
+- ``"duplicate_identity"``: slaves repeat an index or reuse the master's.
+- ``"slave_capacity_unknown"``/``"slave_capacity_invalid"``: a slave's
+  remaining or designed capacity is missing or inconsistent.
+- ``"full_capacity_mismatch"``: register 27 disagrees with the summed designed
+  capacities (modulo 65536), so a pack is missing, extra or misreported.
+- ``"no_unique_remaining"``: no wrap count of register 26, or more than one,
+  fits between the slaves' remaining total and that plus the master's designed
+  capacity (an ambiguous large master or inconsistent readings).
+- ``"inconsistent_remaining"``: defensive; the unwrapped total minus the slaves
+  is negative or exceeds the master's designed capacity.
+"""
 
 # Runtime registers (19-41)
 _RUNTIME_REGISTERS = (
@@ -312,25 +347,48 @@ class EG4MasterProtocol(BatteryProtocol):
         represented. Discovery alone cannot establish this: an unseen pack may
         alias register 27 after wrapping. Unknown topology, missing capacities,
         inconsistent full capacity, and ambiguous remaining capacity leave SOC
-        and current_capacity as None. Valid empty packs retain zero.
+        and current_capacity as None. Valid empty packs retain zero. Use
+        :meth:`reconstruct_with_slaves` to also learn why.
+        """
+        data, _ = self.reconstruct_with_slaves(
+            raw_regs, slave_data, battery_index, topology_complete=topology_complete
+        )
+        return data
+
+    def reconstruct_with_slaves(
+        self,
+        raw_regs: dict[int, int],
+        slave_data: list[BatteryData],
+        battery_index: int = 0,
+        *,
+        topology_complete: bool = False,
+    ) -> tuple[BatteryData, MasterReconstruction]:
+        """Like :meth:`decode_with_slaves`, also returning the reconstruction outcome.
+
+        The data is identical to :meth:`decode_with_slaves`. The outcome is
+        diagnostic only: it lets a consumer validate complete, partial,
+        missing-unit and ambiguous cases before deciding to show master values.
+        It is not an attestation and never changes what is reconstructed.
         """
         data = self.decode(raw_regs, battery_index)
-        if not topology_complete or any(address not in raw_regs for address in (26, 27, 33)):
-            return data
+        if not topology_complete:
+            return data, "not_attested"
+        if any(address not in raw_regs for address in (26, 27, 33)):
+            return data, "missing_registers"
         if any(not 0 <= raw_regs[address] <= 65535 for address in (26, 27, 33)):
-            return data
+            return data, "invalid_registers"
         if data.max_capacity <= 0:
-            return data
+            return data, "missing_designed_capacity"
         indices = [slave.battery_index for slave in slave_data]
         if len(set(indices)) != len(indices) or battery_index in indices:
-            return data
+            return data, "duplicate_identity"
 
         full = Decimal(str(data.max_capacity))
         slave_remaining: list[float] = []
         for slave in slave_data:
             designed = Decimal(str(slave.max_capacity))
             if slave.current_capacity is None:
-                return data
+                return data, "slave_capacity_unknown"
             remaining = Decimal(str(slave.current_capacity))
             if (
                 not designed.is_finite()
@@ -339,25 +397,28 @@ class EG4MasterProtocol(BatteryProtocol):
                 or remaining < 0
                 or remaining > designed
             ):
-                return data
+                return data, "slave_capacity_invalid"
             full += designed
             slave_remaining.append(slave.current_capacity)
 
         full_ticks = full * 100
         if full_ticks != full_ticks.to_integral_value() or int(full_ticks) % 65536 != raw_regs[27]:
-            return data
+            return data, "full_capacity_mismatch"
         lower = sum(Decimal(str(value)) for value in slave_remaining)
         upper = lower + Decimal(str(data.max_capacity))
         total = self.unwrap_capacity_register(
             raw_regs[26], 1, float(upper), minimum_capacity_ah=float(lower)
         )
         if total is None:
-            return data
+            return data, "no_unique_remaining"
         remaining_ah = self.compute_master_remaining(total, slave_remaining)
         if remaining_ah is None or remaining_ah > data.max_capacity:
-            return data
-        return replace(
-            data,
-            soc=round(remaining_ah / data.max_capacity * 100),
-            current_capacity=remaining_ah,
+            return data, "inconsistent_remaining"
+        return (
+            replace(
+                data,
+                soc=round(remaining_ah / data.max_capacity * 100),
+                current_capacity=remaining_ah,
+            ),
+            "reconstructed",
         )
