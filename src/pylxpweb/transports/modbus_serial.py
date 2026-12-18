@@ -315,13 +315,11 @@ class ModbusSerialTransport(BaseModbusTransport):
         try:
             await connection.connect()
         except mc_exc.ModbusError as err:
-            # A failed open leaves no link to wait for: serialx (1.8.2-1.11.0)
-            # calls connection_made synchronously before create_serial_connection
-            # returns, and drains its own failed opens (close + wait_closed)
-            # before raising, so tmodbus 0.6.2's unawaited _abort_failed_open()
-            # path is unreachable here, and the owned connection's release gate
-            # (owned_modbus_connection) never sees that link. A serialx that
-            # defers connection_made would need its release captured there.
+            # A failed open leaves no link to wait for: serialx (1.8.2+)
+            # releases a failed or cancelled open (close + wait_closed) before
+            # raising, and its POSIX, socket and ESPHome transports call
+            # connection_made inside connect(), so tmodbus's unawaited
+            # _abort_failed_open() is not reached with a link still held.
             # The library wraps the OS error; PermissionError detail survives
             # in the message only, so surface it as a plain connect failure.
             self._drop_session()

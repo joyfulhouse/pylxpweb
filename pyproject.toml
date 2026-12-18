@@ -35,8 +35,8 @@ parse = [
 # (tmodbus + serialx). Enables ``backend="modbus_connection"`` on the Modbus
 # transports over TCP and serial links. ESPHome URLs need the esphome extra.
 modbus-connection = [
-    "modbus-connection[tmodbus]>=4.10.0",
-    "tmodbus>=0.6.2",
+    "modbus-connection[tmodbus]>=4.12.7",
+    "tmodbus>=1.1.0",
     "serialx>=1.8.2",
 ]
 esphome = [
@@ -44,7 +44,7 @@ esphome = [
     "serialx[esphome]>=1.8.2",
 ]
 dev = [
-    "modbus-connection[tmodbus]>=4.10.0",
+    "modbus-connection[tmodbus]>=4.12.7",
     "serialx[esphome]>=1.8.2",
     "pytest>=9.0.1",
     "pytest-asyncio>=1.3.0",
@@ -175,7 +175,7 @@ fail_under = 80
 
 [dependency-groups]
 dev = [
-    "modbus-connection[tmodbus]>=4.10.0",
+    "modbus-connection[tmodbus]>=4.12.7",
     "serialx[esphome]>=1.8.2",
     "aioresponses>=0.7.8",
     "pytest>=9.0.1",

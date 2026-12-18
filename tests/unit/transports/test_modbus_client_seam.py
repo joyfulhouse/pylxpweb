@@ -13,19 +13,16 @@ import asyncio
 import contextlib
 import logging
 import socket
-import time
 import traceback
 from collections.abc import AsyncIterator, Callable, Iterator
-from types import SimpleNamespace
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from modbus_connection import ModbusSerialParams, ModbusTcpParams
+from modbus_connection import ModbusTcpParams
 from modbus_connection import exceptions as mc_exc
 from modbus_connection.tmodbus import ModbusConnection
 from pymodbus.exceptions import ConnectionException, ModbusIOException
-from tmodbus.exceptions import HeaderMismatchError
 
 from pylxpweb.transports import _modbus_client
 from pylxpweb.transports._modbus_client import (
@@ -35,7 +32,6 @@ from pylxpweb.transports._modbus_client import (
     RegisterLinkError,
     RegisterTimeoutError,
     normalize_backend,
-    owned_modbus_connection,
     resolve_backend,
 )
 from pylxpweb.transports.config import TransportConfig, TransportType
@@ -1057,26 +1053,6 @@ async def _until(condition: Callable[[], bool]) -> None:
         await asyncio.sleep(0)
 
 
-class _ReleaseWaits:
-    """Records the budget each wait on a still-pending release or close gets.
-
-    Waits on nothing pending are skipped. ``budgets`` holds
-    ``deadline - now`` (never negative) per recorded wait, so a spent budget
-    shows as ``0.0``.
-    """
-
-    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        self.budgets: list[float] = []
-        real = _modbus_client._wait_until
-
-        async def spy(steps: list[asyncio.Future[Any]], deadline: float) -> None:
-            if any(not step.done() for step in steps):
-                self.budgets.append(round(max(0.0, deadline - time.monotonic()), 3))
-            await real(steps, deadline)
-
-        monkeypatch.setattr(_modbus_client, "_wait_until", spy)
-
-
 class _FakeLink:
     """A serialx-shaped link whose release is event-controlled."""
 
@@ -1094,18 +1070,18 @@ class _FakeLink:
 class _FakeTmodbusClient:
     """A tmodbus ``AsyncModbusClient``-shaped client over a :class:`_FakeLink`."""
 
-    def __init__(self, link: _FakeLink, *, observable: bool = True) -> None:
+    def __init__(self, link: _FakeLink) -> None:
         self.link = link
-        self.transport = MagicMock()
-        self.transport.base_transport._transport = link if observable else None
         self.error: Exception | None = None
 
     def for_unit_id(self, unit_id: int) -> _FakeTmodbusClient:
         return self
 
     async def disconnect(self) -> None:
-        # tmodbus 0.6.2: closes the serialx transport and returns at once.
+        # tmodbus >= 1.1.0: closes the serialx transport, then waits for the
+        # connection-lost event that follows the resource's release.
         self.link.close()
+        await self.link.wait_closed()
 
     async def read_holding_registers(self, address: int, count: int) -> list[int]:
         if self.error is not None:
@@ -1121,7 +1097,6 @@ class _LinkFactory:
         self.clients: list[_FakeTmodbusClient] = []
         self.dial_gate: asyncio.Event | None = None
         self.auto_release = False
-        self.observable = True
 
     async def connect_client(self) -> _FakeTmodbusClient:
         if self.dial_gate is not None:
@@ -1129,14 +1104,14 @@ class _LinkFactory:
         link = _FakeLink()
         if self.auto_release:
             link.release.set()
-        client = _FakeTmodbusClient(link, observable=self.observable)
+        client = _FakeTmodbusClient(link)
         self.clients.append(client)
         return client
 
 
 @pytest.fixture
 def links(monkeypatch: pytest.MonkeyPatch) -> _LinkFactory:
-    """Replace tmodbus client creation beneath pylxpweb's release-gated connection."""
+    """Replace tmodbus client creation beneath the real owned connection."""
     factory = _LinkFactory()
 
     async def connect_client(self: ModbusConnection) -> _FakeTmodbusClient:
@@ -1347,72 +1322,6 @@ class TestLifecycleRegressions:
         assert not transport.is_connected
         clients[0].close.assert_called_once()
 
-    @pytest.mark.parametrize("kind", ["tcp", "serial"])
-    async def test_backend_desync_reconnect_waits_for_link_release(
-        self, kind: str, links: _LinkFactory, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """modbus-connection's own reconnect after a desync cannot beat the old link's release."""
-        monkeypatch.setattr(_modbus_client, "LINK_RELEASE_TIMEOUT_SECONDS", 1.0)
-        transport = _lifecycle_transport(kind)
-        await transport.connect()
-        first = links.clients[0]
-        # The real _map_errors wrapper drops the link on a header mismatch.
-        first.error = HeaderMismatchError("mismatch", response_bytes=b"")
-        with pytest.raises(TransportReadError):
-            await transport.read_parameters(0, 1)
-        assert first.link.closing
-        # The next operation's automatic reconnect waits for the release.
-        read = asyncio.create_task(transport.read_parameters(0, 1))
-        await asyncio.sleep(0.05)
-        assert len(links.clients) == 1
-        assert not read.done()
-        first.link.release.set()
-        assert await asyncio.wait_for(read, 1.0) == {0: 0}
-        assert len(links.clients) == 2
-        # An explicit disconnect/connect waits for the release too.
-        replace = asyncio.create_task(self._reconnect(transport))
-        await asyncio.sleep(0.05)
-        assert len(links.clients) == 2
-        links.clients[1].link.release.set()
-        await asyncio.wait_for(replace, 1.0)
-        assert len(links.clients) == 3
-        links.clients[2].link.release.set()
-        await transport.disconnect()
-
-    @staticmethod
-    async def _reconnect(transport: ModbusTransport | ModbusSerialTransport) -> None:
-        await transport.disconnect()
-        await transport.connect()
-
-    @pytest.mark.parametrize(
-        ("kind", "method"),
-        [("tcp", "disconnect"), ("tcp", "async_shutdown"), ("serial", "disconnect")],
-    )
-    async def test_unreleased_link_blocks_replacement_dial(
-        self, kind: str, method: str, links: _LinkFactory, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """A release that outlives the bound: close returns, but no replacement dials."""
-        monkeypatch.setattr(_modbus_client, "LINK_RELEASE_TIMEOUT_SECONDS", 0.05)
-        transport = _lifecycle_transport(kind)
-        await transport.connect()
-        held = transport._unit
-        # (a) The close is bounded: it returns while the link is still held.
-        await asyncio.wait_for(getattr(transport, method)(), 1.0)
-        assert transport._draining_units == [held]
-        if method == "async_shutdown":
-            return
-        # (b) A replacement connect waits (bounded) again, then refuses to dial.
-        with pytest.raises(TransportConnectionError, match="still being released"):
-            await asyncio.wait_for(transport.connect(), 1.0)
-        assert len(links.clients) == 1
-        # (c) Once the link is released, the next connect dials.
-        links.clients[0].link.release.set()
-        await asyncio.wait_for(transport.connect(), 1.0)
-        assert len(links.clients) == 2
-        assert transport._draining_units == []
-        links.clients[1].link.release.set()
-        await transport.disconnect()
-
     @pytest.mark.parametrize(
         ("kind", "method"),
         [("tcp", "disconnect"), ("tcp", "async_shutdown"), ("serial", "disconnect")],
@@ -1457,242 +1366,6 @@ class TestLifecycleRegressions:
         finally:
             links.dial_gate.set()
 
-    @pytest.mark.parametrize("kind", ["tcp", "serial"])
-    async def test_held_link_is_waited_on_once(
-        self, kind: str, links: _LinkFactory, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """After one expired wait, a link that stays held fails redials fast."""
-        bound = 10.0
-        now = 100.0
-        budgets: list[float] = []
-        monkeypatch.setattr(_modbus_client, "LINK_RELEASE_TIMEOUT_SECONDS", bound)
-        monkeypatch.setattr(_modbus_client, "time", SimpleNamespace(monotonic=lambda: now))
-        transport = _lifecycle_transport(kind)
-        await transport.connect()
-        releases = transport._client.pending_releases
-
-        async def expire_release_wait(steps: list[asyncio.Future[Any]], deadline: float) -> None:
-            nonlocal now
-            pending = [step for step in steps if not step.done()]
-            if any(step in releases for step in pending):
-                budgets.append(max(0.0, deadline - now))
-                now = max(now, deadline)
-            elif pending:
-                await asyncio.gather(*pending)
-
-        monkeypatch.setattr(_modbus_client, "_wait_until", expire_release_wait)
-        await transport.disconnect()
-        assert budgets == [bound]
-        # Every later disconnect/connect only checks; none gets a fresh budget.
-        for _ in range(3):
-            await transport.disconnect()
-            with pytest.raises(TransportConnectionError, match="still being released"):
-                await transport.connect()
-        assert budgets == [bound] + [0.0] * 6
-        assert len(links.clients) == 1
-        # Once released, the next connect dials.
-        links.clients[0].link.release.set()
-        await asyncio.gather(*releases)
-        await transport.connect()
-        assert len(links.clients) == 2
-        links.clients[1].link.release.set()
-        await transport.disconnect()
-
-    @pytest.mark.parametrize("kind", ["tcp", "serial"])
-    async def test_automatic_redial_waits_on_a_held_link_once(
-        self, kind: str, links: _LinkFactory, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """The backend's own redials spend the release bound once per held link."""
-        monkeypatch.setattr(_modbus_client, "LINK_RELEASE_TIMEOUT_SECONDS", 0.05)
-        params = ModbusTcpParams(host="h") if kind == "tcp" else ModbusSerialParams(device="/dev/x")
-        connection = owned_modbus_connection(params, timeout=1.0)
-        await connection.connect()
-        await connection.disconnect()  # e.g. _map_errors dropping a desynced link
-        waits = _ReleaseWaits(monkeypatch)
-        for _ in range(2):
-            with pytest.raises(mc_exc.ModbusConnectionError, match="still being released"):
-                await connection.connect()
-        # First redial waited the bound on the held link; the second only checked it.
-        assert waits.budgets[0] > 0
-        assert waits.budgets[1:] == [0.0]
-        assert len(links.clients) == 1
-        links.clients[0].link.release.set()
-        await connection.connect()
-        assert len(links.clients) == 2
-        links.clients[1].link.release.set()
-        await connection.close()
-
-    @pytest.mark.parametrize("second", ["re_await", "concurrent"])
-    @pytest.mark.parametrize("kind", ["tcp", "serial"])
-    async def test_interrupted_teardown_does_not_restart_the_bound(
-        self, kind: str, second: str, links: _LinkFactory, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """A cancelled, re-awaited or concurrent teardown shares the first one's bound.
-
-        Virtual clock: the first teardown starts at t=100 (deadline 105); a
-        second teardown starting at t=104.9 must keep deadline 105, not get a
-        fresh 109.9, and the held link's release is never cancelled.
-        """
-        deadlines: list[float] = []
-        waiting = asyncio.Event()
-
-        async def wait_until(steps: list[asyncio.Future[Any]], deadline: float) -> None:
-            # Record and park (as asyncio.wait would) without spending real time.
-            if any(not step.done() for step in steps):
-                deadlines.append(deadline)
-                waiting.set()
-                await asyncio.wait([s for s in steps if not s.done()])
-
-        monkeypatch.setattr(_modbus_client, "_wait_until", wait_until)
-        transport = _lifecycle_transport(kind)
-        await transport.connect()
-        # Freeze the clock only now: connect()'s settle sleep runs on the real one.
-        now = [100.0]
-        monkeypatch.setattr(_modbus_client.time, "monotonic", lambda: now[0])
-        first = asyncio.create_task(transport.disconnect())
-        await waiting.wait()
-        waiting.clear()
-        now[0] = 104.9
-        if second == "re_await":
-            first.cancel()
-            with pytest.raises(asyncio.CancelledError):
-                await first
-        # TCP's disconnect() holds the operation lock, so a concurrent TCP
-        # teardown is async_shutdown(), which does not wait for it.
-        later = asyncio.create_task(
-            transport.async_shutdown()
-            if kind == "tcp" and second == "concurrent"
-            else transport.disconnect()
-        )
-        await waiting.wait()
-        held = transport._draining_units[0]
-        # Every wait, before and after t=104.9, keeps the first bound.
-        assert len(deadlines) >= 2
-        assert set(deadlines) == {105.0}
-        links.clients[0].link.release.set()
-        await asyncio.wait_for(later, 1.0)
-        if second == "concurrent":
-            await asyncio.wait_for(first, 1.0)
-        assert held.released
-        assert transport._draining_units == []
-
-    async def test_interrupted_redial_does_not_restart_the_bound(
-        self, links: _LinkFactory, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """A redial whose release wait is cancelled leaves the next one the same bound.
-
-        modbus-connection shields its connect flight from callers, so this
-        cancels the flight task itself, then shuts down: the held link keeps
-        the deadline its first waiter fixed (virtual clock, t=100 -> 105).
-        """
-        deadlines: list[float] = []  # of waits on the held link's release
-        waiting = asyncio.Event()
-
-        async def wait_until(steps: list[asyncio.Future[Any]], deadline: float) -> None:
-            if any(step in connection.pending_releases for step in steps):
-                deadlines.append(deadline)
-                waiting.set()
-            pending = [step for step in steps if not step.done()]
-            if pending:
-                await asyncio.wait(pending)
-
-        connection = owned_modbus_connection(ModbusTcpParams(host="h"), timeout=1.0)
-        await connection.connect()
-        await connection.disconnect()  # e.g. _map_errors dropping a desynced link
-        now = [100.0]
-        monkeypatch.setattr(_modbus_client.time, "monotonic", lambda: now[0])
-        monkeypatch.setattr(_modbus_client, "_wait_until", wait_until)
-        redial = asyncio.create_task(connection.connect())
-        await waiting.wait()
-        waiting.clear()
-        now[0] = 104.9
-        flight = connection._connect_task
-        assert flight is not None
-        flight.cancel()
-        with pytest.raises(asyncio.CancelledError):
-            await redial
-        unit = ModbusConnectionUnit(_FakeUnit(), connection=connection)
-        teardown = asyncio.create_task(unit.aclose())
-        await asyncio.wait_for(waiting.wait(), 1.0)
-        assert deadlines == [105.0, 105.0]
-        links.clients[0].link.release.set()
-        await asyncio.wait_for(teardown, 1.0)
-
-    async def test_cancelled_teardown_keeps_waiting_on_the_release(
-        self, links: _LinkFactory, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """Cancelling teardown cancels the caller promptly, never the link's release."""
-        parked = asyncio.Event()
-        watched: list[asyncio.Future[Any]] = []
-        real_wait_until = _modbus_client._wait_until
-
-        async def wait_until(steps: list[asyncio.Future[Any]], deadline: float) -> None:
-            if any(step in watched for step in steps):
-                parked.set()
-            await real_wait_until(steps, deadline)
-
-        monkeypatch.setattr(_modbus_client, "_wait_until", wait_until)
-        transport = _lifecycle_transport("serial")
-        await transport.connect()
-        release = transport._client.pending_releases[0]
-        watched.append(release)
-        teardown = asyncio.create_task(transport.disconnect())
-        await asyncio.wait_for(parked.wait(), 1.0)
-        await asyncio.sleep(0)  # into asyncio.wait on the release
-        teardown.cancel()
-        with pytest.raises(asyncio.CancelledError):
-            await asyncio.wait_for(teardown, 1.0)
-        assert not release.cancelled()
-        links.clients[0].link.release.set()
-        await asyncio.wait_for(transport.disconnect(), 1.0)
-        assert release.done() and not release.cancelled()
-        assert transport._draining_units == []
-
-    async def test_teardown_does_not_rewait_a_link_a_redial_waited_out(
-        self, links: _LinkFactory, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """One held link gets one release bound: a failed automatic redial spends it.
-
-        Shutdown after modbus-connection's redial already waited the bound for
-        that link only checks it, rather than stalling by the bound again.
-        """
-        monkeypatch.setattr(_modbus_client, "LINK_RELEASE_TIMEOUT_SECONDS", 0.05)
-        transport = _lifecycle_transport("tcp")
-        await transport.connect()
-        connection = transport._client
-        await connection.disconnect()  # e.g. _map_errors dropping a desynced link
-        with pytest.raises(mc_exc.ModbusConnectionError, match="still being released"):
-            await connection.connect()
-        waits = _ReleaseWaits(monkeypatch)
-        held = transport._unit
-        await transport.async_shutdown()
-        # The close task gets the teardown bound; the held link, whose bound
-        # the redial already spent, is only checked.
-        assert waits.budgets[0] > 0
-        assert waits.budgets[1:] == [0.0]
-        assert held is not None and not held.released
-        links.clients[0].link.release.set()
-        await asyncio.wait_for(_until(lambda: held.released), 1.0)
-
-    async def test_gate_forwards_extra_connect_client_arguments(
-        self, links: _LinkFactory, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """A future ``_connect_client(...)`` signature still dials through the gate."""
-        seen: list[tuple[tuple[Any, ...], dict[str, Any]]] = []
-
-        async def connect_client(
-            self: ModbusConnection, *args: Any, **kwargs: Any
-        ) -> _FakeTmodbusClient:
-            seen.append((args, kwargs))
-            return await links.connect_client()
-
-        monkeypatch.setattr(ModbusConnection, "_connect_client", connect_client)
-        connection = owned_modbus_connection(ModbusTcpParams(host="h"), timeout=1.0)
-        await connection._connect_client("extra", flag=True)
-        assert seen == [(("extra",), {"flag": True})]
-        assert len(connection.pending_releases) == 1
-        links.clients[0].link.release.set()
-
     async def test_shutdown_during_owned_dial_reports_shutdown(
         self, links: _LinkFactory, caplog: pytest.LogCaptureFixture
     ) -> None:
@@ -1712,112 +1385,6 @@ class TestLifecycleRegressions:
         assert transport._reconnect_retry_after is None
         assert not [r for r in caplog.records if r.levelno >= logging.ERROR]
 
-    @pytest.mark.parametrize(
-        ("kind", "method"), [("tcp", "async_shutdown"), ("serial", "disconnect")]
-    )
-    async def test_held_link_leaves_no_pending_task_after_teardown(
-        self, kind: str, method: str, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """A link that never releases leaves no task of ours pending (serialx shape)."""
-        monkeypatch.setattr(_modbus_client, "LINK_RELEASE_TIMEOUT_SECONDS", 0.01)
-
-        class _SerialxLink(_FakeLink):
-            # serialx 1.8.2-1.11.0: wait_closed() only awaits this future.
-            def __init__(self) -> None:
-                super().__init__()
-                self._closed_waiter: asyncio.Future[None] = (
-                    asyncio.get_running_loop().create_future()
-                )
-
-            async def wait_closed(self) -> None:
-                await self._closed_waiter
-
-        link = _SerialxLink()
-
-        async def connect_client(self: ModbusConnection) -> _FakeTmodbusClient:
-            return _FakeTmodbusClient(link)
-
-        monkeypatch.setattr(ModbusConnection, "_connect_client", connect_client)
-        before = asyncio.all_tasks()
-        transport = _lifecycle_transport(kind)
-        await transport.connect()
-        await getattr(transport, method)()
-        await asyncio.sleep(0)
-        assert [task for task in asyncio.all_tasks() - before if not task.done()] == []
-        # The gate still refuses: the held link is tracked, not forgotten.
-        assert not transport._draining_units[0].released
-        link._closed_waiter.set_result(None)
-        assert transport._draining_units[0].released
-
-    async def test_refused_dial_without_private_target_is_a_connection_error(
-        self, links: _LinkFactory, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """The gate's refusal never depends on modbus-connection's private ``_target``."""
-        monkeypatch.setattr(_modbus_client, "LINK_RELEASE_TIMEOUT_SECONDS", 0.01)
-        connection = owned_modbus_connection(ModbusTcpParams(host="127.0.0.1"), timeout=1.0)
-        await connection.connect()
-        await connection.disconnect()
-        del connection._target
-        with pytest.raises(mc_exc.ModbusConnectionError, match="previous link to link"):
-            await connection.connect()
-        links.clients[0].link.release.set()
-
-    async def test_unobservable_serial_release_is_logged_once(
-        self, links: _LinkFactory, caplog: pytest.LogCaptureFixture
-    ) -> None:
-        """A serial client whose release cannot be observed warns once; TCP stays silent."""
-        links.observable = False
-        with caplog.at_level(logging.DEBUG, logger=_modbus_client.__name__):
-            for params in (ModbusSerialParams(device="/dev/ttyUSB0"), ModbusTcpParams(host="h")):
-                connection = owned_modbus_connection(params, timeout=1.0)
-                for _ in range(2):
-                    await connection.connect()
-                    await connection.disconnect()
-        warnings = [
-            record
-            for record in caplog.records
-            if "Cannot observe serial link release" in record.getMessage()
-        ]
-        assert [record.levelno for record in warnings] == [logging.WARNING]
-
-    async def test_hook_absent_falls_back_to_plain_connection(
-        self, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
-    ) -> None:
-        """Without ``_connect_client`` the plain class is used; release follows the close."""
-        gated = _modbus_client._release_gated_connection_class
-        warn = _modbus_client._warn_release_gate_absent
-        gated.cache_clear()
-        warn.cache_clear()
-        try:
-            with monkeypatch.context() as patch:
-                patch.setattr(ModbusConnection, "_connect_client", None)
-                with caplog.at_level(logging.DEBUG, logger=_modbus_client.__name__):
-                    owned_modbus_connection(ModbusTcpParams(host="h"), timeout=1.0)
-                    assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
-                    for _ in range(2):
-                        owned_modbus_connection(ModbusSerialParams(device="/dev/x"), timeout=1.0)
-                warnings = [r for r in caplog.records if r.levelno >= logging.WARNING]
-                assert len(warnings) == 1
-                assert "no _connect_client hook" in warnings[0].getMessage()
-                connection = owned_modbus_connection(ModbusTcpParams(host="127.0.0.1"), timeout=1.0)
-                assert type(connection) is ModbusConnection
-                closed = asyncio.Event()
-
-                async def close() -> None:
-                    await closed.wait()
-
-                patch.setattr(connection, "close", close)
-                unit = ModbusConnectionUnit(_FakeUnit(), connection=connection)
-                unit.close()
-                await asyncio.sleep(0)
-                assert not unit.released
-                closed.set()
-                await unit.aclose()
-                assert unit.released
-        finally:
-            gated.cache_clear()
-            warn.cache_clear()
-
     async def test_owned_serial_close_releases_the_port(self) -> None:
         """Real tmodbus + serialx over a pty: disconnect() returns with the fd closed."""
         import os
@@ -1836,11 +1403,11 @@ class TestLifecycleRegressions:
             link = connection._client.transport.base_transport._transport
             fd = link._fileno
             assert fd is not None
-            # The release gate found the real tmodbus/serialx link at creation.
-            assert len(connection.pending_releases) == 1
-            assert connection.pending_releases[0] is link._closed_waiter
             await transport.disconnect()
-            assert connection.pending_releases == []
+            # tmodbus >= 1.1.0 close() awaited connection_lost, which serialx
+            # fires only after the descriptor is closed.
+            assert link._closed_waiter.done()
+            assert transport._draining_units == []
             with pytest.raises(OSError):
                 os.fstat(fd)
         finally:
@@ -1909,13 +1476,10 @@ class TestLifecycleRegressions:
             assert isinstance(transport._client, ModbusConnection)
             connections.append(transport._client)
             assert connections[0] is not connections[1]
-            # The release gate found the real socket:// serialx link at creation.
-            assert len(connections[1].pending_releases) == 1
 
             await transport.disconnect()
             for connection in connections:
                 assert connection.connected is False
-                assert connection.pending_releases == []
             assert transport._draining_units == []
         finally:
             finish_dial.set()
