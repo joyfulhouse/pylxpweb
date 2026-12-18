@@ -311,7 +311,11 @@ class ModbusSerialTransport(BaseModbusTransport):
         )
         connection = owned_modbus_connection(params, timeout=self._timeout)
         self._client = connection
-        self._unit = ModbusConnectionUnit(connection.for_unit(self._unit_id), connection=connection)
+        self._unit = ModbusConnectionUnit(
+            connection.for_unit(self._unit_id),
+            connection=connection,
+            request_timeout=self._timeout,
+        )
         try:
             await connection.connect()
         except mc_exc.ModbusError as err:

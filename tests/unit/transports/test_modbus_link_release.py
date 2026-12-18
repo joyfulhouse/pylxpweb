@@ -41,12 +41,12 @@ async def wire_factory(monkeypatch: pytest.MonkeyPatch) -> Any:
     return make
 
 
-def _transport(kind: str) -> ModbusTransport | ModbusSerialTransport:
+def _transport(kind: str, timeout: float = 1.0) -> ModbusTransport | ModbusSerialTransport:
     if kind == "tcp":
         return ModbusTransport(
             host="10.0.0.1",
             serial="CE1",
-            timeout=1.0,
+            timeout=timeout,
             retries=0,
             retry_delay=0.01,
             inter_register_delay=0.0,
@@ -55,7 +55,7 @@ def _transport(kind: str) -> ModbusTransport | ModbusSerialTransport:
     return ModbusSerialTransport(
         port="/dev/ttyUSB0",
         serial="CE1",
-        timeout=1.0,
+        timeout=timeout,
         retries=0,
         backend="modbus_connection",
     )
@@ -411,10 +411,10 @@ async def test_unreleased_abandoned_drop_fails_reads_instead_of_hanging(
     kind: str, wire_factory: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A drop whose release never completes bounds the next request's wait."""
-    monkeypatch.setattr(_modbus_client, "LINK_RELEASE_TIMEOUT_SECONDS", 0.1)
+    monkeypatch.setattr(_modbus_client, "LINK_RELEASE_TIMEOUT_SECONDS", 0.2)
     wire: FakeWire = wire_factory(kind)
     wire.hold_release = True
-    transport = _transport(kind)
+    transport = _transport(kind, timeout=0.05)  # bound: 2 * 0.05 + 0.2 s
     await transport.connect()
     first = wire.links[0]
     first.desync_next = True
@@ -426,13 +426,13 @@ async def test_unreleased_abandoned_drop_fails_reads_instead_of_hanging(
 
     # The first waiter gives up at the bound instead of hanging...
     with pytest.raises((TransportReadError, TransportConnectionError)):
-        await asyncio.wait_for(transport.read_parameters(0, 1), 1.0)
+        await asyncio.wait_for(transport.read_parameters(0, 1), 5.0)
     # ...and later requests fail at once: the bound is not restarted.
     loop = asyncio.get_running_loop()
     started = loop.time()
     with pytest.raises((TransportReadError, TransportConnectionError)):
         await transport.read_parameters(0, 1)
-    assert loop.time() - started < 0.05
+    assert loop.time() - started < 0.2  # well under the 0.3 s bound
     assert wire.open_attempts == 1
 
     # Once the abandoned drop releases, the next request redials one link.
@@ -446,7 +446,7 @@ async def test_unreleased_abandoned_drop_fails_reads_instead_of_hanging(
 
 
 async def test_settler_bound_restarts_after_it_settles(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(_modbus_client, "LINK_RELEASE_TIMEOUT_SECONDS", 0.05)
+    monkeypatch.setattr(_modbus_client, "LINK_RELEASE_TIMEOUT_SECONDS", 0.1)
     settler = _modbus_client.RequestSettler()
     gate = asyncio.Event()
     stuck = asyncio.create_task(settler.run(gate.wait))
@@ -464,7 +464,7 @@ async def test_settler_bound_restarts_after_it_settles(monkeypatch: pytest.Monke
     await asyncio.sleep(0)
     stuck2.cancel()
     waiter = asyncio.create_task(settler.settled())
-    assert await _blocked(waiter, 0.02)
+    assert await _blocked(waiter, 0.02)  # a fresh 0.1 s bound, not the expired one
     gate2.set()
     assert await waiter is True
 
@@ -492,3 +492,26 @@ async def test_recycle_skips_the_drop_while_an_abandoned_request_runs(
     gate.set()
     await adapter.recycle()
     assert unit.disconnects == 1
+
+
+@pytest.mark.parametrize("kind", KINDS)
+async def test_ordinary_abandoned_request_on_a_slow_peer_does_not_fail_the_next(
+    kind: str, wire_factory: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The bound covers the request's own timeout, not only the link release."""
+    monkeypatch.setattr(_modbus_client, "LINK_RELEASE_TIMEOUT_SECONDS", 0.05)
+    wire: FakeWire = wire_factory(kind)
+    transport = _transport(kind, timeout=2.0)
+    await transport.connect()
+    link = wire.links[0]
+    link.reply_delay = 0.3  # slower than the release bound, well inside the timeout
+    read = asyncio.create_task(transport.read_parameters(0, 1))
+    await _until(lambda: link.requests == 1)
+    read.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await read
+
+    link.reply_delay = 0.0
+    assert await asyncio.wait_for(transport.read_parameters(0, 1), 5.0) == {0: 0}
+    assert wire.open_attempts == 1
+    await transport.disconnect()

@@ -119,12 +119,16 @@ owned connection as a shielded task (`RequestSettler`, shared by all unit
 adapters on that connection). A cancelled caller returns at once, but its
 request, and any drop it triggers, keeps running until the backend finishes it.
 The next request, a recycle and the owned close wait for it first. That wait is
-bounded by `LINK_RELEASE_TIMEOUT_SECONDS`, measured from the first wait: past it,
-a request raises `RegisterLinkError` without dialing, and later requests fail at
-once until the abandoned request finishes, so a release that never completes
-cannot hang reads. As a result a cancelled
-write that was already queued may still be sent; for an owned single-transport
-link it is normally already on the wire when cancellation lands.
+bounded, from the first wait, by the longest the abandoned request can take: one
+dial and one response, each capped by the transport's `timeout`
+(modbus-connection does not retry), plus `LINK_RELEASE_TIMEOUT_SECONDS` for any
+drop it triggers. An ordinary request abandoned on a slow peer therefore never
+fails the next one. Past the bound, a request raises `RegisterLinkError`
+without dialing, and later requests fail at once until the abandoned request
+finishes, so a release that never completes cannot hang reads. As a result a
+cancelled write that was already queued may still be sent; for an owned
+single-transport link it is normally already on the wire when cancellation
+lands.
 
 pylxpweb therefore no longer wraps owned connections in a release gate or
 reads private tmodbus/serialx layout; the request settler uses only public API. An owned transport still bounds its

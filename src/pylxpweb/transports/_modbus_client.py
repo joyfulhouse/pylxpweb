@@ -408,20 +408,30 @@ class RequestSettler:
     cancelled caller returns at once, and its request (and any drop it
     triggers) keeps running until the backend finishes it.
 
-    The wait for an abandoned request is bounded by
-    ``LINK_RELEASE_TIMEOUT_SECONDS``, measured from the first wait on it. A
-    request that would start after the bound raises :class:`RegisterLinkError`
-    without dialing; later requests fail at once until the abandoned one
-    finishes. A release that never completes therefore cannot hang reads.
+    The wait for an abandoned request is bounded, measured from the first
+    wait on it, by the longest that request can legitimately take: one dial
+    and one response, each capped by ``request_timeout`` (modbus-connection
+    does not retry), plus ``LINK_RELEASE_TIMEOUT_SECONDS`` for any drop it
+    triggers. An ordinary request abandoned on a slow peer therefore finishes
+    inside the bound. A request that would start after the bound raises
+    :class:`RegisterLinkError` without dialing; later requests fail at once
+    until the abandoned one finishes. A release that never completes
+    therefore cannot hang reads.
 
     One settler is shared by every adapter on the same owned connection.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, *, request_timeout: float = 0.0) -> None:
         self._tasks: set[asyncio.Task[Any]] = set()
+        self._request_timeout = max(0.0, request_timeout)
         # Fixed by the first wait on an unsettled set; cleared once it settles,
         # so cancelling and re-waiting, or a later request, cannot restart it.
         self._deadline: float | None = None
+
+    @property
+    def bound(self) -> float:
+        """Seconds an abandoned request may delay the next one (see the class)."""
+        return 2 * self._request_timeout + LINK_RELEASE_TIMEOUT_SECONDS
 
     @property
     def pending(self) -> list[asyncio.Task[Any]]:
@@ -436,7 +446,7 @@ class RequestSettler:
         """
         while pending := self.pending:
             if self._deadline is None:
-                self._deadline = time.monotonic() + LINK_RELEASE_TIMEOUT_SECONDS
+                self._deadline = time.monotonic() + self.bound
             await _wait_until(list(pending), self._deadline)
             if self.pending and time.monotonic() >= self._deadline:
                 return False
@@ -447,8 +457,8 @@ class RequestSettler:
         """Run ``func(*args)`` after earlier requests settle; survive caller cancellation."""
         if not await self.settled():
             raise RegisterLinkError(
-                f"previous Modbus request still running after "
-                f"{LINK_RELEASE_TIMEOUT_SECONDS:.1f}s; not dialing a replacement link"
+                f"an earlier Modbus request on this connection has not finished after "
+                f"{self.bound:.1f}s; not starting another until it does"
             )
         task = asyncio.ensure_future(func(*args))
         self._tasks.add(task)
@@ -479,13 +489,16 @@ class ModbusConnectionUnit:
         *,
         connection: Any | None = None,
         settler: RequestSettler | None = None,
+        request_timeout: float = 0.0,
     ) -> None:
         self._unit = unit
         self._connection = connection
         # Owned links settle requests (see RequestSettler); adapters for other
         # units on the same owned connection pass the owner's settler. A
         # host-shared unit has none: its host owns that lifecycle.
-        self._settler = settler if settler is not None or connection is None else RequestSettler()
+        if settler is None and connection is not None:
+            settler = RequestSettler(request_timeout=request_timeout)
+        self._settler = settler
         self._close_task: asyncio.Task[None] | None = None
         # Fixed by the first teardown wait, so a cancelled, repeated or
         # concurrent aclose() never restarts the bound.

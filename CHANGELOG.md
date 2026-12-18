@@ -64,10 +64,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A request on an owned Modbus connection no longer waits without bound for
   an earlier request whose caller was cancelled while it dropped a
-  desynchronised link. After `LINK_RELEASE_TIMEOUT_SECONDS` (measured from the
-  first wait), the request raises a read error without dialing, and later
-  requests fail at once until the abandoned drop releases the link. A recycle
-  in that state is skipped rather than racing the release.
+  desynchronised link. The wait is bounded, from the first wait, by one dial
+  and one response at the transport's `timeout` plus
+  `LINK_RELEASE_TIMEOUT_SECONDS`, so an ordinary request abandoned on a slow
+  peer never fails the next one. Past the bound the request raises a read
+  error without dialing, and later requests fail at once until the abandoned
+  request finishes. A recycle in that state is skipped rather than racing the
+  release.
 - `BatteryModbusTransport.read_all()` clears `master_reconstruction` and
   `master_reconstruction_missing_units` when it starts, so a poll that raises
   no longer leaves the previous poll's outcome behind (#384).
