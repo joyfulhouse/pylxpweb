@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import http.server
+import io
 import json
 import os
 import re
@@ -12,8 +13,10 @@ import shutil
 import signal
 import subprocess
 import sys
+import tarfile
 import threading
 import time
+import zipfile
 from collections import deque
 from collections.abc import Iterator
 from contextlib import suppress
@@ -1346,8 +1349,8 @@ def test_build_uses_verified_digest_pinned_offline_read_only_container() -> None
     workflow = _workflow()
     image = workflow["env"]["BUILD_IMAGE"]
     assert image == (
-        "ghcr.io/astral-sh/uv:0.9.30-python3.13-bookworm-slim@"
-        "sha256:531f855bda2c73cd6ef67d56b733b357cea384185b3022bd09f05e002cd144ca"
+        "ghcr.io/astral-sh/uv:0.14.0-python3.13-trixie-slim@"
+        "sha256:c6596cb2d83b5631eadfed47fc0e764ff04410627982464a773739d93a8a23a6"
     )
     run = _step("bind-build-attest", "build-distributions")["run"]
     for token in (
@@ -1358,9 +1361,9 @@ def test_build_uses_verified_digest_pinned_offline_read_only_container() -> None
         ":/out:rw",
         "--tmpfs /cache",
         "uv build --offline --no-python-downloads --no-sources",
-        "uv 0.9.30",
+        "uv 0.14.0 (x86_64-unknown-linux-musl)",
         "Python 3.13",
-        "uv_build==0.9.30",
+        "uv_build==0.14.0",
     ):
         assert token in run
     assert run.count("uv build --offline --no-python-downloads --no-sources") == 1
@@ -1369,7 +1372,100 @@ def test_build_uses_verified_digest_pinned_offline_read_only_container() -> None
 def test_build_backend_is_exactly_the_bundled_uv_version() -> None:
     """Widening the backend range permits an offline cache miss or different builder."""
     pyproject = (_ROOT / "pyproject.toml").read_text()
-    assert 'requires = ["uv_build==0.9.30"]' in pyproject
+    assert 'requires = ["uv_build==0.14.0"]' in pyproject
+
+
+def _write_test_distributions(
+    dist: Path,
+    *,
+    tar_format: int = tarfile.PAX_FORMAT,
+    extra_member: tuple[tarfile.TarInfo, bytes] | None = None,
+) -> None:
+    """Create a minimal wheel and sdist for validate-distributions contract tests."""
+    dist.mkdir(parents=True, exist_ok=True)
+    metadata = b"Metadata-Version: 2.4\nName: pylxpweb\nVersion: 1.2.3\n"
+    wheel = dist / "pylxpweb-1.2.3-py3-none-any.whl"
+    with zipfile.ZipFile(wheel, "w") as archive:
+        archive.writestr("pylxpweb-1.2.3.dist-info/METADATA", metadata)
+    sdist = dist / "pylxpweb-1.2.3.tar.gz"
+    with tarfile.open(sdist, "w:gz", format=tar_format) as archive:
+        info = tarfile.TarInfo("pylxpweb-1.2.3/PKG-INFO")
+        info.size = len(metadata)
+        archive.addfile(info, io.BytesIO(metadata))
+        if extra_member is not None:
+            member_info, member_bytes = extra_member
+            archive.addfile(member_info, io.BytesIO(member_bytes))
+
+
+def test_validate_distributions_accepts_pax_sdist(tmp_path: Path) -> None:
+    """PAX-format sdists satisfy PyPI's archive format policy and emit digests."""
+    _write_test_distributions(tmp_path / "release-bundle" / "dist", tar_format=tarfile.PAX_FORMAT)
+    github_output = tmp_path / "github_output.txt"
+    github_output.write_text("")
+    result = _run_yaml_script(
+        _step("bind-build-attest", "validate-distributions")["run"],
+        cwd=tmp_path,
+        env=os.environ
+        | {
+            "EXPECTED_PROJECT_NAME": "pylxpweb",
+            "EXPECTED_VERSION": "1.2.3",
+            "GITHUB_OUTPUT": str(github_output),
+        },
+        tmp_path=tmp_path,
+        timeout_seconds=_BINDING_TIMEOUT_SECONDS,
+    )
+    assert result.returncode == 0, result.stderr
+    assert (tmp_path / "release-bundle" / "DIST_SHA256SUMS").is_file()
+    assert "sdist-name=pylxpweb-1.2.3.tar.gz" in github_output.read_text()
+
+
+def test_validate_distributions_rejects_gnu_tar_sdist(tmp_path: Path) -> None:
+    """GNU-format sdists must fail validation before attestation or PyPI upload."""
+    _write_test_distributions(tmp_path / "release-bundle" / "dist", tar_format=tarfile.GNU_FORMAT)
+    github_output = tmp_path / "github_output.txt"
+    github_output.write_text("")
+    result = _run_yaml_script(
+        _step("bind-build-attest", "validate-distributions")["run"],
+        cwd=tmp_path,
+        env=os.environ
+        | {
+            "EXPECTED_PROJECT_NAME": "pylxpweb",
+            "EXPECTED_VERSION": "1.2.3",
+            "GITHUB_OUTPUT": str(github_output),
+        },
+        tmp_path=tmp_path,
+        timeout_seconds=_BINDING_TIMEOUT_SECONDS,
+    )
+    assert result.returncode != 0
+    assert "non-PAX tar header" in result.stderr
+
+
+def test_validate_distributions_rejects_contiguous_sdist_member(tmp_path: Path) -> None:
+    """Contiguous tar members are forbidden by PyPI and must fail validation."""
+    contiguous = tarfile.TarInfo("pylxpweb-1.2.3/data.bin")
+    contiguous.type = tarfile.CONTTYPE
+    contiguous.size = 4
+    _write_test_distributions(
+        tmp_path / "release-bundle" / "dist",
+        tar_format=tarfile.PAX_FORMAT,
+        extra_member=(contiguous, b"data"),
+    )
+    github_output = tmp_path / "github_output.txt"
+    github_output.write_text("")
+    result = _run_yaml_script(
+        _step("bind-build-attest", "validate-distributions")["run"],
+        cwd=tmp_path,
+        env=os.environ
+        | {
+            "EXPECTED_PROJECT_NAME": "pylxpweb",
+            "EXPECTED_VERSION": "1.2.3",
+            "GITHUB_OUTPUT": str(github_output),
+        },
+        tmp_path=tmp_path,
+        timeout_seconds=_BINDING_TIMEOUT_SECONDS,
+    )
+    assert result.returncode != 0
+    assert "contiguous member not allowed" in result.stderr
 
 
 def test_build_attests_source_and_distributions_separately_with_full_sha_actions() -> None:
@@ -2476,9 +2572,9 @@ def test_build_container_rejects_wrong_backend_or_tool_version(
     script = _step("bind-build-attest", "build-distributions")["run"]
     if mutation == "backend":
         pyproject = source / "pyproject.toml"
-        pyproject.write_text(pyproject.read_text().replace("uv_build==0.9.30", "uv_build==0.9.29"))
+        pyproject.write_text(pyproject.read_text().replace("uv_build==0.14.0", "uv_build==0.13.99"))
     elif mutation == "uv":
-        script = script.replace('"uv 0.9.30"', '"uv 9.9.9"')
+        script = script.replace('"uv 0.14.0 (x86_64-unknown-linux-musl)"', '"uv 9.9.9"')
     elif mutation == "python":
         script = script.replace('"Python 3.13"', '"Python 9.9"')
     output = tmp_path / "output"

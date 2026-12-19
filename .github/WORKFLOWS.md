@@ -53,7 +53,10 @@ Publishing is a linear seven-job promotion chain:
    `uv_build` backend are asserted, and `SOURCE_DATE_EPOCH` is set unconditionally
    from the bound commit timestamp rather than inherited from the runner, before
    `uv build --offline --no-python-downloads --no-sources` creates exactly one
-   wheel and one source distribution.
+   wheel and one source distribution. Distribution validation verifies both
+   artifacts' metadata and enforces PyPI's PAX tar archive rules (every sdist
+   member must use POSIX.1-2001 `ustar\0` / `00` headers with no sparse or
+   contiguous members).
 3. Immediately before attestation, the job force-fetches `origin/main` again and
    requires equality with the bound commit. This is the artifact-sealing
    linearization point. Separate GitHub source-identity and build-provenance
