@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 env:
-  BUILD_IMAGE: ghcr.io/astral-sh/uv:0.9.30-python3.13-bookworm-slim@sha256:531f855bda2c73cd6ef67d56b733b357cea384185b3022bd09f05e002cd144ca
+  BUILD_IMAGE: ghcr.io/astral-sh/uv:0.14.0-python3.13-trixie-slim@sha256:c6596cb2d83b5631eadfed47fc0e764ff04410627982464a773739d93a8a23a6
 
 jobs:
   bind-build-attest:
@@ -233,14 +233,14 @@ jobs:
             -w /src \
             "$BUILD_IMAGE" \
             sh -euc '
-              test "$(uv --version)" = "uv 0.9.30"
+              test "$(uv --version)" = "uv 0.14.0 (x86_64-unknown-linux-musl)"
               case "$(python --version)" in "Python 3.13"*) ;; *) exit 1 ;; esac
               python - <<"PY"
           import tomllib
           with open("pyproject.toml", "rb") as file:
               build = tomllib.load(file)["build-system"]
           assert build["build-backend"] == "uv_build"
-          assert build["requires"] == ["uv_build==0.9.30"]
+          assert build["requires"] == ["uv_build==0.14.0"]
           PY
               python - <<"PY"
           import socket
@@ -282,8 +282,21 @@ jobs:
               assert len(members) == 1, members
               wheel_metadata = email.message_from_bytes(archive.read(members[0]))
           with tarfile.open(sdists[0], "r:gz") as archive:
+              all_members = archive.getmembers()
+              assert all_members, "sdist archive is empty"
+              assert archive.fileobj is not None
+              for member in all_members:
+                  assert not member.issparse(), f"sparse member not allowed: {member.name}"
+                  assert member.type != tarfile.CONTTYPE, (
+                      f"contiguous member not allowed: {member.name}"
+                  )
+                  archive.fileobj.seek(member.offset_data - tarfile.BLOCKSIZE)
+                  identity = archive.fileobj.read(512)[257:265]
+                  assert identity == b"ustar\x0000", (
+                      f"non-PAX tar header {identity!r} for {member.name}"
+                  )
               members = [
-                  member for member in archive.getmembers()
+                  member for member in all_members
                   if member.name.count("/") == 1 and member.name.endswith("/PKG-INFO")
               ]
               assert len(members) == 1, members
