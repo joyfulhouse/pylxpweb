@@ -24,6 +24,7 @@ import warnings
 from copy import copy
 from dataclasses import dataclass, field, fields
 from datetime import datetime
+from functools import cache
 from typing import TYPE_CHECKING, Any
 
 from pylxpweb.provenance import EnergyProvenance
@@ -152,6 +153,39 @@ def _merge_status_code(inverter_code: int | None, bms_code: int | None) -> int |
     if inverter_code is not None or bms_code is not None:
         return 0
     return None
+
+
+# Input registers 80-112: the ``bms_data`` group, the one input-register group
+# whose read is allowed to fail non-fatally (#261, #441).
+_BMS_INPUT_ADDRESSES = range(80, 113)
+
+# Runtime fields decoded from packed registers inside 80-112 (no RUNTIME_FIELD
+# entry of their own).  The fault/warning BMS halves are merged separately.
+_BMS_PACKED_RUNTIME_FIELDS: dict[str, tuple[str, ...]] = {
+    "battery_status_inv": ("bms_allow_charge", "bms_allow_discharge", "bms_force_charge"),
+}
+_BMS_MERGED_STATUS_REGISTERS = frozenset({"bms_fault_code", "bms_warning_code"})
+
+
+@cache
+def _bms_runtime_field_names() -> tuple[str, ...]:
+    """Runtime fields sourced only from input registers 80-112 (any family)."""
+    from pylxpweb.registers.inverter_input import INVERTER_INPUT_REGISTERS
+
+    names: list[str] = []
+    for reg in INVERTER_INPUT_REGISTERS:
+        if reg.address not in _BMS_INPUT_ADDRESSES:
+            continue
+        if reg.category.value not in RUNTIME_CATEGORIES:
+            continue
+        if reg.canonical_name in _BMS_MERGED_STATUS_REGISTERS:
+            continue
+        mapped = RUNTIME_FIELD.get(reg.canonical_name)
+        # Registers with no runtime field (RUNTIME_FIELD maps them to None) are
+        # skipped unless from_modbus_registers decodes them specially.
+        targets = (mapped,) if mapped else _BMS_PACKED_RUNTIME_FIELDS.get(reg.canonical_name, ())
+        names.extend(name for name in targets if name not in names)
+    return tuple(names)
 
 
 @dataclass
@@ -353,6 +387,50 @@ class InverterRuntimeData:
     # Pre-clamp raw values for corruption detection (populated by __post_init__)
     _raw_soc: int | None = field(default=None, repr=False)
     _raw_soh: int | None = field(default=None, repr=False)
+
+    # BMS passthrough bookkeeping (#441), populated by from_modbus_registers:
+    # whether input registers 80-112 were absent from the frame, and the raw
+    # inverter/BMS halves of fault_code / warning_code before merging.
+    _bms_data_missing: bool = field(default=False, init=False, repr=False, compare=False)
+    _inverter_fault_code: int | None = field(default=None, init=False, repr=False, compare=False)
+    _inverter_warning_code: int | None = field(default=None, init=False, repr=False, compare=False)
+    _bms_fault_code: int | None = field(default=None, init=False, repr=False, compare=False)
+    _bms_warning_code: int | None = field(default=None, init=False, repr=False, compare=False)
+
+    @property
+    def bms_data_missing(self) -> bool:
+        """True when this Modbus frame was built without input registers 80-112.
+
+        The ``bms_data`` group read is non-fatal, so a combined local read can
+        return a runtime whose BMS-derived fields (``battery_current``,
+        ``temperature_t1``..``t5``, BMS limits, the BMS half of
+        ``fault_code`` / ``warning_code``) are unread rather than measured.
+        """
+        return self._bms_data_missing
+
+    def with_bms_fields_from(self, previous: InverterRuntimeData) -> InverterRuntimeData:
+        """Return a copy that takes its 80-112-derived fields from ``previous``.
+
+        Used when this frame's ``bms_data`` read dropped (#441): every field
+        sourced from input registers 80-112 is copied from ``previous`` (the
+        last accepted runtime), and ``fault_code`` / ``warning_code`` are
+        re-merged from *this* frame's inverter code with ``previous``'s raw
+        BMS code, so a cleared inverter fault is never resurrected.  Fields
+        ``previous`` never read stay None.  All other fields keep this frame's
+        values.
+        """
+        # copy(), not replace(): replace() re-runs __post_init__ and loses the
+        # raw SOC/SOH canaries (see with_single_phase_eps).
+        frame = copy(self)
+        for name in _bms_runtime_field_names():
+            setattr(frame, name, getattr(previous, name))
+        frame._bms_fault_code = previous._bms_fault_code
+        frame._bms_warning_code = previous._bms_warning_code
+        frame.fault_code = _merge_status_code(frame._inverter_fault_code, frame._bms_fault_code)
+        frame.warning_code = _merge_status_code(
+            frame._inverter_warning_code, frame._bms_warning_code
+        )
+        return frame
 
     def __post_init__(self) -> None:
         """Validate and clamp percentage values (if not None)."""
@@ -767,7 +845,15 @@ class InverterRuntimeData:
         # The battery-temperature "no reading" sentinel (reg 67 = 0x7F) is
         # normalized to None in __post_init__, shared with every construction
         # path — no per-factory handling needed here (eg4_web_monitor#348).
-        return cls(timestamp=datetime.now(), **kwargs)
+        frame = cls(timestamp=datetime.now(), **kwargs)
+        frame._bms_data_missing = any(
+            address not in input_registers for address in _BMS_INPUT_ADDRESSES
+        )
+        frame._inverter_fault_code = inverter_fault_code
+        frame._inverter_warning_code = inverter_warning_code
+        frame._bms_fault_code = bms_fault_code
+        frame._bms_warning_code = bms_warning_code
+        return frame
 
 
 @dataclass
