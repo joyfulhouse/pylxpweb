@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A failed or short `bms_data` read (input registers 80-112) in the combined
+  local read (`read_all_input_data`) no longer blanks the runtime's
+  BMS-derived fields for that poll (#441). `battery_current`,
+  `temperature_t1`..`t5`, the BMS charge/discharge current limits and the BMS
+  part of `fault_code` / `warning_code` keep the last good values instead of
+  going to None/0. With no earlier good read they stay None.
+
 ## [0.10.0b23] - 2026-12-18
 
 ### Added

@@ -1568,6 +1568,49 @@ class RegisterDataMixin(_DataMixinBase):
 
         return input_registers, bms_ok
 
+    def _with_last_good_bms_registers(
+        self, input_registers: dict[int, int], bms_ok: bool
+    ) -> dict[int, int]:
+        """Fill a dropped bms_data group from the last good read (#441).
+
+        A failed or short ``bms_data`` read (input registers 80-112) is
+        non-fatal, but building the runtime without those registers sets
+        ``battery_current``, ``temperature_t1``..``t5``, the BMS current limits
+        and the BMS half of ``fault_code`` / ``warning_code`` to None/0, and the
+        caller installs that runtime.  Carry the last complete 80-112 snapshot
+        forward instead, mirroring how the battery bank keeps its last-good
+        cache.  With no previous good read nothing is filled in, so the fields
+        stay None rather than being invented.
+
+        Args:
+            input_registers: This cycle's address-to-value map.
+            bms_ok: Whether this cycle's bms_data read succeeded in full.
+
+        Returns:
+            ``input_registers`` itself on a good read (after recording the
+            snapshot), otherwise a new map with the last good 80-112 values
+            added for addresses this cycle did not read.
+        """
+        start, count = INPUT_REGISTER_GROUPS["bms_data"]
+        bms_span = range(start, start + count)
+        if bms_ok:
+            if all(address in input_registers for address in bms_span):
+                self._last_good_bms_registers = {
+                    address: input_registers[address] for address in bms_span
+                }
+            return input_registers
+
+        last_good: dict[int, int] | None = getattr(self, "_last_good_bms_registers", None)
+        if not last_good:
+            return input_registers
+        _LOGGER.debug(
+            "[%s] bms_data unavailable; runtime keeps last good registers %d-%d",
+            self._serial,
+            start,
+            start + count - 1,
+        )
+        return {**last_good, **input_registers}
+
     async def read_all_input_data(
         self,
     ) -> tuple[InverterRuntimeData, InverterEnergyData, BatteryBankData | None]:
@@ -1603,9 +1646,11 @@ class RegisterDataMixin(_DataMixinBase):
 
         family = self._inverter_family.value if self._inverter_family else "EG4_HYBRID"
 
-        # Construct all three data types from the shared snapshot
+        # Construct all three data types from the shared snapshot.  The runtime
+        # takes the last good bms_data registers when this cycle's read dropped
+        # (#441); energy and battery never read 80-112 and are unaffected.
         runtime = InverterRuntimeData.from_modbus_registers(
-            input_registers,
+            self._with_last_good_bms_registers(input_registers, bms_ok),
             family,
             split_phase=self._split_phase,
             pv_string_count=self._pv_string_count,
