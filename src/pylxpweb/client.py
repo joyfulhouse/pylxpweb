@@ -57,11 +57,35 @@ from .exceptions import (
     LuxpowerAPIError,
     LuxpowerAuthError,
     LuxpowerConnectionError,
+    LuxpowerSessionClosedError,
 )
 from .models import LoginResponse
 from .provenance import _HTTPResponse, _utc_now
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _session_is_closed(session: aiohttp.ClientSession) -> bool:
+    """Return True only when an aiohttp session reports itself closed.
+
+    Compared with ``is True`` so injected test doubles (``Mock().closed`` is a
+    truthy Mock) are not mistaken for a closed session.
+    """
+    return session.closed is True
+
+
+def _raise_if_session_closed(
+    session: aiohttp.ClientSession, cause: BaseException | None = None
+) -> None:
+    """Raise :class:`LuxpowerSessionClosedError` when ``session`` is closed.
+
+    Called before a request outcome is recorded as an error or retried: once
+    the session is closed (client shutting down), a retry, backoff or
+    re-authentication cannot succeed and must not be scheduled (#442).
+    """
+    if _session_is_closed(session):
+        raise LuxpowerSessionClosedError("HTTP session was closed during the request") from cause
+
 
 # Portal refusal for an operation the account may not perform. Not transient:
 # replaying it immediately cannot succeed and still counts against the account.
@@ -209,6 +233,10 @@ class LuxpowerClient:
             aiohttp.ClientSession: The session to use for requests.
         """
         if self._session is not None and not self._owns_session:
+            if _session_is_closed(self._session):
+                # Never replace a caller-owned session behind its back; issuing a
+                # request on it would fail inside aiohttp (#442).
+                raise LuxpowerSessionClosedError("Injected HTTP session is closed")
             return self._session
 
         if self._session is None or self._session.closed:
@@ -614,7 +642,11 @@ class LuxpowerClient:
                 _LOGGER.debug("Using cached response for %s", cache_key)
                 return cached
 
-        # Apply backoff if needed
+        # Apply backoff if needed.  Resolve the session first so a closed injected
+        # session fails fast instead of sleeping, and again afterwards in case it
+        # was closed (or an owned one needs recreating) during the sleep (#442).
+        if self._current_backoff_delay > 0:
+            await self._get_session()
         await self._apply_backoff()
 
         session = await self._get_session()
@@ -639,6 +671,10 @@ class LuxpowerClient:
             async with session.request(method, url, data=data, headers=headers) as response:
                 response.raise_for_status()
                 json_data: dict[str, Any] = await response.json()
+                # A reply decoded after the session closed (client shutting down)
+                # must not drive a retry, backoff, re-auth or a usable login
+                # (#442); every outcome below is dispatched only on an open session.
+                _raise_if_session_closed(session)
 
                 # Handle API-level errors (HTTP 200 but success=false in JSON)
                 if isinstance(json_data, dict) and not json_data.get("success", True):
@@ -700,6 +736,7 @@ class LuxpowerClient:
 
         except aiohttp.ContentTypeError as err:
             # Session expired and API returned HTML login page instead of JSON
+            _raise_if_session_closed(session, err)
             self._handle_request_error(err)
             _LOGGER.warning(
                 "Got HTML response instead of JSON (session expired), attempting to re-authenticate"
@@ -733,6 +770,7 @@ class LuxpowerClient:
                 ) from login_err
 
         except aiohttp.ClientResponseError as err:
+            _raise_if_session_closed(session, err)
             self._handle_request_error(err)
             if err.status == HTTP_UNAUTHORIZED:
                 # Session expired - try to re-authenticate once
@@ -772,12 +810,22 @@ class LuxpowerClient:
             # Re-raise our own exceptions (from transient error handling, etc)
             raise
 
-        except aiohttp.ClientError as err:
-            self._handle_request_error(err)
-            raise LuxpowerConnectionError(f"Connection error: {err}") from err
+        except LuxpowerSessionClosedError:
+            # From a nested transient-retry replay; already classified.
+            raise
 
         except Exception as err:
+            if _session_is_closed(session):
+                # The session was closed while this request was in flight (e.g.
+                # client.close() during an integration reload). aiohttp then fails
+                # with ClientConnectionError, RuntimeError or an AttributeError on
+                # its released connector (#442). This is shutdown, not an API
+                # failure: do not arm the backoff or report it as a request error.
+                _LOGGER.debug("API %s %s aborted: HTTP session closed (%r)", method, endpoint, err)
+                _raise_if_session_closed(session, err)
             self._handle_request_error(err)
+            if isinstance(err, aiohttp.ClientError):
+                raise LuxpowerConnectionError(f"Connection error: {err}") from err
             raise LuxpowerAPIError(f"Unexpected error: {err}") from err
 
     async def _retry_request_after_authentication(
@@ -875,6 +923,11 @@ class LuxpowerClient:
             # Detect account level from endUser field
             await self._detect_account_level()
 
+            # The session cookie lives in this session: never report a login as
+            # successful once it has been closed (#442).
+            if self._session is not None:
+                _raise_if_session_closed(self._session)
+
             return login_data
 
         except LuxpowerAuthError:
@@ -884,6 +937,10 @@ class LuxpowerClient:
 
         except LuxpowerAPIError:
             # API-level error (not transient) - don't retry
+            raise
+
+        except LuxpowerSessionClosedError:
+            # The HTTP session is closed (client shutting down) - retrying cannot help
             raise
 
         except LuxpowerConnectionError as err:
@@ -1022,5 +1079,9 @@ class LuxpowerClient:
                 self._user_role,
             )
 
+        except LuxpowerSessionClosedError:
+            # Shutdown, not a detection failure: login must not report success
+            # on a session that is already closed (#442).
+            raise
         except Exception as err:
             _LOGGER.warning("Failed to detect account level: %s", err)

@@ -174,43 +174,55 @@ class PlantEndpoints(BaseEndpoint):
 
         session = await self.client._get_session()
 
-        # Search through all continents and regions
-        for continent_enum in CONTINENT_MAP.values():
-            # Get regions for this continent
-            async with session.post(
-                f"{self.client.base_url}/WManage/locale/region",
-                data=f"continent={continent_enum}",
-                headers={"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"},
-            ) as resp:
-                if resp.status != 200:
-                    continue
-                regions_text = await resp.text()
-                regions = json.loads(regions_text)
-
-            # Check each region for our country
-            for region in regions:
-                region_value = region["value"]
-
+        try:
+            # Search through all continents and regions
+            for continent_enum in CONTINENT_MAP.values():
+                # Get regions for this continent
                 async with session.post(
-                    f"{self.client.base_url}/WManage/locale/country",
-                    data=f"region={region_value}",
+                    f"{self.client.base_url}/WManage/locale/region",
+                    data=f"continent={continent_enum}",
                     headers={"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"},
                 ) as resp:
                     if resp.status != 200:
                         continue
-                    countries_text = await resp.text()
-                    countries = json.loads(countries_text)
+                    regions_text = await resp.text()
+                    regions = json.loads(regions_text)
 
-                # Check if our country is in this region
-                for country in countries:
-                    if country["text"] == country_human:
-                        _LOGGER.debug(
-                            "Found country '%s' in locale API: continent=%s, region=%s",
-                            country_human,
-                            continent_enum,
-                            region_value,
-                        )
-                        return (continent_enum, region_value)
+                # Check each region for our country
+                for region in regions:
+                    region_value = region["value"]
+
+                    async with session.post(
+                        f"{self.client.base_url}/WManage/locale/country",
+                        data=f"region={region_value}",
+                        headers={
+                            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+                        },
+                    ) as resp:
+                        if resp.status != 200:
+                            continue
+                        countries_text = await resp.text()
+                        countries = json.loads(countries_text)
+
+                    # Check if our country is in this region
+                    for country in countries:
+                        if country["text"] == country_human:
+                            _LOGGER.debug(
+                                "Found country '%s' in locale API: continent=%s, region=%s",
+                                country_human,
+                                continent_enum,
+                                region_value,
+                            )
+                            return (continent_enum, region_value)
+        except Exception as err:
+            if session.closed is True:
+                # Closed mid-request (client shutdown); see LuxpowerClient._request (#442).
+                from pylxpweb.exceptions import LuxpowerSessionClosedError
+
+                raise LuxpowerSessionClosedError(
+                    "HTTP session was closed during the locale lookup"
+                ) from err
+            raise
 
         # Country not found anywhere
         from pylxpweb.exceptions import LuxpowerAPIError
