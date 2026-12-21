@@ -14,7 +14,11 @@ from urllib.parse import urljoin
 import aiohttp
 
 from pylxpweb.endpoints.base import BaseEndpoint
-from pylxpweb.exceptions import LuxpowerAPIError, LuxpowerConnectionError
+from pylxpweb.exceptions import (
+    LuxpowerAPIError,
+    LuxpowerConnectionError,
+    LuxpowerSessionClosedError,
+)
 
 if TYPE_CHECKING:
     from xlrd.sheet import Cell
@@ -198,8 +202,15 @@ class ExportEndpoints(BaseEndpoint):
                 response.raise_for_status()
                 return await response.read()
 
-        except aiohttp.ClientError as err:
-            raise LuxpowerConnectionError(f"Export failed: {err}") from err
+        except Exception as err:
+            if session.closed is True:
+                # Closed mid-request (client shutdown); see LuxpowerClient._request (#442).
+                raise LuxpowerSessionClosedError(
+                    "HTTP session was closed during the export"
+                ) from err
+            if isinstance(err, aiohttp.ClientError):
+                raise LuxpowerConnectionError(f"Export failed: {err}") from err
+            raise
 
     async def export_and_parse(
         self,
