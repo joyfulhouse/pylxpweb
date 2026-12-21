@@ -57,11 +57,22 @@ from .exceptions import (
     LuxpowerAPIError,
     LuxpowerAuthError,
     LuxpowerConnectionError,
+    LuxpowerSessionClosedError,
 )
 from .models import LoginResponse
 from .provenance import _HTTPResponse, _utc_now
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _session_is_closed(session: aiohttp.ClientSession) -> bool:
+    """Return True only when an aiohttp session reports itself closed.
+
+    Compared with ``is True`` so injected test doubles (``Mock().closed`` is a
+    truthy Mock) are not mistaken for a closed session.
+    """
+    return session.closed is True
+
 
 # Portal refusal for an operation the account may not perform. Not transient:
 # replaying it immediately cannot succeed and still counts against the account.
@@ -209,6 +220,10 @@ class LuxpowerClient:
             aiohttp.ClientSession: The session to use for requests.
         """
         if self._session is not None and not self._owns_session:
+            if _session_is_closed(self._session):
+                # Never replace a caller-owned session behind its back; issuing a
+                # request on it would fail inside aiohttp (#442).
+                raise LuxpowerSessionClosedError("Injected HTTP session is closed")
             return self._session
 
         if self._session is None or self._session.closed:
@@ -772,12 +787,24 @@ class LuxpowerClient:
             # Re-raise our own exceptions (from transient error handling, etc)
             raise
 
-        except aiohttp.ClientError as err:
-            self._handle_request_error(err)
-            raise LuxpowerConnectionError(f"Connection error: {err}") from err
+        except LuxpowerSessionClosedError:
+            # From a nested transient-retry replay; already classified.
+            raise
 
         except Exception as err:
+            if _session_is_closed(session):
+                # The session was closed while this request was in flight (e.g.
+                # client.close() during an integration reload). aiohttp then fails
+                # with ClientConnectionError, RuntimeError or an AttributeError on
+                # its released connector (#442). This is shutdown, not an API
+                # failure: do not arm the backoff or report it as a request error.
+                _LOGGER.debug("API %s %s aborted: HTTP session closed (%r)", method, endpoint, err)
+                raise LuxpowerSessionClosedError(
+                    "HTTP session was closed during the request"
+                ) from err
             self._handle_request_error(err)
+            if isinstance(err, aiohttp.ClientError):
+                raise LuxpowerConnectionError(f"Connection error: {err}") from err
             raise LuxpowerAPIError(f"Unexpected error: {err}") from err
 
     async def _retry_request_after_authentication(
@@ -884,6 +911,10 @@ class LuxpowerClient:
 
         except LuxpowerAPIError:
             # API-level error (not transient) - don't retry
+            raise
+
+        except LuxpowerSessionClosedError:
+            # The HTTP session is closed (client shutting down) - retrying cannot help
             raise
 
         except LuxpowerConnectionError as err:

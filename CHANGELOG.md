@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A cloud request that races `LuxpowerClient.close()` (for example a Home
+  Assistant config-entry reload while a refresh is in flight) now raises the
+  new `LuxpowerSessionClosedError`, a `LuxpowerConnectionError` subclass. It
+  used to fail inside aiohttp with
+  `'NoneType' object has no attribute '_timeout_ceil_threshold'`, get logged
+  as "API request error #1" and arm the request backoff. Session closure is
+  no longer counted as a request error or retried by the login loop. A
+  request on an injected session the caller has already closed raises the
+  same error, and the client never replaces a session it does not own (#442,
+  reported by @ivanfmartinez).
+
 ## [0.10.0b23] - 2026-12-18
 
 ### Added

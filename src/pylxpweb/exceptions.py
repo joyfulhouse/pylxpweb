@@ -36,3 +36,14 @@ class LuxpowerDeviceError(LuxpowerError):
 
 class LuxpowerDeviceOfflineError(LuxpowerDeviceError):
     """Raised when a device is offline or unreachable."""
+
+
+class LuxpowerSessionClosedError(LuxpowerConnectionError):
+    """Raised when a request is issued on, or races, a closed HTTP session.
+
+    Typically seen while the client (or the caller-owned ``aiohttp`` session)
+    is being shut down, for example during a Home Assistant config-entry
+    reload. It is not a transient API failure, so the client does not retry it
+    or arm its request backoff. It is a subclass of
+    :class:`LuxpowerConnectionError`, so existing handlers keep catching it.
+    """

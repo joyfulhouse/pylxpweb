@@ -75,6 +75,7 @@ from .exceptions import (
     LuxpowerDeviceError,
     LuxpowerDeviceOfflineError,
     LuxpowerError,
+    LuxpowerSessionClosedError,
 )
 from .models import (
     BatteryControlMode,
@@ -116,6 +117,7 @@ __all__ = [
     "LuxpowerConnectionError",
     "LuxpowerDeviceError",
     "LuxpowerDeviceOfflineError",
+    "LuxpowerSessionClosedError",
     # Endpoint modules
     "PlantEndpoints",
     "DeviceEndpoints",
