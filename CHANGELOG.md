@@ -28,12 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no longer counted as a request error or retried by the login loop. A
   request on an injected session the caller has already closed raises the
   same error, and the client never replaces a session it does not own. Once
-  the session is closed, a 401, HTML login page, transient reply or HTTP
-  error no longer triggers re-authentication, a retry or backoff, and a
-  pending backoff is not slept first. Login no longer reports success when
-  the session closes during account-level detection, and the direct-session
-  export and locale lookups raise the same error (#442, reported by
-  @ivanfmartinez).
+  the session is closed, no reply (a 401, an HTML login page, a transient or
+  `apiBlocked` reply, an HTTP error, or a reply that was already buffered)
+  triggers re-authentication, a retry or backoff, and a pending backoff is
+  not slept first. Login no longer reports success when the session closes
+  while it is in progress, and the direct-session export and locale lookups
+  raise the same error (#442, reported by @ivanfmartinez).
 
 ## [0.10.0b23] - 2026-12-18
 

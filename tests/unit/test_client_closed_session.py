@@ -161,6 +161,8 @@ _RESPONSES: dict[str, Callable[[], web.StreamResponse]] = {
     "401": lambda: web.Response(status=401),
     "html_login_page": lambda: web.Response(text="<html>login</html>", content_type="text/html"),
     "transient_busy": lambda: web.json_response({"success": False, "msg": "DEVICE_BUSY"}),
+    "api_blocked": lambda: web.json_response({"success": False, "msg": "apiBlocked"}),
+    "success": lambda: web.json_response({"success": True, "data": 1}),
     "503": lambda: web.Response(status=503),
 }
 
@@ -227,6 +229,37 @@ class TestLoginWithSessionClosedDuringAccountDetection:
             )
             client = _client(session)
             client._session_id = None
+            client.base_url = str(server.make_url("")).rstrip("/")
+            generation = client._authentication_generation
+
+            with pytest.raises(LuxpowerSessionClosedError):
+                await client.login()
+
+        assert session.closed
+        assert client._authentication_generation == generation
+
+
+class TestLoginWithSessionClosedOnResponse:
+    """A valid reply buffered before closure must not yield a usable login."""
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("close_on", ["plant_list", "login_with_known_level"])
+    async def test_login_rejects_session_closed_on_request_end(self, close_on: str) -> None:
+        login_payload = json.loads(_LOGIN_SAMPLE.read_text())
+
+        async def handler(request: web.Request) -> web.StreamResponse:
+            if request.path == "/WManage/api/login":
+                return web.json_response(login_payload)
+            return web.json_response({"success": True, "total": 0, "rows": []})
+
+        async with TestServer(_app(handler)) as server:
+            skip = "/WManage/api/login" if close_on == "plant_list" else None
+            trace = _closing_trace(on="on_request_end", skip_path=skip)
+            session = aiohttp.ClientSession(trace_configs=[trace])
+            client = _client(session)
+            client._session_id = None
+            if close_on == "login_with_known_level":
+                client._account_level = "owner"  # no plant lookup after login
             client.base_url = str(server.make_url("")).rstrip("/")
             generation = client._authentication_generation
 

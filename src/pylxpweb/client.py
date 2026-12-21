@@ -671,6 +671,10 @@ class LuxpowerClient:
             async with session.request(method, url, data=data, headers=headers) as response:
                 response.raise_for_status()
                 json_data: dict[str, Any] = await response.json()
+                # A reply decoded after the session closed (client shutting down)
+                # must not drive a retry, backoff, re-auth or a usable login
+                # (#442); every outcome below is dispatched only on an open session.
+                _raise_if_session_closed(session)
 
                 # Handle API-level errors (HTTP 200 but success=false in JSON)
                 if isinstance(json_data, dict) and not json_data.get("success", True):
@@ -683,7 +687,6 @@ class LuxpowerClient:
                     is_transient = self._is_transient_error(error_msg)
                     can_retry = _retry_count < MAX_TRANSIENT_ERROR_RETRIES
                     if is_transient and can_retry:
-                        _raise_if_session_closed(session)
                         self._handle_request_error()
                         _LOGGER.warning(
                             "Transient API error '%s' (attempt %d/%d), retrying with backoff...",
@@ -919,6 +922,11 @@ class LuxpowerClient:
 
             # Detect account level from endUser field
             await self._detect_account_level()
+
+            # The session cookie lives in this session: never report a login as
+            # successful once it has been closed (#442).
+            if self._session is not None:
+                _raise_if_session_closed(self._session)
 
             return login_data
 
