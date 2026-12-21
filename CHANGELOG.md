@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0b24] - 2026-12-21
+
 ### Fixed
 
 - A failed or short `bms_data` read (input registers 80-112) in the combined
@@ -34,6 +36,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   not slept first. Login no longer reports success when the session closes
   while it is in progress, and the direct-session export and locale lookups
   raise the same error (#442, reported by @ivanfmartinez).
+
+### Changed
+
+- The release build uses the hermetic `uv_build` 0.14.0 backend so the source
+  distribution meets PyPI's PAX tar rules (#438). Development dependency
+  locks were refreshed (#443-#445).
 
 ## [0.10.0b23] - 2026-12-18
 
