@@ -1165,6 +1165,12 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             if combined_fn is None:
                 return
             runtime, energy, battery = await self._tracked_transport_read(combined_fn())
+            if runtime.bms_data_missing is True and self._transport_runtime is not None:
+                # The non-fatal bms_data group (regs 80-112) dropped this cycle.
+                # Keep the last accepted BMS-derived values instead of
+                # installing None/0 for them (#441).  The source is a runtime
+                # that already passed validation, from either read path.
+                runtime = runtime.with_bms_fields_from(self._transport_runtime)
             if self.device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
                 runtime = runtime.with_single_phase_eps()
             if self.validate_data:
