@@ -8,7 +8,7 @@ The GridBOSS is separate, [below](#gridboss). One row per address is in [family-
 - **Meaning: not safe to assume.** Fourteen addresses behave differently off-grid, including PV input mode (H20), the charge stop and quick charge.
 - **GridBOSS: the rule does not hold.** Treat it as its own device.
 
-"Off-grid" is not one device either. The 12000XP (CEAA firmware), 6000XP (CCAA) and SNA PRO-EU (CHAA, a Luxpower model) differ from each other in H67, H176 and H233.
+"Off-grid" is not one device either. The 12000XP (CEAA firmware), 6000XP (CCAA) and SNA PRO-EU (CHAA, a Luxpower model) differ from each other in H67 and H233.
 
 Much of the other agreement rests on protocol tables. The EG4 and Lux Power tables share a template, so they can be wrong together: both call H74 a percent, and hybrids use 0.1 kW.
 
