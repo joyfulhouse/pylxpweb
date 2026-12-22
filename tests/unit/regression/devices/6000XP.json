@@ -1,0 +1,21 @@
+{
+  "id": "6000XP",
+  "title": "EG4 6000XP, type code 38",
+  "type_code": 38,
+  "type_code_recorded": true,
+  "serial": "REGRESS007",
+  "holding": {
+    "source": "https://github.com/joyfulhouse/eg4_web_monitor/issues/222",
+    "recorded": {
+      "19": 38
+    }
+  },
+  "input": {
+    "source": null,
+    "recorded": {}
+  },
+  "cloud_parameters": {
+    "file": "docs/inverters/SNA12KUS_52XXXXXX68.json",
+    "recorded_from_this_device": false
+  }
+}

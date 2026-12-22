@@ -1,0 +1,21 @@
+{
+  "id": "GEN-LB-EU",
+  "title": "Luxpower GEN-LB-EU 3.6K",
+  "type_code": 20,
+  "type_code_recorded": true,
+  "serial": "REGRESS013",
+  "holding": {
+    "source": "https://github.com/joyfulhouse/eg4_web_monitor/issues/612",
+    "recorded": {
+      "7": 17217, "8": 16961, "9": 3072, "10": 10, "19": 20
+    }
+  },
+  "input": {
+    "source": null,
+    "recorded": {}
+  },
+  "cloud_parameters": {
+    "file": "docs/inverters/LXPEU12K_43XXXXXX13.md",
+    "recorded_from_this_device": false
+  }
+}

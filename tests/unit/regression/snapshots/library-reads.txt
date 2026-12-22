@@ -1,0 +1,26 @@
+# The same for every device
+
+[transport timing]
+modbus._inter_register_delay = 0.05
+modbus._timeout = 10.0
+modbus._retries = 2
+modbus._retry_delay = 0.5
+modbus._max_input_block_size = 40
+dongle._inter_register_delay = 0.5
+dongle._timeout = 10.0
+dongle._connection_retries = 3
+dongle._write_retries = 2
+dongle._write_step_delay = 0.2
+dongle._verify_writes = True
+dongle._max_input_block_size = 40
+
+[input read groups]
+power_energy = [0, 32]
+status_energy = [32, 32]
+temperatures = [64, 16]
+bms_data = [80, 33]
+extended_data = [113, 41]
+eps_split_phase = [140, 3]
+output_power = [170, 4]
+split_phase_grid = [193, 12]
+gridboss = [[0, 40], [40, 28], [68, 40], [108, 12], [128, 4]]

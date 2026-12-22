@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from pylxpweb.exceptions import LuxpowerAPIError, LuxpowerAuthError
-from pylxpweb.models import SuccessResponse
+from pylxpweb.models import BatteryInfo, SuccessResponse
 from pylxpweb.transports.exceptions import (
     TransportConnectionError,
     TransportReadError,
@@ -226,6 +227,28 @@ class TestHTTPTransport:
         assert battery.voltage == pytest.approx(53.0, rel=0.01)
         assert battery.soc == 85
         assert battery.charge_power == 500.0
+
+    async def test_read_battery_scales_each_battery(self) -> None:
+        """The portal's per-battery units: 0.01 V, 0.1 A, 0.1 degrees and mV."""
+        sample = Path(__file__).parents[2] / "samples" / "battery_1234567890.json"
+        info = BatteryInfo.model_validate_json(sample.read_text())
+        raw = info.batteryArray[0]
+        client = MagicMock()
+        client.login = AsyncMock()
+        client.api.devices.get_battery_info = AsyncMock(return_value=info)
+        transport = HTTPTransport(client, serial="CE12345678")
+        await transport.connect()
+
+        bank = await transport.read_battery()
+
+        assert bank is not None
+        assert len(bank.batteries) == len(info.batteryArray)
+        battery = bank.batteries[0]
+        assert raw.current  # a zero would hide a wrong scale
+        assert battery.current == pytest.approx(raw.current / 10)
+        assert battery.voltage == pytest.approx(raw.totalVoltage / 100)
+        assert battery.temperature == pytest.approx(raw.batMaxCellTemp / 10)
+        assert battery.max_cell_voltage == pytest.approx(raw.batMaxCellVoltage / 1000)
 
     @pytest.mark.asyncio
     async def test_read_battery_offline_preserves_none(self) -> None:

@@ -1,0 +1,21 @@
+{
+  "id": "12KPV",
+  "title": "EG4 12KPV",
+  "type_code": 2092,
+  "type_code_recorded": true,
+  "serial": "REGRESS002",
+  "holding": {
+    "source": "model, firmware and type code from docs/inverters/12KPV_43XXXXXX39.json",
+    "recorded": {
+      "0": 34368, "1": 9, "7": 16709, "8": 16961, "9": 9472, "10": 37, "19": 2092
+    }
+  },
+  "input": {
+    "source": null,
+    "recorded": {}
+  },
+  "cloud_parameters": {
+    "file": "docs/inverters/12KPV_43XXXXXX39.json",
+    "recorded_from_this_device": true
+  }
+}
