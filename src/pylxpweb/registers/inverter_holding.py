@@ -558,60 +558,52 @@ INVERTER_HOLDING_REGISTERS: tuple[HoldingRegisterDefinition, ...] = (
     ),
     # =========================================================================
     # AC CHARGE SCHEDULE (regs 68-73)
+    # Three windows, start then end, each word packed as hour | minute << 8 like
+    # regs 76-81.  canonical_name and api_param_key keep their historic flat
+    # hour/minute/enable wording because consumers key on them; the names do
+    # NOT describe the content (reg 72 is a start time, not an enable flag).
     # =========================================================================
     HoldingRegisterDefinition(
         address=68,
         canonical_name="ac_charge_start_hour_1",
         api_param_key="HOLD_AC_CHARGE_START_HOUR_1",
-        min_value=0,
-        max_value=23,
         category=HoldingCategory.SCHEDULE,
-        description="AC charge time period 1 start hour.",
+        description="AC charge window 1 start (packed hour|minute).",
     ),
     HoldingRegisterDefinition(
         address=69,
         canonical_name="ac_charge_start_minute_1",
         api_param_key="HOLD_AC_CHARGE_START_MINUTE_1",
-        min_value=0,
-        max_value=59,
         category=HoldingCategory.SCHEDULE,
-        description="AC charge time period 1 start minute.",
+        description="AC charge window 1 end (packed hour|minute).",
     ),
     HoldingRegisterDefinition(
         address=70,
         canonical_name="ac_charge_end_hour_1",
         api_param_key="HOLD_AC_CHARGE_END_HOUR_1",
-        min_value=0,
-        max_value=23,
         category=HoldingCategory.SCHEDULE,
-        description="AC charge time period 1 end hour.",
+        description="AC charge window 2 start (packed hour|minute).",
     ),
     HoldingRegisterDefinition(
         address=71,
         canonical_name="ac_charge_end_minute_1",
         api_param_key="HOLD_AC_CHARGE_END_MINUTE_1",
-        min_value=0,
-        max_value=59,
         category=HoldingCategory.SCHEDULE,
-        description="AC charge time period 1 end minute.",
+        description="AC charge window 2 end (packed hour|minute).",
     ),
     HoldingRegisterDefinition(
         address=72,
         canonical_name="ac_charge_enable_period_1",
         api_param_key="HOLD_AC_CHARGE_ENABLE_1",
-        min_value=0,
-        max_value=1,
         category=HoldingCategory.SCHEDULE,
-        description="AC charge time period 1 enable. 0=Off, 1=On.",
+        description="AC charge window 3 start (packed hour|minute).",
     ),
     HoldingRegisterDefinition(
         address=73,
         canonical_name="ac_charge_enable_period_2",
         api_param_key="HOLD_AC_CHARGE_ENABLE_2",
-        min_value=0,
-        max_value=1,
         category=HoldingCategory.SCHEDULE,
-        description="AC charge time period 2 enable. 0=Off, 1=On.",
+        description="AC charge window 3 end (packed hour|minute).",
     ),
     # =========================================================================
     # FORCED CHARGE (ChgFirst / PV Charge Priority) (regs 74-81)

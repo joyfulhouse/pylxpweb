@@ -22,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The definitions for holding registers 68-73 (AC charge schedule) no longer
+  bound each word as a separate hour, minute or enable flag. Each one is a
+  packed time (hour in the low byte, minute in the high byte), so the old
+  limits excluded values such as 14:30. The descriptions now name the window
+  and edge. Names and parameter keys are unchanged, and nothing in the library
+  enforced the old limits.
 - **Behaviour change for Python callers:** in cloud mode,
   `max_charge_current` and `max_discharge_current` were 10 times too low. The
   portal sends `maxChgCurr` and `maxDischgCurr` in 0.1 A steps, not 0.01 A:
