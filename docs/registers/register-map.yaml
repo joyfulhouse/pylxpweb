@@ -22,14 +22,17 @@ sources:
     what: Opus live data; FIRMWARE is FIRMWARE.md beside it
 families:
   EG4_HYBRID: '12KPV, 18KPV, FlexBOSS. Live data: one 18KPV and one FlexBOSS21.'
-  EG4_OFFGRID: 6000XP, 12000XP, SNA. No live data except where models says so.
+  EG4_OFFGRID: 6000XP, 12000XP, SNA. No live data of our own; entries with models rest on owner reports
+    or a firmware trace.
   LXP: EU and US documents. Portal dumps from two LXP-EU 12K and from one unit filed as LXPUS810K, which
-    is probably an LXP-LB-BR, so there is no dump from a confirmed US unit. Nothing here is verified for
-    LXP-LB-BR.
+    is probably an LXP-LB-BR, so there is no dump from a confirmed US unit. For LXP-LB-BR, only holding
+    20 has evidence of its own.
   GRIDBOSS: 'Live data: one GridBOSS.'
 grades:
   live-confirmed: A nonzero decode was seen live and checked a second way on the same family, or a recorded
     setting change moved it.
+  owner-reported: The owner of a named unit published reads that match a second source, or a setting change
+    that moved the word. We did not read it ourselves, and it covers that model and firmware only.
   cloud-correlated: A cloud field is tied to the register, but one value, a zero or a look-alike leaves
     part of the decode open.
   vendor-documented: The protocol table for that family lists it, or a published static trace of that
@@ -37,8 +40,9 @@ grades:
   inferred: Library definition, another family's table, a bare portal label or reasoning.
 enumerations:
   pv_input_mode:
-    note: Three published, incompatible variants of inverter holding 20 (#449 REPORT). Nothing ties one
-      to BR, EU or US firmware, so do not pick one automatically.
+    note: Three published, incompatible variants of inverter holding 20 (#449 REPORT). Two LXP-LB-BR portals
+      show code 4 as PV1 and PV2, which fits the 12KHybrid list and no other. Nothing ties a variant to
+      EU or US firmware, so do not pick one automatically.
     two inputs:
       0: none
       1: PV1
@@ -68,17 +72,17 @@ access:
   unverified: Nothing says whether it can be written.
   refused: Do not write.
 coverage:
-  inverter_holding/EG4_HYBRID: {live-confirmed: 32, cloud-correlated: 220, vendor-documented: 253, inferred: 14}
-  inverter_holding/EG4_OFFGRID: {live-confirmed: 1, cloud-correlated: 0, vendor-documented: 204, inferred: 267}
-  inverter_holding/LXP: {live-confirmed: 0, cloud-correlated: 0, vendor-documented: 229, inferred: 254}
-  inverter_input/EG4_HYBRID: {live-confirmed: 30, cloud-correlated: 48, vendor-documented: 32, inferred: 104}
-  inverter_input/EG4_OFFGRID: {live-confirmed: 0, cloud-correlated: 0, vendor-documented: 172, inferred: 42}
-  inverter_input/LXP: {live-confirmed: 0, cloud-correlated: 0, vendor-documented: 213, inferred: 1}
-  gridboss_holding/GRIDBOSS: {live-confirmed: 11, cloud-correlated: 102, vendor-documented: 0, inferred: 240}
-  gridboss_input/GRIDBOSS: {live-confirmed: 12, cloud-correlated: 48, vendor-documented: 0, inferred: 176}
-  battery_input/EG4_HYBRID: {live-confirmed: 9, cloud-correlated: 4, vendor-documented: 0, inferred: 12}
-  battery_input/EG4_OFFGRID: {live-confirmed: 0, cloud-correlated: 0, vendor-documented: 0, inferred: 25}
-  battery_input/LXP: {live-confirmed: 0, cloud-correlated: 0, vendor-documented: 0, inferred: 25}
+  inverter_holding/EG4_HYBRID: {live-confirmed: 32, owner-reported: 0, cloud-correlated: 220, vendor-documented: 253, inferred: 14}
+  inverter_holding/EG4_OFFGRID: {live-confirmed: 0, owner-reported: 3, cloud-correlated: 0, vendor-documented: 203, inferred: 266}
+  inverter_holding/LXP: {live-confirmed: 0, owner-reported: 0, cloud-correlated: 0, vendor-documented: 229, inferred: 254}
+  inverter_input/EG4_HYBRID: {live-confirmed: 30, owner-reported: 0, cloud-correlated: 48, vendor-documented: 32, inferred: 104}
+  inverter_input/EG4_OFFGRID: {live-confirmed: 0, owner-reported: 3, cloud-correlated: 0, vendor-documented: 169, inferred: 42}
+  inverter_input/LXP: {live-confirmed: 0, owner-reported: 0, cloud-correlated: 0, vendor-documented: 213, inferred: 1}
+  gridboss_holding/GRIDBOSS: {live-confirmed: 11, owner-reported: 0, cloud-correlated: 102, vendor-documented: 0, inferred: 240}
+  gridboss_input/GRIDBOSS: {live-confirmed: 12, owner-reported: 0, cloud-correlated: 48, vendor-documented: 0, inferred: 176}
+  battery_input/EG4_HYBRID: {live-confirmed: 9, owner-reported: 0, cloud-correlated: 4, vendor-documented: 0, inferred: 12}
+  battery_input/EG4_OFFGRID: {live-confirmed: 0, owner-reported: 0, cloud-correlated: 0, vendor-documented: 0, inferred: 25}
+  battery_input/LXP: {live-confirmed: 0, owner-reported: 0, cloud-correlated: 0, vendor-documented: 0, inferred: 25}
 unmapped:
   inverter_holding/EG4_HYBRID: [[17, 18], [111, 111], [123, 123], [170, 170], [200, 200], [243, 243], [255, 255], [262, 263], [265, 267], [281, 318], [320, 334], [354, 369], [377, 499], [724, 849]]
   inverter_holding/EG4_OFFGRID: [[17, 18], [98, 98], [104, 104], [111, 111], [121, 121], [123, 123], [170, 170], [200, 200], [238, 240], [243, 243], [255, 255], [262, 499], [724, 849]]
@@ -579,15 +583,24 @@ registers:
   families: [LXP]
   models: [LXP-LB-BR (H19 = 44)]
   name: pv_input_mode
-  observed_values: {512: 'portal: No PV'}
+  encoding: low byte; the high byte read 0x02 every time
+  fields:
+  - {bits: 0-7, name: pv_input_mode, grade: owner-reported}
+  - {bits: 8-15, name: meaning_unknown, grade: inferred}
+  observed_values: {'0x0200': portal code 0, '0x0201': portal code 1, '0x0202': portal code 2, '0x0203': portal code 3, '0x0204': portal code 4, '0x0205': portal code 5, '0x0206': portal code 6, '0x0207': portal code 7}
   access: refused
   grade: inferred
+  grade_covers: the whole word; the low byte alone is owner-reported
   status: unresolved
-  basis: Two units, firmware EAAB-2A2B, read 512 with the portal at No PV.
+  basis: 'The owner set all eight modes in the portal and read 0x0200 to 0x0207 locally (eg4_web_monitor #798, 2026-12-22).'
+  scope: one site, firmware EAAB-2A2B, inverters in parallel for three-phase 127/220 V
   notes:
-  - The LXPUS810K dump (firmware EAAB-2626) shows 0 and is probably from the same owner's LXP-LB-BR 10kW. That 0 is the portal's decoded value, not the raw word. The portal also shows No PV for a raw 512, so the dump does not show that the raw word was 0 or that the layout changed with firmware.
+  - 'Still open: what the high byte means (the owner suspects the three-phase parallel wiring), other firmware versions, other wiring, and whether a local write must keep 0x02.'
+  - Two other LXP-LB-BR units, wired two-phase, show portal code 4 as PV1 and PV2. Those are decoded values and say nothing about the high byte.
+  - An earlier write of 0 over the dongle was acknowledged and the word still read 512 (#798).
+  - The LXPUS810K dump (firmware EAAB-2626) shows 0, probably from the same owner's LXP-LB-BR 10kW. That is the portal's decoded value, not the raw word.
   conflicts:
-  - 'UNRESOLVED outside the FAAB-27 image: whether the mode is the whole word or only the low byte. LXP-LB-BR units read 512 (0x0200) while the portal shows No PV (#799); one still read 512 after an acknowledged write of 0 (#798). The whole word, a mask of 0xFF and a mask of 7 all fit the values 0 and 4. The meaning of 0-7 depends on the model: see enumerations.'
+  - 'UNRESOLVED outside the FAAB-27 image: what the high byte holds. On one LXP-LB-BR site (EAAB-2A2B) the low byte is the mode and the high byte stays 0x02 (#798). Nothing shows whether other models or firmware set the high byte. The meaning of 0-7 depends on the model: see enumerations.'
   sources: ['450 #798 #799', '449 #798 #799', 452 README, 454 REPORT H20, docs/inverters LXPUS810K, 'pylxpweb #121 #126']
 - space: inverter_holding
   address: 20
@@ -609,7 +622,7 @@ registers:
   - Values 0 and 4 only, both with a zero high byte. Whole-word enum, low-byte enum and signed readings all give the same result, so these units cannot show which is right.
   - 'Firmware (one FAAB-27 image, static), confirmed: a write of 8 or more, taken as the full 16 bits, is refused; the value is stored as one byte and always reads back with a zero high byte. 0-7 are none, PV1, PV2, PV3, PV1+PV2, PV1+PV3, PV2+PV3 and all. This says nothing about EAAB (LXP-LB-BR) or other firmware.'
   conflicts:
-  - 'UNRESOLVED outside the FAAB-27 image: whether the mode is the whole word or only the low byte. LXP-LB-BR units read 512 (0x0200) while the portal shows No PV (#799); one still read 512 after an acknowledged write of 0 (#798). The whole word, a mask of 0xFF and a mask of 7 all fit the values 0 and 4. The meaning of 0-7 depends on the model: see enumerations.'
+  - 'UNRESOLVED outside the FAAB-27 image: what the high byte holds. On one LXP-LB-BR site (EAAB-2A2B) the low byte is the mode and the high byte stays 0x02 (#798). Nothing shows whether other models or firmware set the high byte. The meaning of 0-7 depends on the model: see enumerations.'
   sources: [454 live-confirmed, 452 A live-confirmed, 452 B live-confirmed, '450 eg4-18kpv-12lv-modbus p.14, portal parameter read', '449 L:24-25 E:14 #799, H, Probe, Bridge Poldim, D', 454 FIRMWARE]
 - space: inverter_holding
   address: 20
@@ -626,7 +639,7 @@ registers:
   portal_keys: [HOLD_PV_INPUT_MODE]
   library_name: pv_input_mode
   conflicts:
-  - 'UNRESOLVED outside the FAAB-27 image: whether the mode is the whole word or only the low byte. LXP-LB-BR units read 512 (0x0200) while the portal shows No PV (#799); one still read 512 after an acknowledged write of 0 (#798). The whole word, a mask of 0xFF and a mask of 7 all fit the values 0 and 4. The meaning of 0-7 depends on the model: see enumerations.'
+  - 'UNRESOLVED outside the FAAB-27 image: what the high byte holds. On one LXP-LB-BR site (EAAB-2A2B) the low byte is the mode and the high byte stays 0x02 (#798). Nothing shows whether other models or firmware set the high byte. The meaning of 0-7 depends on the model: see enumerations.'
   sources: ['450 6kxp-modbus-2023-10-28 p.19, portal parameter read', '449 L:24-25 E:14 #799, H, Bridge Poldim, D', '450 luxpower-modbus-rtu-2024-04-26 p.19, portal parameter read, lxp-bridge doc/LXP_REGISTERS.txt (MIT), https://github.com/joyfulhouse/eg4_web_monitor/pull/799#issuecomment-7921755601, https://github.com/joyfulhouse/eg4_web_monitor/issues/798', '449 L:24-25 E:14 #799, H, #798 #799, D #798, Bridge Poldim, D']
 - space: inverter_holding
   address: 21
@@ -684,6 +697,8 @@ registers:
   portal_keys: [FUNC_AC_CHARGE, FUNC_ANTI_ISLAND_EN, FUNC_DCI_EN, FUNC_DRMS_EN, FUNC_EPS_EN, FUNC_FEED_IN_GRID_EN, FUNC_FORCED_CHG_EN, FUNC_FORCED_DISCHG_EN, FUNC_GFCI_EN, FUNC_GRID_ON_POWER_SS_EN, FUNC_ISO_EN, FUNC_LVRT_EN, FUNC_NEUTRAL_DETECT_EN, FUNC_OVF_LOAD_DERATE_EN, FUNC_SET_TO_STANDBY, FUNC_SW_SEAMLESSLY_EN]
   notes:
   - 'Firmware trace (decoded CEAA/CCAA off-grid images): Stored and readback-visible but never consumed — inert as the off-grid AC-charge gate: the ARM→DSP function mapper enumerates bits 1, 4, 6, 9–13, 15, 16, 19, 23, 26, 30, 31 and skips b7; the charge decision combines the H68–H73 schedule eva.'
+  conflicts:
+  - 'Bit 7 is stored but unused on the CEAA and CCAA images: it does not gate AC charging there, as it does on hybrids.'
   sources: ['450 6kxp-modbus-2023-10-28 p.19, 6kxp-modbus-2023-10-28 p.20, portal parameter read, keeper L282, keeper L283', '449 L:25-26, H, C, #570 W, D']
 - space: inverter_holding
   address: 21
@@ -729,7 +744,7 @@ registers:
   sources: [454 live-confirmed, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.15, portal parameter read, keeper L284', '449 L:26, H, D']
 - space: inverter_holding
   address: 22
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
   name: pv_start_voltage
   scale: 0.1
   unit: V
@@ -742,7 +757,25 @@ registers:
   library_name: pv_start_voltage
   notes:
   - 'Keeper, portal-correlated (supported inverters (shipped pv_start_voltage control)): PV start voltage (MPPT activation floor), raw 0.1 V; cloud name HOLD_START_PV_VOLT returns/accepts already-scaled volts.'
-  sources: ['450 6kxp-modbus-2023-10-28 p.20, portal parameter read, keeper L284', '449 L:26, H, D', '450 luxpower-modbus-rtu-2024-04-26 p.21, portal parameter read, keeper L284, lxp-bridge doc/LXP_REGISTERS.txt (MIT)']
+  conflicts:
+  - A 12000XP reads raw 65 and a 12000XP portal dump shows 6.5 V. That agrees on the scale but is far below the documented 90-500 V, so what it means there is open.
+  sources: ['450 6kxp-modbus-2023-10-28 p.20, portal parameter read, keeper L284', '449 L:26, H, D']
+- space: inverter_holding
+  address: 22
+  families: [LXP]
+  name: pv_start_voltage
+  scale: 0.1
+  unit: V
+  access: RW-documented
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: StartPVVolt
+  vendor_range: 900-5000
+  portal_keys: [HOLD_START_PV_VOLT]
+  library_name: pv_start_voltage
+  notes:
+  - 'Keeper, portal-correlated (supported inverters (shipped pv_start_voltage control)): PV start voltage (MPPT activation floor), raw 0.1 V; cloud name HOLD_START_PV_VOLT returns/accepts already-scaled volts.'
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.21, portal parameter read, keeper L284, lxp-bridge doc/LXP_REGISTERS.txt (MIT)', '449 L:26, H, D']
 - space: inverter_holding
   address: 23
   families: [EG4_HYBRID]
@@ -1966,6 +1999,7 @@ registers:
   - 'Keeper, portal-correlated (all): AC charge power, raw ×100 W / UI kW.'
   - 'Firmware trace (decoded CEAA/CCAA off-grid images): AC charge power: writable raw 0..100 (≥101 → exception 03) and DSP-propagated, but no charge-power consumer traceable — semantics NOT verifiable from firmware.'
   conflicts:
+  - 'Percent fits better than 0.1 kW here: a 12000XP reads raw 100, a 12000XP portal dump also shows 100 where 0.1 kW steps would show 10, and the CEAA and CCAA images refuse more than 100. No measured charge power settles it.'
   - EG4 hybrids read this in 0.1 kW steps; not tested on this family.
   sources: ['450 6kxp-modbus-2023-10-28 p.23, portal parameter read, keeper L287, keeper L288', '449 L:29, H W, #570 W, D']
 - space: inverter_holding
@@ -2023,10 +2057,10 @@ registers:
   models: ['12000XP, 15 kW revision (H19 = 54)']
   name: ac_charge_window_1_start
   fields:
-  - {bits: 0-7, name: hour, grade: live-confirmed}
-  - {bits: 8-15, name: minute, grade: live-confirmed}
+  - {bits: 0-7, name: hour, grade: owner-reported}
+  - {bits: 8-15, name: minute, grade: owner-reported}
   access: RW-documented
-  grade: live-confirmed
+  grade: owner-reported
   basis: The unit's own display was moved from 15:00 to 14:30 and back; the word read 15, 7694 (0x1E0E) and 15.
   scope: one unit, firmware ceaa-0709; H68 only
   conflicts:
@@ -3431,6 +3465,19 @@ registers:
   vendor_range: 0-65536
   portal_keys: [HOLD_LEAD_ACID_TEMPR_UPPER_LIMIT_CHG]
   sources: ['450 6kxp-modbus-2023-10-28 p.26, portal parameter read', '449 L:32, D', '450 luxpower-modbus-rtu-2024-04-26 p.27, portal parameter read, lxp-bridge doc/LXP_REGISTERS.txt (MIT)']
+- space: inverter_holding
+  address: 110
+  families: [EG4_OFFGRID]
+  models: [12000XP]
+  name: system_function_word
+  fields:
+  - {bits: '15', name: battery_eco_enable, grade: owner-reported}
+  access: RW-documented
+  grade: owner-reported
+  grade_covers: bit 15 only
+  basis: Local writes of bit 15 switched ECO off and on; the word moved between 0x8080 and 0x0080.
+  scope: one unit, 12000XP
+  sources: ['eg4 #196 #220']
 - space: inverter_holding
   address: 110
   families: [EG4_HYBRID]
@@ -5465,7 +5512,23 @@ registers:
   sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.25, portal parameter read', '449 L:39, H, D']
 - space: inverter_holding
   address: 176
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
+  name: max_grid_input_power
+  scale: 1
+  unit: W
+  access: RW-documented
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: MaxGridInputPower
+  portal_keys: [HOLD_MAX_AC_INPUT_POWER]
+  library_name: max_grid_input_power
+  conflicts:
+  - A 12000XP reads raw 240 and another unit's portal dump shows 2400, so the unit is open.
+  - EG4 hybrids read this in 0.1 kW steps; not tested on this family.
+  sources: ['450 6kxp-modbus-2023-10-28 p.32, portal parameter read', '449 L:39, H, D']
+- space: inverter_holding
+  address: 176
+  families: [LXP]
   name: max_grid_input_power
   scale: 1
   unit: W
@@ -5477,7 +5540,7 @@ registers:
   library_name: max_grid_input_power
   conflicts:
   - EG4 hybrids read this in 0.1 kW steps; not tested on this family.
-  sources: ['450 6kxp-modbus-2023-10-28 p.32, portal parameter read', '449 L:39, H, D', '450 luxpower-modbus-rtu-2024-04-26 p.34, portal parameter read']
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.34, portal parameter read', '449 L:39, H, D']
 - space: inverter_holding
   address: 177
   families: [EG4_HYBRID]
@@ -5498,7 +5561,23 @@ registers:
   sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.25, portal parameter read', '449 L:39, H, D']
 - space: inverter_holding
   address: 177
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
+  name: generator_rated_power
+  scale: 1
+  unit: W
+  access: RW-documented
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: GenRatePower
+  portal_keys: [HOLD_MAX_GENERATOR_INPUT_POWER]
+  library_name: generator_rated_power
+  conflicts:
+  - A 12000XP reads raw 15000, which is 15 kW in the documented 1 W steps and would be 1500 kW in the 0.1 kW steps hybrids use. Another unit's portal dump shows 5000.
+  - EG4 hybrids read this in 0.1 kW steps; not tested on this family.
+  sources: ['450 6kxp-modbus-2023-10-28 p.32, portal parameter read', '449 L:39, H, D']
+- space: inverter_holding
+  address: 177
+  families: [LXP]
   name: generator_rated_power
   scale: 1
   unit: W
@@ -5510,7 +5589,7 @@ registers:
   library_name: generator_rated_power
   conflicts:
   - EG4 hybrids read this in 0.1 kW steps; not tested on this family.
-  sources: ['450 6kxp-modbus-2023-10-28 p.32, portal parameter read', '449 L:39, H, D', '450 luxpower-modbus-rtu-2024-04-26 p.34, portal parameter read, lxp-bridge doc/LXP_REGISTERS.txt (MIT)']
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.34, portal parameter read, lxp-bridge doc/LXP_REGISTERS.txt (MIT)', '449 L:39, H, D']
 - space: inverter_holding
   address: 178
   families: [EG4_HYBRID]
@@ -7282,6 +7361,20 @@ registers:
   notes:
   - 'Keeper, portal-correlated (tested portal scope): Sporadic charge.'
   sources: ['450 luxpower-modbus-rtu-2024-04-26 p.38, portal parameter read, keeper L381, keeper L382, keeper L383', '449 L:43, H, C, S, D']
+- space: inverter_holding
+  address: 234
+  families: [EG4_OFFGRID]
+  models: [6000XP]
+  name: quick_charge_minute
+  scale: 1
+  unit: min
+  access: RW-recorded
+  grade: owner-reported
+  basis: A portal quick-charge start moved only this word, 0 to 60. A local write of 60 started the countdown and 0 stopped it.
+  scope: one unit, firmware ccaa-1E1515
+  notes:
+  - Writing minutes here starts the charge. On hybrids holding 233 bit 0 starts it and this word is only the duration, so an idle write is not harmless here.
+  sources: ['eg4 #745']
 - space: inverter_holding
   address: 234
   families: [EG4_HYBRID]
@@ -9075,6 +9168,18 @@ registers:
   sources: ['450 6kxp-modbus-2023-10-28 p.9, keeper L182', '449 L:10, I', '450 luxpower-modbus-rtu-2024-04-26 p.9, keeper L182']
 - space: inverter_input
   address: 11
+  families: [EG4_OFFGRID]
+  models: [12000XP]
+  name: discharge_power
+  scale: 1
+  unit: W
+  access: R
+  grade: owner-reported
+  basis: Local read 1415 W, portal 1401 W, 38 s apart.
+  scope: one unit, firmware ceaa-0709, device type 54
+  sources: ['eg4 #196']
+- space: inverter_input
+  address: 11
   families: [EG4_HYBRID]
   name: discharge_power
   scale: 1
@@ -9180,7 +9285,7 @@ registers:
   sources: [454 inferred, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.8, keeper L183', '449 L:10, I']
 - space: inverter_input
   address: 14
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
   name: grid_voltage_t
   scale: 0.1
   unit: V
@@ -9190,7 +9295,22 @@ registers:
   vendor_name: VacT
   vendor_range: 0-65535
   library_name: grid_voltage_t
-  sources: ['450 6kxp-modbus-2023-10-28 p.9, keeper L183', '449 L:10, I', '450 luxpower-modbus-rtu-2024-04-26 p.9, keeper L183']
+  conflicts:
+  - A 12000XP read 2355.3 V here in two captures about 65 days apart, so it is not a voltage on that unit.
+  sources: ['450 6kxp-modbus-2023-10-28 p.9, keeper L183', '449 L:10, I']
+- space: inverter_input
+  address: 14
+  families: [LXP]
+  name: grid_voltage_t
+  scale: 0.1
+  unit: V
+  access: R
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: VacT
+  vendor_range: 0-65535
+  library_name: grid_voltage_t
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.9, keeper L183', '449 L:10, I']
 - space: inverter_input
   address: 15
   families: [EG4_HYBRID]
@@ -12711,6 +12831,18 @@ registers:
   sources: [450 6kxp-modbus-2023-10-28 p.15, '449 L:18', 450 luxpower-modbus-rtu-2024-04-26 p.15]
 - space: inverter_input
   address: 153
+  families: [EG4_OFFGRID]
+  models: [12000XP]
+  name: ac_couple_power
+  scale: 1
+  unit: W
+  access: R
+  grade: owner-reported
+  basis: Local read 1409 W, portal 1398 W; 0 W at night, portal 1 W.
+  scope: one unit, firmware ceaa-0709, device type 54
+  sources: ['eg4 #196']
+- space: inverter_input
+  address: 153
   families: [EG4_HYBRID]
   name: ac_couple_power
   scale: 1
@@ -12834,6 +12966,18 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: AutoTestTripTime[7]
   sources: [450 6kxp-modbus-2023-10-28 p.15, '449 L:18', 450 luxpower-modbus-rtu-2024-04-26 p.15]
+- space: inverter_input
+  address: 170
+  families: [EG4_OFFGRID]
+  models: [12000XP]
+  name: output_power
+  scale: 1
+  unit: W
+  access: R
+  grade: owner-reported
+  basis: Local read 1324 W, portal EPS load 1338 W, 38 s apart.
+  scope: one unit, firmware ceaa-0709, device type 54
+  sources: ['eg4 #196']
 - space: inverter_input
   address: 170
   families: [EG4_HYBRID]
@@ -13499,6 +13643,8 @@ registers:
   vendor_name: PF_T
   vendor_range: 0-2000
   library_name: grid_l1_voltage
+  conflicts:
+  - The 6000XP table calls this the T-phase power factor. A 12000XP reads 120.0 V here, and with input 194 the two legs add up to input 12.
   sources: [450 6kxp-modbus-2023-10-28 p.16, '449 L:20, I']
 - space: inverter_input
   address: 193
