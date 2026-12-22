@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from typing import Any
 from unittest.mock import AsyncMock, Mock
 
 import pytest
@@ -174,6 +175,27 @@ class TestFunctionStatusHelpers:
 
         with pytest.raises(LuxpowerDeviceError, match="missing from the cloud response"):
             await getattr(control, method_name)(SERIAL)
+
+    @pytest.mark.parametrize(
+        ("parameters", "expected"),
+        [
+            ({"FUNC_EPS_EN": True}, True),
+            ({"FUNC_EPS_EN": False}, False),
+            ({"FUNC_EPS_EN": 0}, False),
+            ({"FUNC_EPS_EN": None}, None),
+            ({}, None),
+        ],
+        ids=["true", "false", "zero", "null", "absent"],
+    )
+    async def test_battery_backup_off_is_not_the_same_as_missing(
+        self, control: ControlEndpoints, parameters: dict[str, Any], expected: bool | None
+    ) -> None:
+        control.read_parameters = AsyncMock(return_value=Mock(parameters=parameters))
+        if expected is None:
+            with pytest.raises(LuxpowerDeviceError, match="FUNC_EPS_EN was missing"):
+                await control.get_battery_backup_status(SERIAL)
+        else:
+            assert await control.get_battery_backup_status(SERIAL) is expected
 
 
 class TestBulkParameterRead:
