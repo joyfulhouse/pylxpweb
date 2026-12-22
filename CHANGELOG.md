@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The GridBOSS definitions for smart port 1 current (input registers 18 and
+  19) now name their cloud fields, `smartLoad1L1RmsCurr` and
+  `smartLoad1L2RmsCurr`. The cloud path already read both, so no reported
+  value changes. Ports 2-4 stay without one until a live read ties them.
 - The definitions for holding registers 68-73 (AC charge schedule) no longer
   bound each word as a separate hour, minute or enable flag. Each one is a
   packed time (hour in the low byte, minute in the high byte), so the old
