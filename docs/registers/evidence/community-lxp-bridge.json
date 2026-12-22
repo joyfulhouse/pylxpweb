@@ -1,0 +1,1778 @@
+{
+ "about": "https://github.com/celsworth/lxp-bridge/blob/master/doc/LXP_REGISTERS.txt, reverse engineered by its author; exact LXP model not stated.",
+ "claims": [
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 15,
+   "families": [
+    "LXP"
+   ],
+   "name": "COM_ADDR",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 16,
+   "families": [
+    "LXP"
+   ],
+   "name": "LANGUAGE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 20,
+   "families": [
+    "LXP"
+   ],
+   "name": "PV_INPUT_MODE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 22,
+   "families": [
+    "LXP"
+   ],
+   "name": "START_PV_VOLT",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 23,
+   "families": [
+    "LXP"
+   ],
+   "name": "CONNECT_TIME",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 24,
+   "families": [
+    "LXP"
+   ],
+   "name": "RECONNECT_TIME",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 25,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_VOLT_CONN_LOW",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 26,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_VOLT_CONN_HIGH",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 27,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_FREQ_CONN_LOW",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 28,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_FREQ_CONN_HIGH",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 29,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_VOLT_LIMIT1_LOW",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 30,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_VOLT_LIMIT1_HIGH",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 31,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_VOLT_LIMIT1_LOW_TIME",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 32,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_VOLT_LIMIT1_HIGH_TIME",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 33,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_VOLT_LIMIT2_LOW",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 34,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_VOLT_LIMIT2_HIGH",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 35,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_VOLT_LIMIT2_LOW_TIME",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 36,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_VOLT_LIMIT2_HIGH_TIME",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 37,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_VOLT_LIMIT3_LOW",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 38,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_VOLT_LIMIT3_HIGH",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 39,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_VOLT_LIMIT3_LOW_TIME",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 40,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_VOLT_LIMIT3_HIGH_TIME",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 41,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_VOLT_MOV_AVG_HIGH",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 42,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_FREQ_LIMIT1_LOW",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 43,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_FREQ_LIMIT1_HIGH",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 44,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_FREQ_LIMIT1_LOW_TIME",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 45,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_FREQ_LIMIT1_HIGH_TIME",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 46,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_FREQ_LIMIT2_LOW",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 47,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_FREQ_LIMIT2_HIGH",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 48,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_FREQ_LIMIT2_LOW_TIME",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 49,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_FREQ_LIMIT2_HIGH_TIME",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 50,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_FREQ_LIMIT3_LOW",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 51,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_FREQ_LIMIT3_HIGH",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 52,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_FREQ_LIMIT3_LOW_TIME",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 53,
+   "families": [
+    "LXP"
+   ],
+   "name": "GRID_FREQ_LIMIT3_HIGH_TIME",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 54,
+   "families": [
+    "LXP"
+   ],
+   "name": "MAX_Q_PERCENT_FOR_QV",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 55,
+   "families": [
+    "LXP"
+   ],
+   "name": "V1L",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 56,
+   "families": [
+    "LXP"
+   ],
+   "name": "V2L",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 57,
+   "families": [
+    "LXP"
+   ],
+   "name": "V1H",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 58,
+   "families": [
+    "LXP"
+   ],
+   "name": "V2H",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 59,
+   "families": [
+    "LXP"
+   ],
+   "name": "REACTIVE_POWER_CMD_TYPE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 60,
+   "families": [
+    "LXP"
+   ],
+   "name": "ACTIVE_POWER_PERCENT_CMD",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 61,
+   "families": [
+    "LXP"
+   ],
+   "name": "REACTIVE_POWER_PERCENT_CMD",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 62,
+   "families": [
+    "LXP"
+   ],
+   "name": "PF_CMD",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 63,
+   "families": [
+    "LXP"
+   ],
+   "name": "POWER_SOFT_START_SLOPE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 64,
+   "families": [
+    "LXP"
+   ],
+   "name": "CHARGE_POWER_PERCENT_CMD",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 65,
+   "families": [
+    "LXP"
+   ],
+   "name": "DISCHG_POWER_PERCENT_CMD",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 66,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_CHARGE_POWER_CMD",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 67,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_CHARGE_SOC_LIMIT",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 68,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_CHARGE_START_HOUR",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 68,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_CHARGE_START_MINUTE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 69,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_CHARGE_END_HOUR",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 69,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_CHARGE_END_MINUTE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 70,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_CHARGE_START_HOUR_1",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 70,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_CHARGE_START_MINUTE_1",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 71,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_CHARGE_END_HOUR_1",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 71,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_CHARGE_END_MINUTE_1",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 72,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_CHARGE_START_HOUR_2",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 72,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_CHARGE_START_MINUTE_2",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 74,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_CHG_POWER_CMD",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 75,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_CHG_SOC_LIMIT",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 76,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_CHARGE_START_HOUR",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 76,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_CHARGE_START_MINUTE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 78,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_CHARGE_START_HOUR_1",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 78,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_CHARGE_START_MINUTE_1",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 79,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_CHARGE_END_HOUR_1",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 79,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_CHARGE_END_MINUTE_1",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 80,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_CHARGE_START_HOUR_2",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 80,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_CHARGE_START_MINUTE_2",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 81,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_CHARGE_END_HOUR_2",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 81,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_CHARGE_END_MINUTE_2",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 82,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_DISCHG_POWER_CMD",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 83,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_DISCHG_SOC_LIMIT",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 84,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_DISCHARGE_START_HOUR",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 84,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_DISCHARGE_START_MINUTE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 85,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_DISCHARGE_END_HOUR",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 85,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_DISCHARGE_END_MINUTE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 86,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_DISCHARGE_START_HOUR_1",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 86,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_DISCHARGE_START_MINUTE_1",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 87,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_DISCHARGE_END_HOUR_1",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 87,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_DISCHARGE_END_MINUTE_1",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 88,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_DISCHARGE_START_HOUR_2",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 88,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_DISCHARGE_START_MINUTE_2",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 89,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_DISCHARGE_END_HOUR_2",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 89,
+   "families": [
+    "LXP"
+   ],
+   "name": "FORCED_DISCHARGE_END_MINUTE_2",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 90,
+   "families": [
+    "LXP"
+   ],
+   "name": "EPS_VOLT_SET",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 91,
+   "families": [
+    "LXP"
+   ],
+   "name": "EPS_FREQ_SET",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 99,
+   "families": [
+    "LXP"
+   ],
+   "name": "LEAD_ACID_CHARGE_VOLT_REF",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 100,
+   "families": [
+    "LXP"
+   ],
+   "name": "LEAD_ACID_DISCHARGE_CUT_OFF_VOLT",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 101,
+   "families": [
+    "LXP"
+   ],
+   "name": "LEAD_ACID_CHARGE_RATE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 102,
+   "families": [
+    "LXP"
+   ],
+   "name": "LEAD_ACID_DISCHARGE_RATE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 103,
+   "families": [
+    "LXP"
+   ],
+   "name": "FEED_IN_GRID_POWER_PERCENT",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 105,
+   "families": [
+    "LXP"
+   ],
+   "name": "DISCHG_CUT_OFF_SOC_EOD",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 106,
+   "families": [
+    "LXP"
+   ],
+   "name": "LEAD_ACID_TEMPR_LOWER_LIMIT_DISCHG",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 107,
+   "families": [
+    "LXP"
+   ],
+   "name": "LEAD_ACID_TEMPR_UPPER_LIMIT_DISCHG",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 108,
+   "families": [
+    "LXP"
+   ],
+   "name": "LEAD_ACID_TEMPR_LOWER_LIMIT_CHG",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 109,
+   "families": [
+    "LXP"
+   ],
+   "name": "LEAD_ACID_TEMPR_UPPER_LIMIT_CHG",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 112,
+   "families": [
+    "LXP"
+   ],
+   "name": "SET_MASTER_OR_SLAVE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 113,
+   "families": [
+    "LXP"
+   ],
+   "name": "SET_COMPOSED_PHASE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 116,
+   "families": [
+    "LXP"
+   ],
+   "name": "P_TO_USER_START_DISCHG",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 118,
+   "families": [
+    "LXP"
+   ],
+   "name": "VBAT_START_DERATING",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 122,
+   "families": [
+    "LXP"
+   ],
+   "name": "MAINTENANCE_COUNT",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 125,
+   "families": [
+    "LXP"
+   ],
+   "name": "SOC_LOW_LIMIT_EPS_DISCHG",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 137,
+   "families": [
+    "LXP"
+   ],
+   "name": "SPEC_LOAD_COMPENSATE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 144,
+   "families": [
+    "LXP"
+   ],
+   "name": "FLOATING_VOLTAGE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 145,
+   "families": [
+    "LXP"
+   ],
+   "name": "OUTPUT_CONFIGURATION",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 146,
+   "families": [
+    "LXP"
+   ],
+   "name": "LINE_MODE_INPUT",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 147,
+   "families": [
+    "LXP"
+   ],
+   "name": "BATTERY_CAPACITY",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 148,
+   "families": [
+    "LXP"
+   ],
+   "name": "NOMINAL_BATTERY_VOLTAGE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 149,
+   "families": [
+    "LXP"
+   ],
+   "name": "EQUALIZATION_VOLTAGE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 150,
+   "families": [
+    "LXP"
+   ],
+   "name": "EQUALIZATION_PERIOD",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 151,
+   "families": [
+    "LXP"
+   ],
+   "name": "EQUALIZATION_TIME",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 152,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_FIRST_START_HOUR",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 152,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_FIRST_START_MINUTE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 153,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_FIRST_END_HOUR",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 153,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_FIRST_END_MINUTE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 154,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_FIRST_START_HOUR_1",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 154,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_FIRST_START_MINUTE_1",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 155,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_FIRST_END_HOUR_1",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 155,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_FIRST_END_MINUTE_1",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 156,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_FIRST_START_HOUR_2",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 156,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_FIRST_START_MINUTE_2",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 157,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_FIRST_END_HOUR_2",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 157,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_FIRST_END_MINUTE_2",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 158,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_CHARGE_START_BATTERY_VOLTAGE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 159,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_CHARGE_END_BATTERY_VOLTAGE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 160,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_CHARGE_START_BATTERY_SOC",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 161,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_CHARGE_END_BATTERY_SOC",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 162,
+   "families": [
+    "LXP"
+   ],
+   "name": "BATTERY_WARNING_VOLTAGE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 163,
+   "families": [
+    "LXP"
+   ],
+   "name": "BATTERY_WARNING_RECOVERY_VOLTAGE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 164,
+   "families": [
+    "LXP"
+   ],
+   "name": "BATTERY_WARNING_SOC",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 165,
+   "families": [
+    "LXP"
+   ],
+   "name": "BATTERY_WARNING_RECOVERY_SOC",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 166,
+   "families": [
+    "LXP"
+   ],
+   "name": "BATTERY_LOW_TO_UTILITY_VOLTAGE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 167,
+   "families": [
+    "LXP"
+   ],
+   "name": "BATTERY_LOW_TO_UTILITY_SOC",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 168,
+   "families": [
+    "LXP"
+   ],
+   "name": "AC_CHARGE_BATTERY_CURRENT",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 169,
+   "families": [
+    "LXP"
+   ],
+   "name": "ON_GRID_EOD_VOLTAGE",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 177,
+   "families": [
+    "LXP"
+   ],
+   "name": "MAX_GENERATOR_INPUT_POWER",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 12,
+   "families": [
+    "LXP"
+   ],
+   "name": "year (2 digits)",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 12,
+   "families": [
+    "LXP"
+   ],
+   "name": "month",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 13,
+   "families": [
+    "LXP"
+   ],
+   "name": "day",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 13,
+   "families": [
+    "LXP"
+   ],
+   "name": "hour",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 14,
+   "families": [
+    "LXP"
+   ],
+   "name": "minute",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 14,
+   "families": [
+    "LXP"
+   ],
+   "name": "second",
+   "grade": "community-only",
+   "source": "lxp-bridge doc/LXP_REGISTERS.txt (MIT)",
+   "bits": [
+    8,
+    15
+   ]
+  }
+ ]
+}

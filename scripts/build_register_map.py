@@ -8,9 +8,12 @@ Every claim in the map comes from one of five inputs and keeps its source:
 - ``docs/inverters/*.md``: the portal's own parameter names per register;
 - ``docs/registers/evidence/keeper.json``: graded rows of the eg4_web_monitor
   llmwiki register keeper, including its firmware traces and toggle captures;
-- ``docs/registers/evidence/curated.json`` and ``live-*.json``: single
-  observations;
+- ``docs/registers/evidence/`` ``curated.json``, ``live-*.json`` and
+  ``community-*.json``: single observations and community lists;
 - the register definitions in ``pylxpweb.registers``.
+
+``disputes.json`` lists claims that better evidence contradicts. They stay in
+the map, marked, but no longer count towards a register's grade.
 
 Usage: ``uv run python scripts/build_register_map.py [--check]``
 """
@@ -155,7 +158,7 @@ def collect() -> dict[Key, list[Claim]]:
             )
 
     for path in sorted((DOCS / "evidence").glob("*.json")):
-        if path.name == "curated.json" or path.name.startswith("live-"):
+        if path.name == "curated.json" or path.name.startswith(("live-", "community-")):
             for claim in json.loads(path.read_text())["claims"]:
                 claim = dict(claim)
                 key = (claim.pop("device"), claim.pop("space"), claim.pop("address"))
@@ -169,7 +172,31 @@ def collect() -> dict[Key, list[Claim]]:
         claims["gridboss", "input", gridboss.address].append(
             code_claim(gridboss, ["GRIDBOSS"], "community-only")
         )
+    mark_disputes(claims)
     return claims
+
+
+def mark_disputes(claims: dict[Key, list[Claim]]) -> None:
+    """Mark every claim that disputes.json contradicts; each entry must match one."""
+    for dispute in json.loads((DOCS / "evidence" / "disputes.json").read_text())["disputes"]:
+        key = (dispute["device"], dispute["space"], dispute["address"])
+        hits = 0
+        for claim in list(claims[key]):
+            shared = set(claim["families"]) & set(dispute["families"])
+            if (
+                not shared
+                or not claim["source"].startswith(dispute["source"])
+                or ("unit" in dispute and claim.get("unit") != dispute["unit"])
+            ):
+                continue
+            hits += 1
+            reason = {"disputed": f"{dispute['reason']} ({dispute['evidence']})"}
+            # Only the families the evidence covers are disputed; split the rest off.
+            if rest := sorted(set(claim["families"]) - shared):
+                claims[key].append({**claim, "families": rest})
+            claim.update(families=sorted(shared), **reason)
+        if not hits:
+            raise ValueError(f"dispute matches no claim: {dispute}")
 
 
 def code_claim(
@@ -231,7 +258,7 @@ def build() -> dict[str, Any]:
             mine = [c for c in claims if family in c["families"]]
             if not mine:
                 continue
-            named = [c for c in mine if c.get("name")]
+            named = [c for c in mine if c.get("name") and "disputed" not in c]
             encoded = [c for c in named if "unit" in c or "bits" in c or "range" in c]
             encoded += [c for c in named if c["source"].startswith("llmwiki")]
             top = min(named, key=lambda c: GRADES.index(c["grade"]), default=None)
@@ -239,6 +266,7 @@ def build() -> dict[str, Any]:
                 "name": top["name"] if top else None,
                 "identity_grade": best(named),
                 "encoding_grade": best(encoded),
+                "live": live_check(mine),
             }
         registers.append(
             {
@@ -256,6 +284,12 @@ def build() -> dict[str, Any]:
         "coverage": coverage(registers),
         "registers": registers,
     }
+
+
+def live_check(claims: list[Claim]) -> str | None:
+    """Whether a live cloud and local value agreed, short of a recorded change."""
+    seen = {c["live"] for c in claims if "live" in c}
+    return next((word for word in ("confirmed", "correlated") if word in seen), None)
 
 
 def coverage(registers: list[dict[str, Any]]) -> dict[str, dict[str, dict[str, int]]]:
@@ -330,7 +364,8 @@ def render_register(register: dict[str, Any]) -> list[str]:
     fields: dict[tuple[Any, ...], list[Claim]] = defaultdict(list)
     for claim in register["claims"]:
         if claim.get("name"):
-            fields[tuple(claim.get("bits", ())), claim["name"]].append(claim)
+            key = (tuple(claim.get("bits", ())), claim["name"], claim.get("disputed", ""))
+            fields[key].append(claim)
     if not fields:
         families = ", ".join(register["families"])
         return [f"| {register['address']} | (no name known) | | | {families}: unknown | |"]
@@ -338,7 +373,7 @@ def render_register(register: dict[str, Any]) -> list[str]:
     order = sorted(
         fields.items(), key=lambda f: (f[0][0] or (-1,), GRADES.index(best(f[1])), f[0][1])
     )
-    for (bits, name), claims in order:
+    for (bits, name, disputed), claims in order:
         label = (
             f"b{bits[0]}"
             if bits and bits[0] == bits[1]
@@ -355,7 +390,9 @@ def render_register(register: dict[str, Any]) -> list[str]:
             f"| {register['address']} | {cell(f'{label} {name}'.strip())} "
             f"| {cell(next((c['unit'] for c in claims if 'unit' in c), ''))} "
             f"| {cell(next((c['range'] for c in claims if 'range' in c), ''))} "
-            f"| {', '.join(f'{f}: {g}' for f, g in grades.items())} "
+            f"| {', '.join(f'{f}: {g}' for f, g in grades.items())}"
+            f"{f'<br>live check: {live}' if (live := live_check(claims)) else ''}"
+            f"{f'<br>**disputed:** {cell(disputed)}' if disputed else ''} "
             f"| {cell('; '.join(dict.fromkeys(c['source'] for c in claims)))} |"
         )
     return rows
