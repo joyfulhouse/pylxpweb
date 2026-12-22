@@ -22,6 +22,7 @@ from pylxpweb.transports import dongle as dongle_module
 from pylxpweb.transports.dongle import (
     MODBUS_READ_HOLDING,
     MODBUS_READ_INPUT,
+    MODBUS_WRITE_MULTI,
     MODBUS_WRITE_SINGLE,
     PACKET_PREFIX,
     PROTOCOL_VERSION,
@@ -404,3 +405,84 @@ async def test_refusal_and_short_read_keep_the_connection(dongle: InOrderDongle)
     finally:
         await transport.async_shutdown()
     assert dongle.dials == 1
+
+
+# ----------------------------------------------------------------------
+# Write frames on the wire
+# ----------------------------------------------------------------------
+
+_WRITE_REFUSAL = _wrap(
+    bytes([0x01, MODBUS_WRITE_SINGLE | 0x80]) + SERIAL_A.encode("ascii") + struct.pack("<HB", 20, 4)
+)
+
+
+def _write_frames(fake: InOrderDongle) -> int:
+    return sum(func in (MODBUS_WRITE_SINGLE, MODBUS_WRITE_MULTI) for *_, func, _ in fake.requests)
+
+
+@pytest.mark.usefixtures("short_grace")
+@pytest.mark.parametrize("values", [[1], [1, 2]], ids=["fc06", "fc16"])
+@pytest.mark.parametrize(
+    "frames",
+    [
+        pytest.param([], id="silence"),
+        pytest.param([HEARTBEAT], id="heartbeat-only"),
+        pytest.param([CLOUD_REPLY], id="stray-only"),
+        pytest.param([_reply(MODBUS_WRITE_SINGLE, 20, [1], bad_crc=True)], id="bad-crc-ack"),
+        pytest.param([_reply(MODBUS_WRITE_SINGLE, 21, [1])], id="ack-for-another-register"),
+        pytest.param([_reply(MODBUS_WRITE_SINGLE, 20, [3])], id="ack-for-another-value"),
+        pytest.param([_WRITE_REFUSAL], id="refusal"),
+    ],
+)
+async def test_register_write_without_its_ack_is_sent_once(
+    dongle: InOrderDongle, frames: list[bytes], values: list[int]
+) -> None:
+    """The device may have applied it, so ``write_parameters`` fails and never resends."""
+    dongle.before = lambda _index: frames
+    dongle.answer = lambda _index: False
+    transport = _make(dongle, timeout=0.6)
+    try:
+        with pytest.raises((TransportWriteError, TransportTimeoutError)):
+            await transport.write_parameters(dict(enumerate(values, start=20)))
+        # Nor does the next request bring it back.
+        dongle.before = lambda _index: []
+        dongle.answer = lambda _index: True
+        await transport.read_parameters(20, 1)
+    finally:
+        await transport.async_shutdown()
+    assert _write_frames(dongle) == 1
+
+
+async def test_register_write_with_strays_before_its_ack_is_sent_once(
+    dongle: InOrderDongle,
+) -> None:
+    dongle.before = lambda _index: [HEARTBEAT, CLOUD_REPLY]
+    transport = _make(dongle)
+    try:
+        assert await transport.write_parameters({20: 1})
+    finally:
+        await transport.async_shutdown()
+    assert _write_frames(dongle) == 1
+    assert dongle.dials == 1
+
+
+@pytest.mark.parametrize("write_retries", [0, 2])
+async def test_named_write_repeats_its_sequence_only_as_configured(
+    dongle: InOrderDongle, write_retries: int
+) -> None:
+    """Unchanged by #464: a named write repeats the whole sequence ``write_retries`` times.
+
+    A plain value is sent again without a fresh read; only bit fields are re-read.
+    """
+    dongle.answer = lambda _index: False
+    transport = _make(dongle, timeout=0.3)
+    transport._write_retries = write_retries
+    try:
+        with (
+            patch.object(dongle_module, "WRITE_RETRY_DELAY", 0.0),
+            pytest.raises(TransportWriteError, match=f"after {write_retries + 1} attempts"),
+        ):
+            await transport.write_named_parameters({"HOLD_AC_CHARGE_SOC_LIMIT": 90})
+    finally:
+        await transport.async_shutdown()
+    assert _write_frames(dongle) == len(dongle.requests) == write_retries + 1

@@ -2368,9 +2368,12 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
 
         1. Tear down the broken connection (reconnect happens lazily on
            the next request).
-        2. RE-READ the register — the modify step never reuses a stale
-           pre-drop value (the register may have changed while we were
-           disconnected, e.g. a concurrent cloud write).
+        2. For bit fields, RE-READ the register — the modify step never
+           reuses a stale pre-drop value (the register may have changed while
+           we were disconnected, e.g. a concurrent cloud write).  A plain
+           value is written again as it is, without a read, although the
+           first write may have been applied.  Callers that must not repeat a
+           write use :meth:`write_parameters`, which sends each frame once.
         3. Re-apply the bit/field modification and retry the write.
         4. After a successful write, read the register back as a DIAGNOSTIC
            (when cheap; see ``verify_writes``).  A readback difference is
