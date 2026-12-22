@@ -218,9 +218,9 @@ class ControlEndpoints(BaseEndpoint):
             single_attempt: Send at most one write POST to the portal, also
                 bypassing any middleware of an injected aiohttp session. Any
                 error then means the outcome is unknown: read the parameter
-                with ``use_cache=False`` before writing again. A session known to have expired is still
-                renewed first; one the portal rejects is an error, so make an
-                authenticated read shortly before.
+                with ``use_cache=False`` before writing again. A session known
+                to have expired is still renewed first; one the portal rejects
+                is an error, so make an authenticated read shortly before.
 
         Returns:
             SuccessResponse: Operation result

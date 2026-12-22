@@ -16,9 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of returning a response this client has cached, and raises
   `LuxpowerAPIError` if the reply names another inverter or register range.
 - `control.write_parameter(..., single_attempt=True)` sends at most one write
-  POST to the portal (a login may precede it). By default a write is repeated after a transient error such as
-  `DATAFRAME_TIMEOUT`, although it is unknown whether the inverter applied the
-  first one. The default is unchanged (eg4_web_monitor#799).
+  POST to the portal (a login may precede it). By default a write is repeated
+  after a transient error such as `DATAFRAME_TIMEOUT`, although it is unknown
+  whether the inverter applied the first one. The default is unchanged (eg4_web_monitor#799).
 
 ## [0.10.0b24] - 2026-12-21
 
