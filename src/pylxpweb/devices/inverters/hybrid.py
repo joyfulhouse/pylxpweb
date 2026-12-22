@@ -69,10 +69,12 @@ class HybridInverter(GenericInverter):
 
         .. deprecated:: 0.10.0
             ``schedule1_enabled`` and ``schedule2_enabled`` do not say whether a
-            schedule is on. They are the truth value of holding registers 72 and
-            73, the packed start and end time of AC charge window 3, or False
-            where the portal does not return those keys. Do not use them. They
-            keep their old values until a later release removes them.
+            schedule is on. They are True only if a portal reply contains
+            ``HOLD_AC_CHARGE_ENABLE_1`` or ``HOLD_AC_CHARGE_ENABLE_2`` with a
+            nonzero value. With a local transport they are always False. Do not
+            use them; a later release will remove them. The registers those keys
+            were assigned to, 72 and 73, hold the start and end time of AC
+            charge window 3.
 
         Example:
             >>> settings = await inverter.get_ac_charge_settings()
@@ -104,7 +106,7 @@ class HybridInverter(GenericInverter):
             "enabled": ac_charge_enabled,
             "power_percent": ac_params.get("HOLD_AC_CHARGE_POWER_CMD", 0),
             "soc_limit": ac_params.get("HOLD_AC_CHARGE_SOC_LIMIT", 0),
-            # Deprecated: registers 72/73 are window 3 start/end, not enable flags.
+            # Deprecated: always False with a local transport, whose keys are "reg_N".
             "schedule1_enabled": bool(ac_params.get("HOLD_AC_CHARGE_ENABLE_1", 0)),
             "schedule2_enabled": bool(ac_params.get("HOLD_AC_CHARGE_ENABLE_2", 0)),
         }
