@@ -27,17 +27,7 @@ import logging
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from pylxpweb.constants import (
-    DEVICE_TYPE_CODE_FLEXBOSS,
-    DEVICE_TYPE_CODE_GRIDBOSS,
-    DEVICE_TYPE_CODE_LXP_EU,
-    DEVICE_TYPE_CODE_LXP_GEN2,
-    DEVICE_TYPE_CODE_LXP_LB,
-    DEVICE_TYPE_CODE_PV_SERIES,
-    DEVICE_TYPE_CODE_SNA,
-    DEVICE_TYPE_CODE_SNA_6000XP,
-    DEVICE_TYPE_CODE_SNA_12000XP,
-)
+from pylxpweb.constants import DEVICE_TYPE_CODE_GRIDBOSS
 
 if TYPE_CHECKING:
     from pylxpweb.transports.protocol import InverterTransport
@@ -93,18 +83,12 @@ def get_model_family_name(device_type_code: int) -> str:
         >>> get_model_family_name(2092)
         'EG4_HYBRID'
     """
-    family_map = {
-        DEVICE_TYPE_CODE_GRIDBOSS: "GridBOSS",
-        DEVICE_TYPE_CODE_SNA: "EG4_OFFGRID",
-        DEVICE_TYPE_CODE_SNA_12000XP: "EG4_OFFGRID",
-        DEVICE_TYPE_CODE_SNA_6000XP: "EG4_OFFGRID",  # 6000XP variant (GH #222)
-        DEVICE_TYPE_CODE_PV_SERIES: "EG4_HYBRID",
-        DEVICE_TYPE_CODE_FLEXBOSS: "EG4_HYBRID",  # FlexBOSS is part of EG4 Hybrid family
-        DEVICE_TYPE_CODE_LXP_EU: "LXP",
-        DEVICE_TYPE_CODE_LXP_GEN2: "LXP",
-        DEVICE_TYPE_CODE_LXP_LB: "LXP",
-    }
-    return family_map.get(device_type_code, "UNKNOWN")
+    # Imported here: the devices package imports the transports package.
+    from pylxpweb.devices.inverters._features import get_inverter_family
+
+    if is_gridboss_device(device_type_code):
+        return "GridBOSS"
+    return get_inverter_family(device_type_code).value
 
 
 def is_gridboss_device(device_type_code: int) -> bool:
