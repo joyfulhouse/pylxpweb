@@ -7,9 +7,11 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
+from pylxpweb.constants.registers import get_param_to_register_mapping
 from pylxpweb.device_kind import (
     GRIDBOSS_OWN_HOLDING_REGISTERS,
     DeviceKind,
+    check_parameters_fit,
     device_kind_from_api_type,
     device_kind_from_type_code,
 )
@@ -113,11 +115,52 @@ async def test_unknown_kind_writes_as_before(kind: type, words: dict[int, int] |
 
 
 @pytest.mark.parametrize("code", [50, 2092])
-async def test_shared_names_stay_writable(code: int) -> None:
+async def test_other_names_stay_writable(code: int) -> None:
+    """The effect on a GridBOSS of most of them is not known, so they pass as before."""
     transport = local(ModbusTransport, {19: code})
     assert await transport.read_device_type() == code
-    for name in ("HOLD_COM_ADDR", "HOLD_MODBUS_ADDRESS", "HOLD_LANGUAGE"):
+    for name in ("HOLD_COM_ADDR", "HOLD_MODBUS_ADDRESS", "HOLD_AC_CHARGE_POWER_CMD"):
         assert await transport.write_named_parameters({name: 1})
+    assert await transport.write_named_parameters({"FUNC_BUZZER_EN": True})
+
+
+def test_which_inverter_names_a_gridboss_refuses() -> None:
+    refused = {}
+    for name, register in get_param_to_register_mapping().items():
+        try:
+            check_parameters_fit(DeviceKind.GRIDBOSS, [name])
+        except ValueError:
+            refused[name] = register
+    assert len(GRIDBOSS_OWN_HOLDING_REGISTERS) == 51
+    own_and_named = {20, 227, 228, 232, 233, 234, *range(256, 260), *range(269, 275)}
+    assert set(refused.values()) == own_and_named
+    assert len(refused) == 31
+
+
+@pytest.mark.parametrize("name", ["FUNC_BATTERY_BACKUP_CTRL", "FUNC_SPORADIC_CHARGE"])
+async def test_inverter_bits_in_a_gridboss_soc_register(name: str) -> None:
+    """H233 holds the end SOC (high byte) and start SOC of smart load 4 on a GridBOSS.
+
+    The portal decodes the same word with the inverter's bit names. At 90 % and
+    60 % (or 40 % and 90 %) some of these bits are set, so writing one by name
+    would change a SOC limit.
+    """
+    for word in (0x3C5A, 0x285A):
+        transport = local(ModbusTransport, {19: 50, 233: word})
+        await transport.read_device_type()
+        with pytest.raises(ValueError, match="belongs to an inverter"):
+            await transport.write_named_parameters({name: False})
+        transport._write_holding_registers.assert_not_awaited()
+
+    http = cloud(9)
+    await http.read_named_parameters(233, 1)
+    with pytest.raises(ValueError, match="belongs to an inverter"):
+        await http.write_named_parameters({name: False})
+    http._client.api.control.control_function.assert_not_awaited()
+
+    inverter = local(ModbusTransport, {19: 2092, 233: 0x0002})
+    await inverter.read_device_type()
+    assert await inverter.write_named_parameters({name: True})
 
 
 async def test_unknown_name_is_reported_as_before() -> None:

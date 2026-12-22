@@ -1844,6 +1844,17 @@ scale_energy_value = function (field_name: 'str', value: 'int | float', to_kwh: 
 pack_time = function (hour: 'int', minute: 'int') -> 'int'
 unpack_time = function (value: 'int') -> 'tuple[int, int]'
 
+[pylxpweb.device_kind]
+DeviceKind = class(StrEnum)
+DeviceKind.INVERTER = inverter
+DeviceKind.GRIDBOSS = gridboss
+DeviceKind.UNKNOWN = unknown
+GRIDBOSS_OWN_HOLDING_REGISTERS = {20, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 256, 257, 258, 259, 260, 261, 264, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280}
+device_kind_from_type_code = function (device_type_code: 'int') -> 'DeviceKind'
+device_kind_from_api_type = function (device_type: 'int | None') -> 'DeviceKind'
+check_parameters_fit = function (kind: 'DeviceKind', names: 'Iterable[str]') -> 'None'
+__all__ = DeviceKind GRIDBOSS_OWN_HOLDING_REGISTERS check_parameters_fit device_kind_from_api_type device_kind_from_type_code
+
 [pylxpweb.devices]
 BaseDevice = from pylxpweb.devices.base
 Battery = from pylxpweb.devices.battery
@@ -4421,6 +4432,7 @@ T = instance of TypeVar
 HybridTransport = class(BaseTransport)
 HybridTransport.__init__ = method (self, local_transport: 'ModbusTransport | DongleTransport', http_transport: 'HTTPTransport', *, prefer_local: 'bool' = True, local_retry_interval: 'float' = 60.0) -> 'None'
 HybridTransport.capabilities = property
+HybridTransport.device_kind = property
 HybridTransport.is_using_local = property
 HybridTransport.local_transport = property
 HybridTransport.exclusive = method (self) -> 'AsyncIterator[None]'
@@ -4503,6 +4515,7 @@ TerminalInverterTransport = class(InverterTransport, TerminalTransport, Protocol
 BaseTransport = class(object)
 BaseTransport.__init__ = method (self, serial: 'str', *, register_observer: 'RegisterObserver | None' = None) -> 'None'
 BaseTransport.serial = property
+BaseTransport.device_kind = property
 BaseTransport.is_connected = property
 BaseTransport.exclusive = method (self) -> 'AsyncIterator[None]'
 BaseTransport.register_observation_error_count = property

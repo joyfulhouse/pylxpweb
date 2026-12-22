@@ -1208,10 +1208,10 @@ H271 HOLD_OFF_GRID_TIME_1_START=7 = write H271=7 (FC06) [0106010f0007] -> True
 H272 HOLD_OFF_GRID_TIME_1_END=7 = write H272=7 (FC06) [010601100007] -> True
 H273 HOLD_OFF_GRID_TIME_2_START=7 = write H273=7 (FC06) [010601110007] -> True
 H274 HOLD_OFF_GRID_TIME_2_END=7 = write H274=7 (FC06) [010601120007] -> True
-GridBOSS name H20 BIT_MIDBOX_SP_MODE_1=2 = read H20 x1 | write H20=6 (FC06) [010600140006] -> True
-GridBOSS name H20 BIT_MIDBOX_SP_MODE_2=2 = read H20 x1 | write H20=11 (FC06) [01060014000b] -> True
-GridBOSS name H20 BIT_MIDBOX_SP_MODE_3=2 = read H20 x1 | write H20=39 (FC06) [010600140027] -> True
-GridBOSS name H20 BIT_MIDBOX_SP_MODE_4=2 = read H20 x1 | write H20=135 (FC06) [010600140087] -> True
+GridBOSS name H20 BIT_MIDBOX_SP_MODE_1=2 = nothing sent -> refused, ValueError: Refusing to write BIT_MIDBOX_SP_MODE_1: this belongs to a GridBOSS, and the device is an i
+GridBOSS name H20 BIT_MIDBOX_SP_MODE_2=2 = nothing sent -> refused, ValueError: Refusing to write BIT_MIDBOX_SP_MODE_2: this belongs to a GridBOSS, and the device is an i
+GridBOSS name H20 BIT_MIDBOX_SP_MODE_3=2 = nothing sent -> refused, ValueError: Refusing to write BIT_MIDBOX_SP_MODE_3: this belongs to a GridBOSS, and the device is an i
+GridBOSS name H20 BIT_MIDBOX_SP_MODE_4=2 = nothing sent -> refused, ValueError: Refusing to write BIT_MIDBOX_SP_MODE_4: this belongs to a GridBOSS, and the device is an i
 
 [identity/dongle]
 same as modbus = 19 of 19 values

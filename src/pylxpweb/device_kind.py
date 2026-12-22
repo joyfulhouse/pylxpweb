@@ -50,10 +50,6 @@ GRIDBOSS_OWN_HOLDING_REGISTERS: frozenset[int] = frozenset(
     {20, *range(224, 243), *range(244, 255), *range(256, 262), 264, *range(268, 281)}
 )
 
-# Registers that mean the same on both: model, serial number, firmware, clock,
-# Modbus address, language and device type code.
-_SHARED_HOLDING_REGISTERS: frozenset[int] = frozenset({*range(0, 11), *range(12, 17), 19})
-
 
 def device_kind_from_type_code(device_type_code: int) -> DeviceKind:
     """Return the kind for a value of holding register 19.
@@ -85,28 +81,30 @@ def device_kind_from_api_type(device_type: int | None) -> DeviceKind:
 def check_parameters_fit(kind: DeviceKind, names: Iterable[str]) -> None:
     """Refuse parameter names that belong only to the other kind of device.
 
-    An UNKNOWN kind passes, and so does a name the library does not know: the
-    portal accepts many GridBOSS names that are not in the register tables.
+    On an inverter, these are the smart port modes of a GridBOSS. On a GridBOSS,
+    these are the inverter names at :data:`GRIDBOSS_OWN_HOLDING_REGISTERS`:
+    writing one would change a different setting. The portal shows some of them
+    for a GridBOSS too, because it decodes the same bits with inverter names.
+
+    Every other name passes. On a GridBOSS that does not mean that it works: what
+    an inverter name does at the other addresses is not known. An UNKNOWN kind
+    passes as well, because smart port modes can be written before the device type
+    was read, and some inverters report 0.
 
     Raises:
         ValueError: If a name belongs only to the other kind.
     """
-    if kind is DeviceKind.UNKNOWN:
-        return
     if kind is DeviceKind.INVERTER:
+        this, other = "an inverter", "a GridBOSS"
         wrong = [name for name in names if name in MIDBOX_BIT_FIELD_LAYOUT]
-        owner = "a GridBOSS"
-    else:
+    elif kind is DeviceKind.GRIDBOSS:
+        this, other = "a GridBOSS", "an inverter"
         registers = get_param_to_register_mapping()
-        wrong = [
-            name
-            for name in names
-            if name in registers and registers[name] not in _SHARED_HOLDING_REGISTERS
-        ]
-        owner = "an inverter"
+        wrong = [name for name in names if registers.get(name) in GRIDBOSS_OWN_HOLDING_REGISTERS]
+    else:
+        return
     if wrong:
-        this = "a GridBOSS" if kind is DeviceKind.GRIDBOSS else "an inverter"
         raise ValueError(
-            f"Refusing to write {', '.join(sorted(wrong))}: the parameter belongs to "
-            f"{owner}, and this device is {this}. Nothing was sent."
+            f"Refusing to write {', '.join(sorted(wrong))}: this belongs to {other}, "
+            f"and the device is {this}. Nothing was sent."
         )
