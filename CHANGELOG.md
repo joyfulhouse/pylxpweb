@@ -17,6 +17,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `discharge_recovery_lag_volt` and `quick_charge_minute`.
 - `battery_soc_limits` reported 10 % for a missing limit. That entry is now `None`.
 
+### Removed
+
+- Three wrong entries in `PARAMETER_SCALING`. They contradicted the register
+  definitions in `pylxpweb.registers`, and the library never read them. An SNA
+  PRO-EU dump with raw and portal values side by side (eg4_web_monitor#760)
+  confirms the definitions:
+
+  | Parameter | Register | Entry said | Raw | Portal | Definition |
+  |---|---:|---|---:|---|---|
+  | `HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT` | 100 | ÷100 | 420 | 42 V | ÷10 |
+  | `HOLD_EQUALIZATION_VOLTAGE` | 149 | ÷100 | 588 | 58.8 V | ÷10 |
+  | `HOLD_AC_CHARGE_BATTERY_CURRENT` | 168 | ÷10 | 30 | 30 A | whole amps |
+
+  `PARAMETER_SCALING[name]` now raises `KeyError` for these names. Use
+  `HOLDING_BY_API_KEY[name].scale` from `pylxpweb.registers`.
+
 ## [0.10.0b25] - 2026-12-21
 
 ### Changed
