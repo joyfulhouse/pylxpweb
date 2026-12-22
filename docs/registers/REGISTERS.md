@@ -135,7 +135,7 @@ See the PR description for status.
 | H103 | A comment says whole percent | 100 W steps, as the definition already says | live-confirmed | No |
 | H66, H74, H82, H103, H202 | Scale 1 with a W or V unit; callers divide | Nothing for now. Local readers rely on the raw value. | live-confirmed (H74, H82, H103) | Yes, if the scale field changed |
 | H101, H102 | Maximum 140 A | At least 250 A | live-confirmed | Only for callers that enforce the bound |
-| I81, I82 from the cloud | `maxChgCurr` divided by 100: 6000 is 60 A | Divided by 10: 600 A, as the local path has it | live-confirmed (I81) | **Yes, by a factor of 10** |
+| I81, I82 from the cloud | `maxChgCurr` divided by 100: 6000 is 60 A | Divided by 10: 600 A, as the local path has it | live-confirmed (I81). Captures from an LXP-EU 12K and a 12000XP agree. | Python callers in cloud mode only, by a factor of 10. No Home Assistant entity or write uses it |
 | I4, I6-I59, I81, I82, I98 | Older `INPUT_*` constants have wrong addresses or scale comments | The addresses in the typed table | live-confirmed for part of the block | No known user |
 | GridBOSS I18-I25 | No cloud field | `smartLoad1L1RmsCurr` to `smartLoad4L2RmsCurr` | live-confirmed for port 1 | No; the cloud path already reads them |
 | H59-H62 | Wrong names, bounds and signs | Vendor names and ranges | cloud-correlated | Yes, if the names change |
