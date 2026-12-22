@@ -32,6 +32,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The GridBOSS definitions for smart port 1 current (input registers 18 and
+  19) now name their cloud fields, `smartLoad1L1RmsCurr` and
+  `smartLoad1L2RmsCurr`. The cloud path already read both, so no reported
+  value changes. Ports 2-4 stay without one until a live read ties them.
+- The definitions for holding registers 68-73 (AC charge schedule) no longer
+  bound each word as a separate hour, minute or enable flag. Each one is a
+  packed time (hour in the low byte, minute in the high byte), so the old
+  limits excluded values such as 14:30. The descriptions now name the window
+  and edge. Names and parameter keys are unchanged, and nothing in the library
+  enforced the old limits.
 - **Behaviour change for Python callers:** in cloud mode,
   `max_charge_current` and `max_discharge_current` were 10 times too low. The
   portal sends `maxChgCurr` and `maxDischgCurr` in 0.1 A steps, not 0.01 A:
@@ -48,6 +58,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   these two properties. Only EG4 hybrids were compared with a local reading, and
   their discharge limit had a single value (600 A). For the LXP-EU 12K and
   12000XP the change rests on portal captures alone.
+- The legacy `INPUT_*` address constants for input registers 6-59 were
+  displaced (for example `INPUT_P_PV1` was `(6, 7)`; PV1 power is register 7).
+  They now match the typed table in `pylxpweb.registers`. The library itself
+  never read them. **Breaking for code that imports them:** 36 constants change
+  value, and 24 of those change between an `int` and a pair. The scale comments
+  for registers 4, 81, 82 and 98 now say ÷10, and the one for holding register
+  103 says 100 W steps instead of percent.
+
+### Removed
+
+- `INPUT_V_BAT_LIMIT`. It pointed at the high word of a lifetime energy
+  counter, and no register in that block holds a battery voltage limit.
 
 ## [0.10.0b24] - 2026-12-21
 

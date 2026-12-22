@@ -498,3 +498,17 @@ def test_known_unreachable_keys_are_actually_unreachable() -> None:
         assert all_maps.get(canonical) is None, (
             f"{canonical} is now mapped/reachable; remove it from KNOWN_UNREACHABLE_HA_KEYS"
         )
+
+
+def test_gridboss_port1_current_cloud_fields() -> None:
+    """Registers 18/19 name their cloud fields; ports 2-4 are not tied to one yet.
+
+    The parser test above skips registers without a cloud field, so it cannot
+    notice these two going missing.
+    """
+    named = {r.address: r.cloud_api_field for r in GRIDBOSS_REGISTERS if 18 <= r.address <= 25}
+    assert named == {
+        18: "smartLoad1L1RmsCurr",
+        19: "smartLoad1L2RmsCurr",
+        **dict.fromkeys(range(20, 26)),
+    }
