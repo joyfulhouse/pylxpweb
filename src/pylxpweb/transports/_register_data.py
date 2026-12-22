@@ -35,6 +35,7 @@ from pylxpweb.registers import (
 )
 
 from ._canonical_reader import read_battery_serial
+from ._late_replies import LateReplies
 from ._register_readers import (
     is_midbox_device,
     read_device_type_async,
@@ -1819,21 +1820,21 @@ class RegisterDataMixin(_DataMixinBase):
 
         return True
 
-    async def _read_past_late_replies(self, address: int) -> None:
-        """Make sure no acknowledgement of an earlier write can still arrive.
-
-        A Modbus acknowledgement carries no request ID a serial bus preserves,
-        and an FC16 one does not even show the values. Devices answer in order,
-        though, so once a later read is answered, every earlier request has
-        been answered too or never will be.
-        """
+    async def _read_past_late_replies(self, late_replies: LateReplies) -> None:
+        """Make sure no acknowledgement of an earlier write can still arrive."""
+        if not late_replies.possible:
+            return
+        size = late_replies.unused_size()
         try:
-            await self._read_holding_registers(address, 1)
+            words = await self._read_holding_registers(0, size)
+            if len(words) != size:
+                raise TransportReadError(f"expected {size} registers, got {len(words)}")
         except TransportError as err:
             raise TransportConnectionError(
-                f"[{self._serial}] An earlier write is unanswered and the device does "
-                f"not answer reads; the new write was not sent: {err}"
+                f"[{self._serial}] An earlier request is unanswered and the read that "
+                f"would rule out a late answer failed; the new write was not sent: {err}"
             ) from err
+        late_replies.settled(size)
 
     async def write_registers_once(self, address: int, values: list[int]) -> bool:
         """Write consecutive holding registers with exactly one request frame.
@@ -1848,8 +1849,9 @@ class RegisterDataMixin(_DataMixinBase):
         Only ``ValueError`` and ``SingleAttemptWriteUnsupportedError`` always
         mean that nothing was sent. After any other error, or a cancelled call,
         the device may have applied the write: read the registers again before
-        repeating the call. If an earlier write is still unanswered, the
-        register at ``address`` is read once before this one is sent.
+        repeating the call. If an earlier request went unanswered, holding
+        registers from 0 are read first, so that its late answer cannot be
+        taken for this write's.
 
         Args:
             address: First register address.

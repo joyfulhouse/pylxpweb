@@ -250,7 +250,9 @@ class ModbusTransport(BaseModbusTransport):
             if self._external_unit is not None:
                 # A host-supplied shared unit: adopting it performs no I/O.
                 self._client = self._external_unit
-                self._unit = ModbusConnectionUnit(self._external_unit)
+                self._unit = ModbusConnectionUnit(
+                    self._external_unit, late_replies=self._late_replies
+                )
             elif self._backend == "modbus_connection":
                 await self._dial_modbus_connection()
             else:
@@ -310,6 +312,7 @@ class ModbusTransport(BaseModbusTransport):
             connection.for_unit(self._unit_id),
             connection=connection,
             request_timeout=self._timeout,
+            late_replies=self._late_replies,
         )
         try:
             await connection.connect()
@@ -344,7 +347,7 @@ class ModbusTransport(BaseModbusTransport):
             retries=self._pymodbus_retries,
         )
         self._client = client
-        self._unit = PymodbusUnit(client, self._unit_id)
+        self._unit = PymodbusUnit(client, self._unit_id, late_replies=self._late_replies)
 
         connected = await client.connect()
         if self._shutdown_requested:

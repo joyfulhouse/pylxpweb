@@ -27,6 +27,8 @@ import time
 from collections.abc import Callable
 from typing import Any, Literal, Protocol, runtime_checkable
 
+from ._late_replies import LateReplies
+
 _LOGGER = logging.getLogger(__name__)
 
 __all__ = [
@@ -168,19 +170,6 @@ class RegisterClient(Protocol):
 
     async def write_registers(self, address: int, values: list[int]) -> None: ...
 
-    @property
-    def late_reply_possible(self) -> bool:
-        """Whether an earlier request may still be answered on this link.
-
-        Set by a request that got no answer (timeout, cancellation, link
-        failure) and by a write answered only after a resend. Its late
-        acknowledgement could be taken for that of a later write. A successful
-        read clears it: devices answer in order, so everything sent before
-        that read has been answered, or never will be. Reconnecting does not
-        help on a serial bus, where the late answer reaches the new session.
-        """
-        ...
-
     async def write_once(self, address: int, values: list[int]) -> None:
         """Write with exactly one FC06 (one value) or FC16 frame, never resent.
 
@@ -321,16 +310,19 @@ class PymodbusUnit:
     # pymodbus' close() releases the socket/port synchronously.
     released: bool = True
 
-    def __init__(self, client: Any, unit_id: int) -> None:
+    def __init__(
+        self, client: Any, unit_id: int, *, late_replies: LateReplies | None = None
+    ) -> None:
         self._client = client
         self._unit_id = unit_id
         self._closed = False
-        self.late_reply_possible = False
+        self._late_replies = late_replies or LateReplies()
+        self._received = b""  # what the current request has received so far
 
     async def read_holding_registers(self, address: int, count: int) -> list[int]:
+        self._late_replies.read_sent(count)
         result = await self._call(
             self._client.read_holding_registers,
-            is_read=True,
             address=address,
             count=count,
             device_id=self._unit_id,
@@ -338,9 +330,9 @@ class PymodbusUnit:
         return self._registers(result, address)
 
     async def read_input_registers(self, address: int, count: int) -> list[int]:
+        self._late_replies.read_sent(count)
         result = await self._call(
             self._client.read_input_registers,
-            is_read=True,
             address=address,
             count=count,
             device_id=self._unit_id,
@@ -376,7 +368,7 @@ class PymodbusUnit:
             context = self._client.ctx
             is_tcp = isinstance(context.framer, FramerSocket)
             encode_frame = context.framer.encode
-            trace = context.trace_packet
+            _ = context.trace_packet  # _call() records the reply through it
             request = _pymodbus_one_shot(address, values, self._unit_id)
             execute = self._client.execute
         except (ImportError, AttributeError, TypeError) as err:
@@ -390,28 +382,17 @@ class PymodbusUnit:
         # versions ignore the function code, unit 0 matches any unit, and TCP
         # transaction IDs are not checked (gateway workaround, see
         # patch_pymodbus_tid_validation). So compare the received bytes.
-        received = b""
-
-        def record(sending: bool, data: bytes) -> bytes:
-            nonlocal received
-            if not sending:
-                received = data
-            return bytes(trace(sending, data))
-
         def is_reply(pdu: bytes) -> bool:
             expected = encode_frame(pdu, self._unit_id, 0)
             skip = 2 if is_tcp else 0  # the transaction ID
-            return bool(received[skip:] == expected[skip:])
+            return self._received[skip:] == bytes(expected[skip:])
 
-        context.trace_packet = record
         try:
             result = await self._call(execute, no_response_expected=False, request=request)
         except _ResendBlocked:
             raise RegisterUnconfirmedWrite(_unconfirmed(address)) from None
         except RegisterLinkError as err:
             raise _after_send(err, address, request) from err.__cause__
-        finally:
-            context.trace_packet = trace
 
         function = request.function_code
         code = getattr(result, "exception_code", None)
@@ -419,7 +400,7 @@ class PymodbusUnit:
             self._check_write(result, address)
         echo = values[0] if len(values) == 1 else len(values)
         if not is_reply(struct.pack(">BHH", function, address, echo)):
-            self.late_reply_possible = True
+            self._late_replies.possible = True
             raise RegisterUnconfirmedWrite(_unconfirmed(address))
 
     async def recycle(self) -> None:
@@ -437,17 +418,30 @@ class PymodbusUnit:
 
     # -- helpers -------------------------------------------------------------
 
-    async def _call(self, func: Any, *, is_read: bool = False, **kwargs: Any) -> Any:
+    async def _call(self, func: Any, **kwargs: Any) -> Any:
         from pymodbus.exceptions import ModbusException
 
+        context = getattr(self._client, "ctx", None)
+        trace = getattr(context, "trace_packet", None)
+        sends = 0
+        self._received = b""
+
+        def record(sending: bool, data: bytes) -> bytes:
+            nonlocal sends
+            if sending:
+                sends += 1
+            else:
+                self._received = bytes(data)
+            traced: bytes = trace(sending, data)  # type: ignore[misc]
+            return traced
+
+        if trace is not None:
+            context.trace_packet = record  # type: ignore[union-attr]
         settled = False
         try:
             result = await func(**kwargs)
-            if is_read:
-                settled, self.late_reply_possible = True, False
-            else:
-                # Answered after a resend: the other frame's reply may follow.
-                settled = not getattr(result, "retries", 0)
+            # Answered after a resend: the other frame's reply may follow.
+            settled = sends <= 1
             return result
         except ModbusException as err:
             if isinstance(err.__cause__, asyncio.CancelledError):
@@ -465,8 +459,10 @@ class PymodbusUnit:
         except OSError as err:
             raise RegisterLinkError(str(err)) from err
         finally:
+            if trace is not None:
+                context.trace_packet = trace  # type: ignore[union-attr]
             if not settled:
-                self.late_reply_possible = True
+                self._late_replies.possible = True
 
     @staticmethod
     def _registers(result: Any, address: int) -> list[int]:
@@ -615,6 +611,7 @@ class ModbusConnectionUnit:
         connection: Any | None = None,
         settler: RequestSettler | None = None,
         request_timeout: float = 0.0,
+        late_replies: LateReplies | None = None,
     ) -> None:
         self._unit = unit
         self._connection = connection
@@ -631,7 +628,7 @@ class ModbusConnectionUnit:
         # Set once a bounded teardown wait has expired with the link held.
         self._release_wait_expired = False
         self._closed = False
-        self.late_reply_possible = False
+        self._late_replies = late_replies or LateReplies()
 
     @property
     def owns_link(self) -> bool:
@@ -649,12 +646,12 @@ class ModbusConnectionUnit:
         return self._close_task is None or self._close_task.done()
 
     async def read_holding_registers(self, address: int, count: int) -> list[int]:
-        words = await self._call(self._unit.read_holding_registers, address, count, is_read=True)
-        return list(words)
+        self._late_replies.read_sent(count)
+        return list(await self._call(self._unit.read_holding_registers, address, count))
 
     async def read_input_registers(self, address: int, count: int) -> list[int]:
-        words = await self._call(self._unit.read_input_registers, address, count, is_read=True)
-        return list(words)
+        self._late_replies.read_sent(count)
+        return list(await self._call(self._unit.read_input_registers, address, count))
 
     async def write_register(self, address: int, value: int) -> None:
         await self._call(self._unit.write_register, address, value)
@@ -759,7 +756,7 @@ class ModbusConnectionUnit:
 
     # -- helpers -------------------------------------------------------------
 
-    async def _call(self, func: Any, *args: Any, is_read: bool = False) -> Any:
+    async def _call(self, func: Any, *args: Any) -> Any:
         exc = _modbus_connection_exceptions()
         settled = False
         try:
@@ -768,8 +765,6 @@ class ModbusConnectionUnit:
             else:
                 result = await func(*args)
             settled = True
-            if is_read:
-                self.late_reply_possible = False
             return result
         except (_ResendBlocked, _BroadcastRefused):
             settled = True  # answered (busy), or never sent
@@ -792,7 +787,7 @@ class ModbusConnectionUnit:
             raise RegisterLinkError(str(err)) from err
         finally:
             if not settled:
-                self.late_reply_possible = True
+                self._late_replies.possible = True
 
 
 _BROADCAST = "a write to unit 0 is a broadcast, which no device acknowledges"

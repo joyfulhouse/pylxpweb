@@ -42,6 +42,7 @@ import time
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING, Any, NoReturn
 
+from ._late_replies import shared_late_replies
 from ._register_data import (
     DEFAULT_INPUT_BLOCK_SIZE,
     RegisterDataMixin,
@@ -286,6 +287,10 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
         self._ssl_mode = use_ssl
         self._shared_channel = shared_channel
         self._channel: DongleChannel | None = None
+        # Shared by every transport to this inverter: they use one stream.
+        self._late_replies = shared_late_replies(
+            make_channel_key(host, port, dongle_serial), inverter_serial
+        )
         super().__init__(inverter_serial, register_observer=register_observer)
         self._timeout = timeout
         self._inverter_family = inverter_family
@@ -1458,16 +1463,13 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
                     # If TLS-PSK is used, the dongle does not respond with the
                     # tcp_func header, so the expected tcp_func is only set if
                     # we are not using TLS-PSK.
-                    registers = self._parse_response(
+                    return self._parse_response(
                         response,
                         expected_func,
                         expected_register,
                         expected_count,
                         expected_tcp_func=None if self._ssl_active else packet[7],
                     )
-                    if expected_func in (MODBUS_READ_HOLDING, MODBUS_READ_INPUT):
-                        channel.unanswered_writes.discard(self._serial)
-                    return registers
 
                 except _DongleFrameError as err:
                     # EOF, invalid/oversized advertised lengths, or an
@@ -2000,6 +2002,7 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
             register_count=count,
         )
 
+        self._late_replies.read_sent(count)
         return await self._send_receive(
             packet,
             expected_func=MODBUS_READ_INPUT,
@@ -2031,6 +2034,7 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
             register_count=count,
         )
 
+        self._late_replies.read_sent(count)
         return await self._send_receive(
             packet,
             expected_func=MODBUS_READ_HOLDING,
@@ -2078,16 +2082,11 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
             return await self._exchange_write(packet, modbus_func, address, values)
         except TransportWriteError as err:
             if not isinstance(err.__cause__, _DongleRefusalError):
-                self._note_unanswered_write()
+                self._late_replies.possible = True
             raise
         except BaseException:
-            self._note_unanswered_write()
+            self._late_replies.possible = True
             raise
-
-    def _note_unanswered_write(self) -> None:
-        """Remember, for every transport on this dongle, that an ACK may still come."""
-        if self._channel is not None:
-            self._channel.unanswered_writes.add(self._serial)
 
     async def _exchange_write(
         self, packet: bytes, modbus_func: int, address: int, values: list[int]
@@ -2235,8 +2234,7 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
     async def write_registers_once(self, address: int, values: list[int]) -> bool:
         """Serialised single-frame write (see the base class)."""
         async with self._operation():
-            if self._channel is not None and self._serial in self._channel.unanswered_writes:
-                await self._read_past_late_replies(address)
+            await self._read_past_late_replies(self._late_replies)
             return await super().write_registers_once(address, values)
 
     # Remaining inherited multi-request reads (review): without these
