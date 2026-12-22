@@ -641,7 +641,7 @@ OVERRIDES: list[dict[str, Any]] = [
         "conflicts": [
             "The tables put the inverter reboot at different bits: bit 5 in the 6000XP table, bit "
             "7 in the 18KPV and Lux Power tables. Bit 5 is a BMS charge switch in the 18KPV table. "
-            "Not tested."
+            "Not tested, so never offer a reboot bit."
         ],
     },
     {

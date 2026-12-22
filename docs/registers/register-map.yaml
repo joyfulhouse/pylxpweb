@@ -372,7 +372,7 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: ResetSetting.EnergyRecordClr; ResetSetting.AlltoDefault; ResetSetting.AdjRatioClr; ResetSetting.FaultRecordClr; ResetSetting.InvReboot
   conflicts:
-  - 'The tables put the inverter reboot at different bits: bit 5 in the 6000XP table, bit 7 in the 18KPV and Lux Power tables. Bit 5 is a BMS charge switch in the 18KPV table. Not tested.'
+  - 'The tables put the inverter reboot at different bits: bit 5 in the 6000XP table, bit 7 in the 18KPV and Lux Power tables. Bit 5 is a BMS charge switch in the 18KPV table. Not tested, so never offer a reboot bit.'
   sources: ['450 6kxp-modbus-2023-10-28 p.19, portal parameter read', '449 L:24']
 - space: inverter_holding
   address: 11

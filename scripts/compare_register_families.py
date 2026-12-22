@@ -205,9 +205,10 @@ JUDGED: dict[tuple[str, str, int], Verdict] = {
         f"below the documented 90-500 V. {NO_WRITER} It can still be read.", ["12000XP", *PRO_EU]),
     ("EG4_OFFGRID", H, 66): verdict(
         "supported", "differs", "open",
-        "Raw 100 with portal value 100 on the same SNA PRO-EU, where the hybrid scale gives 10; a "
-        "12000XP also reads raw 100. The CEAA and CCAA images refuse more than 100. Percent fits, "
-        "but no measured charge power confirms it.", ["12000XP", *PRO_EU]),
+        "Raw 100 with portal value 100 on the same SNA PRO-EU, where the hybrid scale gives 10. "
+        "Two 12000XP portals also show 100 (eg4 #289, SNA dump), too much for kW. The CEAA and "
+        "CCAA images refuse more than 100. Percent fits, but no measured charge power confirms it.",
+        ["12000XP", *PRO_EU]),
     ("EG4_OFFGRID", H, 67): verdict(
         "supported", "supported", "differs",
         "Address and scale rest on one SNA PRO-EU, where the word is a copy of holding 161 (eg4 "

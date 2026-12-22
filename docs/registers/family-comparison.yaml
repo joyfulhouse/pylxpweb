@@ -378,7 +378,7 @@ registers:
   address: 66
   name: ac_charge_power
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: differs, meaning: open, why: 'Raw 100 with portal value 100 on the same SNA PRO-EU, where the hybrid scale gives 10; a 12000XP also reads raw 100. The CEAA and CCAA images refuse more than 100. Percent fits, but no measured charge power confirms it.', seen_on: [12000XP, SNA PRO-EU]}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: differs, meaning: open, why: 'Raw 100 with portal value 100 on the same SNA PRO-EU, where the hybrid scale gives 10. Two 12000XP portals also show 100 (eg4 #289, SNA dump), too much for kW. The CEAA and CCAA images refuse more than 100. Percent fits, but no measured charge power confirms it.', seen_on: [12000XP, SNA PRO-EU]}
   LXP: {grade: vendor-documented, location: documented, encoding: open, meaning: documented}
 - space: inverter_holding
   address: 67

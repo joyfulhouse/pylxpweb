@@ -148,7 +148,7 @@ A family says which features and defaults the library uses. **It does not mean t
 
 **Target Markets:** Europe (LXP-EU), Brazil (LXP-LB-BR), Low-voltage DC (LXP-LV)
 
-Luxpower-branded inverters are grouped into a single `LXP` family. Their register names and addresses agree with the EG4 hybrids wherever both have a protocol table, but that is mostly table evidence. One difference is known: on one LXP-LB-BR site, H20 (PV input mode) has 0x02 in the high byte. The SNA PRO-EU (type code 16390) is a Luxpower model on the off-grid platform and is not in this family. See [registers/FAMILIES.md](registers/FAMILIES.md#lxp).
+Luxpower-branded inverters are grouped into a single `LXP` family. Their register names and addresses agree with the EG4 hybrids wherever both have a protocol table, but that is mostly table evidence. One difference is known: at one site with LXP-LB-BR inverters wired for three phases, H20 (PV input mode) reads 0x02 in the high byte. The cause is open. The SNA PRO-EU (type code 16390) is a Luxpower model on the off-grid platform and is not in this family. See [registers/FAMILIES.md](registers/FAMILIES.md#lxp).
 
 **Key Features:**
 - EU grid compliance (some models)
@@ -167,12 +167,12 @@ Luxpower-branded inverters are grouped into a single `LXP` family. Their registe
 | Model | Device Type Code | Target Market | Notes |
 |-------|------------------|---------------|-------|
 | LXP-EU 12K | 12 | Europe | 230V/400V, 50Hz |
-| LXP-LB-BR 10K | 44 | Brazil | 48V battery bus, firmware `EAAB-*` |
+| LXP-LB-BR 10K | 44 | Brazil | 48V battery bus, firmware `EAAB-*` seen |
 | LXP-LV 6048 | TBD | Global | Low-voltage DC (48V nominal) |
 
 **Sample Models:**
 - LXP-EU 12K: 12kW, device type code 12, HOLD_MODEL 0x19AC0 (reg0=0x9AC0, reg1=0x0001)
-- "LXP-US 10K": 10kW, device type code 44, HOLD_MODEL 0x99A85 (reg0=0x9A85, reg1=0x0009). The portal uses this label, but the unit behind this sample is probably an LXP-LB-BR 10K; there is no dump from a confirmed US unit.
+- "LXP-US 10K": 10kW, device type code 44, HOLD_MODEL 0x99A85 (reg0=0x9A85, reg1=0x0009). The portal uses this label, but the unit behind this sample is probably an LXP-LB-BR 10K; there is no register dump from a confirmed US unit.
 
 > **Note**: The LXP-LV 6048 and similar low-voltage models have not had their device type code discovered yet. When connected, they will use `LXP` family register maps but may show as `UNKNOWN` family until mapped.
 
@@ -250,7 +250,7 @@ positions are shown for reference:
 | `battery_type` | `HOLD_MODEL_batteryType` | 0=Lead-acid, 1=Lithium primary, 2=Hybrid |
 | `lithium_type` | `HOLD_MODEL_lithiumType` | Lithium protocol (1=Standard, 2=EG4, 6=EU) |
 | `power_rating` | `HOLD_MODEL_powerRating` | Power code (see extraction above) |
-| `us_version` | `HOLD_MODEL_usVersion` | 1=US market, 0=EU/other (bit 0 of reg1) |
+| `us_version` | `HOLD_MODEL_usVersion` | 1=US market, 0=EU/other (bit 3 of reg1, 0x0008) |
 | `measurement` | `HOLD_MODEL_measurement` | Measurement unit type |
 | `wireless_meter` | `HOLD_MODEL_wirelessMeter` | Wireless CT meter flag |
 | `meter_type` | `HOLD_MODEL_meterType` | CT meter type |
