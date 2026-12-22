@@ -8,6 +8,7 @@ Use it for reference. Do not generate controls or polling plans from it: no entr
 
 - **H20 is unresolved, and writes to it stay refused.** See [below](#h20).
 - **Live evidence comes from one site:** an 18KPV, a FlexBOSS21 and a GridBOSS, one firmware version each. The only live evidence for an off-grid model is H68 on one 12000XP. There is none for LXP.
+- **There is no portal dump from a confirmed LXP-US unit.** `docs/inverters/LXPUS810K_43XXXXXX94` carries the portal's label "LXP-US 8-10K", but its masked serial and firmware match an inverter whose owner calls it an LXP-LB-BR 10kW ([#121](https://github.com/joyfulhouse/pylxpweb/issues/121)). [#126](https://github.com/joyfulhouse/pylxpweb/issues/126) reports the same model word for that model. No grade rests on the dump being a US unit.
 - **Few registers are confirmed live.** Of 2,780 register and family pairs, 95 are; 1,160 are only inferred.
 
 ## Coverage
@@ -75,7 +76,7 @@ Two LXP-LB-BR units read 512 (0x0200) while the portal shows No PV ([eg4_web_mon
 |---|---|
 | FAAB-27 firmware (one image) | The mode is the whole word, 0-7. A write of 8 or more is refused, and the high byte always reads 0. |
 | Other hybrid firmware | Not checked. |
-| LXP-LB-BR (EAAB) | **Unresolved.** The FAAB-27 code cannot produce 512, and no EAAB image was available. No mask or high-byte meaning is known. |
+| LXP-LB-BR (EAAB) | **Unresolved.** The FAAB-27 code cannot produce 512, and no EAAB image was available. No mask or high-byte meaning is known. An older portal dump (EAAB-2626) shows 0, but that is a decoded value: the portal also shows No PV for a raw 512. |
 
 What a value means depends on the model. Three published variants disagree:
 

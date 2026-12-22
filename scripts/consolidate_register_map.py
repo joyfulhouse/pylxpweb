@@ -1196,8 +1196,21 @@ def special(src: Sources) -> list[dict[str, Any]]:
         "grade": "inferred",
         "basis": "Two units, firmware EAAB-2A2B, read 512 with the portal at No PV.",
         "observed_values": {512: "portal: No PV"},
+        "notes": [
+            "The LXPUS810K dump (firmware EAAB-2626) shows 0 and is probably from the same owner's "
+            "LXP-LB-BR 10kW. That 0 is the portal's decoded value, not the raw word. The portal "
+            "also shows No PV for a raw 512, so the dump does not show that the raw word was 0 or "
+            "that the layout changed with firmware."
+        ],
         "conflicts": [H20_NOTE],
-        "sources": ["450 #798 #799", "449 #798 #799", "452 README", "454 REPORT H20"],
+        "sources": [
+            "450 #798 #799",
+            "449 #798 #799",
+            "452 README",
+            "454 REPORT H20",
+            "docs/inverters LXPUS810K",
+            "pylxpweb #121 #126",
+        ],
     }
     return [*out, tested, *image, bench]
 
@@ -1378,7 +1391,9 @@ HEADER = {
     "families": {
         "EG4_HYBRID": "12KPV, 18KPV, FlexBOSS. Live data: one 18KPV and one FlexBOSS21.",
         "EG4_OFFGRID": "6000XP, 12000XP, SNA. No live data except where models says so.",
-        "LXP": "EU and US documents and dumps. Nothing here is verified for LXP-LB-BR.",
+        "LXP": "EU and US documents. Portal dumps from two LXP-EU 12K and from one unit filed as "
+        "LXPUS810K, which is probably an LXP-LB-BR, so there is no dump from a confirmed US unit. "
+        "Nothing here is verified for LXP-LB-BR.",
         "GRIDBOSS": "Live data: one GridBOSS.",
     },
     "grades": {
