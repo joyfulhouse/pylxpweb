@@ -169,6 +169,8 @@ class ControlEndpoints(BaseEndpoint):
             cache_endpoint="parameter_read",
         )
         if not use_cache:
+            if not isinstance(response, dict):
+                raise LuxpowerAPIError("Parameter reply is not a JSON object")
             expected = {
                 "success": True,
                 "inverterSn": inverter_sn,
@@ -213,9 +215,11 @@ class ControlEndpoints(BaseEndpoint):
             value_text: Value to write (as string)
             client_type: Client type (WEB/APP)
             remote_set_type: Set type (NORMAL/QUICK)
-            single_attempt: Send exactly one request to the portal. Any error
-                then means the outcome is unknown: read the parameter before
-                writing again. An expired session is an error too, so make an
+            single_attempt: Send at most one write POST to the portal, also
+                bypassing any middleware of an injected aiohttp session. Any
+                error then means the outcome is unknown: read the parameter
+                with ``use_cache=False`` before writing again. A session known to have expired is still
+                renewed first; one the portal rejects is an error, so make an
                 authenticated read shortly before.
 
         Returns:

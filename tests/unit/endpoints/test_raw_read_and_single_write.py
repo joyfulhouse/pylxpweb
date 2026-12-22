@@ -7,6 +7,7 @@ from collections.abc import AsyncIterator, Callable
 from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
+import aiohttp
 import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestServer
@@ -126,6 +127,15 @@ async def test_uncached_read_rejects_a_reply_to_another_request(
     assert "0987654321" not in str(caught.value)
 
 
+@pytest.mark.parametrize("payload", [[], None, 123, "x"])
+async def test_uncached_read_rejects_a_reply_that_is_not_an_object(
+    client: LuxpowerClient, payload: Any
+) -> None:
+    _serve(client, lambda: _reply(payload))
+    with pytest.raises(LuxpowerAPIError, match="not a JSON object"):
+        await client.api.control.read_parameters(SERIAL, 20, 1, use_cache=False)
+
+
 @pytest.mark.parametrize(("start", "count"), [(20, 0), (-1, 1), (0xFFFF, 2)])
 def test_raw_registers_rejects_an_impossible_range(start: int, count: int) -> None:
     payload = _read_payload(b"\x00\x00" * count) | {"startRegister": start, "pointNumber": count}
@@ -177,8 +187,11 @@ class TestSingleAttemptWriteOnTheWire:
             lambda _: web.Response(status=307, headers={"Location": "/elsewhere"}),
             lambda _: web.Response(status=308, headers={"Location": "/elsewhere"}),
             lambda _: web.Response(status=302, headers={"Location": "/login"}),
+            lambda _: web.json_response([]),
+            lambda _: web.json_response({}),
+            lambda _: web.json_response({"success": "true"}),
         ],
-        ids=["busy", "html", "401", "502", "307", "308", "302"],
+        ids=["busy", "html", "401", "502", "307", "308", "302", "list", "empty", "text"],
     )
     async def test_any_failure_is_raised_after_one_request(self, portal: Any, reply: Any) -> None:
         client, seen, behaviour = portal
@@ -188,6 +201,28 @@ class TestSingleAttemptWriteOnTheWire:
                 SERIAL, "HOLD_PV_INPUT_MODE", "4", single_attempt=True
             )
         assert seen == ["/WManage/web/maintain/remoteSet/write"]
+
+    async def test_session_middleware_cannot_repeat_the_write(self, portal: Any) -> None:
+        client, seen, behaviour = portal
+        challenge = 'Digest realm="demo", nonce="1234567890", qop="auth", algorithm=SHA-256'
+        behaviour["reply"] = AsyncMock(
+            side_effect=lambda _: (
+                web.Response(status=401, headers={"WWW-Authenticate": challenge})
+                if len(seen) == 1
+                else web.json_response({"success": True})
+            )
+        )
+        digest = aiohttp.DigestAuthMiddleware(login="user", password="pass")
+        async with aiohttp.ClientSession(middlewares=(digest,)) as session:
+            injected = LuxpowerClient(
+                username="user", password="pass", base_url=client.base_url, session=session
+            )
+            injected._ensure_authenticated = AsyncMock()  # type: ignore[method-assign]
+            with pytest.raises(LuxpowerAPIError):
+                await injected.api.control.write_parameter(
+                    SERIAL, "HOLD_PV_INPUT_MODE", "4", single_attempt=True
+                )
+        assert len(seen) == 1
 
     async def test_dropped_connection_is_raised_after_one_request(self, portal: Any) -> None:
         client, seen, behaviour = portal

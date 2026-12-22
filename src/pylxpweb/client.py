@@ -88,8 +88,9 @@ def _raise_if_session_closed(
         raise LuxpowerSessionClosedError("HTTP session was closed during the request") from cause
 
 
-# A 307 or 308 redirect would make aiohttp send the same POST again.
-_REQUEST_ONCE: dict[str, Any] = {"allow_redirects": False}
+# aiohttp would send the same POST again for a 307 or 308 redirect, and so may
+# middleware of an injected session (its digest authentication does, on a 401).
+_REQUEST_ONCE: dict[str, Any] = {"allow_redirects": False, "middlewares": ()}
 
 # Portal refusal for an operation the account may not perform. Not transient:
 # replaying it immediately cannot succeed and still counts against the account.
@@ -617,7 +618,7 @@ class LuxpowerClient:
             data: Request data (will be form-encoded for POST)
             cache_key: Optional cache key for response caching
             cache_endpoint: Optional endpoint key for cache TTL lookup
-            single_attempt: Send exactly one HTTP request. Transient errors,
+            single_attempt: Send this request at most once. Transient errors,
                 an expired session and redirects are raised instead of being
                 handled by another request. For a write, any error then means
                 the outcome is unknown.
@@ -730,6 +731,11 @@ class LuxpowerClient:
 
                     # Non-transient error or max retries exceeded
                     raise LuxpowerAPIError(f"API error (HTTP {response.status}): {error_msg}")
+
+                if single_attempt and not (
+                    isinstance(json_data, dict) and json_data.get("success") is True
+                ):
+                    raise LuxpowerAPIError("Reply does not say whether the request succeeded")
 
                 # Metadata travels with this payload, including cache hits and retries.
                 # Receipt of cloud JSON does not establish the device measurement day.
