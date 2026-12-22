@@ -1003,46 +1003,6 @@ async def test_write_ack_timeout_is_never_resent(server: tuple[FakeDongleServer,
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("sibling", [False, True])
-async def test_late_write_ack_does_not_confirm_the_next_single_write(
-    server: tuple[FakeDongleServer, int], sibling: bool
-) -> None:
-    """An FC16 ACK echoes only the count, so a cancelled write's ACK fits the next one.
-
-    Every transport to the inverter uses the same stream, so each must know.
-    """
-    fake, port = server
-    a = _make(port, SERIAL_A, write_step_delay=0)
-    b = _make(port, SERIAL_A, write_step_delay=0, timeout=0.5) if sibling else a
-    try:
-        await a.connect()
-        await b.connect()
-        fake.hold = True
-        first = asyncio.create_task(a.write_registers_once(20, [1, 2]))
-        await asyncio.wait_for(fake.frame_received.wait(), timeout=5.0)
-        first.cancel()
-        with pytest.raises(asyncio.CancelledError):
-            await first
-
-        second = asyncio.create_task(b.write_registers_once(20, [3, 4]))
-        while not second.done():
-            for stream in list(fake._writers):
-                with contextlib.suppress(OSError):
-                    stream.write(_build_response(SERIAL_A, MODBUS_WRITE_MULTI, 20, [2]))
-            await asyncio.sleep(0.05)
-        with pytest.raises(TransportConnectionError, match="new write was not sent"):
-            await second
-        writes = [frame for frame in fake.frames if frame[1] == MODBUS_WRITE_MULTI]
-        assert len(writes) == 1
-
-        fake.release()
-        assert await b.write_registers_once(20, [3, 4]) is True
-    finally:
-        fake.release()
-        await _shutdown_all(a, b)
-
-
-@pytest.mark.asyncio
 async def test_consecutive_single_writes_share_one_stream(
     server: tuple[FakeDongleServer, int],
 ) -> None:
@@ -1050,8 +1010,8 @@ async def test_consecutive_single_writes_share_one_stream(
     a = _make(port, SERIAL_A, write_step_delay=0)
     try:
         await a.connect()
-        assert await a.write_registers_once(20, [4]) is True
-        assert await a.write_registers_once(20, [5]) is True
+        await a.send_write_once(20, [4])
+        await a.send_write_once(20, [5])
         assert fake.dials == 1
     finally:
         await _shutdown_all(a)

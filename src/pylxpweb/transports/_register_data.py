@@ -35,7 +35,6 @@ from pylxpweb.registers import (
 )
 
 from ._canonical_reader import read_battery_serial
-from ._late_replies import LateReplies
 from ._register_readers import (
     is_midbox_device,
     read_device_type_async,
@@ -50,8 +49,6 @@ from .data import (
     MidboxRuntimeData,
 )
 from .exceptions import (
-    TransportConnectionError,
-    TransportError,
     TransportReadError,
     TransportResponseMismatchError,
     TransportTimeoutError,
@@ -1820,49 +1817,34 @@ class RegisterDataMixin(_DataMixinBase):
 
         return True
 
-    async def _read_past_late_replies(self, late_replies: LateReplies) -> None:
-        """Make sure no acknowledgement of an earlier write can still arrive."""
-        if not late_replies.possible:
-            return
-        size = late_replies.unused_size()
-        try:
-            words = await self._read_holding_registers(0, size)
-            if len(words) != size:
-                raise TransportReadError(f"expected {size} registers, got {len(words)}")
-        except TransportError as err:
-            raise TransportConnectionError(
-                f"[{self._serial}] An earlier request is unanswered and the read that "
-                f"would rule out a late answer failed; the new write was not sent: {err}"
-            ) from err
-        late_replies.settled(size)
-
-    async def write_registers_once(self, address: int, values: list[int]) -> bool:
-        """Write consecutive holding registers with exactly one request frame.
+    async def send_write_once(self, address: int, values: list[int]) -> None:
+        """Send one write frame, once. Returning does NOT mean it was applied.
 
         One FC06 frame for one value, one FC16 frame for more. Neither this
-        library nor its Modbus backend resends it in this call, whatever
-        ``retries`` or ``pymodbus_retries`` say, so a caller can check the
-        current value first and know that nothing is written later than that
-        one frame. :meth:`write_parameters` makes no such promise on Modbus
-        TCP/serial, where an unanswered frame may be resent.
+        library nor its Modbus backend resends it, whatever ``retries`` or
+        ``pymodbus_retries`` say, or sends it after this call has ended, so a
+        caller can check the current value first and know that nothing is sent
+        later than that one frame. :meth:`write_parameters` makes no such
+        promise on Modbus TCP/serial, where an unanswered frame may be resent.
+
+        This returns once something shaped like the acknowledgement arrives.
+        It may belong to an EARLIER write that went unanswered: Modbus does
+        not reliably say which request a reply answers. An error reply is just
+        as ambiguous. So only a later read of the registers can show whether
+        the write was applied, whether this returns or raises. That read can
+        in turn be given the late answer to an earlier read, so choose one
+        whose answer can be told apart.
 
         Only ``ValueError`` and ``SingleAttemptWriteUnsupportedError`` always
-        mean that nothing was sent. After any other error, or a cancelled call,
-        the device may have applied the write: read the registers again before
-        repeating the call. If an earlier request went unanswered, holding
-        registers from 0 are read first, so that its late answer cannot be
-        taken for this write's.
+        mean that nothing was sent.
 
         Args:
             address: First register address.
             values: 1 to 123 register words (0-65535).
 
-        Returns:
-            True once the device acknowledged the write.
-
         Raises:
             ValueError: ``address`` or ``values`` do not fit in one frame.
-            TransportWriteError: Refused by the device, or unacknowledged.
+            TransportWriteError: An error reply, or no usable acknowledgement.
             SingleAttemptWriteUnsupportedError: The Modbus backend or unit cannot
                 promise a single acknowledged frame. Nothing was sent.
             TransportTimeoutError: No acknowledgement in time.
@@ -1875,10 +1857,9 @@ class RegisterDataMixin(_DataMixinBase):
             or any(type(value) is not int or not 0 <= value <= 0xFFFF for value in values)
         ):
             raise ValueError(f"Not one Modbus write frame: address={address!r}, values={values!r}")
-        await self._write_holding_registers(address, list(values), single_attempt=True)
         if address <= 110 < address + len(values):
-            self._last_hold_110 = values[110 - address]
-        return True
+            self._last_hold_110 = None  # unknown until it is read again
+        await self._write_holding_registers(address, list(values), single_attempt=True)
 
     # ------------------------------------------------------------------
     # Device info / discovery (delegates to _register_readers.py)

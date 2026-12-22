@@ -214,9 +214,7 @@ class ModbusSerialTransport(BaseModbusTransport):
         try:
             if self._external_unit is not None:
                 self._client = self._external_unit
-                self._unit = ModbusConnectionUnit(
-                    self._external_unit, late_replies=self._late_replies
-                )
+                self._unit = ModbusConnectionUnit(self._external_unit)
             elif self._backend == "modbus_connection":
                 await self._open_modbus_connection()
             else:
@@ -292,7 +290,7 @@ class ModbusSerialTransport(BaseModbusTransport):
             retries=self._pymodbus_retries,
         )
         self._client = client
-        self._unit = PymodbusUnit(client, self._unit_id, late_replies=self._late_replies)
+        self._unit = PymodbusUnit(client, self._unit_id)
 
         connected = await client.connect()
         if not connected:
@@ -317,7 +315,6 @@ class ModbusSerialTransport(BaseModbusTransport):
             connection.for_unit(self._unit_id),
             connection=connection,
             request_timeout=self._timeout,
-            late_replies=self._late_replies,
         )
         try:
             await connection.connect()

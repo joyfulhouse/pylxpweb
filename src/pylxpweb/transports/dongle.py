@@ -42,7 +42,6 @@ import time
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING, Any, NoReturn
 
-from ._late_replies import shared_late_replies
 from ._register_data import (
     DEFAULT_INPUT_BLOCK_SIZE,
     RegisterDataMixin,
@@ -172,10 +171,6 @@ def _mismatch_context(expected: str, received: str) -> str:
     return f"expected [{expected}], received [{received}]"
 
 
-class _DongleRefusalError(TransportReadError):
-    """The inverter answered the request with a Modbus exception."""
-
-
 class _DongleFrameError(TransportReadError):
     """A stream-framing failure that makes the current socket unusable."""
 
@@ -287,10 +282,6 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
         self._ssl_mode = use_ssl
         self._shared_channel = shared_channel
         self._channel: DongleChannel | None = None
-        # Shared by every transport to this inverter: they use one stream.
-        self._late_replies = shared_late_replies(
-            make_channel_key(host, port, dongle_serial), inverter_serial
-        )
         super().__init__(inverter_serial, register_observer=register_observer)
         self._timeout = timeout
         self._inverter_family = inverter_family
@@ -1841,7 +1832,7 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
         # Check for Modbus exception (function code with high bit set)
         if modbus_func & 0x80:
             exception_code = data_frame[14] if len(data_frame) > 14 else 0
-            raise _DongleRefusalError(
+            raise TransportReadError(
                 f"[{self._serial}] Modbus exception: function=0x{modbus_func:02x}, "
                 f"code={exception_code}"
             )
@@ -2002,7 +1993,6 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
             register_count=count,
         )
 
-        self._late_replies.read_sent(count)
         return await self._send_receive(
             packet,
             expected_func=MODBUS_READ_INPUT,
@@ -2034,7 +2024,6 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
             register_count=count,
         )
 
-        self._late_replies.read_sent(count)
         return await self._send_receive(
             packet,
             expected_func=MODBUS_READ_HOLDING,
@@ -2079,20 +2068,6 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
             await asyncio.sleep(self._write_step_delay)
 
         try:
-            return await self._exchange_write(packet, modbus_func, address, values)
-        except TransportWriteError as err:
-            if not isinstance(err.__cause__, _DongleRefusalError):
-                self._late_replies.possible = True
-            raise
-        except BaseException:
-            self._late_replies.possible = True
-            raise
-
-    async def _exchange_write(
-        self, packet: bytes, modbus_func: int, address: int, values: list[int]
-    ) -> bool:
-        """Send one write frame and check its acknowledgement."""
-        try:
             # No request-level resend AT ALL for writes (review + codex):
             # after ANY ACK loss — mute timeout, EOF before the reply, or a
             # socket error — the inverter may have already applied the
@@ -2123,12 +2098,6 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
                 raise TransportWriteError(
                     f"Write ACK empty/short for register {address}: no echoed "
                     "value to confirm the write"
-                )
-            if len(ack) != 1:
-                # Several words are a read payload, not an FC06 acknowledgement.
-                raise TransportWriteError(
-                    f"Write ACK malformed for register {address}: expected one "
-                    f"echoed value, got {len(ack)}"
                 )
             if ack[0] != values[0]:
                 raise TransportWriteError(
@@ -2231,11 +2200,10 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
         async with self._operation():
             return await super().write_parameters(parameters)
 
-    async def write_registers_once(self, address: int, values: list[int]) -> bool:
+    async def send_write_once(self, address: int, values: list[int]) -> None:
         """Serialised single-frame write (see the base class)."""
         async with self._operation():
-            await self._read_past_late_replies(self._late_replies)
-            return await super().write_registers_once(address, values)
+            await super().send_write_once(address, values)
 
     # Remaining inherited multi-request reads (review): without these
     # overrides a coordinator poll could interleave with a write retry /

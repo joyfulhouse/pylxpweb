@@ -27,7 +27,6 @@ from collections.abc import AsyncIterator, Awaitable
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any, ClassVar
 
-from ._late_replies import LateReplies
 from ._modbus_client import (
     ModbusBackend,
     ModbusUnitLike,
@@ -161,8 +160,6 @@ class BaseModbusTransport(RegisterDataMixin, BaseTransport):
         self._client: Any = None
         # Backend-neutral I/O surface over ``_client``.
         self._unit: RegisterClient | None = None
-        # Kept across reconnects, which replace the unit.
-        self._late_replies = LateReplies()
         self._lock = asyncio.Lock()
         self._consecutive_errors: int = 0
         self._max_consecutive_errors: int = 3
@@ -768,15 +765,14 @@ class BaseModbusTransport(RegisterDataMixin, BaseTransport):
         async with self._op_guard():
             return await super().write_parameters(parameters)
 
-    async def write_registers_once(self, address: int, values: list[int]) -> bool:
-        """Write one FC06/FC16 frame, never resent (see the base class).
+    async def send_write_once(self, address: int, values: list[int]) -> None:
+        """Send one FC06/FC16 frame, never resent (see the base class).
 
         A reconnect due from earlier errors happens before the frame is sent,
         never after it.
         """
         async with self._op_guard():
-            await self._read_past_late_replies(self._late_replies)
-            return await super().write_registers_once(address, values)
+            await super().send_write_once(address, values)
 
     async def write_named_parameters(
         self,

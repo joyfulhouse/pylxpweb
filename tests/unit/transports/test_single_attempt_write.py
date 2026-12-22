@@ -1,4 +1,7 @@
-"""``write_registers_once()`` puts exactly one write frame on the wire.
+"""``send_write_once()`` puts exactly one write frame on the wire.
+
+Returning is not proof that the device applied it: ``TestLateReplies`` shows
+replies to earlier requests being taken for this write's acknowledgement.
 
 Each test counts the frames a loopback peer receives, so a resend anywhere in
 the stack (transport, pymodbus, modbus-connection or tmodbus) fails it. The
@@ -11,7 +14,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import struct
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable, Coroutine
 from typing import Any, Literal
 
 import pytest
@@ -80,8 +83,6 @@ class Peer:
     """A Modbus TCP or RTU-over-TCP peer.
 
     Records write request PDUs in ``writes`` and answers them with ``reply``.
-    Reads are recorded in ``reads`` and answered with zeros, after anything
-    queued in ``late``, unless ``answer_reads`` is off.
     """
 
     def __init__(self, link: str) -> None:
@@ -90,9 +91,6 @@ class Peer:
         self.hang_up = False
         self.unit: int | None = None  # answer as another unit
         self.writes: list[bytes] = []
-        self.reads: list[bytes] = []
-        self.answer_reads = True
-        self.late: list[bytes] = []
         self.port = 0
         self._server: asyncio.Server | None = None
         self._writers: list[asyncio.StreamWriter] = []
@@ -140,16 +138,6 @@ class Peer:
         with contextlib.suppress(asyncio.IncompleteReadError, OSError):
             while True:
                 prefix, pdu = await self._read(reader)
-                if pdu[0] in (3, 4):
-                    self.reads.append(pdu)
-                    late, self.late = self.late, []
-                    for answer in late:
-                        writer.write(self._frame(prefix, answer))
-                    if self.answer_reads:
-                        size = 2 * pdu[4]
-                        writer.write(self._frame(prefix, bytes([pdu[0], size]) + bytes(size)))
-                    await writer.drain()
-                    continue
                 self.writes.append(pdu)
                 if self.hang_up:
                     return writer.close()
@@ -198,8 +186,8 @@ async def connected(
 class TestSingleAttemptWrite:
     async def test_acknowledged_fc06_and_fc16(self, peer: Peer, backend: Backend) -> None:
         async with connected(peer, backend) as transport:
-            assert await transport.write_registers_once(20, [4]) is True
-            assert await transport.write_registers_once(68, [1, 2, 3]) is True
+            await transport.send_write_once(20, [4])
+            await transport.send_write_once(68, [1, 2, 3])
         assert peer.writes == [
             struct.pack(">BHH", 6, 20, 4),
             struct.pack(">BHHBHHH", 16, 68, 3, 6, 1, 2, 3),
@@ -226,7 +214,7 @@ class TestSingleAttemptWrite:
         peer.reply = reply
         async with connected(peer, backend) as transport:
             with pytest.raises(TransportError) as caught:
-                await transport.write_registers_once(20, values)
+                await transport.send_write_once(20, values)
             await asyncio.sleep(0.5)
         assert len(peer.writes) == 1
         assert ("may have been applied" in str(caught.value)) is (reply is not busy)
@@ -235,7 +223,7 @@ class TestSingleAttemptWrite:
         peer.hang_up = True
         async with connected(peer, backend) as transport:
             with pytest.raises(TransportError):
-                await transport.write_registers_once(20, [4])
+                await transport.send_write_once(20, [4])
             await asyncio.sleep(0.5)
         assert len(peer.writes) == 1
 
@@ -245,95 +233,27 @@ class TestSingleAttemptWrite:
         peer.reply = refuse
         async with connected(peer, backend) as transport:
             with pytest.raises(TransportWriteError, match="write error at address 20") as caught:
-                await transport.write_registers_once(20, [4])
+                await transport.send_write_once(20, [4])
             assert "may have been applied" not in str(caught.value)
             assert "object at 0x" not in str(caught.value)
             assert transport._consecutive_link_errors == 0
         assert len(peer.writes) == 1
 
     @pytest.mark.parametrize("values", [[4], [4, 5]], ids=["fc06", "fc16"])
-    async def test_acknowledgement_of_another_write_is_not_accepted(
+    async def test_acknowledgement_that_does_not_fit_is_an_error(
         self, peer: Peer, backend: Backend, values: list[int]
     ) -> None:
-        """A late acknowledgement of an earlier write must not confirm this one."""
         peer.reply = lambda pdu: pdu[:3] + struct.pack(">H", 7)
         async with connected(peer, backend) as transport:
             with pytest.raises(TransportWriteError, match="may have been applied"):
-                await transport.write_registers_once(20, values)
+                await transport.send_write_once(20, values)
         assert len(peer.writes) == 1
-
-    @pytest.mark.parametrize("abandon", ["timeout", "cancel"])
-    @pytest.mark.parametrize("reconnect", [False, True])
-    async def test_late_acknowledgement_does_not_confirm_the_next_write(
-        self, peer: Peer, backend: Backend, abandon: str, reconnect: bool
-    ) -> None:
-        """An FC16 acknowledgement echoes only the count, so two writes look alike.
-
-        A serial bus delivers it after a reconnect as well.
-        """
-        peer.reply = silent
-        async with connected(peer, backend) as transport:
-            await self._abandon_write(peer, transport, abandon)
-            if reconnect:
-                await transport.disconnect()
-                await transport.connect()
-            peer.late = [struct.pack(">BHH", 16, 20, 2)]
-            with pytest.raises(TransportError):
-                await transport.write_registers_once(20, [3, 4])
-        assert peer.reads
-        assert not peer.late
-
-    async def test_nothing_is_written_while_a_late_acknowledgement_is_possible(
-        self, peer: Peer, backend: Backend
-    ) -> None:
-        peer.reply = silent
-        async with connected(peer, backend, retries=0, pymodbus_retries=0) as transport:
-            await self._abandon_write(peer, transport, "cancel")
-            peer.reply, peer.answer_reads = echo, False
-            with pytest.raises(TransportConnectionError, match="new write was not sent"):
-                await transport.write_registers_once(20, [3, 4])
-        assert len(peer.writes) == 1
-
-    async def test_late_answer_to_an_older_read_does_not_count_as_the_check(
-        self, peer: Peer, backend: Backend
-    ) -> None:
-        """It says nothing about the write that was sent after that read."""
-        peer.reply, peer.answer_reads = silent, False
-        async with connected(peer, backend, retries=0, pymodbus_retries=0) as transport:
-            with pytest.raises(TransportError):
-                await transport.read_parameters(0, 1)
-            await self._abandon_write(peer, transport, "cancel", checked=False)
-            peer.reply, peer.late = echo, [bytes([3, 2, 0, 0])]
-            with pytest.raises(TransportConnectionError, match="new write was not sent"):
-                await transport.write_registers_once(20, [3, 4])
-        assert len(peer.writes) == 1
-        assert not peer.late
-
-    @staticmethod
-    async def _abandon_write(
-        peer: Peer,
-        transport: ModbusTransport | ModbusSerialTransport,
-        abandon: str,
-        *,
-        checked: bool = True,
-    ) -> None:
-        """Send [1, 2] to register 20 and leave it unanswered."""
-        write = asyncio.create_task(
-            transport.write_registers_once(20, [1, 2])
-            if checked
-            else transport.write_parameters({20: 1, 21: 2})
-        )
-        await peer.received(1)
-        if abandon == "cancel":
-            write.cancel()
-        with pytest.raises((TransportError, asyncio.CancelledError)):
-            await write
 
     async def test_cancellation_reaches_the_caller(self, peer: Peer, backend: Backend) -> None:
         """pymodbus before 3.14 turns it into an I/O error; that must not leak out."""
         peer.reply = silent
         async with connected(peer, backend) as transport:
-            write = asyncio.create_task(transport.write_registers_once(20, [4]))
+            write = asyncio.create_task(transport.send_write_once(20, [4]))
             await peer.received(1)
             write.cancel()
             with pytest.raises(asyncio.CancelledError):
@@ -344,7 +264,7 @@ class TestSingleAttemptWrite:
         peer.reply = busy
         async with connected(peer, backend) as transport:
             with pytest.raises(TransportWriteError) as caught:
-                await transport.write_registers_once(20, [4])
+                await transport.send_write_once(20, [4])
             assert "may have been applied" not in str(caught.value)
             assert transport._consecutive_link_errors == 0
 
@@ -356,12 +276,11 @@ class TestSingleAttemptWrite:
         async with connected(peer, backend, unit_id=0) as transport:
             if peer.link == "serial":
                 with pytest.raises(SingleAttemptWriteUnsupportedError):
-                    await transport.write_registers_once(20, [4])
+                    await transport.send_write_once(20, [4])
                 assert peer.writes == []
-                assert not transport._late_replies.possible
             else:
                 with pytest.raises(TransportError):
-                    await transport.write_registers_once(20, [4])
+                    await transport.send_write_once(20, [4])
                 assert len(peer.writes) == 1
 
     async def test_link_is_usable_after_an_unconfirmed_write(
@@ -370,12 +289,130 @@ class TestSingleAttemptWrite:
         async with connected(peer, backend) as transport:
             peer.reply = silent
             with pytest.raises(TransportError):
-                await transport.write_registers_once(20, [4])
+                await transport.send_write_once(20, [4])
             peer.reply = echo
-            assert await transport.write_registers_once(20, [5]) is True
-            assert await transport.write_registers_once(20, [6]) is True
+            await transport.send_write_once(20, [5])
+            await transport.send_write_once(20, [6])
         assert [pdu[-1] for pdu in peer.writes] == [4, 5, 6]
-        assert len(peer.reads) == 1  # only the write after the unconfirmed one checks
+
+
+class _ManualPeer(Peer):
+    """Records every request and answers only when told to."""
+
+    def __init__(self, link: str) -> None:
+        super().__init__(link)
+        self.requests: list[tuple[asyncio.StreamWriter, bytes, bytes]] = []
+        self._arrived = asyncio.Condition()
+
+    async def _serve(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        self._writers.append(writer)
+        with contextlib.suppress(asyncio.IncompleteReadError, OSError):
+            while True:
+                prefix, pdu = await self._read(reader)
+                async with self._arrived:
+                    self.requests.append((writer, prefix, pdu))
+                    self._arrived.notify_all()
+
+    async def arrived(self, count: int) -> None:
+        async with asyncio.timeout(10), self._arrived:
+            await self._arrived.wait_for(lambda: len(self.requests) >= count)
+
+    async def answer(self, index: int, pdu: bytes | None = None) -> None:
+        """Answer request ``index``, by default with its acknowledgement."""
+        writer, prefix, request = self.requests[index]
+        writer.write(self._frame(prefix, pdu or echo(request)))
+        await writer.drain()
+
+    async def abandon(self, call: Coroutine[Any, Any, Any]) -> None:
+        """Cancel ``call`` once its request has arrived, unanswered."""
+        count = len(self.requests)
+        task = asyncio.create_task(call)
+        await self.arrived(count + 1)
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
+
+
+OLD = bytes.fromhex("10001400020400010002")  # FC16 [1, 2] at register 20
+NEW = bytes.fromhex("10001400020400030004")  # FC16 [3, 4] at register 20
+
+
+class TestLateReplies:
+    """Only the earlier write of [1, 2] is ever acknowledged in these tests.
+
+    The new write can then still return, which is why it returns nothing and
+    promises only its one frame. Each case is one in which a stronger promise
+    was shown to be false.
+    """
+
+    @staticmethod
+    async def _send_new(
+        peer: _ManualPeer,
+        transport: ModbusTransport | ModbusSerialTransport,
+        *answers: tuple[int, bytes | None],
+    ) -> object:
+        """Send [3, 4], deliver ``answers`` to earlier requests, check the wire."""
+        before = len(peer.requests)
+        write = asyncio.create_task(transport.send_write_once(20, [3, 4]))
+        await peer.arrived(before + 1)
+        for index, pdu in answers:
+            await peer.answer(index, pdu)
+            await asyncio.sleep(0.05)
+        (outcome,) = await asyncio.gather(write, return_exceptions=True)
+        await asyncio.sleep(0.3)
+        assert outcome is None or isinstance(outcome, TransportError)
+        assert [pdu for _, _, pdu in peer.requests[before:]] == [NEW]
+        return outcome
+
+    @pytest.fixture
+    async def tcp(self) -> AsyncIterator[_ManualPeer]:
+        peer = _ManualPeer("tcp")
+        await peer.start()
+        yield peer
+        await peer.stop()
+
+    @pytest.mark.parametrize(
+        ("read_sizes", "first_answer"),
+        [
+            pytest.param([], None, id="single-register-ack"),
+            pytest.param([2], bytes([3, 2, 0, 1]), id="short-read"),
+            pytest.param(list(range(1, 41)), bytes([3, 2, 0, 1]), id="many-reads"),
+        ],
+    )
+    async def test_answers_to_older_requests_come_first(
+        self, tcp: _ManualPeer, read_sizes: list[int], first_answer: bytes | None
+    ) -> None:
+        async with connected(tcp, "pymodbus", retries=0, pymodbus_retries=0) as transport:
+            for size in read_sizes:
+                await tcp.abandon(transport.read_parameters(0, size))
+            if not read_sizes:
+                await tcp.abandon(transport.write_parameters({12: 5}))
+            await tcp.abandon(transport.write_parameters({20: 1, 21: 2}))
+            old = len(tcp.requests) - 1
+            assert tcp.requests[old][2] == OLD
+            await self._send_new(tcp, transport, (0, first_answer), (old, None))
+
+    async def test_only_the_older_write_is_acknowledged(self, tcp: _ManualPeer) -> None:
+        async with connected(tcp, "pymodbus", retries=0, pymodbus_retries=0) as transport:
+            await tcp.abandon(transport.send_write_once(20, [1, 2]))
+            assert await self._send_new(tcp, transport, (0, None)) is None
+
+    async def test_older_write_came_from_another_transport_on_the_link(self) -> None:
+        peer = _ManualPeer("serial")
+        await peer.start()
+        try:
+            async with connected(peer, "modbus_connection") as first:
+                second = ModbusSerialTransport(
+                    port="unused",
+                    serial="1234567890",
+                    unit=first._unit._unit,  # type: ignore[union-attr]
+                )
+                await second.connect()
+                await peer.abandon(first.send_write_once(20, [1, 2]))
+                assert await self._send_new(peer, second, (0, None)) is None
+                await second.disconnect()
+        finally:
+            await peer.stop()
 
 
 @pytest.mark.parametrize("stop", ["cancel", "shutdown"])
@@ -387,8 +424,8 @@ async def test_write_still_waiting_for_its_turn_is_not_sent_after_the_call_ends(
         async with connected(peer, "modbus_connection") as transport:
             assert isinstance(transport, ModbusTransport)
             transport._unit._unit.set_message_spacing(0.5)  # type: ignore[union-attr]
-            assert await transport.write_registers_once(20, [1]) is True
-            write = asyncio.create_task(transport.write_registers_once(20, [2]))
+            await transport.send_write_once(20, [1])
+            write = asyncio.create_task(transport.send_write_once(20, [2]))
             await asyncio.sleep(0.05)
             if stop == "cancel":
                 write.cancel()
@@ -408,8 +445,8 @@ async def test_cancelled_write_is_not_sent_after_the_call_ends() -> None:
     await peer.start()
     try:
         async with connected(peer, "modbus_connection", baudrate=110) as transport:
-            assert await transport.write_registers_once(20, [1]) is True
-            write = asyncio.create_task(transport.write_registers_once(20, [2]))
+            await transport.send_write_once(20, [1])
+            write = asyncio.create_task(transport.send_write_once(20, [2]))
             await asyncio.sleep(0.04)
             assert len(peer.writes) == 1  # still in the gap
             write.cancel()
@@ -432,15 +469,6 @@ class TestDefaultWritePolicy:
             with pytest.raises(TransportWriteError):
                 await transport.write_parameters({20: 4})
         assert len(peer.writes) == retries + 1
-
-    async def test_second_acknowledgement_of_a_resent_frame_is_expected(self, peer: Peer) -> None:
-        """pymodbus also resends, uncounted, after a reply to another request."""
-        peer.reply = lambda pdu: other_function(pdu) if len(peer.writes) == 1 else echo(pdu)
-        async with connected(peer, "pymodbus") as transport:
-            with contextlib.suppress(TransportError):
-                await transport.write_parameters({20: 4, 21: 5})
-            if len(peer.writes) > 1:
-                assert transport._late_replies.possible
 
     async def test_modbus_connection_resends_after_a_busy_reply(self, peer: Peer) -> None:
         peer.reply = lambda pdu: busy(pdu) if len(peer.writes) == 1 else echo(pdu)
@@ -471,7 +499,7 @@ async def test_unit_without_the_guarantee_is_refused_before_sending() -> None:
     transport = ModbusTransport(host="10.0.0.1", serial="1234567890", unit=unit)  # type: ignore[arg-type]
     await transport.connect()
     with pytest.raises(SingleAttemptWriteUnsupportedError):
-        await transport.write_registers_once(20, [4])
+        await transport.send_write_once(20, [4])
     assert unit.writes == 0
     assert transport._consecutive_errors == 0
 
@@ -479,7 +507,7 @@ async def test_unit_without_the_guarantee_is_refused_before_sending() -> None:
 async def test_not_connected() -> None:
     transport = ModbusTransport(host="10.0.0.1", serial="1234567890")
     with pytest.raises(TransportConnectionError):
-        await transport.write_registers_once(20, [4])
+        await transport.send_write_once(20, [4])
 
 
 @pytest.mark.parametrize(
@@ -498,10 +526,11 @@ async def test_not_connected() -> None:
 async def test_arguments_that_are_not_one_frame(address: int, values: list[Any]) -> None:
     transport = ModbusTransport(host="10.0.0.1", serial="1234567890")
     with pytest.raises(ValueError, match="Not one Modbus write frame"):
-        await transport.write_registers_once(address, values)
+        await transport.send_write_once(address, values)
 
 
-async def test_updates_the_cached_register_110(peer: Peer) -> None:
+async def test_forgets_the_cached_register_110(peer: Peer) -> None:
     async with connected(peer, "pymodbus") as transport:
-        await transport.write_registers_once(109, [1, 0x4000])
-        assert transport._last_hold_110 == 0x4000
+        transport._last_hold_110 = 0x4000
+        await transport.send_write_once(109, [1, 0])
+        assert transport._last_hold_110 is None  # sent is not applied

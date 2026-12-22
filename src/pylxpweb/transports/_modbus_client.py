@@ -27,8 +27,6 @@ import time
 from collections.abc import Callable
 from typing import Any, Literal, Protocol, runtime_checkable
 
-from ._late_replies import LateReplies
-
 _LOGGER = logging.getLogger(__name__)
 
 __all__ = [
@@ -177,7 +175,8 @@ class RegisterClient(Protocol):
     async def write_once(self, address: int, values: list[int]) -> None:
         """Write with exactly one FC06 (one value) or FC16 frame, never resent.
 
-        The acknowledgement must echo the request. Raises
+        Returning is not proof that the device applied it: the acknowledgement
+        may be a late one for an earlier write. Raises
         :class:`RegisterUnconfirmedWrite` when the frame went out without a
         matching acknowledgement, and :class:`RegisterSingleAttemptUnsupported`,
         before sending anything, when the backend cannot promise one frame.
@@ -314,17 +313,13 @@ class PymodbusUnit:
     # pymodbus' close() releases the socket/port synchronously.
     released: bool = True
 
-    def __init__(
-        self, client: Any, unit_id: int, *, late_replies: LateReplies | None = None
-    ) -> None:
+    def __init__(self, client: Any, unit_id: int) -> None:
         self._client = client
         self._unit_id = unit_id
         self._closed = False
-        self._late_replies = late_replies or LateReplies()
         self._received = b""  # what the current request has received so far
 
     async def read_holding_registers(self, address: int, count: int) -> list[int]:
-        self._late_replies.read_sent(count)
         result = await self._call(
             self._client.read_holding_registers,
             address=address,
@@ -334,7 +329,6 @@ class PymodbusUnit:
         return self._registers(result, address)
 
     async def read_input_registers(self, address: int, count: int) -> list[int]:
-        self._late_replies.read_sent(count)
         result = await self._call(
             self._client.read_input_registers,
             address=address,
@@ -404,7 +398,6 @@ class PymodbusUnit:
             self._check_write(result, address)
         echo = values[0] if len(values) == 1 else len(values)
         if not is_reply(struct.pack(">BHH", function, address, echo)):
-            self._late_replies.possible = True
             raise RegisterUnconfirmedWrite(_unconfirmed(address))
 
     async def recycle(self) -> None:
@@ -427,26 +420,18 @@ class PymodbusUnit:
 
         context = getattr(self._client, "ctx", None)
         trace = getattr(context, "trace_packet", None)
-        sends = 0
         self._received = b""
 
         def record(sending: bool, data: bytes) -> bytes:
-            nonlocal sends
-            if sending:
-                sends += 1
-            else:
+            if not sending:
                 self._received = bytes(data)
             traced: bytes = trace(sending, data)  # type: ignore[misc]
             return traced
 
         if trace is not None:
             context.trace_packet = record  # type: ignore[union-attr]
-        settled = False
         try:
-            result = await func(**kwargs)
-            # Answered after a resend: the other frame's reply may follow.
-            settled = sends <= 1
-            return result
+            return await func(**kwargs)
         except ModbusException as err:
             if isinstance(err.__cause__, asyncio.CancelledError):
                 # pymodbus before 3.14 reports its caller's cancellation as an
@@ -465,8 +450,6 @@ class PymodbusUnit:
         finally:
             if trace is not None:
                 context.trace_packet = trace  # type: ignore[union-attr]
-            if not settled:
-                self._late_replies.possible = True
 
     @staticmethod
     def _registers(result: Any, address: int) -> list[int]:
@@ -615,7 +598,6 @@ class ModbusConnectionUnit:
         connection: Any | None = None,
         settler: RequestSettler | None = None,
         request_timeout: float = 0.0,
-        late_replies: LateReplies | None = None,
     ) -> None:
         self._unit = unit
         self._connection = connection
@@ -632,7 +614,6 @@ class ModbusConnectionUnit:
         # Set once a bounded teardown wait has expired with the link held.
         self._release_wait_expired = False
         self._closed = False
-        self._late_replies = late_replies or LateReplies()
 
     @property
     def owns_link(self) -> bool:
@@ -650,11 +631,9 @@ class ModbusConnectionUnit:
         return self._close_task is None or self._close_task.done()
 
     async def read_holding_registers(self, address: int, count: int) -> list[int]:
-        self._late_replies.read_sent(count)
         return list(await self._call(self._unit.read_holding_registers, address, count))
 
     async def read_input_registers(self, address: int, count: int) -> list[int]:
-        self._late_replies.read_sent(count)
         return list(await self._call(self._unit.read_input_registers, address, count))
 
     async def write_register(self, address: int, value: int) -> None:
@@ -771,19 +750,11 @@ class ModbusConnectionUnit:
 
     async def _call(self, func: Any, *args: Any) -> Any:
         exc = _modbus_connection_exceptions()
-        settled = False
         try:
             if self._settler is not None:
-                result = await self._settler.run(func, *args)
-            else:
-                result = await func(*args)
-            settled = True
-            return result
-        except (_ResendBlocked, _BroadcastRefused):
-            settled = True  # answered (busy), or never sent
-            raise
+                return await self._settler.run(func, *args)
+            return await func(*args)
         except exc.ModbusExceptionError as err:
-            settled = True
             code = getattr(err, "exception_code", None)
             raise RegisterExceptionResponse(str(err), code=int(code) if code else None) from err
         except exc.ModbusError as err:
@@ -798,9 +769,6 @@ class ModbusConnectionUnit:
             raise RegisterTimeoutError(str(err)) from err
         except OSError as err:
             raise RegisterLinkError(str(err)) from err
-        finally:
-            if not settled:
-                self._late_replies.possible = True
 
 
 _BROADCAST = "a write to unit 0 is a broadcast, which no device acknowledges"

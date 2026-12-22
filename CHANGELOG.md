@@ -9,18 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `write_registers_once(address, values)` on the Modbus TCP, Modbus serial and
-  dongle transports writes consecutive holding registers with exactly one
-  FC06 or FC16 frame. Nothing in the stack resends it within the call:
-  not pymodbus (which otherwise resends an unanswered frame up to
+- `send_write_once(address, values)` on the Modbus TCP, Modbus serial and
+  dongle transports sends exactly one FC06 or FC16 frame. Nothing in the stack
+  resends it: not pymodbus (which otherwise resends an unanswered frame up to
   `pymodbus_retries` times, and again whenever an unrelated reply arrives),
-  and not tmodbus (which otherwise resends after a "device busy" reply). The
-  acknowledgement must echo the request exactly. If an earlier request went
-  unanswered, a few holding registers are read first, so that its late answer
-  cannot be taken for this write's. An error after the frame was sent means the
-  outcome is unknown. A host-injected unit that cannot give this
-  guarantee is refused before anything is sent. `write_parameters()` keeps its
-  existing resend behaviour, which is now documented and tested
+  and not tmodbus (which otherwise resends after a "device busy" reply). It
+  returns nothing on purpose: the acknowledgement may be a late one for an
+  earlier, unanswered write, so only reading the registers back can show
+  whether the write was applied. A host-injected unit that cannot promise a
+  single frame is refused before anything is sent. `write_parameters()` keeps
+  its existing resend behaviour, which is now documented and tested
   (eg4_web_monitor#799).
 
 ## [0.10.0b24] - 2026-12-21
