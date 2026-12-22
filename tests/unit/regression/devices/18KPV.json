@@ -5,7 +5,7 @@
   "type_code_recorded": true,
   "serial": "REGRESS001",
   "holding": {
-    "source": "https://github.com/joyfulhouse/pylxpweb/blob/bad771df981b565ef5feaca78823cc6d2728e00e/docs/registers/live-codex/holding.csv device A, read through the portal",
+    "source": "https://github.com/joyfulhouse/pylxpweb/blob/bad771df981b565ef5feaca78823cc6d2728e00e/docs/registers/live-codex/holding.csv device A, read through the portal. It withholds H0 and H1: those come from HOLD_MODEL in docs/inverters/18KPV_example.md",
     "recorded": {
       "0": 34496, "1": 9, "7": 16742, "8": 16961, "9": 9987, "10": 295, "11": 1, "16": 1,
       "17": 0, "18": 0, "19": 2092, "20": 0, "21": 65237, "22": 1400, "23": 300, "24": 300,
@@ -100,7 +100,7 @@
     }
   },
   "input": {
-    "source": "https://github.com/joyfulhouse/pylxpweb/blob/bad771df981b565ef5feaca78823cc6d2728e00e/docs/registers/live-codex/input.csv device A, historical_raw column",
+    "source": "https://github.com/joyfulhouse/pylxpweb/blob/bad771df981b565ef5feaca78823cc6d2728e00e/docs/registers/live-codex/input.csv device A, historical_raw column. The high words it leaves blank are 0",
     "recorded": {
       "0": 32, "1": 1, "2": 1, "3": 2, "4": 536, "5": 25688, "7": 0, "8": 0,
       "9": 0, "10": 1667, "11": 0, "12": 2440, "13": 1, "14": 0, "15": 5998, "16": 0,

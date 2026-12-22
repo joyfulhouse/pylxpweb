@@ -1321,3 +1321,32 @@ class TestLoadDevicesGridBossListedFirst:
 
         assert len(station.parallel_groups) == 1
         assert station.parallel_groups[0].first_device_serial == "1111111111"
+
+
+async def test_refresh_all_data_reaches_every_device(
+    mock_client: LuxpowerClient, sample_location: Location
+) -> None:
+    """Grouped and standalone inverters and GridBOSS units, also when one of them fails."""
+    station = Station(
+        client=mock_client,
+        plant_id=12345,
+        name="Test Station",
+        location=sample_location,
+        timezone="America/New_York",
+        created_date=datetime(2024, 1, 1),
+    )
+    devices = {
+        name: Mock(refresh=AsyncMock())
+        for name in ("grouped", "standalone", "grouped MID", "standalone MID")
+    }
+    devices["grouped"].refresh.side_effect = LuxpowerAPIError("offline")
+    station.parallel_groups = [
+        Mock(inverters=[devices["grouped"]], mid_device=devices["grouped MID"])
+    ]
+    station.standalone_inverters = [devices["standalone"]]
+    station.standalone_mid_devices = [devices["standalone MID"]]
+
+    await station.refresh_all_data()
+
+    for name, device in devices.items():
+        assert device.refresh.await_count == 1, name

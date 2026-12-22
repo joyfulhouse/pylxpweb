@@ -13,7 +13,7 @@ from enum import Enum
 from typing import Any
 
 from pylxpweb.client import LuxpowerClient
-from pylxpweb.constants.registers import MIDBOX_BIT_FIELD_LAYOUT
+from pylxpweb.constants.registers import LOCAL_PARAM_SCALE_DIV10, MIDBOX_BIT_FIELD_LAYOUT
 from pylxpweb.devices.base import BaseDevice
 from pylxpweb.devices.inverters.base import BaseInverter
 from pylxpweb.devices.inverters.generic import GenericInverter
@@ -50,9 +50,9 @@ ARGUMENTS: dict[str, list[Any]] = {
     **dict.fromkeys(("current_amps", "amperes"), [57]),
     **dict.fromkeys(("soc_percent", "percent", "start_soc", "on_grid_limit", "soc_limit"), [23]),
     **dict.fromkeys(("end_soc", "off_grid_limit"), [87]),
-    **dict.fromkeys(("volts", "voltage", "start_voltage"), [51]),
+    **dict.fromkeys(("volts", "voltage", "start_voltage"), [51, 52.3]),
     "end_voltage": [56],
-    "power_kw": [6],
+    "power_kw": [6, 4.5],
     "kilowatts": [3.5],
     "power_100w": [45],
     "power_percent": [44],
@@ -69,8 +69,8 @@ ARGUMENTS: dict[str, list[Any]] = {
 }
 VOLTAGE_METHODS = {"set_ac_charge_voltage_limits": {"start_voltage": [46], "end_voltage": [55]}}
 
-# Not controls: lifecycle, firmware updates and generic register access. The
-# register access methods are covered by the named-write sections.
+# Not controls: lifecycle, clock and firmware updates (listed in the README), and
+# register access by address or name, which register_access_section covers.
 SKIPPED = {
     "refresh", "detect_features", "attach_local_transport", "detach_local_transport",
     "read_clock", "read_parameters", "write_parameters", "write_transport_bit",
@@ -104,9 +104,9 @@ def text(value: Any) -> str:
     if isinstance(value, (set, frozenset)):
         return "{" + ", ".join(sorted(map(text, value))) + "}"
     if is_dataclass(value) and not isinstance(value, type):
-        shown = ", ".join(
-            f"{item.name}={text(getattr(value, item.name))}" for item in fields(value)
-        )
+        pairs = [(item.name, getattr(value, item.name)) for item in fields(value)]
+        # When something was read is not part of the baseline.
+        shown = ", ".join(f"{k}={text(v)}" for k, v in pairs if not isinstance(v, datetime))
         return f"{type(value).__name__}({shown})"
     return repr(value) if isinstance(value, str) else str(value)
 
@@ -120,7 +120,7 @@ def _error(error: BaseException) -> str:
 
 
 def modbus_transport(capture: Capture, port: int) -> ModbusTransport:
-    transport = ModbusTransport(host="127.0.0.1", port=port, serial=capture.serial, timeout=5)
+    transport = ModbusTransport(host="127.0.0.1", port=port, serial=capture.serial, timeout=60)
     transport._inter_register_delay = 0
     return transport
 
@@ -128,7 +128,7 @@ def modbus_transport(capture: Capture, port: int) -> ModbusTransport:
 def dongle_transport(capture: Capture, port: int) -> DongleTransport:
     transport = DongleTransport(
         host="127.0.0.1", port=port, dongle_serial="DONGLE0001", inverter_serial=capture.serial,
-        use_ssl=False, write_step_delay=0, timeout=5,
+        use_ssl=False, write_step_delay=0, timeout=60,
     )  # fmt: skip
     transport._inter_register_delay = 0
 
@@ -391,6 +391,55 @@ async def control_section(
     return out
 
 
+async def register_access_section(
+    owners: dict[str, Any],
+    take_log: Callable[[], list[tuple[str, str]]],
+    reset: Callable[[], None],
+    refuse: Callable[[], None],
+) -> Section:
+    """Reads and writes by address or name, also when the device refuses the write."""
+    on_device: list[tuple[str, tuple[Any, ...]]] = [
+        ("read_transport_register", (66,)),
+        ("write_parameters", ({66: 50},)),
+        ("write_parameters", ({66: 50, 67: 90},)),
+        ("write_parameters", ({21: 512},)),
+        ("write_transport_register", (66, 50)),
+        ("write_transport_bit", (21, 7, True)),
+        ("write_transport_bit", (110, 8, False)),
+        ("write_transport_bit", (67, 0, True)),
+        ("enable_ac_charge_mode", ()),
+    ]
+    on_client: list[tuple[str, tuple[Any, ...]]] = [
+        ("read_parameters", (66, 2)),
+        ("write_parameter", ("HOLD_AC_CHARGE_SOC_LIMIT", "90")),
+        ("write_parameters", ({66: 50},)),
+        ("write_parameters", ({21: 512},)),
+        ("write_time_parameter", ("HOLD_AC_CHARGE_START_TIME", 5, 15)),
+        ("control_function", ("FUNC_EPS_EN", True)),
+        ("control_bit_param", ("BIT_MIDBOX_SP_MODE_1", 2)),
+    ]
+    out: Section = {}
+    for prefix, owner in owners.items():
+        client = isinstance(owner, ControlEndpoints)
+        for refused in (False, True):
+            for name, arguments in on_client if client else on_device:
+                if refused and name.startswith("read"):
+                    continue
+                reset()
+                take_log()
+                if refused:
+                    refuse()
+                serial = ("SERIAL0000",) if client else ()
+                result = await outcome(getattr(owner, name)(*serial, *arguments))
+                state = "device refuses: " if refused else ""
+                shown = ", ".join(map(text, arguments))
+                out[f"{state}{prefix}.{name}({shown})"] = (
+                    f"{_requests(take_log()) or 'nothing sent'} -> {result}"
+                )
+    reset()
+    return out
+
+
 async def named_write_section(
     transport: BaseTransport,
     take_log: Callable[[], list[tuple[str, str]]],
@@ -404,7 +453,10 @@ async def named_write_section(
     out: Section = {}
     for name in sorted(by_name, key=lambda key: (by_name[key], key)):
         is_bit = transport._is_bit_field_register(by_register.get(by_name[name], []))
-        for value in (True, False) if is_bit else (7,):
+        tried: tuple[Any, ...] = (True, False) if is_bit else (7,)
+        if name in LOCAL_PARAM_SCALE_DIV10:
+            tried += (4.67,)  # sent in tenths, so rounding shows
+        for value in tried:
             reset()
             take_log()
             result = await outcome(transport.write_named_parameters({name: value}))
@@ -575,16 +627,29 @@ async def record_modbus(capture: Capture) -> dict[str, Section]:
             "requests/modbus": {"connect": connect, "refresh with parameters": poll},
             "values/modbus": await values(transport, device, capture),
         }
-        owners: dict[str, Any] = {}
+        sections["writes/modbus"] = await control_section(
+            local_owners(device, transport), memory.log.take, memory.reset
+        )
         if not capture.is_gridboss:
-            owners = {"inverter": device, "HybridInverter": hybrid_twin(device, transport)}
-            sections["writes/modbus"] = await control_section(owners, memory.log.take, memory.reset)
+            sections["register access/modbus"] = await register_access_section(
+                {"inverter": device},
+                memory.log.take,
+                memory.reset,
+                lambda: setattr(memory, "refuse_writes", True),
+            )
         sections["named reads/modbus"] = await named_read_section(transport)
         sections["named writes/modbus"] = await named_write_section(
             transport, memory.log.take, memory.reset
         )
         await transport.disconnect()
     return sections
+
+
+def local_owners(device: BaseDevice, transport: BaseTransport) -> dict[str, Any]:
+    """The objects whose control methods are tried on a local connection."""
+    if isinstance(device, MIDDevice):
+        return {"gridboss": device}
+    return {"inverter": device, "HybridInverter": hybrid_twin(device, transport)}
 
 
 def hybrid_twin(device: BaseDevice, transport: BaseTransport | None) -> HybridInverter:
@@ -614,9 +679,9 @@ async def record_dongle(capture: Capture, modbus: dict[str, Section]) -> dict[st
                 modbus["values/modbus"], await values(transport, device, capture)
             ),
         }
-        if not capture.is_gridboss:
-            owners = {"inverter": device, "HybridInverter": hybrid_twin(device, transport)}
-            sections["writes/dongle"] = await control_section(owners, memory.log.take, memory.reset)
+        sections["writes/dongle"] = await control_section(
+            local_owners(device, transport), memory.log.take, memory.reset
+        )
         sections["named reads/dongle"] = _against(
             modbus["named reads/modbus"], await named_read_section(transport)
         )
@@ -648,6 +713,15 @@ async def record_cloud(capture: Capture) -> dict[str, Section]:
             owners |= {"inverter": device, "HybridInverter": hybrid_twin(device, None)}
         sections["writes/cloud"] = await control_section(
             owners, portal.log.take, client.clear_cache
+        )
+        del owners["gridboss" if capture.is_gridboss else "HybridInverter"]
+
+        def accept() -> None:
+            portal.refuse_writes = False
+            client.clear_cache()
+
+        sections["register access/cloud"] = await register_access_section(
+            owners, portal.log.take, accept, lambda: setattr(portal, "refuse_writes", True)
         )
     return sections
 
@@ -699,6 +773,7 @@ async def record_hybrid(capture: Capture, modbus: dict[str, Section]) -> dict[st
                 await pair.local_transport.disconnect()
                 pair._mark_local_failed()
             for name, arguments in (
+                ("read_battery", ()),
                 ("read_named_parameters", (64, 4)),
                 ("write_parameters", ({67: 90},)),
                 ("write_named_parameters", ({"FUNC_AC_CHARGE": True},)),
