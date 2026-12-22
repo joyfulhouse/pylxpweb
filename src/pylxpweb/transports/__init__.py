@@ -73,6 +73,7 @@ from .exceptions import (
     DongleChannelError,
     DongleChannelLoopError,
     DongleChannelMismatchError,
+    SingleAttemptWriteUnsupportedError,
     TransportConnectionError,
     TransportError,
     TransportReadError,
@@ -185,6 +186,7 @@ __all__ = [
     "BatteryData",
     # Exceptions
     "TransportError",
+    "SingleAttemptWriteUnsupportedError",
     "TransportConnectionError",
     "TransportTimeoutError",
     "TransportReadError",

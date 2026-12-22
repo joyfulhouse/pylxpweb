@@ -121,6 +121,11 @@ class FakeDongleServer:
             while self.open_connections != count:
                 await asyncio.sleep(0.005)
 
+    async def wait_for_dials(self, count: int, timeout: float = 5.0) -> None:
+        async with asyncio.timeout(timeout):
+            while self.dials < count:
+                await asyncio.sleep(0.005)
+
     async def _handle(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         self.dials += 1
         self.open_connections += 1
@@ -992,6 +997,50 @@ async def test_write_ack_timeout_is_never_resent(server: tuple[FakeDongleServer,
 
         assert fake.frames == [(SERIAL_A, MODBUS_WRITE_SINGLE, 21)]
         assert a.is_connected is False
+        assert fake.dials == 1
+    finally:
+        await _shutdown_all(a)
+
+
+@pytest.mark.asyncio
+async def test_late_write_ack_does_not_confirm_the_next_single_write(
+    server: tuple[FakeDongleServer, int],
+) -> None:
+    """An FC16 ACK echoes only the count, so a cancelled write's ACK fits the next one."""
+    fake, port = server
+    a = _make(port, SERIAL_A, write_step_delay=0)
+    try:
+        await a.connect()
+        fake.hold = True
+        first = asyncio.create_task(a.write_registers_once(20, [1, 2]))
+        await asyncio.wait_for(fake.frame_received.wait(), timeout=5.0)
+        first.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await first
+
+        old_stream = next(iter(fake._writers))
+        second = asyncio.create_task(a.write_registers_once(20, [3, 4]))
+        await fake.wait_for_dials(2)
+        with contextlib.suppress(OSError):
+            old_stream.write(_build_response(SERIAL_A, MODBUS_WRITE_MULTI, 20, [2]))
+            await old_stream.drain()
+        with pytest.raises(TransportTimeoutError):
+            await second
+    finally:
+        fake.release()
+        await _shutdown_all(a)
+
+
+@pytest.mark.asyncio
+async def test_consecutive_single_writes_share_one_stream(
+    server: tuple[FakeDongleServer, int],
+) -> None:
+    fake, port = server
+    a = _make(port, SERIAL_A, write_step_delay=0)
+    try:
+        await a.connect()
+        assert await a.write_registers_once(20, [4]) is True
+        assert await a.write_registers_once(20, [5]) is True
         assert fake.dials == 1
     finally:
         await _shutdown_all(a)

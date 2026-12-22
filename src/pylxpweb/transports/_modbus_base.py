@@ -44,6 +44,7 @@ from ._register_data import (
     RegisterDataMixin,
 )
 from .exceptions import (
+    SingleAttemptWriteUnsupportedError,
     TransportConnectionError,
     TransportError,
     TransportReadError,
@@ -593,7 +594,7 @@ class BaseModbusTransport(RegisterDataMixin, BaseTransport):
                 cause = err.__cause__
             except RegisterSingleAttemptUnsupported as err:
                 # Nothing was sent, so this says nothing about the link.
-                raise TransportWriteError(
+                raise SingleAttemptWriteUnsupportedError(
                     f"[{self._serial}] Single-attempt write not available: {err}"
                 ) from err
             except RegisterTimeoutError as err:
@@ -768,10 +769,27 @@ class BaseModbusTransport(RegisterDataMixin, BaseTransport):
         """Write one FC06/FC16 frame, never resent (see the base class).
 
         A reconnect due from earlier errors happens before the frame is sent,
-        never after it.
+        never after it. The link is also renewed first when an earlier request
+        on it may still be answered: a late acknowledgement of that request
+        could otherwise be taken for this one's.
         """
         async with self._op_guard():
+            await self._discard_late_replies()
             return await super().write_registers_once(address, values)
+
+    async def _discard_late_replies(self) -> None:
+        """Renew the link if a reply to an earlier request may still arrive on it."""
+        async with self._lock:
+            unit = self._unit
+            if unit is None or not unit.late_reply_possible:
+                return
+            _LOGGER.debug("[%s] Renewing the Modbus link before a write", self._serial)
+            await self._recycle_link()
+            unit = self._require_active_unit()
+            if unit.late_reply_possible:
+                raise TransportConnectionError(
+                    f"[{self._serial}] An earlier Modbus request has not finished; nothing was sent"
+                )
 
     async def write_named_parameters(
         self,

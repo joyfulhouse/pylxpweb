@@ -171,6 +171,10 @@ def _mismatch_context(expected: str, received: str) -> str:
     return f"expected [{expected}], received [{received}]"
 
 
+class _DongleRefusalError(TransportReadError):
+    """The inverter answered the request with a Modbus exception."""
+
+
 class _DongleFrameError(TransportReadError):
     """A stream-framing failure that makes the current socket unusable."""
 
@@ -282,6 +286,8 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
         self._ssl_mode = use_ssl
         self._shared_channel = shared_channel
         self._channel: DongleChannel | None = None
+        # Channel generation on which a write acknowledgement may still arrive.
+        self._unanswered_write_generation: int | None = None
         super().__init__(inverter_serial, register_observer=register_observer)
         self._timeout = timeout
         self._inverter_family = inverter_family
@@ -1832,7 +1838,7 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
         # Check for Modbus exception (function code with high bit set)
         if modbus_func & 0x80:
             exception_code = data_frame[14] if len(data_frame) > 14 else 0
-            raise TransportReadError(
+            raise _DongleRefusalError(
                 f"[{self._serial}] Modbus exception: function=0x{modbus_func:02x}, "
                 f"code={exception_code}"
             )
@@ -2068,6 +2074,25 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
             await asyncio.sleep(self._write_step_delay)
 
         try:
+            return await self._exchange_write(packet, modbus_func, address, values)
+        except TransportWriteError as err:
+            if not isinstance(err.__cause__, _DongleRefusalError):
+                self._note_unanswered_write()
+            raise
+        except BaseException:
+            self._note_unanswered_write()
+            raise
+
+    def _note_unanswered_write(self) -> None:
+        """Remember the stream on which a write acknowledgement may still arrive."""
+        channel = self._channel
+        self._unanswered_write_generation = None if channel is None else channel.generation
+
+    async def _exchange_write(
+        self, packet: bytes, modbus_func: int, address: int, values: list[int]
+    ) -> bool:
+        """Send one write frame and check its acknowledgement."""
+        try:
             # No request-level resend AT ALL for writes (review + codex):
             # after ANY ACK loss — mute timeout, EOF before the reply, or a
             # socket error — the inverter may have already applied the
@@ -2098,6 +2123,12 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
                 raise TransportWriteError(
                     f"Write ACK empty/short for register {address}: no echoed "
                     "value to confirm the write"
+                )
+            if len(ack) != 1:
+                # Several words are a read payload, not an FC06 acknowledgement.
+                raise TransportWriteError(
+                    f"Write ACK malformed for register {address}: expected one "
+                    f"echoed value, got {len(ack)}"
                 )
             if ack[0] != values[0]:
                 raise TransportWriteError(
@@ -2201,8 +2232,18 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
             return await super().write_parameters(parameters)
 
     async def write_registers_once(self, address: int, values: list[int]) -> bool:
-        """Serialised single-frame write (see the base class)."""
+        """Serialised single-frame write (see the base class).
+
+        Replies carry no request ID. If an earlier write was cancelled or got
+        no matching acknowledgement, that acknowledgement could still arrive
+        and confirm this write, so the stream it would arrive on is dropped
+        first. The write then dials a new one.
+        """
         async with self._operation():
+            generation = self._unanswered_write_generation
+            if generation is not None:
+                await self._force_reconnect(expected_generation=generation)
+                self._unanswered_write_generation = None
             return await super().write_registers_once(address, values)
 
     # Remaining inherited multi-request reads (review): without these

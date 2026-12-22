@@ -1827,9 +1827,9 @@ class RegisterDataMixin(_DataMixinBase):
         one frame. :meth:`write_parameters` makes no such promise on Modbus
         TCP/serial, where an unanswered frame may be resent.
 
-        Any :class:`TransportError` after the frame went out means the outcome
-        is unknown: the device may have applied it. Do not repeat the call
-        without reading the registers again.
+        An error that says the write was sent but not acknowledged, a timeout
+        and a cancelled call all leave the outcome unknown: the device may have
+        applied it. Do not repeat the call without reading the registers again.
 
         Args:
             address: First register address.
@@ -1840,8 +1840,9 @@ class RegisterDataMixin(_DataMixinBase):
 
         Raises:
             ValueError: ``address`` or ``values`` do not fit in one frame.
-            TransportWriteError: Refused, unacknowledged, or not supported by
-                the Modbus backend (then nothing was sent).
+            TransportWriteError: Refused by the device, or unacknowledged.
+            SingleAttemptWriteUnsupportedError: The Modbus backend or unit cannot
+                promise a single acknowledged frame. Nothing was sent.
             TransportTimeoutError: No acknowledgement in time.
             TransportConnectionError: Not connected.
         """
