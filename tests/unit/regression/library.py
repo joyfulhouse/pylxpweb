@@ -44,6 +44,7 @@ from pylxpweb.transports.discovery import get_model_family_name, is_gridboss_dev
 
 from .captures import CAPTURES
 from .recorder import Section, dongle_transport, modbus_transport, text
+from .snapshot import read
 
 # Private names eg4_web_monitor relies on (list from its cleanup session,
 # 2026-12-22). They are kept like public ones until it stops using them.
@@ -262,11 +263,13 @@ def _digest(shown: str) -> str:
 def public_names() -> dict[str, Section]:
     """Every public module-level name, with signature or value."""
     sections: dict[str, Section] = {}
+    recorded = read(PUBLIC_NAMES)
     home: dict[int, str] = {}
     for module in _modules():
         section: Section = {}
         exported = getattr(module, "__all__", None)
-        only_imported = _only_imported(module)
+        # A name that moved and is imported back can still be imported from here.
+        only_imported = _only_imported(module) - recorded.get(module.__name__, {}).keys()
         for name, value in vars(module).items():
             if inspect.ismodule(value) or name in only_imported | {"annotations", "TYPE_CHECKING"}:
                 continue
