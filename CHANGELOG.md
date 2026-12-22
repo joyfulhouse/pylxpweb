@@ -15,8 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   not pymodbus (which otherwise resends an unanswered frame up to
   `pymodbus_retries` times, and again whenever an unrelated reply arrives),
   and not tmodbus (which otherwise resends after a "device busy" reply). The
-  acknowledgement must echo the request. An error after the frame was sent
-  means the outcome is unknown. A host-injected unit that cannot give this
+  acknowledgement must echo the request exactly. If an earlier request went
+  unanswered, a few holding registers are read first, so that its late answer
+  cannot be taken for this write's. An error after the frame was sent means the
+  outcome is unknown. A host-injected unit that cannot give this
   guarantee is refused before anything is sent. `write_parameters()` keeps its
   existing resend behaviour, which is now documented and tested
   (eg4_web_monitor#799).
