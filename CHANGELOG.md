@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ParameterReadResponse.raw_registers` decodes a portal parameter read's
+  `valueFrame` into the register words the inverter returned. The named
+  parameters are the portal's own decoding and can hide bits it does not know.
+- `control.read_parameters(..., use_cache=False)` makes the portal read the
+  inverter now instead of returning a cached response.
+- `control.write_parameter(..., retry_transient=False)` does not repeat a write
+  after a transient portal error such as `DATAFRAME_TIMEOUT`, which leaves it
+  unknown whether the inverter applied the first one. The default is unchanged
+  (eg4_web_monitor#799).
+
 ## [0.10.0b24] - 2026-12-21
 
 ### Fixed

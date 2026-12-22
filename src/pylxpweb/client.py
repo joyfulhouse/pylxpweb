@@ -595,6 +595,7 @@ class LuxpowerClient:
         data: dict[str, Any] | None = None,
         cache_key: str | None = None,
         cache_endpoint: str | None = None,
+        retry_transient: bool = True,
         _retry_count: int = 0,
     ) -> dict[str, Any]:
         """Make an HTTP request to the API.
@@ -612,6 +613,12 @@ class LuxpowerClient:
             data: Request data (will be form-encoded for POST)
             cache_key: Optional cache key for response caching
             cache_endpoint: Optional endpoint key for cache TTL lookup
+            retry_transient: Replay the request after a transient API error.
+                Pass False for a write that must not be repeated: such an error
+                (DATAFRAME_TIMEOUT, for example) does not say whether the
+                inverter applied it. A request the portal rejected because the
+                session had expired is still sent again after re-authentication;
+                it never reached the inverter.
             _retry_count: Internal retry counter (do not set manually)
 
         Returns:
@@ -685,7 +692,7 @@ class LuxpowerClient:
 
                     # Check if this is a transient error that should be retried
                     is_transient = self._is_transient_error(error_msg)
-                    can_retry = _retry_count < MAX_TRANSIENT_ERROR_RETRIES
+                    can_retry = retry_transient and _retry_count < MAX_TRANSIENT_ERROR_RETRIES
                     if is_transient and can_retry:
                         self._handle_request_error()
                         _LOGGER.warning(
@@ -749,6 +756,7 @@ class LuxpowerClient:
                     data=data,
                     cache_key=cache_key,
                     cache_endpoint=cache_endpoint,
+                    retry_transient=retry_transient,
                     retry_count=_retry_count,
                 )
             except LuxpowerAuthError:
@@ -783,6 +791,7 @@ class LuxpowerClient:
                         data=data,
                         cache_key=cache_key,
                         cache_endpoint=cache_endpoint,
+                        retry_transient=retry_transient,
                         retry_count=_retry_count,
                     )
                 except LuxpowerAuthError:
@@ -837,6 +846,7 @@ class LuxpowerClient:
         data: dict[str, Any] | None,
         cache_key: str | None,
         cache_endpoint: str | None,
+        retry_transient: bool = True,
         retry_count: int,
     ) -> dict[str, Any]:
         """Renew once and replay one request without changing its public signature."""
@@ -853,6 +863,7 @@ class LuxpowerClient:
                 data=data,
                 cache_key=cache_key,
                 cache_endpoint=cache_endpoint,
+                retry_transient=retry_transient,
                 _retry_count=retry_count,
             )
         finally:

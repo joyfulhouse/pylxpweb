@@ -86,6 +86,7 @@ class ControlEndpoints(BaseEndpoint):
         start_register: int = 0,
         point_number: int = 127,
         auto_retry: bool = True,
+        use_cache: bool = True,
     ) -> ParameterReadResponse:
         """Read configuration parameters from inverter registers.
 
@@ -130,6 +131,8 @@ class ControlEndpoints(BaseEndpoint):
             start_register: Starting register address
             point_number: Number of registers to read (max 127 in practice)
             auto_retry: Enable automatic retry on failure
+            use_cache: Accept a cached response. Pass False to make the portal
+                read the inverter now; the response still refreshes the cache.
 
         Returns:
             ParameterReadResponse: Contains inverterSn, deviceType, startRegister,
@@ -152,6 +155,8 @@ class ControlEndpoints(BaseEndpoint):
         cache_key = self._get_cache_key(
             "params", sn=inverter_sn, start=start_register, count=point_number
         )
+        if not use_cache:
+            self.client._response_cache.pop(cache_key, None)
         response = await self.client._request(
             "POST",
             "/WManage/web/maintain/remoteRead/read",
@@ -168,6 +173,8 @@ class ControlEndpoints(BaseEndpoint):
         value_text: str,
         client_type: str = "WEB",
         remote_set_type: str = "NORMAL",
+        *,
+        retry_transient: bool = True,
     ) -> SuccessResponse:
         """Write a configuration parameter to the inverter.
 
@@ -185,6 +192,9 @@ class ControlEndpoints(BaseEndpoint):
             value_text: Value to write (as string)
             client_type: Client type (WEB/APP)
             remote_set_type: Set type (NORMAL/QUICK)
+            retry_transient: Replay the write after a transient portal error.
+                Pass False when a repeated write would be unsafe; the error is
+                then raised and means the outcome is unknown.
 
         Returns:
             SuccessResponse: Operation result
@@ -208,7 +218,10 @@ class ControlEndpoints(BaseEndpoint):
         }
 
         response = await self.client._request(
-            "POST", "/WManage/web/maintain/remoteSet/write", data=data
+            "POST",
+            "/WManage/web/maintain/remoteSet/write",
+            data=data,
+            retry_transient=retry_transient,
         )
         result = SuccessResponse.model_validate(response)
 

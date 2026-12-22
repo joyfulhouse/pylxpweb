@@ -6,7 +6,9 @@ Field names match the API response format for easier parsing.
 
 from __future__ import annotations
 
+import base64
 import math
+import struct
 from enum import StrEnum
 from typing import Any
 
@@ -1078,6 +1080,26 @@ class ParameterReadResponse(BaseModel):
             "inverterRuntimeDeviceTime",
         }
         return {k: v for k, v in self.model_dump().items() if k not in metadata_fields}
+
+    @property
+    def raw_registers(self) -> dict[int, int]:
+        """The register words the inverter returned, by address.
+
+        ``valueFrame`` is base64 of the words, low byte first. The named
+        parameters are the portal's decoding of the same words, which can hide
+        bits it does not know.
+
+        Raises:
+            ValueError: The frame does not hold exactly ``pointNumber`` words.
+        """
+        frame = base64.b64decode(self.valueFrame, validate=True)
+        if len(frame) != 2 * self.pointNumber:
+            raise ValueError(
+                f"valueFrame holds {len(frame)} bytes, expected {2 * self.pointNumber} "
+                f"for {self.pointNumber} registers at {self.startRegister}"
+            )
+        words = struct.unpack(f"<{self.pointNumber}H", frame)
+        return dict(enumerate(words, self.startRegister))
 
 
 class QuickChargeStatus(BaseModel):
