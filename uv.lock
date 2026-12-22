@@ -1462,7 +1462,7 @@ wheels = [
 
 [[package]]
 name = "pylxpweb"
-version = "0.10.0b24"
+version = "0.10.0b25"
 source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },
