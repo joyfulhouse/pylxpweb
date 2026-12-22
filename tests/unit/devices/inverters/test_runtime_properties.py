@@ -69,8 +69,8 @@ def inverter_with_runtime() -> GenericInverter:
         batPower=1000,  # Should be 1000W (positive = charging)
         tBat=25,  # Should be 25°C
         # Currents (÷100)
-        maxChgCurr=10000,  # Should be 100.00A
-        maxDischgCurr=12000,  # Should be 120.00A
+        maxChgCurr=5000,  # Should be 500.0A
+        maxDischgCurr=6000,  # Should be 600.0A
         # Temperatures (no scaling)
         tinner=35,  # Should be 35°C
         tradiator1=40,  # Should be 40°C
@@ -244,8 +244,8 @@ class TestBatteryProperties:
 
     def test_battery_currents_scaled_correctly(self, inverter_with_runtime):
         """Verify battery currents use ÷100 scaling."""
-        assert inverter_with_runtime.max_charge_current == 100.0
-        assert inverter_with_runtime.max_discharge_current == 120.0
+        assert inverter_with_runtime.max_charge_current == 500.0
+        assert inverter_with_runtime.max_discharge_current == 600.0
 
 
 class TestPowerFlowProperties:

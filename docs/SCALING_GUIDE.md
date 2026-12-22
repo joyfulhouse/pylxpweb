@@ -105,8 +105,8 @@ class ScaleFactor(int, Enum):
 
 ```python
 # Inverter Currents (÷100)
-"maxChgCurr": ScaleFactor.SCALE_100,      # 6000 → 60.00A
-"maxDischgCurr": ScaleFactor.SCALE_100,
+"maxChgCurr": ScaleFactor.SCALE_10,       # 6000 → 600.0A
+"maxDischgCurr": ScaleFactor.SCALE_10,
 ```
 
 #### Power & Temperature
@@ -410,10 +410,10 @@ battery_voltage = scale_battery_value("totalVoltage", 5305)  # 53.05V ✅
 ### ❌ Pitfall 4: GridBOSS vs Standard Inverter
 
 ```python
-# Standard inverter current (÷100)
-inv_current = scale_runtime_value("maxChgCurr", 6000)  # 60.0A
+# Inverter BMS current limit (÷10)
+inv_current = scale_runtime_value("maxChgCurr", 6000)  # 600.0A
 
-# GridBOSS current (÷10) - Different!
+# GridBOSS current (÷10), from its own table
 gb_current = get_scaling_for_field("gridCurrentR", "gridboss")
 # Returns ScaleFactor.SCALE_10
 ```
@@ -447,10 +447,10 @@ def test_voltage_scaling():
 
 def test_current_scaling():
     """Test current scaling correctness."""
-    # Inverter current (÷100)
-    assert scale_runtime_value("maxChgCurr", 6000) == 60.0
+    # Inverter BMS current limit (÷10)
+    assert scale_runtime_value("maxChgCurr", 6000) == 600.0
 
-    # Battery current (÷10) - Critical difference!
+    # Battery current (÷10)
     assert scale_battery_value("current", 60) == 6.0
 
 def test_frequency_scaling():
