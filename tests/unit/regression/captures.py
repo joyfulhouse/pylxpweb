@@ -54,9 +54,8 @@ def _made_up_input() -> dict[int, int]:
         base = 5002 + 30 * slot
         block = [0xC002, 280, 560, 2000, 2010, 448, 5321 + slot, 0xFFF1 - slot, 98 << 8 | 57 + slot]
         block += [123 + slot, 251, 243, 3352, 3321, 3 | 4 << 8, 5 | 6 << 8, 0x0211]
-        block += [
-            int.from_bytes(f"BATT{slot}REGR"[i : i + 2].encode(), "little") for i in (0, 2, 4)
-        ]
+        serial = f"BATT{slot}REGRESS00".encode()  # a shorter one is dropped as truncated
+        block += [int.from_bytes(serial[i : i + 2], "little") for i in range(0, 14, 2)]
         words |= {base + offset: word for offset, word in enumerate(block)}
     return words
 

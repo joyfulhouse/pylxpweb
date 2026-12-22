@@ -215,7 +215,74 @@ battery.status = 'Discharging'
 battery.fault_code = 199
 battery.warning_code = 200
 battery.battery_count = 2
-battery.batteries = []
+battery.batteries[0].battery_index = 0
+battery.batteries[0].serial_number = 'BATT0REGRESS00'
+battery.batteries[0].voltage = 53.21
+battery.batteries[0].current = -1.5
+battery.batteries[0].soc = 57
+battery.batteries[0].soh = 98
+battery.batteries[0].temperature = 25.1
+battery.batteries[0].max_capacity = 280.0
+battery.batteries[0].current_capacity = 159.6
+battery.batteries[0].cycle_count = 123
+battery.batteries[0].cell_count = 0
+battery.batteries[0].cell_voltages = []
+battery.batteries[0].cell_temperatures = []
+battery.batteries[0].min_cell_voltage = 3.321
+battery.batteries[0].max_cell_voltage = 3.352
+battery.batteries[0].min_cell_temperature = 24.3
+battery.batteries[0].max_cell_temperature = 25.1
+battery.batteries[0].max_cell_num_voltage = 5
+battery.batteries[0].min_cell_num_voltage = 6
+battery.batteries[0].max_cell_num_temp = 3
+battery.batteries[0].min_cell_num_temp = 4
+battery.batteries[0].charge_voltage_ref = 56.0
+battery.batteries[0].charge_current_limit = 200.0
+battery.batteries[0].discharge_current_limit = 201.0
+battery.batteries[0].discharge_voltage_cutoff = 44.8
+battery.batteries[0].model = ''
+battery.batteries[0].battery_type = ''
+battery.batteries[0].battery_type_text = ''
+battery.batteries[0].firmware_version = '2.17'
+battery.batteries[0].status = 49154
+battery.batteries[0].fault_code = 0
+battery.batteries[0].warning_code = 0
+battery.batteries[0]._raw_soc = 57
+battery.batteries[0]._raw_soh = 98
+battery.batteries[1].battery_index = 1
+battery.batteries[1].serial_number = 'BATT1REGRESS00'
+battery.batteries[1].voltage = 53.22
+battery.batteries[1].current = -1.6
+battery.batteries[1].soc = 58
+battery.batteries[1].soh = 98
+battery.batteries[1].temperature = 25.1
+battery.batteries[1].max_capacity = 280.0
+battery.batteries[1].current_capacity = 162.4
+battery.batteries[1].cycle_count = 124
+battery.batteries[1].cell_count = 0
+battery.batteries[1].cell_voltages = []
+battery.batteries[1].cell_temperatures = []
+battery.batteries[1].min_cell_voltage = 3.321
+battery.batteries[1].max_cell_voltage = 3.352
+battery.batteries[1].min_cell_temperature = 24.3
+battery.batteries[1].max_cell_temperature = 25.1
+battery.batteries[1].max_cell_num_voltage = 5
+battery.batteries[1].min_cell_num_voltage = 6
+battery.batteries[1].max_cell_num_temp = 3
+battery.batteries[1].min_cell_num_temp = 4
+battery.batteries[1].charge_voltage_ref = 56.0
+battery.batteries[1].charge_current_limit = 200.0
+battery.batteries[1].discharge_current_limit = 201.0
+battery.batteries[1].discharge_voltage_cutoff = 44.8
+battery.batteries[1].model = ''
+battery.batteries[1].battery_type = ''
+battery.batteries[1].battery_type_text = ''
+battery.batteries[1].firmware_version = '2.17'
+battery.batteries[1].status = 49154
+battery.batteries[1].fault_code = 0
+battery.batteries[1].warning_code = 0
+battery.batteries[1]._raw_soc = 58
+battery.batteries[1]._raw_soh = 98
 battery._raw_soc = 57
 battery._raw_soh = 98
 runtime.is_corrupt() = False
@@ -407,6 +474,7 @@ inverter.get_quick_charge_detail() = read H233 x2 -> {success: True, hasUnclosed
 inverter.get_quick_charge_status() = read H233 x1 -> False
 inverter.get_quick_discharge_status() = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_ac_charge_power(power_kw=6) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.set_ac_charge_power(power_kw=4.5) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_ac_charge_soc_limit(soc_percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_ac_couple(enabled=True) = read H179 x1 | write H179=2048 (FC06) [010600b30800] -> True
 inverter.set_ac_couple(enabled=False) = read H179 x1 | write H179=0 (FC06) [010600b30000] -> True
@@ -414,22 +482,30 @@ inverter.set_battery_charge_current(current_amps=57) = nothing sent -> refused, 
 inverter.set_battery_discharge_current(current_amps=57) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_battery_soc_limits(on_grid_limit=23, off_grid_limit=87) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_feed_in_grid_power_kw(power_kw=6) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.set_feed_in_grid_power_kw(power_kw=4.5) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_feed_in_grid_power_percent(percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_forced_discharge_power(power_kw=6) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.set_forced_discharge_power(power_kw=4.5) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_forced_discharge_soc_limit(soc_percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_grid_peak_shaving_power(power_kw=6) = write H206=60 (FC06) [010600ce003c] -> True
+inverter.set_grid_peak_shaving_power(power_kw=4.5) = write H206=45 (FC06) [010600ce002d] -> True
 inverter.set_grid_peak_shaving_power_2(power_kw=6) = write H232=60 (FC06) [010600e8003c] -> True
+inverter.set_grid_peak_shaving_power_2(power_kw=4.5) = write H232=45 (FC06) [010600e8002d] -> True
 inverter.set_grid_peak_shaving_soc(percent=23) = write H207=23 (FC06) [010600cf0017] -> True
 inverter.set_grid_peak_shaving_soc_2(percent=23) = write H218=23 (FC06) [010600da0017] -> True
 inverter.set_grid_peak_shaving_volt(volts=51) = write H208=510 (FC06) [010600d001fe] -> True
+inverter.set_grid_peak_shaving_volt(volts=52.3) = write H208=523 (FC06) [010600d0020b] -> True
 inverter.set_grid_peak_shaving_volt_2(volts=51) = write H219=510 (FC06) [010600db01fe] -> True
+inverter.set_grid_peak_shaving_volt_2(volts=52.3) = write H219=523 (FC06) [010600db020b] -> True
 inverter.set_operating_mode(mode=normal) = read H21 x1 | write H21=62164 (FC06) [01060015f2d4] -> True
 inverter.set_operating_mode(mode=standby) = read H21 x1 | write H21=61652 (FC06) [01060015f0d4] -> True
 inverter.set_pv_charge_power(power_kw=6) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.set_pv_charge_power(power_kw=4.5) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_quick_charge_minute(minute=33) = write H234=33 (FC06) [010600ea0021] -> True
 inverter.set_standby_mode(standby=True) = read H21 x1 | write H21=61652 (FC06) [01060015f0d4] -> True
 inverter.set_standby_mode(standby=False) = read H21 x1 | write H21=62164 (FC06) [01060015f2d4] -> True
 inverter.set_stop_discharge_voltage(voltage=51) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.set_stop_discharge_voltage(voltage=52.3) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 HybridInverter.disable_pv_sell_to_grid() = read H179 x1 | write H179=0 (FC06) [010600b30000] -> True
 HybridInverter.enable_pv_sell_to_grid() = read H179 x1 | write H179=8 (FC06) [010600b30008] -> True
 HybridInverter.get_ac_charge_schedule(period=0) = read H68 x2 -> {start_hour: 2, start_minute: 0, end_hour: 5, end_minute: 0}
@@ -523,11 +599,13 @@ HybridInverter.set_gen_charge_schedule(period=1, start_hour=5, start_minute=15, 
 HybridInverter.set_gen_charge_schedule(period=2, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = nothing sent -> refused, ValueError: period must be 0-1, got 2
 HybridInverter.set_off_grid_cutoff_soc(soc_percent=23) = write H125=23 (FC06) [0106007d0017] -> True
 HybridInverter.set_off_grid_cutoff_voltage(voltage=51) = write H100=510 (FC06) [0106006401fe] -> True
+HybridInverter.set_off_grid_cutoff_voltage(voltage=52.3) = write H100=523 (FC06) [01060064020b] -> True
 HybridInverter.set_off_grid_schedule(period=0, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = write H269=3845 (FC06) [0106010d0f05] | write H270=11541 (FC06) [0106010e2d15] -> True
 HybridInverter.set_off_grid_schedule(period=1, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = write H271=3845 (FC06) [0106010f0f05] | write H272=11541 (FC06) [010601102d15] -> True
 HybridInverter.set_off_grid_schedule(period=2, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = write H273=3845 (FC06) [010601110f05] | write H274=11541 (FC06) [010601122d15] -> True
 HybridInverter.set_on_grid_cutoff_soc(soc_percent=23) = write H105=23 (FC06) [010600690017] -> True
 HybridInverter.set_on_grid_cutoff_voltage(voltage=51) = write H169=510 (FC06) [010600a901fe] -> True
+HybridInverter.set_on_grid_cutoff_voltage(voltage=52.3) = write H169=523 (FC06) [010600a9020b] -> True
 HybridInverter.set_peak_shaving_schedule(period=0, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = write H209=3845 (FC06) [010600d10f05] | write H210=11541 (FC06) [010600d22d15] -> True
 HybridInverter.set_peak_shaving_schedule(period=1, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = write H211=3845 (FC06) [010600d30f05] | write H212=11541 (FC06) [010600d42d15] -> True
 HybridInverter.set_peak_shaving_schedule(period=2, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = nothing sent -> refused, ValueError: period must be 0-1, got 2
@@ -538,6 +616,26 @@ HybridInverter.set_sporadic_charge(enabled=False) = read H233 x1 | write H233=4 
 HybridInverter.set_start_discharge_power(watts=150) = write H116=150 (FC06) [010600740096] -> True
 HybridInverter.set_system_charge_soc_limit(soc_percent=23) = write H227=23 (FC06) [010600e30017] -> True
 HybridInverter.set_system_charge_volt_limit(voltage=51) = write H228=510 (FC06) [010600e401fe] -> True
+HybridInverter.set_system_charge_volt_limit(voltage=52.3) = write H228=523 (FC06) [010600e4020b] -> True
+
+[register access/modbus]
+inverter.read_transport_register(66) = read H66 x1 -> 100
+inverter.write_parameters({66: 50}) = write H66=50 (FC06) [010600420032] -> True
+inverter.write_parameters({66: 50, 67: 90}) = write H66=50,90 (FC16) [011000420002040032005a] -> True
+inverter.write_parameters({21: 512}) = write H21=512 (FC06) [010600150200] -> True
+inverter.write_transport_register(66, 50) = write H66=50 (FC06) [010600420032] -> True
+inverter.write_transport_bit(21, 7, True) = read H21 x1 | write H21=62164 (FC06) [01060015f2d4] -> True
+inverter.write_transport_bit(110, 8, False) = nothing sent -> refused, LuxpowerDeviceError: Refused to write register 110 bit 8 (FUNC_110_BIT8): Refusing to write placeholder paramet
+inverter.write_transport_bit(67, 0, True) = nothing sent -> refused, LuxpowerDeviceError: Register 67 is not a bit-field register; write_transport_bit() would overwrite its value —
+inverter.enable_ac_charge_mode() = read H21 x1 | write H21=62164 (FC06) [01060015f2d4] -> True
+device refuses: inverter.write_parameters({66: 50}) = write H66=50 (FC06) [010600420032] -> False
+device refuses: inverter.write_parameters({66: 50, 67: 90}) = write H66=50,90 (FC16) [011000420002040032005a] -> False
+device refuses: inverter.write_parameters({21: 512}) = write H21=512 (FC06) [010600150200] -> False
+device refuses: inverter.write_transport_register(66, 50) = write H66=50 (FC06) [010600420032] -> False
+device refuses: inverter.write_transport_bit(21, 7, True) = read H21 x1 | write H21=62164 (FC06) [01060015f2d4] -> False
+device refuses: inverter.write_transport_bit(110, 8, False) = nothing sent -> refused, LuxpowerDeviceError: Refused to write register 110 bit 8 (FUNC_110_BIT8): Refusing to write placeholder paramet
+device refuses: inverter.write_transport_bit(67, 0, True) = nothing sent -> refused, LuxpowerDeviceError: Register 67 is not a bit-field register; write_transport_bit() would overwrite its value —
+device refuses: inverter.enable_ac_charge_mode() = read H21 x1 | write H21=62164 (FC06) [01060015f2d4] -> refused, LuxpowerDeviceError: Named parameter FUNC_AC_CHARGE (register 21 bit 7) write requires a successful Modbus writ
 
 [named reads/modbus]
 0 = 6822
@@ -826,7 +924,7 @@ _12K_HOLD_GRID_PEAK_SHAVING_VOLT_2 = '0'
 225 = 0
 226 = 0
 HOLD_SYSTEM_CHARGE_SOC_LIMIT = 101
-HOLD_SYSTEM_CHARGE_VOLT_LIMIT = 510
+HOLD_SYSTEM_CHARGE_VOLT_LIMIT = 595
 229 = 360
 230 = 0
 231 = 0
@@ -1052,17 +1150,21 @@ H179 FUNC_PV_SELL_TO_GRID_EN=False = read H179 x1 | write H179=0 (FC06) [010600b
 H190 HOLD_P2=7 = write H190=7 (FC06) [010600be0007] -> True
 H202 _12K_HOLD_STOP_DISCHG_VOLT=7 = write H202=7 (FC06) [010600ca0007] -> True
 H206 _12K_HOLD_GRID_PEAK_SHAVING_POWER=7 = write H206=70 (FC06) [010600ce0046] -> True
+H206 _12K_HOLD_GRID_PEAK_SHAVING_POWER=4.67 = write H206=47 (FC06) [010600ce002f] -> True
 H207 _12K_HOLD_GRID_PEAK_SHAVING_SOC=7 = write H207=7 (FC06) [010600cf0007] -> True
 H208 _12K_HOLD_GRID_PEAK_SHAVING_VOLT=7 = write H208=70 (FC06) [010600d00046] -> True
+H208 _12K_HOLD_GRID_PEAK_SHAVING_VOLT=4.67 = write H208=47 (FC06) [010600d0002f] -> True
 H209 HOLD_PEAK_SHAVING_TIME_0_START=7 = write H209=7 (FC06) [010600d10007] -> True
 H210 HOLD_PEAK_SHAVING_TIME_0_END=7 = write H210=7 (FC06) [010600d20007] -> True
 H211 HOLD_PEAK_SHAVING_TIME_1_START=7 = write H211=7 (FC06) [010600d30007] -> True
 H212 HOLD_PEAK_SHAVING_TIME_1_END=7 = write H212=7 (FC06) [010600d40007] -> True
 H218 _12K_HOLD_GRID_PEAK_SHAVING_SOC_2=7 = write H218=7 (FC06) [010600da0007] -> True
 H219 _12K_HOLD_GRID_PEAK_SHAVING_VOLT_2=7 = write H219=70 (FC06) [010600db0046] -> True
+H219 _12K_HOLD_GRID_PEAK_SHAVING_VOLT_2=4.67 = write H219=47 (FC06) [010600db002f] -> True
 H227 HOLD_SYSTEM_CHARGE_SOC_LIMIT=7 = write H227=7 (FC06) [010600e30007] -> True
 H228 HOLD_SYSTEM_CHARGE_VOLT_LIMIT=7 = write H228=7 (FC06) [010600e40007] -> True
 H232 _12K_HOLD_GRID_PEAK_SHAVING_POWER_2=7 = write H232=70 (FC06) [010600e80046] -> True
+H232 _12K_HOLD_GRID_PEAK_SHAVING_POWER_2=4.67 = write H232=47 (FC06) [010600e8002f] -> True
 H233 FUNC_233_BIT10=True = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT10': this bit's function is not hardw
 H233 FUNC_233_BIT10=False = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT10': this bit's function is not hardw
 H233 FUNC_233_BIT11=True = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT11': this bit's function is not hardw
@@ -1119,7 +1221,7 @@ connect = read H19 x1 [a11a0100200001c2444f4e474c4530303031120000035245475245535
 refresh with parameters = read I0 x32 [a11a0100200001c2444f4e474c45303030311200000452454752455353303132000020004ed1] | read I32 x32 [a11a0100200001c2444f4e474c45303030311200000452454752455353303132200020004511] | read I64 x16 [a11a0100200001c2444f4e474c45303030311200000452454752455353303132400010004f11] | read I80 x33 [a11a0100200001c2444f4e474c45303030311200000452454752455353303132500021005e41] | read I113 x41 [a11a0100200001c2444f4e474c453030303112000004524547524553533031327100290053bd] | read I140 x3 [a11a0100200001c2444f4e474c453030303112000004524547524553533031328c0003007d71] | read I170 x4 [a11a0100200001c2444f4e474c45303030311200000452454752455353303132aa0004007409] | read I193 x12 [a11a0100200001c2444f4e474c45303030311200000452454752455353303132c1000c006fed] | read I5000 x2 [a11a0100200001c2444f4e474c45303030311200000452454752455353303132881302008c14] | read I5002 x120 [a11a0100200001c2444f4e474c453030303112000004524547524553533031328a137800aecc] | read H0 x40 [a11a0100200001c2444f4e474c45303030311200000352454752455353303132000028000e13] | read H40 x40 [a11a0100200001c2444f4e474c453030303112000003524547524553533031322800280007b3] | read H80 x40 [a11a0100200001c2444f4e474c45303030311200000352454752455353303132500028001f13] | read H120 x5 [a11a0100200001c2444f4e474c45303030311200000352454752455353303132780005000be3] | read H125 x40 [a11a0100200001c2444f4e474c453030303112000003524547524553533031327d002800167f] | read H165 x40 [a11a0100200001c2444f4e474c45303030311200000352454752455353303132a50028002cdf] | read H205 x40 [a11a0100200001c2444f4e474c45303030311200000352454752455353303132cd00280030bf] | read H245 x5 [a11a0100200001c2444f4e474c45303030311200000352454752455353303132f5000500208f]
 
 [values/dongle]
-same as modbus = 329 of 329 values
+same as modbus = 396 of 396 values
 
 [writes/dongle]
 inverter.disable_ac_charge_mode() = read H21 x1 | write H21=62036 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132150054f26e59] | read H21 x1 -> True
@@ -1162,6 +1264,7 @@ inverter.get_quick_charge_detail() = read H233 x2 -> {success: True, hasUnclosed
 inverter.get_quick_charge_status() = read H233 x1 -> False
 inverter.get_quick_discharge_status() = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_ac_charge_power(power_kw=6) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.set_ac_charge_power(power_kw=4.5) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_ac_charge_soc_limit(soc_percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_ac_couple(enabled=True) = read H179 x1 | write H179=2048 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132b3000008f252] | read H179 x1 -> True
 inverter.set_ac_couple(enabled=False) = read H179 x1 | write H179=0 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132b3000000f394] | read H179 x1 -> True
@@ -1169,22 +1272,30 @@ inverter.set_battery_charge_current(current_amps=57) = nothing sent -> refused, 
 inverter.set_battery_discharge_current(current_amps=57) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_battery_soc_limits(on_grid_limit=23, off_grid_limit=87) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_feed_in_grid_power_kw(power_kw=6) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.set_feed_in_grid_power_kw(power_kw=4.5) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_feed_in_grid_power_percent(percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_forced_discharge_power(power_kw=6) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.set_forced_discharge_power(power_kw=4.5) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_forced_discharge_soc_limit(soc_percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_grid_peak_shaving_power(power_kw=6) = write H206=60 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132ce003c00faf8] -> True
+inverter.set_grid_peak_shaving_power(power_kw=4.5) = write H206=45 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132ce002d00f6a8] -> True
 inverter.set_grid_peak_shaving_power_2(power_kw=6) = write H232=60 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132e8003c00f1b0] -> True
+inverter.set_grid_peak_shaving_power_2(power_kw=4.5) = write H232=45 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132e8002d00fde0] -> True
 inverter.set_grid_peak_shaving_soc(percent=23) = write H207=23 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132cf001700e5f4] -> True
 inverter.set_grid_peak_shaving_soc_2(percent=23) = write H218=23 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132da001700e1f8] -> True
 inverter.set_grid_peak_shaving_volt(volts=51) = write H208=510 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132d000fe016c70] -> True
+inverter.set_grid_peak_shaving_volt(volts=52.3) = write H208=523 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132d0000b026b21] -> True
 inverter.set_grid_peak_shaving_volt_2(volts=51) = write H219=510 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132db00fe016e54] -> True
+inverter.set_grid_peak_shaving_volt_2(volts=52.3) = write H219=523 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132db000b026905] -> True
 inverter.set_operating_mode(mode=normal) = read H21 x1 | write H21=62164 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533031321500d4f20f99] | read H21 x1 -> True
 inverter.set_operating_mode(mode=standby) = read H21 x1 | write H21=61652 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533031321500d4f08e58] | read H21 x1 -> True
 inverter.set_pv_charge_power(power_kw=6) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.set_pv_charge_power(power_kw=4.5) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 inverter.set_quick_charge_minute(minute=33) = write H234=33 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132ea002100f958] -> True
 inverter.set_standby_mode(standby=True) = read H21 x1 | write H21=61652 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533031321500d4f08e58] | read H21 x1 -> True
 inverter.set_standby_mode(standby=False) = read H21 x1 | write H21=62164 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533031321500d4f20f99] | read H21 x1 -> True
 inverter.set_stop_discharge_voltage(voltage=51) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.set_stop_discharge_voltage(voltage=52.3) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 HybridInverter.disable_pv_sell_to_grid() = read H179 x1 | write H179=0 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132b3000000f394] | read H179 x1 -> True
 HybridInverter.enable_pv_sell_to_grid() = read H179 x1 | write H179=8 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132b3000800f454] | read H179 x1 -> True
 HybridInverter.get_ac_charge_schedule(period=0) = read H68 x2 -> {start_hour: 2, start_minute: 0, end_hour: 5, end_minute: 0}
@@ -1278,11 +1389,13 @@ HybridInverter.set_gen_charge_schedule(period=1, start_hour=5, start_minute=15, 
 HybridInverter.set_gen_charge_schedule(period=2, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = nothing sent -> refused, ValueError: period must be 0-1, got 2
 HybridInverter.set_off_grid_cutoff_soc(soc_percent=23) = write H125=23 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533031327d001700c28c] -> True
 HybridInverter.set_off_grid_cutoff_voltage(voltage=51) = write H100=510 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533031326400fe014b80] -> True
+HybridInverter.set_off_grid_cutoff_voltage(voltage=52.3) = write H100=523 (FC06) [a11a0100200001c2444f4e474c4530303031120000065245475245535330313264000b024cd1] -> True
 HybridInverter.set_off_grid_schedule(period=0, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = write H269=3845 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533031320d01050fc528] | write H270=11541 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533031320e01152d48b5] -> True
 HybridInverter.set_off_grid_schedule(period=1, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = write H271=3845 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533031320f01050fc490] | write H272=11541 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533031321001152d4e9d] -> True
 HybridInverter.set_off_grid_schedule(period=2, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = write H273=3845 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533031321101050fc2b8] | write H274=11541 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533031321201152d4f25] -> True
 HybridInverter.set_on_grid_cutoff_soc(soc_percent=23) = write H105=23 (FC06) [a11a0100200001c2444f4e474c4530303031120000065245475245535330313269001700c77c] -> True
 HybridInverter.set_on_grid_cutoff_voltage(voltage=51) = write H169=510 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132a900fe01752c] -> True
+HybridInverter.set_on_grid_cutoff_voltage(voltage=52.3) = write H169=523 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132a9000b02727d] -> True
 HybridInverter.set_peak_shaving_schedule(period=0, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = write H209=3845 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132d100050faf78] | write H210=11541 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132d200152d22e5] -> True
 HybridInverter.set_peak_shaving_schedule(period=1, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = write H211=3845 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132d300050faec0] | write H212=11541 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132d400152d226d] -> True
 HybridInverter.set_peak_shaving_schedule(period=2, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = nothing sent -> refused, ValueError: period must be 0-1, got 2
@@ -1293,12 +1406,14 @@ HybridInverter.set_sporadic_charge(enabled=False) = read H233 x1 | write H233=4 
 HybridInverter.set_start_discharge_power(watts=150) = write H116=150 (FC06) [a11a0100200001c2444f4e474c4530303031120000065245475245535330313274009600a140] -> True
 HybridInverter.set_system_charge_soc_limit(soc_percent=23) = write H227=23 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132e3001700ed64] -> True
 HybridInverter.set_system_charge_volt_limit(voltage=51) = write H228=510 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132e400fe016240] -> True
+HybridInverter.set_system_charge_volt_limit(voltage=52.3) = write H228=523 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303132e4000b026511] -> True
 
 [named reads/dongle]
-same as modbus = 323 of 323 values
+same as modbus = 322 of 323 values
+HOLD_SYSTEM_CHARGE_VOLT_LIMIT = 523
 
 [named writes/dongle]
-same as modbus = 60 of 245 values
+same as modbus = 60 of 249 values
 H15 HOLD_COM_ADDR=7 = write H15=7 (FC06) | read H15 x1 -> True
 H15 HOLD_MODBUS_ADDRESS=7 = write H15=7 (FC06) | read H15 x1 -> True
 H16 HOLD_LANGUAGE=7 = write H16=7 (FC06) | read H16 x1 -> True
@@ -1452,17 +1567,21 @@ H179 FUNC_PV_SELL_TO_GRID_EN=False = read H179 x1 | write H179=0 (FC06) | read H
 H190 HOLD_P2=7 = write H190=7 (FC06) | read H190 x1 -> True
 H202 _12K_HOLD_STOP_DISCHG_VOLT=7 = write H202=7 (FC06) | read H202 x1 -> True
 H206 _12K_HOLD_GRID_PEAK_SHAVING_POWER=7 = write H206=70 (FC06) | read H206 x1 -> True
+H206 _12K_HOLD_GRID_PEAK_SHAVING_POWER=4.67 = write H206=47 (FC06) | read H206 x1 -> True
 H207 _12K_HOLD_GRID_PEAK_SHAVING_SOC=7 = write H207=7 (FC06) | read H207 x1 -> True
 H208 _12K_HOLD_GRID_PEAK_SHAVING_VOLT=7 = write H208=70 (FC06) | read H208 x1 -> True
+H208 _12K_HOLD_GRID_PEAK_SHAVING_VOLT=4.67 = write H208=47 (FC06) | read H208 x1 -> True
 H209 HOLD_PEAK_SHAVING_TIME_0_START=7 = write H209=7 (FC06) | read H209 x1 -> True
 H210 HOLD_PEAK_SHAVING_TIME_0_END=7 = write H210=7 (FC06) | read H210 x1 -> True
 H211 HOLD_PEAK_SHAVING_TIME_1_START=7 = write H211=7 (FC06) | read H211 x1 -> True
 H212 HOLD_PEAK_SHAVING_TIME_1_END=7 = write H212=7 (FC06) | read H212 x1 -> True
 H218 _12K_HOLD_GRID_PEAK_SHAVING_SOC_2=7 = write H218=7 (FC06) | read H218 x1 -> True
 H219 _12K_HOLD_GRID_PEAK_SHAVING_VOLT_2=7 = write H219=70 (FC06) | read H219 x1 -> True
+H219 _12K_HOLD_GRID_PEAK_SHAVING_VOLT_2=4.67 = write H219=47 (FC06) | read H219 x1 -> True
 H227 HOLD_SYSTEM_CHARGE_SOC_LIMIT=7 = write H227=7 (FC06) | read H227 x1 -> True
 H228 HOLD_SYSTEM_CHARGE_VOLT_LIMIT=7 = write H228=7 (FC06) | read H228 x1 -> True
 H232 _12K_HOLD_GRID_PEAK_SHAVING_POWER_2=7 = write H232=70 (FC06) | read H232 x1 -> True
+H232 _12K_HOLD_GRID_PEAK_SHAVING_POWER_2=4.67 = write H232=47 (FC06) | read H232 x1 -> True
 H233 FUNC_BATTERY_BACKUP_CTRL=True = read H233 x1 | write H233=6 (FC06) | read H233 x1 -> True
 H233 FUNC_BATTERY_BACKUP_CTRL=False = read H233 x1 | write H233=4 (FC06) | read H233 x1 -> True
 H233 FUNC_QUICK_CHG_START_EN=True = read H233 x1 | write H233=5 (FC06) | read H233 x1 -> True
@@ -1500,7 +1619,7 @@ local refresh = read I0 x32 | read I32 x32 | read I64 x16 | read I80 x33 | read 
 cloud refresh = nothing sent
 
 [values/hybrid]
-same as modbus = 320 of 329 values
+same as modbus = 387 of 396 values
 device.eps_load_power = 0
 device.firmware_version = 'fAAB-2122'
 device.grid_load_power = 0
@@ -1702,7 +1821,7 @@ battery[2].transport_link_down = False
 battery[2].voltage = 53.03
 
 [writes/hybrid]
-same as modbus = 124 of 171 values
+same as modbus = 131 of 183 values
 inverter.disable_ac_charge_mode() = POST /web/maintain/remoteSet/functionControl [inverterSn=REGRESS012&functionParam=FUNC_AC_CHARGE&enable=false&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.disable_battery_backup() = POST /web/maintain/remoteSet/functionControl [inverterSn=REGRESS012&functionParam=FUNC_EPS_EN&enable=false&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.disable_battery_backup_ctrl() = POST /web/maintain/remoteSet/functionControl [inverterSn=REGRESS012&functionParam=FUNC_BATTERY_BACKUP_CTRL&enable=false&clientType=WEB&remoteSetType=NORMAL] -> True
@@ -1738,6 +1857,7 @@ inverter.get_pv_charge_priority_status() = POST /web/maintain/remoteRead/read [i
 inverter.get_pv_sell_to_grid_status() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS012&startRegister=179&pointNumber=1&autoRetry=True] -> False
 inverter.get_quick_discharge_status() = POST /web/config/quickCharge/getStatusInfo [inverterSn=REGRESS012] -> False
 inverter.set_ac_charge_power(power_kw=6) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_AC_CHARGE_POWER_CMD&valueText=6&clientType=WEB&remoteSetType=NORMAL] -> True
+inverter.set_ac_charge_power(power_kw=4.5) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_AC_CHARGE_POWER_CMD&valueText=4.5&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_ac_charge_soc_limit(soc_percent=23) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_AC_CHARGE_SOC_LIMIT&valueText=23&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_ac_couple(enabled=True) = POST /web/maintain/remoteSet/functionControl [inverterSn=REGRESS012&functionParam=FUNC_AC_COUPLING_FUNCTION&enable=true&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_ac_couple(enabled=False) = POST /web/maintain/remoteSet/functionControl [inverterSn=REGRESS012&functionParam=FUNC_AC_COUPLING_FUNCTION&enable=false&clientType=WEB&remoteSetType=NORMAL] -> True
@@ -1745,17 +1865,23 @@ inverter.set_battery_charge_current(current_amps=57) = POST /web/maintain/remote
 inverter.set_battery_discharge_current(current_amps=57) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_LEAD_ACID_DISCHARGE_RATE&valueText=57&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_battery_soc_limits(on_grid_limit=23, off_grid_limit=87) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_DISCHG_CUT_OFF_SOC_EOD&valueText=23&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_SOC_LOW_LIMIT_EPS_DISCHG&valueText=87&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_feed_in_grid_power_kw(power_kw=6) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_FEED_IN_GRID_POWER_PERCENT&valueText=6&clientType=WEB&remoteSetType=NORMAL] -> True
+inverter.set_feed_in_grid_power_kw(power_kw=4.5) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_FEED_IN_GRID_POWER_PERCENT&valueText=4.5&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_feed_in_grid_power_percent(percent=23) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_FEED_IN_GRID_POWER_PERCENT&valueText=23&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_forced_discharge_power(power_kw=6) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_FORCED_DISCHG_POWER_CMD&valueText=6&clientType=WEB&remoteSetType=NORMAL] -> True
+inverter.set_forced_discharge_power(power_kw=4.5) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_FORCED_DISCHG_POWER_CMD&valueText=4.5&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_forced_discharge_soc_limit(soc_percent=23) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_FORCED_DISCHG_SOC_LIMIT&valueText=23&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_pv_charge_power(power_kw=6) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_FORCED_CHG_POWER_CMD&valueText=6&clientType=WEB&remoteSetType=NORMAL] -> True
+inverter.set_pv_charge_power(power_kw=4.5) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_FORCED_CHG_POWER_CMD&valueText=4.5&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_stop_discharge_voltage(voltage=51) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=_12K_HOLD_STOP_DISCHG_VOLT&valueText=51&clientType=WEB&remoteSetType=NORMAL] -> True
+inverter.set_stop_discharge_voltage(voltage=52.3) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=_12K_HOLD_STOP_DISCHG_VOLT&valueText=52.3&clientType=WEB&remoteSetType=NORMAL] -> True
 
 [HybridTransport]
+local link up: read_battery[] = read I0 x32 | read I80 x33 | read I5000 x2 | read I5002 x120 -> BatteryBankData(voltage=53.2, current=-12.3, soc=57, soh=98, temperature=None, charge_power=110.0, discharge_power=111.0, max_capacity=560.0, current_capacity=319, bms_battery_type=180, bms_charge_current_limit=18.1, bms_discharge_current_limit=18.2, bms_charge_voltage_ref=18.3, bms_discharge_cutoff=18.4, max_cell_voltage=3.352, min_cell_voltage=3.321, max_cell_temperature=25.1, min_cell_temperature=24.3, cycle_count=206, battery_voltage_inv_sample=53.1, allow_charge=True, allow_discharge=True, force_charge=False, status='Discharging', fault_code=199, warning_code=200, battery_count=2, batteries=[BatteryData(battery_index=0, serial_number='BATT0REGRESS00', voltage=53.21, current=-1.5, soc=57, soh=98, temperature=25.1, max_capacity=280.0, current_capacity=159.6, cycle_count=123, cell_count=0, cell_voltages=[], cell_temperatures=[], min_cell_voltage=3.321, max_cell_voltage=3.352, min_cell_temperature=24.3, max_cell_temperature=25.1, max_cell_num_voltage=5, min_cell_num_voltage=6, max_cell_num_temp=3, min_cell_num_temp=4, charge_voltage_ref=56.0, charge_current_limit=200.0, discharge_current_limit=201.0, discharge_voltage_cutoff=44.8, model='', battery_type='', battery_type_text='', firmware_version='2.17', status=49154, fault_code=0, warning_code=0, _raw_soc=57, _raw_soh=98), BatteryData(battery_index=1, serial_number='BATT1REGRESS00', voltage=53.22, current=-1.6, soc=58, soh=98, temperature=25.1, max_capacity=280.0, current_capacity=162.4, cycle_count=124, cell_count=0, cell_voltages=[], cell_temperatures=[], min_cell_voltage=3.321, max_cell_voltage=3.352, min_cell_temperature=24.3, max_cell_temperature=25.1, max_cell_num_voltage=5, min_cell_num_voltage=6, max_cell_num_temp=3, min_cell_num_temp=4, charge_voltage_ref=56.0, charge_current_limit=200.0, discharge_current_limit=201.0, discharge_voltage_cutoff=44.8, model='', battery_type='', battery_type_text='', firmware_version='2.17', status=49154, fault_code=0, warning_code=0, _raw_soc=58, _raw_soh=98)], _raw_soc=57, _raw_soh=98)
 local link up: read_named_parameters[64, 4] = read H64 x4 -> {HOLD_CHG_POWER_PERCENT_CMD: 100, HOLD_DISCHG_POWER_PERCENT_CMD: 100, HOLD_AC_CHARGE_POWER_CMD: 100, HOLD_AC_CHARGE_SOC_LIMIT: 100}
 local link up: write_parameters[{67: 90}] = write H67=90 (FC06) [01060043005a] -> True
 local link up: write_named_parameters[{FUNC_AC_CHARGE: True}] = read H21 x1 | write H21=62164 (FC06) [01060015f2d4] -> True
 local link up: write_named_parameters[{HOLD_AC_CHARGE_SOC_LIMIT: 90}] = write H67=90 (FC06) [01060043005a] -> True
+local link down: read_battery[] = POST /api/battery/getBatteryInfo [serialNum=REGRESS012] -> BatteryBankData(voltage=53.0, current=None, soc=71, soh=None, temperature=None, charge_power=1045.0, discharge_power=0.0, max_capacity=840.0, current_capacity=596.4, bms_battery_type=None, bms_charge_current_limit=None, bms_discharge_current_limit=None, bms_charge_voltage_ref=None, bms_discharge_cutoff=None, max_cell_voltage=None, min_cell_voltage=None, max_cell_temperature=None, min_cell_temperature=None, cycle_count=None, battery_voltage_inv_sample=None, allow_charge=None, allow_discharge=None, force_charge=None, status=None, fault_code=None, warning_code=None, battery_count=3, batteries=[BatteryData(battery_index=0, serial_number='Battery_ID_01', voltage=53.05, current=6.0, soc=67, soh=100, temperature=24.0, max_capacity=280.0, current_capacity=187.0, cycle_count=58, cell_count=0, cell_voltages=[], cell_temperatures=[], min_cell_voltage=3.315, max_cell_voltage=3.317, min_cell_temperature=0.0, max_cell_temperature=0.0, max_cell_num_voltage=0, min_cell_num_voltage=0, max_cell_num_temp=0, min_cell_num_temp=0, charge_voltage_ref=0.0, charge_current_limit=0.0, discharge_current_limit=0.0, discharge_voltage_cutoff=0.0, model='', battery_type='', battery_type_text='', firmware_version='', status=0, fault_code=0, warning_code=0, last_seen=None, _raw_soc=67, _raw_soh=100), BatteryData(battery_index=1, serial_number='Battery_ID_02', voltage=53.04, current=5.4, soc=71, soh=100, temperature=25.0, max_capacity=280.0, current_capacity=198.0, cycle_count=53, cell_count=0, cell_voltages=[], cell_temperatures=[], min_cell_voltage=3.314, max_cell_voltage=3.316, min_cell_temperature=0.0, max_cell_temperature=0.0, max_cell_num_voltage=0, min_cell_num_voltage=0, max_cell_num_temp=0, min_cell_num_temp=0, charge_voltage_ref=0.0, charge_current_limit=0.0, discharge_current_limit=0.0, discharge_voltage_cutoff=0.0, model='', battery_type='', battery_type_text='', firmware_version='', status=0, fault_code=0, warning_code=0, last_seen=None, _raw_soc=71, _raw_soh=100), BatteryData(battery_index=2, serial_number='Battery_ID_03', voltage=53.03, current=4.7, soc=76, soh=100, temperature=24.0, max_capacity=280.0, current_capacity=212.0, cycle_count=33, cell_count=0, cell_voltages=[], cell_temperatures=[], min_cell_voltage=3.314, max_cell_voltage=3.315, min_cell_temperature=0.0, max_cell_temperature=0.0, max_cell_num_voltage=0, min_cell_num_voltage=0, max_cell_num_temp=0, min_cell_num_temp=0, charge_voltage_ref=0.0, charge_current_limit=0.0, discharge_current_limit=0.0, discharge_voltage_cutoff=0.0, model='', battery_type='', battery_type_text='', firmware_version='', status=0, fault_code=0, warning_code=0, last_seen=None, _raw_soc=76, _raw_soh=100)], _raw_soc=71, _raw_soh=None)
 local link down: read_named_parameters[64, 4] = POST /web/maintain/remoteRead/read [inverterSn=REGRESS012&startRegister=64&pointNumber=4&autoRetry=True] -> {HOLD_CHARGE_POWER_PERCENT_CMD: '100', HOLD_DISCHG_POWER_PERCENT_CMD: '100', HOLD_AC_CHARGE_POWER_CMD: '5.5', HOLD_AC_CHARGE_SOC_LIMIT: '100'}
 local link down: write_parameters[{67: 90}] = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_AC_CHARGE_SOC_LIMIT&valueText=90&clientType=WEB&remoteSetType=NORMAL] -> True
 local link down: write_named_parameters[{FUNC_AC_CHARGE: True}] = POST /web/maintain/remoteSet/functionControl [inverterSn=REGRESS012&functionParam=FUNC_AC_CHARGE&enable=true&clientType=WEB&remoteSetType=NORMAL] -> True
@@ -2247,9 +2373,11 @@ client.api.control.set_inverter_smart_load_enabled(enabled=True) = POST /web/mai
 client.api.control.set_inverter_smart_load_enabled(enabled=False) = POST /web/maintain/remoteSet/functionControl [inverterSn=SERIAL0000&functionParam=FUNC_SMART_LOAD_ENABLE&enable=false&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
 client.api.control.set_inverter_smart_load_end_soc(percent=23) = POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=_12K_HOLD_SMART_LOAD_END_SOC&valueText=23&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
 client.api.control.set_inverter_smart_load_end_volt(volts=51) = POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=_12K_HOLD_SMART_LOAD_END_VOLT&valueText=51&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
+client.api.control.set_inverter_smart_load_end_volt(volts=52.3) = POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=_12K_HOLD_SMART_LOAD_END_VOLT&valueText=52.3&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
 client.api.control.set_inverter_smart_load_start_pv_power(kilowatts=3.5) = POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=_12K_HOLD_START_PV_POWER&valueText=3.5&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
 client.api.control.set_inverter_smart_load_start_soc(percent=23) = POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=_12K_HOLD_SMART_LOAD_START_SOC&valueText=23&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
 client.api.control.set_inverter_smart_load_start_volt(volts=51) = POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=_12K_HOLD_SMART_LOAD_START_VOLT&valueText=51&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
+client.api.control.set_inverter_smart_load_start_volt(volts=52.3) = POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=_12K_HOLD_SMART_LOAD_START_VOLT&valueText=52.3&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
 client.api.control.set_off_grid_schedule(period=0, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = POST /web/maintain/remoteSet/writeTime [inverterSn=SERIAL0000&timeParam=HOLD_OFF_GRID_START_TIME_1&hour=5&minute=15&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/writeTime [inverterSn=SERIAL0000&timeParam=HOLD_OFF_GRID_END_TIME_1&hour=21&minute=45&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
 client.api.control.set_off_grid_schedule(period=1, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = POST /web/maintain/remoteSet/writeTime [inverterSn=SERIAL0000&timeParam=HOLD_OFF_GRID_START_TIME_2&hour=5&minute=15&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/writeTime [inverterSn=SERIAL0000&timeParam=HOLD_OFF_GRID_END_TIME_2&hour=21&minute=45&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
 client.api.control.set_off_grid_schedule(period=2, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = POST /web/maintain/remoteSet/writeTime [inverterSn=SERIAL0000&timeParam=HOLD_OFF_GRID_START_TIME_3&hour=5&minute=15&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/writeTime [inverterSn=SERIAL0000&timeParam=HOLD_OFF_GRID_END_TIME_3&hour=21&minute=45&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
@@ -2320,6 +2448,7 @@ inverter.get_quick_charge_detail() = POST /web/config/quickCharge/getStatusInfo 
 inverter.get_quick_charge_status() = POST /web/config/quickCharge/getStatusInfo [inverterSn=REGRESS012] -> False
 inverter.get_quick_discharge_status() = POST /web/config/quickCharge/getStatusInfo [inverterSn=REGRESS012] -> False
 inverter.set_ac_charge_power(power_kw=6) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_AC_CHARGE_POWER_CMD&valueText=6&clientType=WEB&remoteSetType=NORMAL] -> True
+inverter.set_ac_charge_power(power_kw=4.5) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_AC_CHARGE_POWER_CMD&valueText=4.5&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_ac_charge_soc_limit(soc_percent=23) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_AC_CHARGE_SOC_LIMIT&valueText=23&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_ac_couple(enabled=True) = POST /web/maintain/remoteSet/functionControl [inverterSn=REGRESS012&functionParam=FUNC_AC_COUPLING_FUNCTION&enable=true&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_ac_couple(enabled=False) = POST /web/maintain/remoteSet/functionControl [inverterSn=REGRESS012&functionParam=FUNC_AC_COUPLING_FUNCTION&enable=false&clientType=WEB&remoteSetType=NORMAL] -> True
@@ -2327,22 +2456,30 @@ inverter.set_battery_charge_current(current_amps=57) = POST /web/maintain/remote
 inverter.set_battery_discharge_current(current_amps=57) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_LEAD_ACID_DISCHARGE_RATE&valueText=57&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_battery_soc_limits(on_grid_limit=23, off_grid_limit=87) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_DISCHG_CUT_OFF_SOC_EOD&valueText=23&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_SOC_LOW_LIMIT_EPS_DISCHG&valueText=87&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_feed_in_grid_power_kw(power_kw=6) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_FEED_IN_GRID_POWER_PERCENT&valueText=6&clientType=WEB&remoteSetType=NORMAL] -> True
+inverter.set_feed_in_grid_power_kw(power_kw=4.5) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_FEED_IN_GRID_POWER_PERCENT&valueText=4.5&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_feed_in_grid_power_percent(percent=23) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_FEED_IN_GRID_POWER_PERCENT&valueText=23&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_forced_discharge_power(power_kw=6) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_FORCED_DISCHG_POWER_CMD&valueText=6&clientType=WEB&remoteSetType=NORMAL] -> True
+inverter.set_forced_discharge_power(power_kw=4.5) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_FORCED_DISCHG_POWER_CMD&valueText=4.5&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_forced_discharge_soc_limit(soc_percent=23) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_FORCED_DISCHG_SOC_LIMIT&valueText=23&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_grid_peak_shaving_power(power_kw=6) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=_12K_HOLD_GRID_PEAK_SHAVING_POWER&valueText=6&clientType=WEB&remoteSetType=NORMAL] -> True
+inverter.set_grid_peak_shaving_power(power_kw=4.5) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=_12K_HOLD_GRID_PEAK_SHAVING_POWER&valueText=4.5&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_grid_peak_shaving_power_2(power_kw=6) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=_12K_HOLD_GRID_PEAK_SHAVING_POWER_2&valueText=6&clientType=WEB&remoteSetType=NORMAL] -> True
+inverter.set_grid_peak_shaving_power_2(power_kw=4.5) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=_12K_HOLD_GRID_PEAK_SHAVING_POWER_2&valueText=4.5&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_grid_peak_shaving_soc(percent=23) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=_12K_HOLD_GRID_PEAK_SHAVING_SOC&valueText=23&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_grid_peak_shaving_soc_2(percent=23) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=_12K_HOLD_GRID_PEAK_SHAVING_SOC_2&valueText=23&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_grid_peak_shaving_volt(volts=51) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=_12K_HOLD_GRID_PEAK_SHAVING_VOLT&valueText=51&clientType=WEB&remoteSetType=NORMAL] -> True
+inverter.set_grid_peak_shaving_volt(volts=52.3) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=_12K_HOLD_GRID_PEAK_SHAVING_VOLT&valueText=52.3&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_grid_peak_shaving_volt_2(volts=51) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=_12K_HOLD_GRID_PEAK_SHAVING_VOLT_2&valueText=51&clientType=WEB&remoteSetType=NORMAL] -> True
+inverter.set_grid_peak_shaving_volt_2(volts=52.3) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=_12K_HOLD_GRID_PEAK_SHAVING_VOLT_2&valueText=52.3&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_operating_mode(mode=normal) = POST /web/maintain/remoteSet/functionControl [inverterSn=REGRESS012&functionParam=FUNC_SET_TO_STANDBY&enable=true&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_operating_mode(mode=standby) = POST /web/maintain/remoteSet/functionControl [inverterSn=REGRESS012&functionParam=FUNC_SET_TO_STANDBY&enable=false&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_pv_charge_power(power_kw=6) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_FORCED_CHG_POWER_CMD&valueText=6&clientType=WEB&remoteSetType=NORMAL] -> True
+inverter.set_pv_charge_power(power_kw=4.5) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_FORCED_CHG_POWER_CMD&valueText=4.5&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_quick_charge_minute(minute=33) = nothing sent -> False
 inverter.set_standby_mode(standby=True) = POST /web/maintain/remoteSet/functionControl [inverterSn=REGRESS012&functionParam=FUNC_SET_TO_STANDBY&enable=false&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_standby_mode(standby=False) = POST /web/maintain/remoteSet/functionControl [inverterSn=REGRESS012&functionParam=FUNC_SET_TO_STANDBY&enable=true&clientType=WEB&remoteSetType=NORMAL] -> True
 inverter.set_stop_discharge_voltage(voltage=51) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=_12K_HOLD_STOP_DISCHG_VOLT&valueText=51&clientType=WEB&remoteSetType=NORMAL] -> True
+inverter.set_stop_discharge_voltage(voltage=52.3) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=_12K_HOLD_STOP_DISCHG_VOLT&valueText=52.3&clientType=WEB&remoteSetType=NORMAL] -> True
 HybridInverter.disable_pv_sell_to_grid() = POST /web/maintain/remoteSet/functionControl [inverterSn=REGRESS012&functionParam=FUNC_PV_SELL_TO_GRID_EN&enable=false&clientType=WEB&remoteSetType=NORMAL] -> True
 HybridInverter.enable_pv_sell_to_grid() = POST /web/maintain/remoteSet/functionControl [inverterSn=REGRESS012&functionParam=FUNC_PV_SELL_TO_GRID_EN&enable=true&clientType=WEB&remoteSetType=NORMAL] -> True
 HybridInverter.get_ac_charge_schedule(period=0) = POST /web/maintain/remoteRead/read [inverterSn=REGRESS012&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS012&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS012&startRegister=240&pointNumber=127&autoRetry=True] -> {start_hour: 23, start_minute: 30, end_hour: 5, end_minute: 30}
@@ -2436,11 +2573,13 @@ HybridInverter.set_gen_charge_schedule(period=1, start_hour=5, start_minute=15, 
 HybridInverter.set_gen_charge_schedule(period=2, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = nothing sent -> refused, ValueError: period must be 0-1, got 2
 HybridInverter.set_off_grid_cutoff_soc(soc_percent=23) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_SOC_LOW_LIMIT_EPS_DISCHG&valueText=23&clientType=WEB&remoteSetType=NORMAL] -> True
 HybridInverter.set_off_grid_cutoff_voltage(voltage=51) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT&valueText=51&clientType=WEB&remoteSetType=NORMAL] -> True
+HybridInverter.set_off_grid_cutoff_voltage(voltage=52.3) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT&valueText=52.3&clientType=WEB&remoteSetType=NORMAL] -> True
 HybridInverter.set_off_grid_schedule(period=0, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = POST /web/maintain/remoteSet/writeTime [inverterSn=REGRESS012&timeParam=HOLD_OFF_GRID_START_TIME_1&hour=5&minute=15&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/writeTime [inverterSn=REGRESS012&timeParam=HOLD_OFF_GRID_END_TIME_1&hour=21&minute=45&clientType=WEB&remoteSetType=NORMAL] -> True
 HybridInverter.set_off_grid_schedule(period=1, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = POST /web/maintain/remoteSet/writeTime [inverterSn=REGRESS012&timeParam=HOLD_OFF_GRID_START_TIME_2&hour=5&minute=15&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/writeTime [inverterSn=REGRESS012&timeParam=HOLD_OFF_GRID_END_TIME_2&hour=21&minute=45&clientType=WEB&remoteSetType=NORMAL] -> True
 HybridInverter.set_off_grid_schedule(period=2, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = POST /web/maintain/remoteSet/writeTime [inverterSn=REGRESS012&timeParam=HOLD_OFF_GRID_START_TIME_3&hour=5&minute=15&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/writeTime [inverterSn=REGRESS012&timeParam=HOLD_OFF_GRID_END_TIME_3&hour=21&minute=45&clientType=WEB&remoteSetType=NORMAL] -> True
 HybridInverter.set_on_grid_cutoff_soc(soc_percent=23) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_DISCHG_CUT_OFF_SOC_EOD&valueText=23&clientType=WEB&remoteSetType=NORMAL] -> True
 HybridInverter.set_on_grid_cutoff_voltage(voltage=51) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_ON_GRID_EOD_VOLTAGE&valueText=51&clientType=WEB&remoteSetType=NORMAL] -> True
+HybridInverter.set_on_grid_cutoff_voltage(voltage=52.3) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_ON_GRID_EOD_VOLTAGE&valueText=52.3&clientType=WEB&remoteSetType=NORMAL] -> True
 HybridInverter.set_peak_shaving_schedule(period=0, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = POST /web/maintain/remoteSet/writeTime [inverterSn=REGRESS012&timeParam=HOLD_PEAK_SHAVING_START_TIME_1&hour=5&minute=15&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/writeTime [inverterSn=REGRESS012&timeParam=HOLD_PEAK_SHAVING_END_TIME_1&hour=21&minute=45&clientType=WEB&remoteSetType=NORMAL] -> True
 HybridInverter.set_peak_shaving_schedule(period=1, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = POST /web/maintain/remoteSet/writeTime [inverterSn=REGRESS012&timeParam=HOLD_PEAK_SHAVING_START_TIME_2&hour=5&minute=15&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/writeTime [inverterSn=REGRESS012&timeParam=HOLD_PEAK_SHAVING_END_TIME_2&hour=21&minute=45&clientType=WEB&remoteSetType=NORMAL] -> True
 HybridInverter.set_peak_shaving_schedule(period=2, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = nothing sent -> refused, ValueError: period must be 0-1, got 2
@@ -2451,6 +2590,39 @@ HybridInverter.set_sporadic_charge(enabled=False) = POST /web/maintain/remoteSet
 HybridInverter.set_start_discharge_power(watts=150) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_PTOUSER_START_DISCHARGE&valueText=150&clientType=WEB&remoteSetType=NORMAL] -> True
 HybridInverter.set_system_charge_soc_limit(soc_percent=23) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_SYSTEM_CHARGE_SOC_LIMIT&valueText=23&clientType=WEB&remoteSetType=NORMAL] -> True
 HybridInverter.set_system_charge_volt_limit(voltage=51) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_SYSTEM_CHARGE_VOLT_LIMIT&valueText=51&clientType=WEB&remoteSetType=NORMAL] -> True
+HybridInverter.set_system_charge_volt_limit(voltage=52.3) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_SYSTEM_CHARGE_VOLT_LIMIT&valueText=52.3&clientType=WEB&remoteSetType=NORMAL] -> True
+
+[register access/cloud]
+client.api.control.read_parameters(66, 2) = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=66&pointNumber=2&autoRetry=True] -> {success: True, inverterSn: 'SERIAL0000', deviceType: 6, startRegister: 66, pointNumber: 2, valueFrame: '', inverterRuntimeDeviceTime: None, HOLD_AC_CHARGE_POWER_CMD: '5.5', HOLD_AC_CHARGE_SOC_LIMIT: '100'}
+client.api.control.write_parameter('HOLD_AC_CHARGE_SOC_LIMIT', '90') = POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=HOLD_AC_CHARGE_SOC_LIMIT&valueText=90&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
+client.api.control.write_parameters({66: 50}) = POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=HOLD_AC_CHARGE_POWER_CMD&valueText=5&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
+client.api.control.write_parameters({21: 512}) = nothing sent -> refused, ValueError: Register 21 is a bitfield (16 named params share it); write its individual FUNC_/BIT_ para
+client.api.control.write_time_parameter('HOLD_AC_CHARGE_START_TIME', 5, 15) = POST /web/maintain/remoteSet/writeTime [inverterSn=SERIAL0000&timeParam=HOLD_AC_CHARGE_START_TIME&hour=5&minute=15&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
+client.api.control.control_function('FUNC_EPS_EN', True) = POST /web/maintain/remoteSet/functionControl [inverterSn=SERIAL0000&functionParam=FUNC_EPS_EN&enable=true&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
+client.api.control.control_bit_param('BIT_MIDBOX_SP_MODE_1', 2) = POST /web/maintain/remoteSet/bitParamControl [inverterSn=SERIAL0000&bitParam=BIT_MIDBOX_SP_MODE_1&value=2&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
+device refuses: client.api.control.write_parameter('HOLD_AC_CHARGE_SOC_LIMIT', '90') = POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=HOLD_AC_CHARGE_SOC_LIMIT&valueText=90&clientType=WEB&remoteSetType=NORMAL] -> refused, LuxpowerAPIError: API error (HTTP 200): DEVICE_REFUSED
+device refuses: client.api.control.write_parameters({66: 50}) = POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=HOLD_AC_CHARGE_POWER_CMD&valueText=5&clientType=WEB&remoteSetType=NORMAL] -> refused, LuxpowerAPIError: API error (HTTP 200): DEVICE_REFUSED
+device refuses: client.api.control.write_parameters({21: 512}) = nothing sent -> refused, ValueError: Register 21 is a bitfield (16 named params share it); write its individual FUNC_/BIT_ para
+device refuses: client.api.control.write_time_parameter('HOLD_AC_CHARGE_START_TIME', 5, 15) = POST /web/maintain/remoteSet/writeTime [inverterSn=SERIAL0000&timeParam=HOLD_AC_CHARGE_START_TIME&hour=5&minute=15&clientType=WEB&remoteSetType=NORMAL] -> refused, LuxpowerAPIError: API error (HTTP 200): DEVICE_REFUSED
+device refuses: client.api.control.control_function('FUNC_EPS_EN', True) = POST /web/maintain/remoteSet/functionControl [inverterSn=SERIAL0000&functionParam=FUNC_EPS_EN&enable=true&clientType=WEB&remoteSetType=NORMAL] -> refused, LuxpowerAPIError: API error (HTTP 200): DEVICE_REFUSED
+device refuses: client.api.control.control_bit_param('BIT_MIDBOX_SP_MODE_1', 2) = POST /web/maintain/remoteSet/bitParamControl [inverterSn=SERIAL0000&bitParam=BIT_MIDBOX_SP_MODE_1&value=2&clientType=WEB&remoteSetType=NORMAL] -> refused, LuxpowerAPIError: API error (HTTP 200): DEVICE_REFUSED
+inverter.read_transport_register(66) = nothing sent -> None
+inverter.write_parameters({66: 50}) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_AC_CHARGE_POWER_CMD&valueText=5&clientType=WEB&remoteSetType=NORMAL] -> True
+inverter.write_parameters({66: 50, 67: 90}) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_AC_CHARGE_POWER_CMD&valueText=5&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_AC_CHARGE_SOC_LIMIT&valueText=90&clientType=WEB&remoteSetType=NORMAL] -> True
+inverter.write_parameters({21: 512}) = nothing sent -> False
+inverter.write_transport_register(66, 50) = nothing sent -> False
+inverter.write_transport_bit(21, 7, True) = nothing sent -> False
+inverter.write_transport_bit(110, 8, False) = nothing sent -> False
+inverter.write_transport_bit(67, 0, True) = nothing sent -> False
+inverter.enable_ac_charge_mode() = POST /web/maintain/remoteSet/functionControl [inverterSn=REGRESS012&functionParam=FUNC_AC_CHARGE&enable=true&clientType=WEB&remoteSetType=NORMAL] -> True
+device refuses: inverter.write_parameters({66: 50}) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_AC_CHARGE_POWER_CMD&valueText=5&clientType=WEB&remoteSetType=NORMAL] -> refused, LuxpowerAPIError: API error (HTTP 200): DEVICE_REFUSED
+device refuses: inverter.write_parameters({66: 50, 67: 90}) = POST /web/maintain/remoteSet/write [inverterSn=REGRESS012&holdParam=HOLD_AC_CHARGE_POWER_CMD&valueText=5&clientType=WEB&remoteSetType=NORMAL] -> refused, LuxpowerAPIError: API error (HTTP 200): DEVICE_REFUSED
+device refuses: inverter.write_parameters({21: 512}) = nothing sent -> False
+device refuses: inverter.write_transport_register(66, 50) = nothing sent -> False
+device refuses: inverter.write_transport_bit(21, 7, True) = nothing sent -> False
+device refuses: inverter.write_transport_bit(110, 8, False) = nothing sent -> False
+device refuses: inverter.write_transport_bit(67, 0, True) = nothing sent -> False
+device refuses: inverter.enable_ac_charge_mode() = POST /web/maintain/remoteSet/functionControl [inverterSn=REGRESS012&functionParam=FUNC_AC_CHARGE&enable=true&clientType=WEB&remoteSetType=NORMAL] -> refused, LuxpowerAPIError: API error (HTTP 200): DEVICE_REFUSED
 
 [limits/cloud]
 client.api.control.set_ac_charge_schedule.period = 0 to 2
