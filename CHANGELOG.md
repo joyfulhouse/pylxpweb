@@ -32,8 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   A missing value is `None`, or `LuxpowerDeviceError` where only one value is
   returned (#474):
   - Always: `get_operating_mode`, which only said standby.
-  - With a local transport: the values of `get_ac_charge_settings` and `get_charge_discharge_power`. The power
-    values are `None` if the unit is not known for the model.
+  - With a local transport: the values of `get_ac_charge_settings` and
+    `get_charge_discharge_power`. The power values are `None` if the unit is not
+    known for the model.
   - In cloud mode: `get_ac_charge_soc_limits`, `get_ac_charge_voltage_limits` and
     `get_sporadic_charge`.
   - `get_ac_charge_voltage_limits` keeps tenths of a volt.
