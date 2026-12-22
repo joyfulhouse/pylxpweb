@@ -52,6 +52,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   for registers 4, 81, 82 and 98 now say ÷10, and the one for holding register
   103 says 100 W steps instead of percent.
 
+- WiFi dongle: a frame that isn't the answer to our request no longer leaves
+  later replies one request behind. The request used to be resent on the same
+  connection while the first was still unanswered, so a later read of the same
+  register could return the old value, or appear to confirm a write. Now such
+  frames are skipped and the request is not resent. If our reply doesn't follow,
+  the connection is replaced, with at most one resend per call. A request that
+  was cancelled, or a write acknowledged with another value, also gets a new
+  connection before the next request. Reproduced offline only. A stray reply
+  with the same serial, function and register still can't be told apart
+  ([#464](https://github.com/joyfulhouse/pylxpweb/issues/464)).
+
 ### Removed
 
 - `INPUT_V_BAT_LIMIT`. It pointed at the high word of a lifetime energy

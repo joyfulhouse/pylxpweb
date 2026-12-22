@@ -123,6 +123,10 @@ class DongleChannel:
         self.receive_buffer = bytearray()
         self.connected = False
         self.generation = 0
+        # A request was sent on this socket and its answer has not been read.
+        # Replies carry no request ID, so the socket must be replaced before
+        # another request is sent (#464).
+        self.reply_pending = False
         # --- locks; order is always transaction_lock -> connect_lock ---
         self.transaction_lock = asyncio.Lock()
         self.connect_lock = asyncio.Lock()
@@ -208,6 +212,7 @@ class DongleChannel:
         next dial.
         """
         self.connected = False
+        self.reply_pending = False
         self.ssl_active = False
         self.reader = None
         self.receive_buffer.clear()

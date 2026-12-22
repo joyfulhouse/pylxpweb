@@ -1587,20 +1587,28 @@ class TestDongleResponseValidation:
         transport = self._make_transport()
         # Valid CRC, wrong inverter serial: a misrouted frame on every attempt.
         misrouted = _build_mock_response(inverter_serial="XX99999999")
-        transport._reader = AsyncMock()
-        transport._reader.read = AsyncMock(return_value=misrouted)
-        transport._writer = MagicMock()
-        transport._writer.drain = AsyncMock()
-        transport._connected = True
-        _lease(transport)
 
+        def open_stream() -> None:
+            transport._reader = AsyncMock()
+            transport._reader.read = AsyncMock(return_value=misrouted)
+            transport._writer = MagicMock()
+            transport._writer.drain = AsyncMock()
+            transport._writer.wait_closed = AsyncMock()
+            transport._connected = True
+            _lease(transport)
+
+        open_stream()
         with (
             patch.object(transport, "_drain_buffer", new=AsyncMock()),
-            patch.object(transport, "connect", new=AsyncMock()),
+            patch.object(transport, "connect", new=AsyncMock(side_effect=open_stream)) as connect,
             patch("asyncio.sleep", new=AsyncMock()),
+            patch("pylxpweb.transports.dongle._STRAY_REPLY_GRACE", 0.02),
             pytest.raises(TransportResponseMismatchError, match="serial mismatch"),
         ):
             await transport._read_input_registers(0, 2)
+
+        # The resend runs on a new connection, once per call (#464).
+        connect.assert_awaited_once()
 
     def test_heartbeat_tcp_function_rejected_as_mismatch(self) -> None:
         """An unsolicited heartbeat (0xC1) is rejected as a mismatch (#320).
@@ -1632,7 +1640,7 @@ class TestDongleResponseValidation:
 
     @pytest.mark.asyncio
     async def test_send_receive_recovers_after_heartbeat_then_valid(self) -> None:
-        """A heartbeat then a valid reply recovers via retry, registers intact (#320)."""
+        """A heartbeat then a valid reply recovers, registers intact (#320)."""
         transport = self._make_transport()
         heartbeat = _build_mock_response(tcp_func=TCP_FUNC_HEARTBEAT)
         valid = _build_mock_response(

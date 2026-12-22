@@ -623,10 +623,11 @@ async def test_cancelled_transaction_is_never_replayed(
         assert fake.frames == [(SERIAL_A, MODBUS_READ_INPUT, 0)]
         assert a.channel is not None and a.channel.transaction_owner is None
 
-        # The stream is still usable: the next request is a fresh frame, not a replay.
+        # The next request is a fresh frame, not a replay.  It gets a new
+        # connection, because the cancelled one's reply may still be due (#464).
         assert await a._read_input_registers(1, 1) == [1]
         assert fake.frames == [(SERIAL_A, MODBUS_READ_INPUT, 0), (SERIAL_A, MODBUS_READ_INPUT, 1)]
-        assert fake.dials == 1
+        assert fake.dials == 2
     finally:
         await _shutdown_all(a)
 
