@@ -26,6 +26,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With a local transport, the schedule getters (`get_ac_charge_schedule` and the
   other six) raise `LuxpowerDeviceError` if a time is missing from the answer.
   Before, it read as 00:00.
+- **Behaviour change for Python callers:** six inverter methods gave a false 0,
+  "off" or "standby", because they looked for the setting under a name that the
+  answer does not use. They now give the same value locally and through the portal.
+  A missing value is `None`, or `LuxpowerDeviceError` where only one value is
+  returned (#474):
+  - Always: `get_operating_mode`, which only said standby.
+  - With a local transport: the values of `get_ac_charge_settings` and `get_charge_discharge_power`. The power
+    values are `None` if the unit is not known for the model.
+  - In cloud mode: `get_ac_charge_soc_limits`, `get_ac_charge_voltage_limits` and
+    `get_sporadic_charge`.
+  - `get_ac_charge_voltage_limits` keeps tenths of a volt.
 
 ## [0.10.0b25] - 2026-12-21
 
