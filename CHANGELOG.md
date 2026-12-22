@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Behaviour change for Python callers:** in cloud mode, 15 methods of an
+  inverter reported "off" or 0 when the portal's answer did not contain the
+  setting. They now raise `LuxpowerDeviceError`, as they already did for an on/off
+  setting with a local transport.
+  - On/off: `get_charge_last`, `get_battery_charge_control`,
+    `get_battery_discharge_control`, `get_ac_couple_status`,
+    `get_pv_sell_to_grid_status`, `get_ac_charge_settings`
+  - Values: `get_charge_current_limit`, `get_discharge_current_limit`,
+    `get_system_charge_soc_limit`, `get_system_charge_volt_limit`,
+    `get_on_grid_cutoff_soc`, `get_off_grid_cutoff_soc`,
+    `get_on_grid_cutoff_voltage`, `get_off_grid_cutoff_voltage`,
+    `get_start_discharge_power`
+- In cloud mode, `get_start_discharge_power` always returned 0, because the portal
+  has another name for this setting. It now returns the value.
+- With a local transport, the schedule getters (`get_ac_charge_schedule` and the
+  other six) raise `LuxpowerDeviceError` if a time is missing from the answer.
+  Before, it read as 00:00.
+
 ## [0.10.0b25] - 2026-12-21
 
 ### Changed
