@@ -93,6 +93,8 @@ maps:
           - {"name": "device_type", "grade": "community-only", "source": "W", "access": "?", "enum": {"44": "LXP_LB_as_reported", "50": "GridBOSS", "54": "SNA_US_12K"}}
           - {"name": "identity_word", "grade": "community-only", "source": "#766", "access": "R", "models": ["EG4_OFFGRID"], "firmware": "ceaa-0709", "model": "12000XP 15 kW", "observed_hex": "0036"}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["BIT_DEVICE_TYPE_ODM", "BIT_MACHINE_TYPE", "HOLD_DEVICE_TYPE_CODE"]}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "raw": 2092, "needs": "pair", "models": ["EG4_HYBRID"]}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "raw": 10284, "needs": "pair", "models": ["EG4_HYBRID"]}
       - address: 20
         claims:
           - {"name": "PVInputModel", "grade": "vendor-documented", "source": "L:24-25 E:14 #799", "access": "RW-class", "variants": {"two_inputs": ["no_PV", "PV1", "PV2", "parallel", "separate"], "12KHybrid": ["no_PV", "PV1", "PV2", "PV3", "PV1+2", "PV1+3", "PV2+3", "PV1+2+3"], "TriP_6_20k": ["independent", "parallel12", "parallel13", "parallel23", "parallel123"]}}
@@ -103,6 +105,8 @@ maps:
           - {"name": "legacy_raw", "grade": "community-only", "source": "Probe", "access": "R", "models": ["EG4_HYBRID"], "firmware": "fAAB-2727", "samples": [0, 4]}
           - {"name": "PV_Input_Model", "grade": "community-only", "source": "Bridge Poldim", "access": "?", "enum": ["none", "PV1", "PV2", "PV3", "PV1+2", "PV1+3", "PV2+3", "all"], "caveat": "order from Poldim only"}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_PV_INPUT_MODE"]}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "raw": 0, "needs": "pair", "models": ["EG4_HYBRID"], "ha_label": "NO PV", "HOLD_PV_INPUT_MODE": 0}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "raw": 4, "needs": "pair", "models": ["EG4_HYBRID"], "ha_label": "PV1 & PV2", "HOLD_PV_INPUT_MODE": 4}
       - address: 21
         claims:
           - {"name": "FuncEn", "grade": "vendor-documented", "source": "L:25-26", "access": "RW-class", "fields": {"0": "EPS", "1": "OVF_derate", "2": "DRMS", "3": "LVRT", "4": "anti_island", "5": "neutral_detect", "6": "grid_soft_start", "7": "AC_charge", "8": "seamless", "9": "power_on", "10": "forced_discharge", "11": "forced_charge", "12": "ISO", "13": "GFCI", "14": "DCI", "15": "feed_in"}}
@@ -2879,6 +2883,7 @@ maps:
       - address: 19
         claims:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["GridBoss@IAAB-1600"], "keys": ["BIT_DEVICE_TYPE_ODM", "BIT_MACHINE_TYPE", "HOLD_DEVICE_TYPE_CODE"]}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "raw": 50, "needs": "pair"}
       - address: 20
         claims:
           - {"name": "BIT_MIDBOX_SP_MODE_1", "grade": "community-only", "source": "C G", "access": "RW-path", "lsb": 0, "bits": 2, "enum": ["unused", "smart_load", "AC_couple", null]}
@@ -2887,6 +2892,7 @@ maps:
           - {"name": "BIT_MIDBOX_SP_MODE_4", "grade": "community-only", "source": "C G", "access": "RW-path", "lsb": 6, "bits": 2, "enum": ["unused", "smart_load", "AC_couple", null]}
           - {"name": "port4_mode", "grade": "live-observed", "source": "MB", "access": "R", "firmware": "IAAB-1300", "changed_bit": 6, "raw": [21, 85, 21], "portal": "unused to smart_load and back"}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["GridBoss@IAAB-1600"], "keys": ["BIT_MIDBOX_SP_MODE_1", "BIT_MIDBOX_SP_MODE_2", "BIT_MIDBOX_SP_MODE_3", "BIT_MIDBOX_SP_MODE_4", "MIDBOX_HOLD_SMART_PORT_MODE"]}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "raw": 2, "needs": "pair", "ha_label": ["AC Couple", "Unused", "Unused", "Unused"], "MIDBOX_HOLD_SMART_PORT_MODE": 2, "port_modes": [2, 0, 0, 0]}
       - address: 21
         claims:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["GridBoss@IAAB-1600"], "keys": ["FUNC_AC_CHARGE", "FUNC_ANTI_ISLAND_EN", "FUNC_DCI_EN", "FUNC_DRMS_EN", "FUNC_EPS_EN", "FUNC_FEED_IN_GRID_EN", "FUNC_FORCED_CHG_EN", "FUNC_FORCED_DISCHG_EN", "FUNC_GFCI_EN", "FUNC_GRID_ON_POWER_SS_EN", "FUNC_ISO_EN", "FUNC_LSP_AC_CHARGE", "FUNC_LSP_BAT_ACTIVATION_EN", "FUNC_LSP_BYPASS_EN", "FUNC_LSP_BYPASS_MODE_EN", "FUNC_LSP_CHARGE_PRIORITY_EN", "FUNC_LSP_FAN_CHECK_EN", "FUNC_LSP_ISO_EN", "FUNC_LSP_LCD_REMOTE_DIS_CHG_EN", "FUNC_LSP_SELF_CONSUMPTION_EN", "FUNC_LSP_SET_TO_STANDBY", "FUNC_LSP_WHOLE_DAY_SCHEDULE_EN", "FUNC_LVRT_EN", "FUNC_NEUTRAL_DETECT_EN", "FUNC_OVF_LOAD_DERATE_EN", "FUNC_SET_TO_STANDBY", "FUNC_SW_SEAMLESSLY_EN"]}

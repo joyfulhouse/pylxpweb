@@ -20,6 +20,18 @@ The [inverter dumps](../../inverters/) show named H20 values 1 on both LXPEU12K 
 
 A byte swap would yield 2, which is PV2 in both non-TriP enums. That does not explain No PV. E p7 and L p9 describe 01 02 as 0x0201 and 01 02 03 04 as 0x04030201. The dongle parser already unpacks little-endian 16-bit register payloads (`transports/dongle.py`, response extraction). Do not apply that conversion again to a register integer returned by a transport. The HA select in `select.py` uses the 12KHybrid ordering for recognized inverter values. Its label alone cannot identify the protocol variant.
 
+### Cloud frame cross-check
+
+The separate live researcher compared little-endian words from cloud `remoteRead(20,1)` and `remoteRead(0,127)` with the named response fields and HA labels. H19 comes from the longer read. The HA installation uses hybrid mode, so its labels may rely on the same decoder. Firmware versions and synchronized local register samples were unavailable in this evidence.
+
+| Device | H19 | H20 | Named cloud value | HA label |
+|---|---|---|---|---|
+| 18KPV | 0x082C | 0x0000 | HOLD_PV_INPUT_MODE = 0 | NO PV |
+| FlexBOSS21 | 0x282C | 0x0004 | HOLD_PV_INPUT_MODE = 4 | PV1 & PV2 |
+| GridBOSS | 0x0032 | 0x0002 | MIDBOX_HOLD_SMART_PORT_MODE = 2, BIT_MIDBOX_SP_MODE_1 through 4 = 2, 0, 0, 0 | AC Couple, Unused, Unused, Unused |
+
+Both inverter words at H19 have low byte 44. That byte alone cannot distinguish these models or identify BR. The H20 observations agree with the 12KHybrid labels, though the two-input scheme also allows 0 (none) and 4 (separate). Neither inverter exercises a high H20 bit. GridBOSS port 1 agrees with the low two-bit field. These are single-state comparisons, graded community-only. The BR conclusion is unchanged.
+
 ## Coverage and interpretation
 
 [register-map.yaml](register-map.yaml) is a claim index for review. It is unsafe to generate controls or polling plans from it. The survey covers the local register definitions at the pins below, additional addresses in the public protocol and named cloud blocks. Gaps remain, including undocumented words and applicability to particular builds. No assumption of contiguity on real equipment is needed.
@@ -35,16 +47,16 @@ A byte swap would yield 2, which is PV2 in both non-TriP enums. That does not ex
 | GH | GridBOSS | 241 | 101 | 3 | 150 |
 | GI | GridBOSS | 116 | 116 | 0 | 16 |
 
-Each word counts once per family and space. These are research leads. A generic protocol entry contributes to all three inverter columns even if it only applies to certain models. The only regional LXP dump groups are LXPEU12K and LXPUS810K. **None of the LXP leads has been verified for BR by extension.** A block contributes its starting address only. Expand explicit multiword fields and battery repeats, union the addresses and exclude unknown claims. Subtract that set from each inclusive window for the gap lists. The fourth column also excludes D, S and isolated constants. The fifth counts words with at least one claim in either of the two strongest grades.
+Each word counts once per family and space. These are research leads. A generic protocol entry contributes to all three inverter columns even if it only applies to certain models. The only regional LXP dump groups are LXPEU12K and LXPUS810K. **None of the LXP leads has been verified for BR by extension.** A block contributes its starting address only. Expand explicit multiword fields and battery repeats, union the addresses and exclude unknown claims. Subtract that set from each inclusive window for the gap lists. The fourth column also excludes D, RR, S and isolated constants. The fifth counts words with at least one claim in either of the two strongest grades.
 
 | Space | Words with a lead (union) | Gaps | Firmware-confirmed | Live-observed | Vendor-documented | Community-only | Inferred | Unknown claims |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| H | 484 | 366 | 8 | 3 | 234 | 469 | 228 | 3 |
+| H | 484 | 366 | 8 | 3 | 234 | 473 | 228 | 3 |
 | I | 326 | 296 | 38 | 0 | 213 | 166 | 12 | 0 |
-| GH | 241 | 150 | 0 | 4 | 0 | 431 | 0 | 0 |
+| GH | 241 | 150 | 0 | 4 | 0 | 433 | 0 | 0 |
 | GI | 116 | 16 | 0 | 0 | 0 | 92 | 0 | 0 |
 
-The last six columns count individual claims across all families once, including concurrent or conflicting claims at one address. There are 1,061 record starts and 1,901 claims. Unknown regional H20 layouts are explicit claims. Other unmapped words appear as unknown ranges separately. Missing properties of individual claims are also unknown. No claim about a single bit promotes its neighbors.
+The last six columns count individual claims across all families once, including concurrent or conflicting claims at one address. There are 1,061 record starts and 1,907 claims. Unknown regional H20 layouts are explicit claims. Other unmapped words appear as unknown ranges separately. Missing properties of individual claims are also unknown. No claim about a single bit promotes its neighbors.
 
 ### Reading the YAML
 
@@ -65,13 +77,14 @@ I inspected the two default-branch trees independently, extracted address/field 
 | C, F, P | pylxpweb `constants/registers.py` including the named resolver and schedule configuration, `constants/fault_codes.py` bit labels and `devices/inverters/_features.py` model decoding. C also has incompatible legacy constants, e.g. alternate H0-10 and two-word PV power at I6. Prefer the active decoder when describing software. |
 | D | Non-example Markdown block tables in `docs/inverters` grouped by model and reported firmware. The 18KPV and GridBoss example files were excluded from the index. Parameter aliases and unrelated LSP keys can coexist in a block. |
 | Bridge, Poldim | [lxp-bridge register notes](https://github.com/celsworth/lxp-bridge/blob/6d6fceed04e8ba19da977094c1f5a1198b7658bb/doc/LXP_REGISTERS.txt) identify H20 and call out H21/H110 masks. [EG4-Inverter-Modbus](https://github.com/poldim/EG4-Inverter-Modbus/tree/2f4858b2bfa530ce24658c8d7e22896809880cbc/custom_components/eg4_inverter_modbus) reads a uint16 in hub.py and supplies the eight labels in const.py. No BR mask is established. |
+| RR | Redacted read-only cloud and HA observations supplied by the separate Codex live researcher on 2026-12-21. The table above records all values used. |
 | W, MB, M | eg4_web_monitor [hardware ledger](https://github.com/joyfulhouse/eg4_web_monitor/blob/ae33680f5c58fa49f7381db94159e227a77a081e/llmwiki/40-hardware/registers.md), [GridBOSS integration fields and recorded deltas](https://github.com/joyfulhouse/eg4_web_monitor/blob/ae33680f5c58fa49f7381db94159e227a77a081e/custom_components/eg4_web_monitor/const/midbox.py), and `docs/reference/MODBUS_DOCS.md` on I81/82. |
 | FO, FH, FG, Probe | Under the pinned [firmware directory](https://github.com/joyfulhouse/eg4_web_monitor/tree/ae33680f5c58fa49f7381db94159e227a77a081e/docs/reference/firmware), OFFGRID_EPS_REGISTERS.md, HYBRID_EPS_REGISTERS.md, OFFGRID_GENERATOR_REGISTERS.md and re/REGISTER_MAP_LIVE_PROBE.md respectively. |
 | # | eg4_web_monitor issues or PRs by number. [#570 trace findings](https://github.com/joyfulhouse/eg4_web_monitor/issues/570#issuecomment-5273044579) and [#569 image provenance](https://github.com/joyfulhouse/eg4_web_monitor/pull/569#issuecomment-5273044416) cover the analyzed CEAA and CCAA images only. |
 
 **Evidence rules.** Firmware-confirmed means an existing build-specific static trace supports the particular claim. A handler load can confirm the data source without confirming a physical unit. For example, FG follows I123 through the CEAA dispatch to 0x0801E9CA and RAM 0x2000D70A. FH follows I132 through both cases to counter storage at 0x2000D088. I checked the published traces and constraints. No matching raw inverter image was present in the reviewed trees and I did not independently disassemble a new image. I found no usable public BR image. A probe table with inferred names alone earns no firmware grade.
 
-Live-observed requires an attributable change of a known cloud or portal setting mirrored by the local raw field on the same unit. Historical traces count. There is no fresh authenticated capture in this revision. Vendor-documented describes the specified protocol only. Community-only covers software, dumps, single-path reports and incomplete correlations. Inferred denotes extrapolation. Unknown has no defensible decode. The rule applies to each claim separately.
+Live-observed requires an attributable change of a known cloud or portal setting mirrored by the local raw field on the same unit. Historical traces count. The new RR snapshots lack a transition and independent local raw confirmation. Vendor-documented describes the specified protocol only. Community-only covers software, dumps, single-path reports and incomplete correlations. Inferred denotes extrapolation. Unknown has no defensible decode. The rule applies to each claim separately.
 
 ## Conflicts that affect users
 
