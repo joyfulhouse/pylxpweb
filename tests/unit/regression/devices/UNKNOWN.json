@@ -1,0 +1,19 @@
+{
+  "id": "UNKNOWN",
+  "title": "Made-up inverter with type code 9999",
+  "type_code": 9999,
+  "type_code_recorded": false,
+  "serial": "REGRESS015",
+  "holding": {
+    "source": null,
+    "recorded": {}
+  },
+  "input": {
+    "source": null,
+    "recorded": {}
+  },
+  "cloud_parameters": {
+    "file": "docs/inverters/18KPV_example.md",
+    "recorded_from_this_device": false
+  }
+}
