@@ -1,0 +1,63 @@
+"""A setting that is not in the answer must raise, not read as off or 0."""
+
+from __future__ import annotations
+
+from unittest.mock import AsyncMock, Mock
+
+import pytest
+
+from pylxpweb import LuxpowerClient
+from pylxpweb.devices.inverters.hybrid import HybridInverter
+from pylxpweb.exceptions import LuxpowerDeviceError
+
+
+def cloud(parameters: dict[str, object]) -> HybridInverter:
+    client = Mock(spec=LuxpowerClient)
+    client.api = Mock()
+    client.api.control.read_parameters = AsyncMock(return_value=Mock(parameters=parameters))
+    return HybridInverter(client=client, serial_number="1234567890", model="FlexBOSS21")
+
+
+def local(words: dict[int, int]) -> HybridInverter:
+    inverter = cloud({})
+    inverter._transport = Mock()
+    inverter._transport.read_parameters = AsyncMock(return_value=words)
+    return inverter
+
+
+@pytest.mark.parametrize("answer", [{}, {"FUNC_CHARGE_LAST": None}], ids=["absent", "null"])
+async def test_cloud_bit_missing(answer: dict[str, object]) -> None:
+    with pytest.raises(LuxpowerDeviceError, match="FUNC_CHARGE_LAST .* missing"):
+        await cloud(answer).get_charge_last()
+
+
+@pytest.mark.parametrize("value", [True, False])
+async def test_cloud_bit_present(value: bool) -> None:
+    assert await cloud({"FUNC_CHARGE_LAST": value}).get_charge_last() is value
+
+
+@pytest.mark.parametrize(
+    "answer", [{}, {"HOLD_LEAD_ACID_CHARGE_RATE": None}], ids=["absent", "null"]
+)
+async def test_cloud_value_missing(answer: dict[str, object]) -> None:
+    with pytest.raises(LuxpowerDeviceError, match="HOLD_LEAD_ACID_CHARGE_RATE .* missing"):
+        await cloud(answer).get_charge_current_limit()
+
+
+@pytest.mark.parametrize("value", [0, "0", "140"])
+async def test_cloud_value_present(value: int | str) -> None:
+    """A real 0 stays 0."""
+    limit = await cloud({"HOLD_LEAD_ACID_CHARGE_RATE": value}).get_charge_current_limit()
+    assert limit == int(value)
+
+
+@pytest.mark.parametrize("words", [{}, {68: 0x1E15}], ids=["both", "end only"])
+async def test_local_schedule_missing(words: dict[int, int]) -> None:
+    """00:00 is a valid time, so it must not stand in for a missing one."""
+    with pytest.raises(LuxpowerDeviceError, match="68-69 were missing"):
+        await local(words).get_ac_charge_schedule(0)
+
+
+async def test_local_schedule_midnight() -> None:
+    schedule = await local({68: 0, 69: 0}).get_ac_charge_schedule(0)
+    assert set(schedule.values()) == {0}
