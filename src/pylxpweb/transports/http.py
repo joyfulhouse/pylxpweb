@@ -10,6 +10,7 @@ import contextlib
 import logging
 from typing import TYPE_CHECKING, Any
 
+from pylxpweb.device_kind import check_parameters_fit, device_kind_from_api_type
 from pylxpweb.exceptions import (
     LuxpowerAPIError,
     LuxpowerAuthError,
@@ -283,6 +284,8 @@ class HTTPTransport(BaseTransport):
                 point_number=min(count, 127),  # API limit
             )
 
+            self._device_kind = device_kind_from_api_type(response.deviceType)
+
             # ParameterReadResponse has a .parameters property that extracts
             # the register values as a dict (excluding metadata fields)
             params = response.parameters
@@ -411,6 +414,8 @@ class HTTPTransport(BaseTransport):
                 point_number=min(count, 127),
             )
 
+            self._device_kind = device_kind_from_api_type(response.deviceType)
+
             # Return the server's named parameters directly
             # The .parameters property excludes metadata fields
             return dict(response.parameters)
@@ -452,8 +457,11 @@ class HTTPTransport(BaseTransport):
         Raises:
             TransportWriteError: If the API rejects or fails a write.
             TransportTimeoutError: If a write times out.
+            ValueError: If a name belongs only to the other kind of device
+                (inverter or GridBOSS) and the kind of this one is known.
         """
         self._ensure_connected()
+        check_parameters_fit(self.device_kind, parameters)
 
         for name, value in parameters.items():
             try:

@@ -16,6 +16,12 @@ import weakref
 from collections.abc import AsyncIterator, Callable, Coroutine
 from typing import TYPE_CHECKING, Any, Protocol, Self, cast, runtime_checkable
 
+from pylxpweb.device_kind import (
+    GRIDBOSS_OWN_HOLDING_REGISTERS,
+    DeviceKind,
+    check_parameters_fit,
+)
+
 from .observation import RegisterObservation, RegisterObserver, _RegisterCapture
 
 if TYPE_CHECKING:
@@ -336,6 +342,7 @@ class BaseTransport:
         """
         self._serial = serial
         self._connected = False
+        self._device_kind = DeviceKind.UNKNOWN
         self._op_lock = _ReentrantAsyncLock()
         self._register_observer = register_observer
         self._register_observer_generation = 0
@@ -349,6 +356,15 @@ class BaseTransport:
     def serial(self) -> str:
         """Get the inverter serial number."""
         return self._serial
+
+    @property
+    def device_kind(self) -> DeviceKind:
+        """Inverter or GridBOSS, as last read from the device.
+
+        UNKNOWN until the device type was read, and for type codes the library
+        does not know.
+        """
+        return self._device_kind
 
     @property
     def is_connected(self) -> bool:
@@ -530,12 +546,11 @@ class BaseTransport:
     def _get_device_type(self) -> str | None:
         """Get the device type for this transport.
 
-        Subclasses for GridBOSS/MID devices should set ``self._device_type``
-        to ``"MIDBOX"`` to enable GridBOSS-specific register mappings.
-
         Returns:
-            Device type string (e.g., ``"MIDBOX"``) or ``None`` for inverters.
+            ``"MIDBOX"`` for a device that is known to be a GridBOSS, else ``None``.
         """
+        if self.device_kind is DeviceKind.GRIDBOSS:
+            return "MIDBOX"
         return getattr(self, "_device_type", None)
 
     def _resolve_register_mappings(
@@ -563,11 +578,18 @@ class BaseTransport:
         family = self._get_inverter_family()
         device_type = self._get_device_type()
 
-        # If device_type is MIDBOX, use MIDBOX mappings only
+        # A GridBOSS has its own settings in some registers. The portal gives the
+        # others the same names as on an inverter.
         if device_type == "MIDBOX":
-            reg_to_params = get_register_to_param_mapping(family, device_type="MIDBOX")
-            param_to_reg = get_param_to_register_mapping(family, device_type="MIDBOX")
-            return reg_to_params, param_to_reg
+            own = GRIDBOSS_OWN_HOLDING_REGISTERS
+            shared_reg = get_register_to_param_mapping(family)
+            shared_param = get_param_to_register_mapping(family)
+            midbox_reg = get_register_to_param_mapping(family, device_type="MIDBOX")
+            midbox_param = get_param_to_register_mapping(family, device_type="MIDBOX")
+            return (
+                {reg: keys for reg, keys in shared_reg.items() if reg not in own} | midbox_reg,
+                {key: reg for key, reg in shared_param.items() if reg not in own} | midbox_param,
+            )
 
         # Check if any requested names belong to the MIDBOX-only mapping.
         needs_midbox = param_names and any(p in MIDBOX_BIT_FIELD_LAYOUT for p in param_names)
@@ -690,7 +712,10 @@ class BaseTransport:
         Raises:
             TransportWriteError: If write operation fails
             TransportConnectionError: If not connected
-            ValueError: If parameter name is not recognized
+            ValueError: If parameter name is not recognized, or belongs only to
+                the other kind of device (inverter or GridBOSS) and the kind of
+                this one is known. Raw writes by address (``write_parameters``)
+                carry no name and are not checked.
 
         Example:
             # Write a simple parameter
@@ -712,6 +737,8 @@ class BaseTransport:
             DISPUTED_WRITE_BLOCKED_PARAMS,
             LOCAL_PARAM_SCALE_DIV10,
         )
+
+        check_parameters_fit(self.device_kind, parameters)
 
         register_to_params, param_to_register = self._resolve_register_mappings(
             param_names=list(parameters.keys()),

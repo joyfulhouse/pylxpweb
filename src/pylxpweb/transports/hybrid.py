@@ -12,6 +12,8 @@ import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import TYPE_CHECKING, Any, TypeVar
 
+from pylxpweb.device_kind import DeviceKind, check_parameters_fit
+
 from .capabilities import TransportCapabilities
 from .data import BatteryBankData, InverterEnergyData, InverterRuntimeData
 from .exceptions import (
@@ -105,6 +107,13 @@ class HybridTransport(BaseTransport):
         """Get combined capabilities (prefers local capabilities)."""
         # Local typically has more capabilities (direct register access)
         return self._local.capabilities
+
+    @property
+    def device_kind(self) -> DeviceKind:
+        """Inverter or GridBOSS, as read by either of the two transports."""
+        if self._local.device_kind is not DeviceKind.UNKNOWN:
+            return self._local.device_kind
+        return self._http.device_kind
 
     @property
     def is_using_local(self) -> bool:
@@ -405,7 +414,10 @@ class HybridTransport(BaseTransport):
         Raises:
             TransportWriteError: If both local and HTTP fail
             TransportTimeoutError: If request times out
+            ValueError: If a name belongs only to the other kind of device
+                (inverter or GridBOSS) and the kind of this one is known.
         """
+        check_parameters_fit(self.device_kind, parameters)
         return await self._with_fallback(
             lambda: self._local.write_named_parameters(parameters),
             lambda: self._http.write_named_parameters(parameters),
