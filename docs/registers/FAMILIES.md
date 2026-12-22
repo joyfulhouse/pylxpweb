@@ -30,7 +30,7 @@ Much of the other agreement rests on protocol tables. The EG4 and Lux Power tabl
 ## Inheritance rule
 
 1. A register with no evidence of its own may take the hybrid **location**, labelled `family-inferred`. Its grade does not change.
-2. **Encoding** may be inherited in the same way, except for any power, current or frequency limit. Those need a reading from the family. H66, H74, H82, H103, H115, H134, H176, H177, I81, I82 and I98 show why: their tables or units differ.
+2. **Encoding** may be inherited in the same way, except for any power, current or frequency setting. Those need a reading or a table from the family; until then they are `open`. H66, H74, H82, H103, H115, H134, H176, H177, I81, I82 and I98 show why: their tables or units differ.
 3. **Meaning** is never inherited for modes or bit fields.
 4. **An inherited label never permits a write.** Accepted ranges differ even where the address and unit agree: H158 takes 384-570 on the XP models and 400-570 on FAAB-27.
 5. A label is replaced, in either direction, by a firmware trace or by one nonzero reading with a second source that is not computed from it. A 0, a default or a value the library derives is not enough. The new label covers that firmware line only.
@@ -54,17 +54,17 @@ The grade is that of the off-grid claim. "Trace" is a published static trace of 
 | I171, I172-I173 | Load energy, today and lifetime | Not in the 12000XP image. A 12000XP reads 0 while its portal shows 5259.4 kWh of total usage, so a reader gets a zero and no error | Absent | vendor-documented |
 | H20 | PV input mode, 0-7 | Same address and one-byte format, but 0-4. On the 12000XP, 0 is "DC source input", 3 "Same for 2 MPPTs" and 4 "PV1,PV2,independent"; 1 and 2 are unused and become 4. The 6000XP has the same limits; its names are only suggested | Meaning | vendor-documented (trace) |
 | H66 | 0.1 kW steps | Raw 100 shows as 100 on an SNA PRO-EU; a 12000XP also reads raw 100. The XP images refuse more. Fits percent | Encoding | vendor-documented |
-| H115, H134 | 0.001 Hz steps | 0.01 Hz steps on an SNA PRO-EU: raw 5020 and 4980 at 50 Hz. A 12000XP reads 0 and the XP images cannot write them | Encoding | vendor-documented |
+| H115, H134 | 0.001 Hz steps | 0.01 Hz steps on an SNA PRO-EU: raw 5020 and 4980 at 50 Hz. A 12000XP reads 0, and the CEAA-05 and CCAA-xx15 images have no write handler | Encoding | vendor-documented |
 | H177 | 0.1 kW steps | 1 W steps: raw 7370 shows as 7370 on an SNA PRO-EU; a 12000XP reads raw 15000 | Encoding | vendor-documented |
 | H0 bits 5-7 | Power rating code | Same bits, but code 6 is another rating | Meaning | inferred |
 | H21 bit 7 | Turns AC charging on, according to the portal; not traced | Stored, not used | Meaning | vendor-documented (trace) |
 | H67, H161 | H67 stops AC charging, H161 is inert | H161 stops it. H67 is 0 on the 12000XP and a copy of H161 on the SNA PRO-EU | Meaning | H161 vendor-documented (trace); H67 vendor-documented |
-| H233, H234 | H233 bit 0 starts quick charge, seen on a FlexBOSS21; that H234 is the duration rests on the Lux Power table | H234 alone starts it on a 6000XP; the 12000XP image rejects H233 | Meaning; H233 absent | H234 owner-reported (6000XP) |
+| H233, H234 | H233 bit 0 starts quick charge and H234 sets its length, both tested on a FlexBOSS21 ([#229](https://github.com/joyfulhouse/pylxpweb/pull/229)) | H234 alone starts it on a 6000XP. The 12000XP image rejects H233 | Meaning; H233 absent | H234 owner-reported (6000XP) |
 
 Not settled:
 
 - **H11:** the tables put "inverter reboot" at bit 5 on the 6000XP and bit 7 on the 18KPV, where bit 5 is a BMS charge switch. Neither was tested.
-- **H16, H22, H67, H115-H118, H134-H136:** the XP images have no write handler for these. H16 and H22 can still be read. For H116-H118, H135 and H136 nothing else is known.
+- **H16, H22, H67, H115-H118, H134-H136:** the XP images have no write handler for these. H16 and H22 can still be read. An SNA PRO-EU reads 4990 in H135, which is 49.90 Hz at the hybrid scale, and 5 in H136, which nothing decodes. H116-H118 read 0 there and on a 12000XP.
 - **H22:** the scale agrees and an SNA PRO-EU has 80 V, but 12000XP units show 6.5 V where the table allows 90-500 V.
 - **H74, H82, H103:** off-grid units read 0. Their table says percent.
 - **H176:** 0.1 kW on the SNA PRO-EU, as on hybrids. A 12000XP reads raw 240 and another's portal shows 2400, which do not fit one unit.
@@ -79,7 +79,7 @@ Not settled:
 
 ## LXP
 
-LXP names and addresses agree with the hybrids wherever both have a table, and none of the three LXP portal dumps moves a key. Scales do not always agree. There is little live evidence, so nearly all of this is `documented` only. One conflict is known: H20 on an LXP-LB-BR has 0x02 in the high byte ([H20](REGISTERS.md#h20)). H66, H74, H82, H115, H134, H176, H177, I81, I82 and I98 have another scale in the LXP table than the hybrids use. Hybrids have the same wrong table text for several of these, so the LXP scale is open. For H103 one LXP-LB reading fits the hybrid scale, not the percent in the LXP table.
+LXP names and addresses agree with the hybrids wherever both have a table, and none of the three LXP portal dumps moves a key. Scales do not always agree. There is little live evidence, so nearly all of this is `documented` only. One conflict is known: H20 on an LXP-LB-BR has 0x02 in the high byte ([H20](REGISTERS.md#h20)). H66, H74, H82, H115, H134, H176, H177, I81, I82 and I98 have another scale in the LXP table than the hybrids use. Hybrids have the same wrong table text for several of these, so the LXP scale is open. On an LXP-LB, H233 bit 0 starts quick charge and H234 holds the minutes, as on hybrids. For H103 one LXP-LB reading fits the hybrid scale, not the percent in the LXP table.
 
 ## GridBOSS
 
@@ -104,7 +104,7 @@ These are the holding addresses where a GridBOSS has a portal key of its own and
 - **Live sweep:** another 12000XP compared with the portal ([#196](https://github.com/joyfulhouse/eg4_web_monitor/issues/196)).
 - **Firmware, holding registers:** [FIRMWARE.md in #454](https://github.com/joyfulhouse/pylxpweb/blob/f634bdfde672148efedb9ddfd77592e66db04430/docs/registers/live/FIRMWARE.md#other-families) compares one image per family: FAAB-27, CEAA-05 (12000XP), CCAA-xx15 (6000XP) and IAAB-16 (GridBOSS). H15, H20, H64, H65 and H68-H73 are at the same address on the XP images (firmware-confirmed), the rest of H0-H21, H110 and H113 probably too (firmware-suggested, so not counted as `supported`).
 - **Firmware, control check:** at the same address, 22 of 60 comparable 12000XP registers and 34 of 80 on the 6000XP have the same write limits as FAAB-27. With the map shifted by one register this falls to 14-18 % and 21-26 %. So the maps line up, but most limits differ.
-- **Firmware, inputs:** ceaa-0709 was traced in full. For the 6000XP only 121-126, 153 and 170 were traced in detail. There, I123-I126 are built like the 12000XP words, but no seconds counter was found behind I123.
+- **Firmware, inputs:** the full list of inputs in ceaa-0709 is known, but only some were traced to a meaning. For the 6000XP only 121-126, 153 and 170 were traced in detail. There, I123-I126 are built like the 12000XP words, but no seconds counter was found behind I123.
 - **Not covered:** no LXP image was available. The live and firmware evidence for hybrids is FAAB on an 18KPV and a FlexBOSS21; the 12KPV is known only from a portal dump of a unit with EAAB-2525.
 - **Battery block (B5000 and up):** only the module voltage was seen, on a 6000XP.
 - **Grades:** the SNA PRO-EU matches could move many off-grid settings from `vendor-documented` to `cloud-correlated`. They have not been moved, because that unit is not an EG4 model.
@@ -119,9 +119,9 @@ Addresses are counted once, at the start of a multi-word value.
 
 | Space | Axis | supported | documented | family-inferred | open | differs | absent | Shared |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| inverter holding | location | 101 | 102 | 36 | 8 | 0 | 1 | 248 |
-| inverter holding | encoding | 83 | 110 | 36 | 14 | 4 | 1 | 248 |
-| inverter holding | meaning | 1 | 176 | 50 | 14 | 6 | 1 | 248 |
+| inverter holding | location | 103 | 102 | 35 | 7 | 0 | 1 | 248 |
+| inverter holding | encoding | 85 | 110 | 26 | 22 | 4 | 1 | 248 |
+| inverter holding | meaning | 1 | 177 | 50 | 13 | 6 | 1 | 248 |
 | inverter input | location | 21 | 69 | 42 | 4 | 7 | 51 | 194 |
 | inverter input | encoding | 19 | 71 | 42 | 4 | 7 | 51 | 194 |
 | inverter input | meaning | 20 | 52 | 59 | 4 | 8 | 51 | 194 |
@@ -133,9 +133,9 @@ Addresses are counted once, at the start of a multi-word value.
 
 | Space | Axis | supported | documented | family-inferred | open | differs | absent | Shared |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| inverter holding | location | 2 | 205 | 52 | 0 | 0 | 0 | 259 |
-| inverter holding | encoding | 1 | 196 | 52 | 9 | 1 | 0 | 259 |
-| inverter holding | meaning | 0 | 192 | 66 | 1 | 0 | 0 | 259 |
+| inverter holding | location | 4 | 204 | 51 | 0 | 0 | 0 | 259 |
+| inverter holding | encoding | 2 | 196 | 39 | 21 | 1 | 0 | 259 |
+| inverter holding | meaning | 1 | 192 | 65 | 1 | 0 | 0 | 259 |
 | inverter input | location | 0 | 94 | 95 | 0 | 0 | 0 | 189 |
 | inverter input | encoding | 0 | 91 | 95 | 3 | 0 | 0 | 189 |
 | inverter input | meaning | 0 | 77 | 112 | 0 | 0 | 0 | 189 |
@@ -143,17 +143,17 @@ Addresses are counted once, at the start of a multi-word value.
 | battery input | encoding | 0 | 0 | 18 | 0 | 0 | 0 | 18 |
 | battery input | meaning | 0 | 0 | 18 | 0 | 0 | 0 | 18 |
 
-40 off-grid holding addresses rest on the SNA PRO-EU alone: 26, 55-58, 75, 77, 83, 85, 90, 102, 105, 113, 115, 119-120, 125, 134, 146, 148-150, 152-153, 162, 164, 168, 176, 194-198, 201-202, 215-217, 253-254.
+42 off-grid holding addresses rest on the SNA PRO-EU alone: 26, 55-58, 67, 75, 77, 83, 85, 90, 102, 105, 113, 115, 119-120, 125, 134-135, 146, 148-150, 152-153, 162, 164, 168, 176, 194-198, 201-202, 215-217, 253-254.
 
 Entries graded below the hybrid one although nothing contradicts them:
 
 | Family | What backs the location | Count | Addresses |
 |---|---|---:|---|
-| EG4_OFFGRID | supported | 105 | H 15, 19, 23-36, 38, 40, 42-45, 55-58, 60, 63-65, 68-73, 75, 77, 83, 85, 90-91, 99-102, 105, 107, 109, 113, 119, 125, 144, 146, 148-150, 152-153, 158-160, 162, 164, 168-169, 194-198, 201-202, 204, 213-217, 220-223, 227-229, 253-254; I 4, 11-12, 20, 24, 58, 69, 81-82, 98, 121-122, 129-130, 153, 170; B 5008 |
+| EG4_OFFGRID | supported | 106 | H 15, 19, 23-36, 38, 40, 42-45, 55-58, 60, 63-65, 68-73, 75, 77, 83, 85, 90-91, 99-102, 105, 107, 109, 113, 119, 125, 135, 144, 146, 148-150, 152-153, 158-160, 162, 164, 168-169, 194-198, 201-202, 204, 213-217, 220-223, 227-229, 253-254; I 4, 11-12, 20, 24, 58, 69, 81-82, 98, 121-122, 129-130, 153, 170; B 5008 |
 | EG4_OFFGRID | documented | 110 | H 7-8, 12-14, 16, 37, 39, 41, 46-53, 59, 61-62, 76, 78-81, 84, 86-89, 96-97, 106, 108, 112, 124, 137, 145, 151, 154-157, 163, 165-167, 181-191, 203, 205-208, 218-219, 224, 226; I 0-3, 7-10, 15-17, 19, 23, 26-29, 33-34, 36-40, 42, 50, 52, 56, 60, 62, 64-67, 83, 95-97, 101-104, 106 |
 | EG4_OFFGRID | family-inferred | 38 | H 1-2, 54, 122, 178, 237, 244-252, 256-260, 500, 556, 612, 668; I 210, 232; B 5003-5005, 5009-5017 |
-| LXP | supported | 1 | H 103 |
-| LXP | documented | 227 | H 7-8, 12-16, 19, 21-65, 67-73, 75-81, 83-91, 96-97, 99-102, 105-110, 112-113, 116, 118-120, 124-125, 135, 137, 144-146, 148-169, 181-191, 194-198, 201-208, 213-224, 227-228, 230, 232-233, 237; I 0-4, 7-12, 15-17, 19-20, 23-24, 26-30, 33-34, 36-40, 42, 44, 50, 52, 56, 58, 60, 62, 64-67, 69, 83, 95-97, 101-104, 106, 114, 121-123, 129-130, 153, 170-172 |
+| LXP | supported | 2 | H 103, 233 |
+| LXP | documented | 226 | H 7-8, 12-16, 19, 21-65, 67-73, 75-81, 83-91, 96-97, 99-102, 105-110, 112-113, 116, 118-120, 124-125, 135, 137, 144-146, 148-169, 181-191, 194-198, 201-208, 213-224, 227-228, 230, 232, 237; I 0-4, 7-12, 15-17, 19-20, 23-24, 26-30, 33-34, 36-40, 42, 44, 50, 52, 56, 58, 60, 62, 64-67, 69, 83, 95-97, 101-104, 106, 114, 121-123, 129-130, 153, 170-172 |
 | LXP | family-inferred | 53 | H 0-2, 121-122, 178, 226, 229, 238-240, 244-254, 256-260, 268-274, 500, 556, 612, 668; I 210, 232; B 5003-5005, 5008-5017 |
 
 <!-- /families -->

@@ -105,10 +105,10 @@ Only the cases that change a decode are listed. "Hybrid" means the 18KPV and Fle
 | H26 | Library: ten LSP schedule bits. Vendor and portal: grid connect high voltage. | Voltage, 0.1 V. |
 | H59-H62 | Library: two reactive modes (0-4) and two signed percents. Vendor and portal: reactive command type, active percent, reactive percent, power factor. | Vendor and portal. Hybrids read 0, 100, 100 and 1000. |
 | H66, H74, H82, H103 | Vendor: percent. Live: 0.1 kW steps. | 0.1 kW on hybrids. H66 read 0 there, so it stays cloud-correlated. |
-| H68-H73 | Library: hour, minute, hour, minute, two enable flags. All other sources: three packed start and end times. | Packed: hour in the low byte, minute in the high byte. Only the 12000XP reading of H68 had a nonzero minute; the FAAB-27 firmware confirms the layout. |
+| H68-H73 | Library: hour, minute, hour, minute, two enable flags. All other sources: three packed start and end times. | Packed: hour in the low byte, minute in the high byte. Nonzero minutes were read in H68 on a 12000XP and in H68 and H152 on an SNA PRO-EU. The FAAB-27, CEAA-05 and CCAA-xx15 images confirm the layout. |
 | H90, H91 | Library: small index values. Hybrids read 240 and 60. | Volts and hertz. |
 | H101, H102 | Vendor and library maximum: 140 A. Hybrids read 250. | Amps; the 140 A limit is wrong for these models. |
-| H115, H134 | Vendor: 0.01 Hz. Hybrids read 60040 for 60.04 Hz. | 0.001 Hz on hybrids. 0.01 Hz on an SNA PRO-EU; the 12000XP and 6000XP cannot write them. |
+| H115, H134 | Vendor: 0.01 Hz. Hybrids read 60040 for 60.04 Hz. | 0.001 Hz on hybrids. 0.01 Hz on an SNA PRO-EU. The CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images have no write handler for them. |
 | H176, H177 | Vendor and library: W. Portal: 120 is 12 kW. | 0.1 kW on hybrids. H176 read only 65535, which may mean no limit. Off-grid H177 is in watts; H176 differs between models. |
 | H179 bit 3 | Library and vendor: battery wakeup. Portal and recorded toggles: PV sell to grid. | PV sell to grid on hybrids. |
 | I19 | #450: a flat 0.001. #449, vendor and the library's own description: two branches, x/1000 up to 1000 and (1000-x)/1000 above it. | Two branches. Only 1.0 was seen live. |
