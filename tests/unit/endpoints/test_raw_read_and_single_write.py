@@ -91,18 +91,46 @@ async def test_uncached_read_ignores_a_response_cached_while_it_retries(
     request = _serve(client, lambda: next(replies))
     read = client.api.control.read_parameters
 
-    async def concurrent_read(_delay: float) -> None:
-        if request.call_count == 1:
+    interrupted = False
+
+    async def concurrent_read(*_: object) -> None:
+        nonlocal interrupted
+        if request.call_count == 1 and not interrupted:
+            interrupted = True
             assert (await read(SERIAL, 20, 1)).raw_registers == {20: 4}
 
     with patch("pylxpweb.client.asyncio.sleep", side_effect=concurrent_read):
-
-        async def backoff() -> None:
-            await concurrent_read(0)
-
-        client._apply_backoff = backoff  # type: ignore[method-assign]
         response = await read(SERIAL, 20, 1, use_cache=False)
+    assert interrupted
     assert response.raw_registers == {20: 0x0200}
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("inverterSn", "0987654321"),
+        ("startRegister", 21),
+        ("startRegister", "20"),
+        ("pointNumber", 2),
+        ("pointNumber", True),
+        ("success", "true"),
+        ("success", 1),
+    ],
+)
+async def test_uncached_read_rejects_a_reply_to_another_request(
+    client: LuxpowerClient, field: str, value: object
+) -> None:
+    _serve(client, lambda: _reply(_read_payload(b"\x04\x00") | {field: value}))
+    with pytest.raises(LuxpowerAPIError, match=f"does not match the request: {field}") as caught:
+        await client.api.control.read_parameters(SERIAL, 20, 1, use_cache=False)
+    assert "0987654321" not in str(caught.value)
+
+
+@pytest.mark.parametrize(("start", "count"), [(20, 0), (-1, 1), (0xFFFF, 2)])
+def test_raw_registers_rejects_an_impossible_range(start: int, count: int) -> None:
+    payload = _read_payload(b"\x00\x00" * count) | {"startRegister": start, "pointNumber": count}
+    with pytest.raises(ValueError, match="Not a register range"):
+        _ = ParameterReadResponse.model_validate(payload).raw_registers
 
 
 async def test_transient_error_repeats_a_write_by_default(client: LuxpowerClient) -> None:

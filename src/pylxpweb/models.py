@@ -1090,8 +1090,11 @@ class ParameterReadResponse(BaseModel):
         bits it does not know.
 
         Raises:
-            ValueError: The frame does not hold exactly ``pointNumber`` words.
+            ValueError: The frame does not hold exactly ``pointNumber`` words,
+                or they are not valid register addresses.
         """
+        if self.pointNumber < 1 or not 0 <= self.startRegister <= 0x10000 - self.pointNumber:
+            raise ValueError(f"Not a register range: {self.pointNumber} from {self.startRegister}")
         frame = base64.b64decode(self.valueFrame, validate=True)
         if len(frame) != 2 * self.pointNumber:
             raise ValueError(

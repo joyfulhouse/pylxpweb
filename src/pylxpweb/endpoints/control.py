@@ -15,6 +15,7 @@ from typing import Any, cast
 
 from pylxpweb.constants import SCHEDULE_CONFIGS, ScheduleType
 from pylxpweb.endpoints.base import BaseEndpoint
+from pylxpweb.exceptions import LuxpowerAPIError
 from pylxpweb.models import (
     ParameterReadResponse,
     QuickChargeStatus,
@@ -133,6 +134,8 @@ class ControlEndpoints(BaseEndpoint):
             auto_retry: Enable automatic retry on failure
             use_cache: Accept a response this client has cached. Pass False to
                 always ask the portal; the response is not cached either.
+                The reply must then also name the requested inverter and
+                registers, or ``LuxpowerAPIError`` is raised.
 
         Returns:
             ParameterReadResponse: Contains inverterSn, deviceType, startRegister,
@@ -165,6 +168,23 @@ class ControlEndpoints(BaseEndpoint):
             cache_key=cache_key if use_cache else None,
             cache_endpoint="parameter_read",
         )
+        if not use_cache:
+            expected = {
+                "success": True,
+                "inverterSn": inverter_sn,
+                "startRegister": start_register,
+                "pointNumber": point_number,
+            }
+            wrong = [
+                key
+                for key, value in expected.items()
+                if type(response.get(key)) is not type(value) or response[key] != value
+            ]
+            if wrong:
+                # Names only: the values may include another inverter's serial.
+                raise LuxpowerAPIError(
+                    f"Parameter reply does not match the request: {', '.join(wrong)}"
+                )
         return ParameterReadResponse.model_validate(response)
 
     async def write_parameter(
