@@ -414,7 +414,8 @@ def judge(
         labels = {"location": "documented", "encoding": encoding, "meaning": meaning}
     if family == "EG4_OFFGRID" and space == INPUT and address not in CEAA_INPUTS:
         labels = {**dict.fromkeys(AXES, "absent"), "why": "Not in the 12000XP image (ceaa-0709)."}
-    if labels["encoding"] == "family-inferred" and space == H and address in RATED:
+    unsourced = labels["encoding"] == "family-inferred" and other["grade"] == "inferred"
+    if unsourced and space == H and address in RATED:
         labels |= {"encoding": "open", "why": RATED_NOTE}
     labels = {**labels, **JUDGED.get((family, space, address), {})}
     if {"supported", "differs"} & {labels[axis] for axis in AXES} and "seen_on" not in labels:

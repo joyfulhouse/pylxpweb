@@ -620,10 +620,13 @@ OVERRIDES: list[dict[str, Any]] = [
         "at": ("inverter_holding", [234], ["EG4_HYBRID"]),
         "notes": [
             "Live write test on a FlexBOSS21 (2026-07-12): holding 233 bit 0 and this word in one "
-            "frame started a quick charge of the requested length. The record is a commit message "
-            "without raw values, so the grade stays."
+            "frame started a quick charge of the requested 5 minutes, and an early stop set this "
+            "word to 0 (#229).",
+            "On an 18KPV this word counted down 7, 6, 5 while a portal quick charge ran and "
+            "holding 233 bit 0 was set (eg4 #251).",
+            "Neither record includes the register dumps, so the grade stays.",
         ],
-        "sources": ["pylxpweb #229"],
+        "sources": ["pylxpweb #229", "eg4 #251"],
     },
     {
         "at": ("inverter_holding", [234], ["LXP"]),

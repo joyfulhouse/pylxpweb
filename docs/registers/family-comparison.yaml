@@ -667,7 +667,7 @@ registers:
   name: pto_user_startchg
   hybrid_grade: inferred
   EG4_OFFGRID: {grade: vendor-documented, location: open, encoding: open, meaning: open, why: 'The CEAA-05 and CCAA-xx15 images have no write handler (#454). A 12000XP and an SNA PRO-EU read 0 (eg4 #659, #760).'}
-  LXP: {grade: vendor-documented, location: family-inferred, encoding: open, meaning: family-inferred, why: 'Holds a power, current or frequency setting, so the hybrid scale is not assumed.'}
+  LXP: {grade: vendor-documented, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
 - space: inverter_holding
   address: 118
   name: voltage_start_derating
@@ -1425,19 +1425,19 @@ registers:
   name: watt_node_ct_amps_a
   hybrid_grade: cloud-correlated
   EG4_OFFGRID: {grade: inferred, location: family-inferred, encoding: open, meaning: family-inferred, why: 'Holds a power, current or frequency setting, so the hybrid scale is not assumed.'}
-  LXP: {grade: vendor-documented, location: family-inferred, encoding: open, meaning: family-inferred, why: 'Holds a power, current or frequency setting, so the hybrid scale is not assumed.'}
+  LXP: {grade: vendor-documented, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
 - space: inverter_holding
   address: 249
   name: watt_node_ct_amps_b
   hybrid_grade: cloud-correlated
   EG4_OFFGRID: {grade: inferred, location: family-inferred, encoding: open, meaning: family-inferred, why: 'Holds a power, current or frequency setting, so the hybrid scale is not assumed.'}
-  LXP: {grade: vendor-documented, location: family-inferred, encoding: open, meaning: family-inferred, why: 'Holds a power, current or frequency setting, so the hybrid scale is not assumed.'}
+  LXP: {grade: vendor-documented, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
 - space: inverter_holding
   address: 250
   name: watt_node_ct_amps_c
   hybrid_grade: cloud-correlated
   EG4_OFFGRID: {grade: inferred, location: family-inferred, encoding: open, meaning: family-inferred, why: 'Holds a power, current or frequency setting, so the hybrid scale is not assumed.'}
-  LXP: {grade: vendor-documented, location: family-inferred, encoding: open, meaning: family-inferred, why: 'Holds a power, current or frequency setting, so the hybrid scale is not assumed.'}
+  LXP: {grade: vendor-documented, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
 - space: inverter_holding
   address: 251
   name: watt_node_ct_direction_a
@@ -1449,7 +1449,7 @@ registers:
   name: bus_bar_current
   hybrid_grade: cloud-correlated
   EG4_OFFGRID: {grade: inferred, location: family-inferred, encoding: open, meaning: family-inferred, why: 'Holds a power, current or frequency setting, so the hybrid scale is not assumed.'}
-  LXP: {grade: vendor-documented, location: family-inferred, encoding: open, meaning: family-inferred, why: 'Holds a power, current or frequency setting, so the hybrid scale is not assumed.'}
+  LXP: {grade: vendor-documented, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
 - space: inverter_holding
   address: 253
   name: soc_hysteresis

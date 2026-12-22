@@ -3153,7 +3153,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
     async def set_ac_charge_power(self, power_kw: float) -> bool:
         """Set AC charge power limit.
 
-        The kW scale is confirmed for EG4 hybrids only. Off-grid models use
+        The kW scale rests on EG4 hybrids only. Off-grid models use
         another unit in register 66 (docs/registers/FAMILIES.md).
 
         Args:
@@ -3179,7 +3179,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
     def ac_charge_power_limit(self) -> float | None:
         """Get current AC charge power limit from cached parameters.
 
-        The kW scale is confirmed for EG4 hybrids only. Off-grid models use
+        The kW scale rests on EG4 hybrids only. Off-grid models use
         another unit in register 66 (docs/registers/FAMILIES.md).
 
         Returns:

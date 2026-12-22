@@ -7643,10 +7643,12 @@ registers:
   library_name: quick_charge_minute
   notes:
   - Unnamed by the portal. HA shows 60 from its own stored preference while the register reads 0, so HA does not confirm this register.
-  - 'Live write test on a FlexBOSS21 (2026-07-12): holding 233 bit 0 and this word in one frame started a quick charge of the requested length. The record is a commit message without raw values, so the grade stays.'
+  - 'Live write test on a FlexBOSS21 (2026-07-12): holding 233 bit 0 and this word in one frame started a quick charge of the requested 5 minutes, and an early stop set this word to 0 (#229).'
+  - 'On an 18KPV this word counted down 7, 6, 5 while a portal quick charge ran and holding 233 bit 0 was set (eg4 #251).'
+  - Neither record includes the register dumps, so the grade stays.
   conflicts:
   - '#454 says vendor-documented; lowered here: other family''s table.'
-  sources: [454 vendor-documented, '450 portal parameter read, keeper L336', '449 L:43, H, D', 'pylxpweb #229']
+  sources: [454 vendor-documented, '450 portal parameter read, keeper L336', '449 L:43, H, D', 'pylxpweb #229', 'eg4 #251']
 - space: inverter_holding
   address: 234
   families: [EG4_OFFGRID]
