@@ -15,6 +15,7 @@ from typing import Any, cast
 
 from pylxpweb.constants import SCHEDULE_CONFIGS, ScheduleType
 from pylxpweb.endpoints.base import BaseEndpoint
+from pylxpweb.exceptions import LuxpowerAPIError
 from pylxpweb.models import (
     ParameterReadResponse,
     QuickChargeStatus,
@@ -86,6 +87,7 @@ class ControlEndpoints(BaseEndpoint):
         start_register: int = 0,
         point_number: int = 127,
         auto_retry: bool = True,
+        use_cache: bool = True,
     ) -> ParameterReadResponse:
         """Read configuration parameters from inverter registers.
 
@@ -130,6 +132,10 @@ class ControlEndpoints(BaseEndpoint):
             start_register: Starting register address
             point_number: Number of registers to read (max 127 in practice)
             auto_retry: Enable automatic retry on failure
+            use_cache: Accept a response this client has cached. Pass False to
+                always ask the portal; the response is not cached either.
+                The reply must then also name the requested inverter and
+                registers, or ``LuxpowerAPIError`` is raised.
 
         Returns:
             ParameterReadResponse: Contains inverterSn, deviceType, startRegister,
@@ -152,13 +158,35 @@ class ControlEndpoints(BaseEndpoint):
         cache_key = self._get_cache_key(
             "params", sn=inverter_sn, start=start_register, count=point_number
         )
+        if not use_cache:
+            self.client._response_cache.pop(cache_key, None)
         response = await self.client._request(
             "POST",
             "/WManage/web/maintain/remoteRead/read",
             data=data,
-            cache_key=cache_key,
+            # Without a key, no retry inside the request can hit the cache.
+            cache_key=cache_key if use_cache else None,
             cache_endpoint="parameter_read",
         )
+        if not use_cache:
+            if not isinstance(response, dict):
+                raise LuxpowerAPIError("Parameter reply is not a JSON object")
+            expected = {
+                "success": True,
+                "inverterSn": inverter_sn,
+                "startRegister": start_register,
+                "pointNumber": point_number,
+            }
+            wrong = [
+                key
+                for key, value in expected.items()
+                if type(response.get(key)) is not type(value) or response[key] != value
+            ]
+            if wrong:
+                # Names only: the values may include another inverter's serial.
+                raise LuxpowerAPIError(
+                    f"Parameter reply does not match the request: {', '.join(wrong)}"
+                )
         return ParameterReadResponse.model_validate(response)
 
     async def write_parameter(
@@ -168,6 +196,8 @@ class ControlEndpoints(BaseEndpoint):
         value_text: str,
         client_type: str = "WEB",
         remote_set_type: str = "NORMAL",
+        *,
+        single_attempt: bool = False,
     ) -> SuccessResponse:
         """Write a configuration parameter to the inverter.
 
@@ -185,6 +215,12 @@ class ControlEndpoints(BaseEndpoint):
             value_text: Value to write (as string)
             client_type: Client type (WEB/APP)
             remote_set_type: Set type (NORMAL/QUICK)
+            single_attempt: Send at most one write POST to the portal, also
+                bypassing any middleware of an injected aiohttp session. Any
+                error then means the outcome is unknown: read the parameter
+                with ``use_cache=False`` before writing again. A session known
+                to have expired is still renewed first; one the portal rejects
+                is an error, so make an authenticated read shortly before.
 
         Returns:
             SuccessResponse: Operation result
@@ -208,7 +244,10 @@ class ControlEndpoints(BaseEndpoint):
         }
 
         response = await self.client._request(
-            "POST", "/WManage/web/maintain/remoteSet/write", data=data
+            "POST",
+            "/WManage/web/maintain/remoteSet/write",
+            data=data,
+            single_attempt=single_attempt,
         )
         result = SuccessResponse.model_validate(response)
 
