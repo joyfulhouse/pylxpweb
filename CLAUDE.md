@@ -73,8 +73,8 @@ There are two different "device type" concepts:
 | 38 | EG4_OFFGRID | 6000XP |
 | 2092 | EG4_HYBRID | 12KPV, 18KPV |
 | 10284 | EG4_HYBRID | FlexBOSS18, FlexBOSS21 |
-| 12 | LXP | LXP-EU 12K |
-| 44 | LXP | LXP-LB models; some 18KPV units also report it |
+| 12 | LXP | LXP-EU 12K, LXP-LB-EU 12K |
+| 44 | LXP | LXP-LB 10K models; some 18KPV units also report it |
 | 50 | GridBOSS | GridBOSS (separate register set) |
 
 **Registers across families:** inverter families share most register addresses, but not every unit, limit or value meaning. Never assume that a decode or a write range from one family holds for another, and treat the GridBOSS as its own register set. Check [docs/registers/FAMILIES.md](docs/registers/FAMILIES.md) before you add or change a register; [docs/registers/REGISTERS.md](docs/registers/REGISTERS.md) has the evidence grades.

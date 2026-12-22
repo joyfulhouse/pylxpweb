@@ -566,7 +566,8 @@ LATER_TABLE = (
 H20_NOTE = (
     "The FAAB-27, CEAA-05 and CCAA-xx15 images store one byte and always return a zero high byte. "
     "UNRESOLVED on other firmware: on one LXP-LB-BR site (EAAB-2A2B) the low byte is the mode and "
-    "the high byte stays 0x02 (#798). What a value means depends on the model: see enumerations."
+    "the high byte stays 0x02 (#798); on EAAB-2728 the same units read 0 (#603). "
+    "What a value means depends on the model: see enumerations."
 )
 XP = "the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images"
 NO_WRITER = f"There is no write handler in {XP} (firmware-confirmed, #454 FIRMWARE)"
@@ -885,14 +886,15 @@ OVERRIDES: list[dict[str, Any]] = [
         "at": ("inverter_holding", [176], ["EG4_OFFGRID"]),
         "conflicts": [
             "Models differ: an SNA PRO-EU reads raw 90 and its portal shows 9, so 0.1 kW (eg4 "
-            "#760). A 12000XP reads raw 240 and another 12000XP portal shows 2400."
+            "#760). On 12000XPs, raw 240 and a portal value of 24 (#289) fit that, but another "
+            "portal shows 2400."
         ],
     },
     {
         "at": ("inverter_holding", [177], ["EG4_OFFGRID"]),
         "conflicts": [
             "Watts are right here: an SNA PRO-EU reads raw 7370 and its portal shows 7370 (eg4 "
-            "#760), and a 12000XP reads raw 15000."
+            "#760), a 12000XP reads raw 15000, and two 12000XP portals show 5000 and 10000 (#289)."
         ],
     },
     {
@@ -900,6 +902,28 @@ OVERRIDES: list[dict[str, Any]] = [
         "conflicts": [
             "0.01 Hz is right on an SNA PRO-EU: at 50 Hz it reads raw 5020 and 4980 (eg4 #760). "
             "12000XP units read 0."
+        ],
+    },
+    {
+        "at": ("inverter_holding", [115, 134], ["LXP"]),
+        "conflicts": [
+            "0.001 Hz, not the 0.01 Hz of the table, on an LXP-EU 12K and an LXP-LB 10K: raw 50250 "
+            "and 49960, portal 50.25 and 49.96; raw 60240 and 59760, portal 60.24 and 59.76 (eg4 "
+            "#668, #603, docs/inverters)."
+        ],
+    },
+    {
+        "at": ("inverter_holding", [74], ["LXP"]),
+        "conflicts": [
+            "0.1 kW, not the percent of the table, on an LXP-EU 12K: raw 120 (eg4 #668), portal 12 "
+            "(docs/inverters). An LXP 3.6K reads 100, which fits percent (#767)."
+        ],
+    },
+    {
+        "at": ("inverter_holding", [176, 177], ["LXP"]),
+        "conflicts": [
+            "0.1 kW, not the watts of the table, on an LXP-EU 12K: raw 65535 and 120, portal "
+            "6553.5 and 12 (eg4 #668, docs/inverters). An LXP-LB 10K fits too (#603)."
         ],
     },
     {
@@ -1158,10 +1182,11 @@ def override(entry: dict[str, Any]) -> None:
             del entry["conflicts"]
 
 
-# Off-grid registers whose scale was seen on an off-grid unit; OVERRIDES says what was seen.
-OFFGRID_SCALE_SEEN = {
-    "inverter_holding": {66, 115, 134, 176, 177},
-    "inverter_input": {81, 82, 98},
+# Registers whose scale was seen on a unit of the family; OVERRIDES says what was seen.
+SCALE_SEEN = {
+    ("inverter_holding", "EG4_OFFGRID"): {66, 115, 134, 176, 177},
+    ("inverter_input", "EG4_OFFGRID"): {81, 82, 98},
+    ("inverter_holding", "LXP"): {74, 103, 115, 134, 176, 177},
 }
 
 
@@ -1178,8 +1203,7 @@ def cross_family(entries: list[dict[str, Any]]) -> None:
             (hybrid["scale"], (hybrid.get("unit") or "").lower()),
         )
         if mine != theirs and mine[1] and theirs[1]:
-            seen = entry["address"] in OFFGRID_SCALE_SEEN.get(entry["space"], ())
-            seen = seen and entry["families"] == ["EG4_OFFGRID"]
+            seen = entry["address"] in SCALE_SEEN.get((entry["space"], *entry["families"]), ())
             entry.setdefault("conflicts", []).append(
                 f"EG4 hybrids read this in {hybrid['scale']:g} {hybrid['unit']} steps"
                 + ("." if seen else "; not tested on this family.")

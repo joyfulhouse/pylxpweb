@@ -169,8 +169,8 @@ FUNC_EN_2_BIT_BATTERY_BACKUP_CTRL = 1  # Confirmed via live toggle test
 FUNC_EN_2_BIT_SPORADIC_CHARGE = 12  # Sporadic charge enable (confirmed via Modbus)
 
 # AC Charge Parameters
-# AC charge power in 100W units (0-150 = 0.0-15.0 kW) on EG4 hybrids. Not on off-grid models:
-# their firmware refuses more than 100, and percent fits (docs/registers/FAMILIES.md).
+# AC charge power in 100W units (0-150 = 0.0-15.0 kW) on EG4 hybrids. Not on a 12000XP
+# or 6000XP: their firmware refuses more than 100, and percent fits (docs/registers/FAMILIES.md).
 HOLD_AC_CHARGE_POWER_CMD = 66
 HOLD_AC_CHARGE_SOC_LIMIT = 67  # AC charge SOC limit (0-101%; 101 = never stop)
 # AC Charge Time Schedule (regs 68-73) - packed time format (Modbus)

@@ -150,7 +150,7 @@ response = await client.write_parameter(
 - **Parameter Name**: `HOLD_AC_CHARGE_POWER_CMD`
 - **Type**: Write
 - **Range**: 0-15 kW (device dependent)
-- **Unit**: Kilowatts on EG4 hybrids. An SNA PRO-EU portal shows 100 for raw 100, which is not kilowatts; percent fits but is not proven. Other models were not checked. See [FAMILIES.md](registers/FAMILIES.md#off-grid-conflicts).
+- **Unit**: Kilowatts on EG4 hybrids. The portals of two 12000XPs and an SNA PRO-EU show 100, which cannot be kilowatts; percent fits but is not proven. Two LXP-EU 12K portals show 5.5, which fits kilowatts. See [FAMILIES.md](registers/FAMILIES.md#off-grid-conflicts).
 - **Purpose**: Maximum power draw from AC grid for battery charging
 - **Precision**: Supports decimal values (0.1 kW increments) as of v2.2.4
 
@@ -167,14 +167,14 @@ response = await client.write_parameter(
 - **Parameter Name**: `HOLD_FORCED_CHG_POWER_CMD`
 - **Type**: Write
 - **Range**: 0-15 kW (device dependent)
-- **Unit**: Kilowatts on EG4 hybrids; not checked on other families
+- **Unit**: Kilowatts on EG4 hybrids and on an LXP-EU 12K. Off-grid units read 0, so their unit is unknown
 - **Purpose**: Maximum power from PV for battery charging
 
 #### Grid Peak Shaving Power
 - **Parameter Name**: `_12K_HOLD_GRID_PEAK_SHAVING_POWER`
 - **Type**: Write
-- **Range**: 0-12000 W (device dependent)
-- **Unit**: Watts
+- **Range**: Not checked (device dependent)
+- **Unit**: Kilowatts. The library sends kW, and the off-grid and LXP tables give 0.1 kW steps for register 206. Hybrids read only 0, so the scale was not seen there.
 - **Purpose**: Maximum power allowed from grid during peak shaving mode
 
 ---

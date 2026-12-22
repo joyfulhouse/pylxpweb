@@ -41,7 +41,7 @@ class HybridInverter(GenericInverter):
             model="18KPV"
         )
 
-        # Enable AC charging at 50% power up to 100% SOC
+        # Enable AC charging at 5 kW (raw 50) up to 100% SOC
         await inverter.set_ac_charge(enabled=True, power_percent=50, soc_limit=100)
 
         # Enable EPS backup mode
@@ -62,7 +62,8 @@ class HybridInverter(GenericInverter):
         Returns:
             Dictionary with:
             - enabled: AC charge function enabled
-            - power_percent: Charge power (0-100%)
+            - power_percent: Register 66. Not a percentage on EG4 hybrids: raw 100W
+              units with a local transport, kW from the cloud
             - soc_limit: Target SOC (0-101%; 101 = never stop)
             - schedule1_enabled: Deprecated, see below
             - schedule2_enabled: Deprecated, see below
@@ -119,7 +120,8 @@ class HybridInverter(GenericInverter):
 
         Args:
             enabled: Enable AC charging
-            power_percent: Charge power percentage (0-100), optional
+            power_percent: Raw value for register 66 (0-100), optional. Not a
+                percentage on EG4 hybrids: 50 is 5 kW there
             soc_limit: Target SOC percentage (0-101), optional. 101 = never
                 stop AC charging (used for battery cell balancing).
 
@@ -132,7 +134,7 @@ class HybridInverter(GenericInverter):
                 (consistent with the other register-bit control operations).
 
         Example:
-            >>> # Enable AC charge at 50% power to 100% SOC
+            >>> # Enable AC charge at 5 kW (raw 50) to 100% SOC
             >>> await inverter.set_ac_charge(True, power_percent=50, soc_limit=100)
             True
 

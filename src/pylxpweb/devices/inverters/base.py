@@ -3200,7 +3200,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
     async def set_pv_charge_power(self, power_kw: int) -> bool:
         """Set PV (forced) charge power limit.
 
-        Universal control: All inverters support PV charging.
+        The kW scale rests on EG4 hybrids and an LXP-EU 12K. The unit in
+        register 74 is unknown off-grid (docs/registers/FAMILIES.md).
 
         Args:
             power_kw: Power limit in kilowatts (0 to 15, integer values only)
@@ -3225,7 +3226,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
     def pv_charge_power_limit(self) -> int | None:
         """Get current PV (forced) charge power limit from cached parameters.
 
-        Universal control: All inverters support PV charging.
+        The kW scale rests on EG4 hybrids and an LXP-EU 12K. The unit in
+        register 74 is unknown off-grid (docs/registers/FAMILIES.md).
 
         Returns:
             Current power limit in kilowatts (integer), or None if parameters not loaded

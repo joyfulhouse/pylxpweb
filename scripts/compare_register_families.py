@@ -88,6 +88,10 @@ PRO_EU_NOTE = "Raw word and portal value on one SNA PRO-EU give the hybrid scale
 PRO_EU_LOCATION = {113, 119, 146, 148, 149, 150, 162, 164, 168}
 
 XP, PRO_EU = ["12000XP", "6000XP"], ["SNA PRO-EU"]
+LXP_PAIRS = (
+    "Raw words (eg4 #668, #603) and portal dumps (docs/inverters) of the same models agree at the "
+    "hybrid scale, though not read at the same time."
+)
 NO_WRITER = "The CEAA-05 and CCAA-xx15 images have no write handler (#454)."
 
 Verdict = dict[str, Any]
@@ -241,12 +245,13 @@ JUDGED: dict[tuple[str, str, int], Verdict] = {
         "acknowledged and the word stays 0 (eg4 #570), so they show no scale.", [*XP, *PRO_EU]),
     ("EG4_OFFGRID", H, 176): verdict(
         "supported", "open", "documented",
-        "0.1 kW on an SNA PRO-EU, as on hybrids: raw 90, portal 9. A 12000XP reads raw 240 and "
-        "another's portal shows 2400, which do not fit one unit.", PRO_EU),
+        "0.1 kW on an SNA PRO-EU, as on hybrids: raw 90, portal 9. On 12000XPs, raw 240 and a "
+        "portal value of 24 (eg4 #289) fit that, but another portal shows 2400.", PRO_EU),
     ("EG4_OFFGRID", H, 177): verdict(
         "supported", "differs", "documented",
-        "Raw 7370 with portal value 7370 on the same SNA PRO-EU, and raw 15000 on a 12000XP: "
-        "watts, where hybrids use 0.1 kW.", ["12000XP", *PRO_EU]),
+        "Raw 7370 with portal value 7370 on the same SNA PRO-EU, raw 15000 on a 12000XP, and "
+        "5000 and 10000 in two 12000XP portals: watts, where hybrids use 0.1 kW.",
+        ["12000XP", *PRO_EU]),
     ("EG4_OFFGRID", H, 179): verdict(
         "supported", "documented", "open",
         "Bit 11 was set while a 12000XP portal reported AC coupling on (eg4 #196). Bits 1 and 3 "
@@ -342,8 +347,25 @@ JUDGED: dict[tuple[str, str, int], Verdict] = {
     ("LXP", H, 20): verdict(
         "supported", "differs", "documented",
         "On one LXP-LB-BR (EAAB-2A2B) the low byte follows the portal mode and the high byte stays "
-        "0x02; hybrids have a zero high byte. The owner's portal lists the eight hybrid names for "
-        "it, but what a mode does was not seen (eg4 #798).", ["LXP-LB-BR"]),
+        "0x02; hybrids have a zero high byte. On EAAB-2728 the same units read 0 "
+        "(eg4 #603). The owner's portal lists the eight hybrid names for it, but what a mode does "
+        "was not seen (eg4 #798).", ["LXP-LB-BR"]),
+    ("LXP", H, 66): {
+        "why": "Two LXP-EU 12K portals show 5.5, which fits 0.1 kW steps, and that model reads raw "
+        "56 (eg4 #668), but no raw word goes with the 5.5. An LXP 3.6K reads 100, which fits "
+        "percent (eg4 #767)."},
+    ("LXP", H, 74): verdict(
+        "supported", "supported", "documented",
+        "Raw 120 (eg4 #668) and portal value 12 on the LXP-EU 12K. An LXP 3.6K reads 100, which "
+        "fits percent (eg4 #767).", ["LXP-EU 12K"]),
+    **{("LXP", H, a): verdict(
+        "supported", "supported", "documented",
+        f"{LXP_PAIRS} {what}", ["LXP-EU 12K", "LXP-LB 10K"])
+       for a, what in (
+           (115, "Raw 50250 and 60240, portal 50.25 and 60.24."),
+           (134, "Raw 49960 and 59760, portal 49.96 and 59.76."),
+           (176, "Raw 65535 and 80, portal 6553.5 and 8."),
+           (177, "Raw 120, portal 12."))},
     ("LXP", H, 103): verdict(
         "supported", "supported", "documented",
         "Raw 121 shown as 12.1 kW on an LXP-LB (eg4 #274). The percent in the LXP table, which the "

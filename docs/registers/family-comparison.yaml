@@ -103,7 +103,7 @@ registers:
   name: pv_input_mode
   hybrid_grade: live-confirmed
   EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: differs, why: 'One byte with a zero high byte on all three inverter images, but the CEAA-05 and CCAA-xx15 images take 0-4, not 0-7. The 12000XP menu names 0 DC source input, 3 Same for 2 MPPTs and 4 PV1,PV2,independent; 1 and 2 are unused and become 4 (#454). The names are only suggested for the 6000XP.', seen_on: [12000XP, 6000XP]}
-  LXP: {grade: vendor-documented, location: supported, encoding: differs, meaning: documented, why: 'On one LXP-LB-BR (EAAB-2A2B) the low byte follows the portal mode and the high byte stays 0x02; hybrids have a zero high byte. The owner''s portal lists the eight hybrid names for it, but what a mode does was not seen (eg4 #798).', seen_on: [LXP-LB-BR]}
+  LXP: {grade: vendor-documented, location: supported, encoding: differs, meaning: documented, why: 'On one LXP-LB-BR (EAAB-2A2B) the low byte follows the portal mode and the high byte stays 0x02; hybrids have a zero high byte. On EAAB-2728 the same units read 0 (eg4 #603). The owner''s portal lists the eight hybrid names for it, but what a mode does was not seen (eg4 #798).', seen_on: [LXP-LB-BR]}
 - space: inverter_holding
   address: 21
   name: function_enable_word_1
@@ -379,7 +379,7 @@ registers:
   name: ac_charge_power
   hybrid_grade: cloud-correlated
   EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: differs, meaning: open, why: 'Raw 100 with portal value 100 on the same SNA PRO-EU, where the hybrid scale gives 10. Two 12000XP portals also show 100 (eg4 #289, SNA dump), too much for kW. The CEAA and CCAA images refuse more than 100. Percent fits, but no measured charge power confirms it.', seen_on: [12000XP, SNA PRO-EU]}
-  LXP: {grade: vendor-documented, location: documented, encoding: open, meaning: documented}
+  LXP: {grade: vendor-documented, location: documented, encoding: open, meaning: documented, why: 'Two LXP-EU 12K portals show 5.5, which fits 0.1 kW steps, and that model reads raw 56 (eg4 #668), but no raw word goes with the 5.5. An LXP 3.6K reads 100, which fits percent (eg4 #767).'}
 - space: inverter_holding
   address: 67
   name: ac_charge_soc_limit
@@ -427,7 +427,7 @@ registers:
   name: forced_charge_power_command
   hybrid_grade: live-confirmed
   EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: open, meaning: documented, why: 'Percent in both protocol tables, 0.1 kW on hybrids. Off-grid units read 0, and H66 shows that the hybrid unit cannot be assumed.'}
-  LXP: {grade: vendor-documented, location: documented, encoding: open, meaning: documented}
+  LXP: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw 120 (eg4 #668) and portal value 12 on the LXP-EU 12K. An LXP 3.6K reads 100, which fits percent (eg4 #767).', seen_on: [LXP-EU 12K]}
 - space: inverter_holding
   address: 75
   name: forced_charge_soc_limit
@@ -655,7 +655,7 @@ registers:
   name: ovf_derate_start_point
   hybrid_grade: cloud-correlated
   EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: differs, meaning: documented, why: Raw 5020 on a 50 Hz SNA PRO-EU is 50.20 Hz in 0.01 Hz steps; hybrids use 0.001 Hz (60040 for 60.04 Hz). A 12000XP reads 0. The CEAA-05 and CCAA-xx15 images have no write handler (#454)., seen_on: [SNA PRO-EU]}
-  LXP: {grade: vendor-documented, location: documented, encoding: open, meaning: documented}
+  LXP: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw words (eg4 #668, #603) and portal dumps (docs/inverters) of the same models agree at the hybrid scale, though not read at the same time. Raw 50250 and 60240, portal 50.25 and 60.24.', seen_on: [LXP-EU 12K, LXP-LB 10K]}
 - space: inverter_holding
   address: 116
   name: ptouser_start_discharge
@@ -762,7 +762,7 @@ registers:
   name: uvf_derate_start_point
   hybrid_grade: cloud-correlated
   EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: differs, meaning: documented, why: Raw 4980 on a 50 Hz SNA PRO-EU is 49.80 Hz in 0.01 Hz steps; hybrids use 0.001 Hz. A 12000XP reads 0. The CEAA-05 and CCAA-xx15 images have no write handler (#454)., seen_on: [SNA PRO-EU]}
-  LXP: {grade: vendor-documented, location: documented, encoding: open, meaning: documented}
+  LXP: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw words (eg4 #668, #603) and portal dumps (docs/inverters) of the same models agree at the hybrid scale, though not read at the same time. Raw 49960 and 59760, portal 49.96 and 59.76.', seen_on: [LXP-EU 12K, LXP-LB 10K]}
 - space: inverter_holding
   address: 135
   name: end_frequency_underfrequency_res
@@ -1007,14 +1007,14 @@ registers:
   address: 176
   name: max_grid_input_power
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: open, meaning: documented, why: '0.1 kW on an SNA PRO-EU, as on hybrids: raw 90, portal 9. A 12000XP reads raw 240 and another''s portal shows 2400, which do not fit one unit.', seen_on: [SNA PRO-EU]}
-  LXP: {grade: vendor-documented, location: documented, encoding: open, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: open, meaning: documented, why: '0.1 kW on an SNA PRO-EU, as on hybrids: raw 90, portal 9. On 12000XPs, raw 240 and a portal value of 24 (eg4 #289) fit that, but another portal shows 2400.', seen_on: [SNA PRO-EU]}
+  LXP: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw words (eg4 #668, #603) and portal dumps (docs/inverters) of the same models agree at the hybrid scale, though not read at the same time. Raw 65535 and 80, portal 6553.5 and 8.', seen_on: [LXP-EU 12K, LXP-LB 10K]}
 - space: inverter_holding
   address: 177
   name: generator_rated_power
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: differs, meaning: documented, why: 'Raw 7370 with portal value 7370 on the same SNA PRO-EU, and raw 15000 on a 12000XP: watts, where hybrids use 0.1 kW.', seen_on: [12000XP, SNA PRO-EU]}
-  LXP: {grade: vendor-documented, location: documented, encoding: open, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: differs, meaning: documented, why: 'Raw 7370 with portal value 7370 on the same SNA PRO-EU, raw 15000 on a 12000XP, and 5000 and 10000 in two 12000XP portals: watts, where hybrids use 0.1 kW.', seen_on: [12000XP, SNA PRO-EU]}
+  LXP: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw words (eg4 #668, #603) and portal dumps (docs/inverters) of the same models agree at the hybrid scale, though not read at the same time. Raw 120, portal 12.', seen_on: [LXP-EU 12K, LXP-LB 10K]}
 - space: inverter_holding
   address: 178
   name: fan_1_max_speed

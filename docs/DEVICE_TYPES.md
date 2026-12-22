@@ -148,7 +148,7 @@ A family says which features and defaults the library uses. **It does not mean t
 
 **Target Markets:** Europe (LXP-EU), Brazil (LXP-LB-BR), Low-voltage DC (LXP-LV)
 
-Luxpower-branded inverters are grouped into a single `LXP` family. Their register names and addresses agree with the EG4 hybrids wherever both have a protocol table, but that is mostly table evidence. One difference is known: at one site with LXP-LB-BR inverters wired for three phases, H20 (PV input mode) reads 0x02 in the high byte. The cause is open. The SNA PRO-EU (type code 16390) is a Luxpower model on the off-grid platform and is not in this family. See [registers/FAMILIES.md](registers/FAMILIES.md#lxp).
+Luxpower-branded inverters are grouped into a single `LXP` family. Their register names and addresses agree with the EG4 hybrids wherever both have a protocol table, but that is mostly table evidence. One difference is known: on two LXP-LB-BR units with firmware EAAB-2A2B, H20 (PV input mode) reads 0x02 in the high byte. On EAAB-2728 the same units read 0 there, and what 0x02 means is unknown. The SNA PRO-EU (type code 16390) is a Luxpower model on the off-grid platform and is not in this family. See [registers/FAMILIES.md](registers/FAMILIES.md#lxp).
 
 **Key Features:**
 - EU grid compliance (some models)

@@ -829,14 +829,16 @@ paths:
 
         ## Data Scaling
 
-        Different register values require different scaling factors:
-        - **Voltage**: ÷10 (e.g., 574 → 57.4V)
+        These factors are for raw register values, as a Modbus read returns them. The portal's
+        named parameters (`HOLD_*`) are already scaled: do not divide them again.
+        - **Voltage**: ÷10 (e.g., 574 → 57.4V). Exception: H90 is in whole volts
         - **Charge and discharge current limits (H101, H102)**: No scaling (direct amps)
         - **Power limits (H66, H74, H82, H103)**: 0.1 kW steps on EG4 hybrids (e.g., 120 → 12 kW).
           Other families differ or were not checked; see `docs/registers/FAMILIES.md`
-        - **Frequency**: ÷100 (e.g., 5998 → 59.98Hz)
+        - **Frequency**: ÷100 (e.g., 5998 → 59.98Hz). Exceptions: H91 is in whole Hz, and H115
+          and H134 are ÷1000 on EG4 hybrids (e.g., 60040 → 60.04Hz)
         - **Cell Voltage**: ÷1000 (e.g., 3300 → 3.300V)
-        - **Temperature**: No scaling (direct Celsius)
+        - **Temperature limits (H106, H107, H109)**: ÷10, signed (e.g., 65336 → -20°C)
 
         ## Common Parameters
 
@@ -925,6 +927,8 @@ paths:
 
         ## Common Parameters
 
+        The examples in these tables are raw Modbus values, not `valueText`.
+
         ### AC Charge Configuration (Registers 66-73)
 
         | Register | Name | Description | Range | Example |
@@ -984,34 +988,40 @@ paths:
 
         These are the raw register values, as a Modbus write needs them. The portal's named
         parameters (`HOLD_*`) take engineering units instead: `12` for 12 kW, `57.4` for 57.4 V.
-        - **Voltage**: Multiply by 10 (57.4V → 574)
+        - **Voltage**: Multiply by 10 (57.4V → 574). Exception: H90 is in whole volts
         - **Charge and discharge current limits (H101, H102)**: Direct amps (140A → 140)
         - **Power limits (H66, H74, H82, H103)**: Multiply kW by 10 on EG4 hybrids (12 kW → 120)
-        - **Frequency**: Multiply by 100 (59.98Hz → 5998)
+        - **Frequency**: Multiply by 100 (59.98Hz → 5998). Exceptions: H91 is in whole Hz, and
+          H115 and H134 are multiplied by 1000 on EG4 hybrids
+        - **Temperature limits (H106, H107, H109)**: Multiply by 10, signed (-20°C → 65336)
         - **Percentages**: Direct value (80% → 80)
         - **Times**: Hour + minute × 256 (23:30 → 7703)
 
         ## Example Workflows
 
-        These examples are for EG4 hybrids. Off-grid models use H161 as the stop SOC, another unit
-        in H66, and ignore bit 7 of H21.
+        These examples are for EG4 hybrids and give the `holdParam` and `valueText` of this
+        endpoint. The 12000XP and 6000XP use H161 as the stop SOC and ignore bit 7 of H21, and the
+        unit of H66 is probably percent there.
 
         **Example 1: Enable AC Charge to 80% SOC**:
         ```
-        1. Write register 66 (ACChgPowerCMD): value=50 (5 kW)
-        2. Write register 67 (ACChgSOCLimit): value=80 (80% SOC)
-        3. Use functionControl endpoint to set bit 7 (ACChargeEn) = true
+        1. holdParam=HOLD_AC_CHARGE_POWER_CMD, valueText=5 (5 kW, raw 50 in H66)
+        2. holdParam=HOLD_AC_CHARGE_SOC_LIMIT, valueText=80 (80% SOC, H67)
+        3. Use the functionControl endpoint to set FUNC_AC_CHARGE to true (bit 7 of H21)
         ```
 
         **Example 2: Configure AC Charge Schedule (11 PM to 7 AM)**:
         ```
-        1. Write register 68 (ACChgStart): value=23 (23:00)
-        2. Write register 69 (ACChgEnd): value=7 (07:00)
+        1. holdParam=HOLD_AC_CHARGE_START_HOUR, valueText=23
+        2. holdParam=HOLD_AC_CHARGE_START_MINUTE, valueText=0
+        3. holdParam=HOLD_AC_CHARGE_END_HOUR, valueText=7
+        4. holdParam=HOLD_AC_CHARGE_END_MINUTE, valueText=0
+        The portal has one parameter for the hour and one for the minute. Both are in one register.
         ```
 
         **Example 3: Set Battery Discharge Cutoff to 15%**:
         ```
-        Write register 105 (EOD): value=15
+        holdParam=HOLD_DISCHG_CUT_OFF_SOC_EOD, valueText=15 (H105)
         ```
 
         **See Also**:
@@ -1072,7 +1082,7 @@ paths:
         - `FUNC_EPS_EN`: Battery backup (EPS/off-grid) mode
         - `FUNC_SET_TO_STANDBY`: Standby mode (0=Standby, 1=Power On)
         - `FUNC_GRID_PEAK_SHAVING`: Peak shaving mode
-        - `FUNC_AC_CHARGE_EN`: AC (grid) charging enabled
+        - `FUNC_AC_CHARGE`: AC (grid) charging enabled
         - `FUNC_FORCED_DISCHG_EN`: Forced discharge mode
         - `FUNC_FORCED_CHG_EN`: Force charge mode
         - `FUNC_PV_SELL_TO_GRID_EN`: PV feed-in to grid enabled
@@ -2827,9 +2837,9 @@ components:
               "startRegister": 66,
               "pointNumber": 8,
               "valueFrame": "...",
-              "HOLD_AC_CHARGE_POWER_CMD": 50,        ← Parameter keys at root level
-              "HOLD_AC_CHARGE_SOC_LIMIT": 100,       ← Not nested!
-              "HOLD_AC_CHARGE_START_HOUR_1": 23
+              "HOLD_AC_CHARGE_POWER_CMD": "5",       ← Parameter keys at root level
+              "HOLD_AC_CHARGE_SOC_LIMIT": "100",     ← Not nested!
+              "HOLD_AC_CHARGE_START_HOUR": "23"
             }
             ```
 
@@ -2857,9 +2867,9 @@ components:
             - `HOLD_AC_CHARGE_POWER_CMD` - AC charge power (kW on EG4 hybrids)
             - `HOLD_AC_CHARGE_SOC_LIMIT` - AC charge SOC limit (0-101%; 101 = never stop)
 
-            Register 70-71 (AC Charge Schedule):
-            - `HOLD_AC_CHARGE_START_HOUR_1` - Schedule 1 start hour
-            - `HOLD_AC_CHARGE_START_MINUTE_1` - Schedule 1 start minute
+            Register 68-73 (AC Charge Schedule, hour and minute packed in one register):
+            - `HOLD_AC_CHARGE_START_HOUR`, `HOLD_AC_CHARGE_START_MINUTE` - Period 1 start (H68)
+            - `HOLD_AC_CHARGE_START_HOUR_1`, `HOLD_AC_CHARGE_START_MINUTE_1` - Period 2 start (H70)
 
             Register 100 (Battery Protection):
             - `HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT` - Discharge cutoff

@@ -206,7 +206,7 @@ class ControlEndpoints(BaseEndpoint):
         Common parameters:
         - HOLD_SYSTEM_CHARGE_SOC_LIMIT: Battery charge limit (%)
         - HOLD_SYSTEM_DISCHARGE_SOC_LIMIT: Battery discharge limit (%)
-        - HOLD_AC_CHARGE_POWER: AC charge power limit (W)
+        - HOLD_AC_CHARGE_POWER_CMD: AC charge power limit (kW on EG4 hybrids)
         - HOLD_AC_DISCHARGE_POWER: AC discharge power limit (W)
 
         Args:
