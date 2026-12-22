@@ -102,9 +102,7 @@ class TestACChargeOperations:
 
         inverter._transport = Mock()
         inverter._transport.read_parameters = AsyncMock(side_effect=read)
-        inverter._transport.read_named_parameters = AsyncMock(
-            return_value={"FUNC_AC_CHARGE": True}
-        )
+        inverter._transport.read_named_parameters = AsyncMock(return_value={"FUNC_AC_CHARGE": True})
 
         settings = await inverter.get_ac_charge_settings()
 
