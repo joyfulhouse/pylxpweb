@@ -33,6 +33,31 @@ grades:
   vendor-documented: The protocol table for that family lists it, or a published static trace of that
     family's firmware shows it (the basis says which).
   inferred: Library definition, another family's table, a bare portal label or reasoning.
+enumerations:
+  pv_input_mode:
+    note: Three published, incompatible variants of inverter holding 20 (#449 REPORT). Nothing ties one
+      to BR, EU or US firmware, so do not pick one automatically.
+    two inputs:
+      0: none
+      1: PV1
+      2: PV2
+      3: parallel
+      4: separate
+    12KHybrid:
+      0: none
+      1: PV1
+      2: PV2
+      3: PV3
+      4: PV1 and PV2
+      5: PV1 and PV3
+      6: PV2 and PV3
+      7: all
+    TriP 6-20k:
+      0: independent strings
+      1: 1 and 2 in parallel
+      2: 1 and 3 in parallel
+      3: 2 and 3 in parallel
+      4: all in parallel
 access:
   R: Input register, or read-only in the library.
   RW-recorded: A setting change with restore is on record for this family.
@@ -41,13 +66,13 @@ access:
   unverified: Nothing says whether it can be written.
   refused: Do not write.
 coverage:
-  inverter_holding/EG4_HYBRID: {live-confirmed: 33, cloud-correlated: 219, vendor-documented: 253, inferred: 14}
+  inverter_holding/EG4_HYBRID: {live-confirmed: 32, cloud-correlated: 220, vendor-documented: 253, inferred: 14}
   inverter_holding/EG4_OFFGRID: {live-confirmed: 1, cloud-correlated: 0, vendor-documented: 204, inferred: 267}
   inverter_holding/LXP: {live-confirmed: 0, cloud-correlated: 0, vendor-documented: 229, inferred: 254}
   inverter_input/EG4_HYBRID: {live-confirmed: 30, cloud-correlated: 48, vendor-documented: 32, inferred: 104}
   inverter_input/EG4_OFFGRID: {live-confirmed: 0, cloud-correlated: 0, vendor-documented: 172, inferred: 42}
   inverter_input/LXP: {live-confirmed: 0, cloud-correlated: 0, vendor-documented: 213, inferred: 1}
-  gridboss_holding/GRIDBOSS: {live-confirmed: 11, cloud-correlated: 105, vendor-documented: 0, inferred: 237}
+  gridboss_holding/GRIDBOSS: {live-confirmed: 11, cloud-correlated: 102, vendor-documented: 0, inferred: 240}
   gridboss_input/GRIDBOSS: {live-confirmed: 12, cloud-correlated: 48, vendor-documented: 0, inferred: 176}
   battery_input/EG4_HYBRID: {live-confirmed: 9, cloud-correlated: 4, vendor-documented: 0, inferred: 12}
   battery_input/EG4_OFFGRID: {live-confirmed: 0, cloud-correlated: 0, vendor-documented: 0, inferred: 25}
@@ -505,18 +530,19 @@ registers:
   families: [EG4_HYBRID]
   name: device_type_code
   fields:
-  - {bits: 9-12, name: device_type_odm, portal_key: BIT_DEVICE_TYPE_ODM, grade: live-confirmed}
-  - {bits: 13-15, name: machine_type, portal_key: BIT_MACHINE_TYPE, grade: live-confirmed}
+  - {bits: 9-12, name: device_type_odm, portal_key: BIT_DEVICE_TYPE_ODM, grade: cloud-correlated}
+  - {bits: 13-14, name: machine_type, grade: cloud-correlated}
   - {name: device_type_code, portal_key: HOLD_DEVICE_TYPE_CODE, decode: raw, grade: live-confirmed}
   access: R
-  grade: live-confirmed
+  grade: cloud-correlated
+  grade_covers: fields; the whole word and its use as a model code are confirmed
   basis: Single-register portal read binds the name; raw and shown value fix the decode; a second value or HA's local read agrees.
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
   portal_keys: [BIT_DEVICE_TYPE_ODM, BIT_MACHINE_TYPE, HOLD_DEVICE_TYPE_CODE]
   library_name: device_type_code
   notes:
   - 'Packed. The low byte is 44 on both inverters, so it does not identify the model family by itself: 18KPV and FlexBOSS21 share 44 with the LXP-LB code. The full word tells them apart. ODM width (3 or 4 bits) and machine-type width (1 to 3 bits) are not resolved.'
-  - 'Firmware (one FAAB-27 image, static), confirmed: read-back is (machine << 13) | (odm << 9) | low byte, with 4 ODM bits and 2 machine bits. The write uses another layout and an extra check.'
+  - 'Firmware (one FAAB-27 image, static), confirmed: read-back is (machine << 13) | (odm << 9) | low byte, with 4 ODM bits and 2 machine bits; bit 15 is not placed. The write uses another layout and an extra check.'
   sources: [454 live-confirmed, 452 A cloud-correlated, 452 B cloud-correlated, '450 portal parameter read, keeper L281', '449 L:24, H, W, D', 454 FIRMWARE]
 - space: inverter_holding
   address: 19
@@ -557,7 +583,7 @@ registers:
   status: unresolved
   basis: Two units, firmware EAAB-2A2B, read 512 with the portal at No PV.
   conflicts:
-  - 'UNRESOLVED: nothing shows whether the mode is the whole word or only the low byte. An LXP-LB-BR reads 512 (0x0200) while its portal shows No PV, and still 512 after an acknowledged write of 0. The whole word, a mask of 0xFF and a mask of 7 all fit 0 and 4.'
+  - 'UNRESOLVED outside the FAAB-27 image: whether the mode is the whole word or only the low byte. LXP-LB-BR units read 512 (0x0200) while the portal shows No PV (#799); one still read 512 after an acknowledged write of 0 (#798). The whole word, a mask of 0xFF and a mask of 7 all fit the values 0 and 4. The meaning of 0-7 depends on the model: see enumerations.'
   sources: ['450 #798 #799', '449 #798 #799', 452 README, 454 REPORT H20]
 - space: inverter_holding
   address: 20
@@ -579,7 +605,7 @@ registers:
   - Values 0 and 4 only, both with a zero high byte. Whole-word enum, low-byte enum and signed readings all give the same result, so these units cannot show which is right.
   - 'Firmware (one FAAB-27 image, static), confirmed: a write of 8 or more, taken as the full 16 bits, is refused; the value is stored as one byte and always reads back with a zero high byte. 0-7 are none, PV1, PV2, PV3, PV1+PV2, PV1+PV3, PV2+PV3 and all. This says nothing about EAAB (LXP-LB-BR) or other firmware.'
   conflicts:
-  - 'UNRESOLVED: nothing shows whether the mode is the whole word or only the low byte. An LXP-LB-BR reads 512 (0x0200) while its portal shows No PV, and still 512 after an acknowledged write of 0. The whole word, a mask of 0xFF and a mask of 7 all fit 0 and 4.'
+  - 'UNRESOLVED outside the FAAB-27 image: whether the mode is the whole word or only the low byte. LXP-LB-BR units read 512 (0x0200) while the portal shows No PV (#799); one still read 512 after an acknowledged write of 0 (#798). The whole word, a mask of 0xFF and a mask of 7 all fit the values 0 and 4. The meaning of 0-7 depends on the model: see enumerations.'
   sources: [454 live-confirmed, 452 A live-confirmed, 452 B live-confirmed, '450 eg4-18kpv-12lv-modbus p.14, portal parameter read', '449 L:24-25 E:14 #799, H, Probe, Bridge Poldim, D', 454 FIRMWARE]
 - space: inverter_holding
   address: 20
@@ -596,7 +622,7 @@ registers:
   portal_keys: [HOLD_PV_INPUT_MODE]
   library_name: pv_input_mode
   conflicts:
-  - 'UNRESOLVED: nothing shows whether the mode is the whole word or only the low byte. An LXP-LB-BR reads 512 (0x0200) while its portal shows No PV, and still 512 after an acknowledged write of 0. The whole word, a mask of 0xFF and a mask of 7 all fit 0 and 4.'
+  - 'UNRESOLVED outside the FAAB-27 image: whether the mode is the whole word or only the low byte. LXP-LB-BR units read 512 (0x0200) while the portal shows No PV (#799); one still read 512 after an acknowledged write of 0 (#798). The whole word, a mask of 0xFF and a mask of 7 all fit the values 0 and 4. The meaning of 0-7 depends on the model: see enumerations.'
   sources: ['450 6kxp-modbus-2023-10-28 p.19, portal parameter read', '449 L:24-25 E:14 #799, H, Bridge Poldim, D', '450 luxpower-modbus-rtu-2024-04-26 p.19, portal parameter read, lxp-bridge doc/LXP_REGISTERS.txt (MIT), https://github.com/joyfulhouse/eg4_web_monitor/pull/799#issuecomment-7921755601, https://github.com/joyfulhouse/eg4_web_monitor/issues/798', '449 L:24-25 E:14 #799, H, #798 #799, D #798, Bridge Poldim, D']
 - space: inverter_holding
   address: 21
@@ -2018,7 +2044,7 @@ registers:
   library_name: ac_charge_start_hour_1
   notes:
   - Hour in the low byte, minute in the high byte. The library names for this register use a flat hour, minute, hour, minute order, which these reads refute.
-  - 'Firmware (one FAAB-27 image, static), confirmed: hour in the low byte (below 24), minute in the high byte (below 60).'
+  - 'Firmware (one FAAB-27 image, static), confirmed: the write check takes the low byte as an hour (below 24) and the high byte as a minute (below 60).'
   conflicts:
   - The library names this word ac_charge_start_hour_1; the portal, HA and both maps show a packed time.
   - '#454 says live-confirmed; lowered here: minute byte was 0 in every reading.'
@@ -2076,7 +2102,7 @@ registers:
   library_name: ac_charge_start_minute_1
   notes:
   - Hour in the low byte, minute in the high byte. The library names for this register use a flat hour, minute, hour, minute order, which these reads refute.
-  - 'Firmware (one FAAB-27 image, static), confirmed: hour in the low byte (below 24), minute in the high byte (below 60).'
+  - 'Firmware (one FAAB-27 image, static), confirmed: reads back with the hour low and the minute high, as H68.'
   conflicts:
   - The library names this word ac_charge_start_minute_1; the portal, HA and both maps show a packed time.
   - '#454 says live-confirmed; lowered here: minute byte was 0 in every reading.'
@@ -2115,10 +2141,9 @@ registers:
   library_name: ac_charge_end_hour_1
   notes:
   - Hour in the low byte, minute in the high byte. The library names for this register use a flat hour, minute, hour, minute order, which these reads refute.
-  - 'Firmware (one FAAB-27 image, static), confirmed: hour in the low byte (below 24), minute in the high byte (below 60).'
   conflicts:
   - The library names this word ac_charge_end_hour_1; the portal, HA and both maps show a packed time.
-  sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.18, portal parameter read, keeper L290', '449 L:30, H, C, D', 454 FIRMWARE]
+  sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.18, portal parameter read, keeper L290', '449 L:30, H, C, D']
 - space: inverter_holding
   address: 70
   families: [EG4_OFFGRID, LXP]
@@ -2153,10 +2178,9 @@ registers:
   library_name: ac_charge_end_minute_1
   notes:
   - Hour in the low byte, minute in the high byte. The library names for this register use a flat hour, minute, hour, minute order, which these reads refute.
-  - 'Firmware (one FAAB-27 image, static), confirmed: hour in the low byte (below 24), minute in the high byte (below 60).'
   conflicts:
   - The library names this word ac_charge_end_minute_1; the portal, HA and both maps show a packed time.
-  sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.18, portal parameter read, keeper L290', '449 L:30, H, C, D', 454 FIRMWARE]
+  sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.18, portal parameter read, keeper L290', '449 L:30, H, C, D']
 - space: inverter_holding
   address: 71
   families: [EG4_OFFGRID, LXP]
@@ -2191,10 +2215,9 @@ registers:
   library_name: ac_charge_enable_period_1
   notes:
   - Hour in the low byte, minute in the high byte. The library names for this register use a flat hour, minute, hour, minute order, which these reads refute.
-  - 'Firmware (one FAAB-27 image, static), confirmed: hour in the low byte (below 24), minute in the high byte (below 60).'
   conflicts:
   - The library names this word ac_charge_enable_period_1; the portal, HA and both maps show a packed time.
-  sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.18, portal parameter read, keeper L290', '449 L:30, H, C, D', 454 FIRMWARE]
+  sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.18, portal parameter read, keeper L290', '449 L:30, H, C, D']
 - space: inverter_holding
   address: 72
   families: [EG4_OFFGRID, LXP]
@@ -2229,7 +2252,7 @@ registers:
   library_name: ac_charge_enable_period_2
   notes:
   - Hour in the low byte, minute in the high byte. The library names for this register use a flat hour, minute, hour, minute order, which these reads refute.
-  - 'Firmware (one FAAB-27 image, static), confirmed: hour in the low byte (below 24), minute in the high byte (below 60).'
+  - 'Firmware (one FAAB-27 image, static), confirmed: the write check takes the low byte as an hour (below 24) and the high byte as a minute (below 60).'
   conflicts:
   - The library names this word ac_charge_enable_period_2; the portal, HA and both maps show a packed time.
   sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.18, portal parameter read, keeper L290', '449 L:30, H, C, D', 454 FIRMWARE]
@@ -3527,7 +3550,7 @@ registers:
   portal_keys: [HOLD_SET_COMPOSED_PHASE]
   notes:
   - 257 on both inverters, 1 on the GridBOSS. The vendor table puts the off-grid phase in the low byte and the detected grid phase in the high byte.
-  - 'Firmware (one FAAB-27 image, static), confirmed: two 2-bit fields, one per byte. Only 0-3 can be written, and only while the status is 0 or 1. Writing 0 clears the high field; 1-3 changes the low one.'
+  - 'Firmware (one FAAB-27 image, static), confirmed: two 2-bit fields, one per byte. Only 0-3 can be written, and only while the status is 0 or 1. Writing 0 clears the high field; 1-3 changes the low one, which is forced to 1 in some states.'
   conflicts:
   - '#454 says live-confirmed; lowered here: one value in this family and no local entity to check it.'
   sources: [454 live-confirmed, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.21, portal parameter read', '449 L:33, D', 454 FIRMWARE]
@@ -5519,7 +5542,7 @@ registers:
   - {bits: '3', name: pv_sell_to_grid_en, portal_key: FUNC_PV_SELL_TO_GRID_EN, grade: live-confirmed, vendor_name: uFunctionEn2.BatWakeupEn, library_name: battery_wakeup_enable}
   - {bits: '4', name: watt_volt_en, portal_key: FUNC_WATT_VOLT_EN, grade: cloud-correlated, vendor_name: uFunctionEn2.VoltWattEn, library_name: volt_watt_enable}
   - {bits: '5', name: trip_time_unit, portal_key: FUNC_TRIP_TIME_UNIT, grade: cloud-correlated, vendor_name: uFunctionEn2.TriptimeUnit, library_name: trip_time_unit}
-  - {bits: '6', name: active_power_limit_mode, portal_key: FUNC_ACTIVE_POWER_LIMIT_MODE, grade: live-confirmed, vendor_name: uFunctionEn2.ActPowerCMDEn, library_name: active_power_cmd_enable}
+  - {bits: '6', name: active_power_limit_mode, portal_key: FUNC_ACTIVE_POWER_LIMIT_MODE, grade: cloud-correlated, vendor_name: uFunctionEn2.ActPowerCMDEn, library_name: active_power_cmd_enable}
   - {bits: '7', name: grid_peak_shaving, portal_key: FUNC_GRID_PEAK_SHAVING, grade: cloud-correlated, library_name: grid_peak_shaving_enable}
   - {bits: '8', name: gen_peak_shaving, portal_key: FUNC_GEN_PEAK_SHAVING, grade: cloud-correlated, library_name: gen_peak_shaving_enable}
   - {bits: '9', name: bat_charge_control, portal_key: FUNC_BAT_CHARGE_CONTROL, grade: cloud-correlated, library_name: battery_charge_control}
@@ -6948,7 +6971,7 @@ registers:
   fields:
   - {bits: '3', name: run_without_grid_12_k, portal_key: FUNC_RUN_WITHOUT_GRID_12K, grade: live-confirmed}
   - {bits: '4', name: n_pe_connect_inner_en, portal_key: FUNC_N_PE_CONNECT_INNER_EN, grade: cloud-correlated}
-  - {bits: '10', name: midbox_en, portal_key: FUNC_MIDBOX_EN, grade: live-confirmed}
+  - {bits: '10', name: midbox_en, portal_key: FUNC_MIDBOX_EN, grade: cloud-correlated}
   - {name: retain_standby, portal_key: FUNC_RETAIN_STANDBY, grade: cloud-correlated}
   access: unverified
   grade: cloud-correlated
@@ -7202,7 +7225,7 @@ registers:
   - {bits: '2', name: maintenance_enable, library_name: maintenance_enable, grade: inferred}
   - {bits: '3', name: enertek_working_mode, portal_key: FUNC_ENERTEK_WORKING_MODE, grade: cloud-correlated, library_name: weekly_schedule_enable}
   - {bits: '10', name: over_freq_fast_stop, library_name: over_freq_fast_stop, grade: inferred}
-  - {bits: '12', name: sporadic_charge, portal_key: FUNC_SPORADIC_CHARGE, grade: live-confirmed, library_name: sporadic_charge_enable}
+  - {bits: '12', name: sporadic_charge, portal_key: FUNC_SPORADIC_CHARGE, grade: cloud-correlated, library_name: sporadic_charge_enable}
   - {name: dry_contractor_multiplex, portal_key: BIT_DRY_CONTRACTOR_MULTIPLEX, grade: cloud-correlated}
   - {name: lcd_type, portal_key: BIT_LCD_TYPE, grade: cloud-correlated}
   - {name: out_ct_position, portal_key: BIT_OUT_CT_POSITION, grade: cloud-correlated}
@@ -7227,7 +7250,7 @@ registers:
   - {bits: '3', name: weekly_schedule_enable, library_name: weekly_schedule_enable, grade: inferred}
   - {bits: '10', name: over_freq_fast_stop, library_name: over_freq_fast_stop, grade: inferred}
   - {bits: '12', name: sporadic_charge_enable, library_name: sporadic_charge_enable, grade: inferred}
-  access: RW-documented
+  access: unverified
   grade: inferred
   basis: Portal label on a dump of this family; no raw word was seen.
   portal_keys: [BIT_DRY_CONTRACTOR_MULTIPLEX, BIT_LCD_TYPE, BIT_OUT_CT_POSITION, FUNC_BATTERY_BACKUP_CTRL, FUNC_BATTERY_CALIBRATION_EN, FUNC_ENERTEK_WORKING_MODE, FUNC_FAN_DC3, FUNC_QUICK_CHARGE_CTRL, FUNC_SPORADIC_CHARGE]
@@ -7874,8 +7897,8 @@ registers:
   families: [EG4_HYBRID]
   name: gen_end_1
   fields:
-  - {bits: 0-7, name: hour, portal_key: HOLD_GEN_END_HOUR_1, grade: live-confirmed}
-  - {bits: 8-15, name: minute, portal_key: HOLD_GEN_END_MINUTE_1, grade: live-confirmed}
+  - {bits: 0-7, name: hour, portal_key: HOLD_GEN_END_HOUR_1, grade: cloud-correlated}
+  - {bits: 8-15, name: minute, portal_key: HOLD_GEN_END_MINUTE_1, grade: cloud-correlated}
   access: RW-documented
   grade: cloud-correlated
   basis: Single-register portal read binds the name.
@@ -8087,8 +8110,8 @@ registers:
   families: [EG4_HYBRID]
   name: off_grid_end_1
   fields:
-  - {bits: 0-7, name: hour, portal_key: HOLD_OFF_GRID_END_HOUR_1, grade: live-confirmed}
-  - {bits: 8-15, name: minute, portal_key: HOLD_OFF_GRID_END_MINUTE_1, grade: live-confirmed}
+  - {bits: 0-7, name: hour, portal_key: HOLD_OFF_GRID_END_HOUR_1, grade: cloud-correlated}
+  - {bits: 8-15, name: minute, portal_key: HOLD_OFF_GRID_END_MINUTE_1, grade: cloud-correlated}
   access: unverified
   grade: cloud-correlated
   basis: Single-register portal read binds the name.
@@ -8585,7 +8608,7 @@ registers:
   families: [EG4_HYBRID]
   name: weekly_ac_charge
   encoding: 7 days x 2 slots x (power low byte + SOC high byte, voltage, start, end); times as H68
-  access: RW-documented
+  access: RW-traced
   grade: vendor-documented
   basis: 'Layout: static trace of one FAAB-27 image (firmware-confirmed there). Which schedule: the portal names the block at its first address. All words read 0.'
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
@@ -8602,7 +8625,7 @@ registers:
   families: [EG4_OFFGRID, LXP]
   name: weekly_ac_charge
   encoding: 'library layout: 7 days x 2 slots x (power, volt limit, start, end)'
-  access: RW-documented
+  access: unverified
   grade: inferred
   basis: Library definition only.
   notes:
@@ -8614,7 +8637,7 @@ registers:
   families: [EG4_HYBRID]
   name: weekly_forced_charge
   encoding: 7 days x 2 slots x (power low byte + SOC high byte, voltage, start, end); times as H68
-  access: RW-documented
+  access: RW-traced
   grade: vendor-documented
   basis: 'Layout: static trace of one FAAB-27 image (firmware-confirmed there). Which schedule: the portal names the block at its first address. All words read 0.'
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
@@ -8631,7 +8654,7 @@ registers:
   families: [EG4_OFFGRID, LXP]
   name: weekly_forced_charge
   encoding: 'library layout: 7 days x 2 slots x (power, volt limit, start, end)'
-  access: RW-documented
+  access: unverified
   grade: inferred
   basis: Library definition only.
   notes:
@@ -8691,7 +8714,7 @@ registers:
   families: [EG4_HYBRID]
   name: weekly_forced_discharge
   encoding: 7 days x 2 slots x (power low byte + SOC high byte, voltage, start, end); times as H68
-  access: RW-documented
+  access: RW-traced
   grade: vendor-documented
   basis: 'Layout: static trace of one FAAB-27 image (firmware-confirmed there). Which schedule: the portal names the block at its first address. All words read 0.'
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
@@ -8708,7 +8731,7 @@ registers:
   families: [EG4_OFFGRID, LXP]
   name: weekly_forced_discharge
   encoding: 'library layout: 7 days x 2 slots x (power, volt limit, start, end)'
-  access: RW-documented
+  access: unverified
   grade: inferred
   basis: Library definition only.
   notes:
@@ -8720,7 +8743,7 @@ registers:
   families: [EG4_HYBRID]
   name: weekly_peak_shaving
   encoding: 7 days x 2 slots x (power low byte + SOC high byte, voltage, start, end); times as H68
-  access: RW-documented
+  access: RW-traced
   grade: vendor-documented
   basis: 'Layout: static trace of one FAAB-27 image (firmware-confirmed there). Which schedule: the portal names the block at its first address. All words read 0.'
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
@@ -8737,7 +8760,7 @@ registers:
   families: [EG4_OFFGRID, LXP]
   name: weekly_peak_shaving
   encoding: 'library layout: 7 days x 2 slots x (power, volt limit, start, end)'
-  access: RW-documented
+  access: unverified
   grade: inferred
   basis: Library definition only.
   notes:
@@ -9285,7 +9308,7 @@ registers:
   address: 19
   families: [EG4_HYBRID]
   name: power_factor
-  scale: 0.001
+  encoding: x / 1000 for 0 < x <= 1000; (1000 - x) / 1000 for 1000 < x < 2000; 0 and 2000 are not defined
   access: R
   grade: cloud-correlated
   basis: 'Local HA value matches the cloud field, but so does: ac_couple_power, eps_power, eps_power_l1, eps_power_l2.'
@@ -9294,18 +9317,22 @@ registers:
   vendor_range: 0-2000
   portal_keys: [pf]
   library_name: power_factor
+  notes:
+  - Only 1.0 was seen live, so the second branch rests on the vendor table.
   sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.8, keeper L188', '449 L:10, I']
 - space: inverter_input
   address: 19
   families: [EG4_OFFGRID, LXP]
   name: power_factor
-  scale: 0.001
+  encoding: x / 1000 for 0 < x <= 1000; (1000 - x) / 1000 for 1000 < x < 2000; 0 and 2000 are not defined
   access: R
   grade: vendor-documented
   basis: The protocol table for this family lists it.
   vendor_name: PF
   vendor_range: 0-2000
   library_name: power_factor
+  notes:
+  - Only 1.0 was seen live, so the second branch rests on the vendor table.
   sources: ['450 6kxp-modbus-2023-10-28 p.9, keeper L188', '449 L:10, I', '450 luxpower-modbus-rtu-2024-04-26 p.9, keeper L188']
 - space: inverter_input
   address: 20
@@ -14794,7 +14821,7 @@ registers:
   fields:
   - {bits: 9-12, name: device_type_odm, portal_key: BIT_DEVICE_TYPE_ODM, grade: cloud-correlated}
   - {bits: 13-15, name: machine_type, portal_key: BIT_MACHINE_TYPE, grade: cloud-correlated}
-  - {name: device_type_code, portal_key: HOLD_DEVICE_TYPE_CODE, decode: raw, grade: live-confirmed}
+  - {name: device_type_code, portal_key: HOLD_DEVICE_TYPE_CODE, decode: raw, grade: cloud-correlated}
   access: unverified
   grade: cloud-correlated
   basis: Single-register portal read binds the name; one value or an ambiguous bit position, so no second check.
@@ -16104,17 +16131,17 @@ registers:
   families: [GRIDBOSS]
   name: ac_charge_type
   fields:
-  - {name: ac_charge_type, portal_key: BIT_AC_CHARGE_TYPE, grade: cloud-correlated}
-  - {name: bat_connect_setting, portal_key: BIT_BAT_CONNECT_SETTING, grade: cloud-correlated}
-  - {name: dischg_control_type, portal_key: BIT_DISCHG_CONTROL_TYPE, grade: cloud-correlated}
-  - {name: generator_charge_type, portal_key: BIT_GENERATOR_CHARGE_TYPE, grade: cloud-correlated}
-  - {name: on_grid_eod_type, portal_key: BIT_ON_GRID_EOD_TYPE, grade: cloud-correlated}
+  - {name: ac_charge_type, portal_key: BIT_AC_CHARGE_TYPE, grade: inferred}
+  - {name: bat_connect_setting, portal_key: BIT_BAT_CONNECT_SETTING, grade: inferred}
+  - {name: dischg_control_type, portal_key: BIT_DISCHG_CONTROL_TYPE, grade: inferred}
+  - {name: generator_charge_type, portal_key: BIT_GENERATOR_CHARGE_TYPE, grade: inferred}
+  - {name: on_grid_eod_type, portal_key: BIT_ON_GRID_EOD_TYPE, grade: inferred}
   - {name: smart_load_based_on, portal_key: BIT_SMART_LOAD_BASED_ON, grade: cloud-correlated}
-  - {name: half_hour_ac_chg_start_en, portal_key: FUNC_HALF_HOUR_AC_CHG_START_EN, grade: cloud-correlated}
-  - {name: phase_independ_compensate_en, portal_key: FUNC_PHASE_INDEPEND_COMPENSATE_EN, grade: cloud-correlated}
-  - {name: sna_bat_discharge_control, portal_key: FUNC_SNA_BAT_DISCHARGE_CONTROL, grade: cloud-correlated}
+  - {name: half_hour_ac_chg_start_en, portal_key: FUNC_HALF_HOUR_AC_CHG_START_EN, grade: inferred}
+  - {name: phase_independ_compensate_en, portal_key: FUNC_PHASE_INDEPEND_COMPENSATE_EN, grade: inferred}
+  - {name: sna_bat_discharge_control, portal_key: FUNC_SNA_BAT_DISCHARGE_CONTROL, grade: inferred}
   access: unverified
-  grade: cloud-correlated
+  grade: inferred
   basis: Single-register portal read binds the name; the raw value is 0, so the scale is not visible.
   scope: GridBOSS IAAB-1600
   portal_keys: [BIT_AC_CHARGE_TYPE, BIT_BAT_CONNECT_SETTING, BIT_DISCHG_CONTROL_TYPE, BIT_GENERATOR_CHARGE_TYPE, BIT_ON_GRID_EOD_TYPE, BIT_SMART_LOAD_BASED_ON, FUNC_HALF_HOUR_AC_CHG_START_EN, FUNC_PHASE_INDEPEND_COMPENSATE_EN, FUNC_SNA_BAT_DISCHARGE_CONTROL]
@@ -16588,24 +16615,24 @@ registers:
   families: [GRIDBOSS]
   name: function_enable_word_2
   fields:
-  - {bits: '0', name: ct_direction_reversed, portal_key: FUNC_CT_DIRECTION_REVERSED, grade: cloud-correlated}
-  - {bits: '1', name: total_load_compensation_en, portal_key: FUNC_TOTAL_LOAD_COMPENSATION_EN, grade: cloud-correlated}
-  - {bits: '2', name: pv_arc_fault_clear, portal_key: FUNC_PV_ARC_FAULT_CLEAR, grade: cloud-correlated}
-  - {bits: '3', name: pv_sell_to_grid_en, portal_key: FUNC_PV_SELL_TO_GRID_EN, grade: cloud-correlated}
-  - {bits: '4', name: watt_volt_en, portal_key: FUNC_WATT_VOLT_EN, grade: cloud-correlated}
-  - {bits: '5', name: trip_time_unit, portal_key: FUNC_TRIP_TIME_UNIT, grade: cloud-correlated}
-  - {bits: '6', name: active_power_limit_mode, portal_key: FUNC_ACTIVE_POWER_LIMIT_MODE, grade: live-confirmed}
-  - {bits: '7', name: grid_peak_shaving, portal_key: FUNC_GRID_PEAK_SHAVING, grade: live-confirmed}
-  - {bits: '8', name: gen_peak_shaving, portal_key: FUNC_GEN_PEAK_SHAVING, grade: cloud-correlated}
-  - {bits: '9', name: bat_charge_control, portal_key: FUNC_BAT_CHARGE_CONTROL, grade: cloud-correlated}
-  - {bits: '10', name: bat_discharge_control, portal_key: FUNC_BAT_DISCHARGE_CONTROL, grade: cloud-correlated}
-  - {bits: '11', name: ac_coupling_function, portal_key: FUNC_AC_COUPLING_FUNCTION, grade: cloud-correlated}
-  - {bits: '12', name: pv_arc, portal_key: FUNC_PV_ARC, grade: cloud-correlated}
+  - {bits: '0', name: ct_direction_reversed, portal_key: FUNC_CT_DIRECTION_REVERSED, grade: inferred}
+  - {bits: '1', name: total_load_compensation_en, portal_key: FUNC_TOTAL_LOAD_COMPENSATION_EN, grade: inferred}
+  - {bits: '2', name: pv_arc_fault_clear, portal_key: FUNC_PV_ARC_FAULT_CLEAR, grade: inferred}
+  - {bits: '3', name: pv_sell_to_grid_en, portal_key: FUNC_PV_SELL_TO_GRID_EN, grade: inferred}
+  - {bits: '4', name: watt_volt_en, portal_key: FUNC_WATT_VOLT_EN, grade: inferred}
+  - {bits: '5', name: trip_time_unit, portal_key: FUNC_TRIP_TIME_UNIT, grade: inferred}
+  - {bits: '6', name: active_power_limit_mode, portal_key: FUNC_ACTIVE_POWER_LIMIT_MODE, grade: inferred}
+  - {bits: '7', name: grid_peak_shaving, portal_key: FUNC_GRID_PEAK_SHAVING, grade: inferred}
+  - {bits: '8', name: gen_peak_shaving, portal_key: FUNC_GEN_PEAK_SHAVING, grade: inferred}
+  - {bits: '9', name: bat_charge_control, portal_key: FUNC_BAT_CHARGE_CONTROL, grade: inferred}
+  - {bits: '10', name: bat_discharge_control, portal_key: FUNC_BAT_DISCHARGE_CONTROL, grade: inferred}
+  - {bits: '11', name: ac_coupling_function, portal_key: FUNC_AC_COUPLING_FUNCTION, grade: inferred}
+  - {bits: '12', name: pv_arc, portal_key: FUNC_PV_ARC, grade: inferred}
   - {bits: '13', name: smart_load_enable, portal_key: FUNC_SMART_LOAD_ENABLE, grade: cloud-correlated}
-  - {bits: '14', name: rsd_disable, portal_key: FUNC_RSD_DISABLE, grade: cloud-correlated}
-  - {bits: '15', name: on_grid_always_on, portal_key: FUNC_ON_GRID_ALWAYS_ON, grade: cloud-correlated}
+  - {bits: '14', name: rsd_disable, portal_key: FUNC_RSD_DISABLE, grade: inferred}
+  - {bits: '15', name: on_grid_always_on, portal_key: FUNC_ON_GRID_ALWAYS_ON, grade: inferred}
   access: unverified
-  grade: cloud-correlated
+  grade: inferred
   basis: Single-register portal read binds the name; one value or an ambiguous bit position, so no second check.
   scope: GridBOSS IAAB-1600
   portal_keys: [FUNC_ACTIVE_POWER_LIMIT_MODE, FUNC_AC_COUPLING_FUNCTION, FUNC_BAT_CHARGE_CONTROL, FUNC_BAT_DISCHARGE_CONTROL, FUNC_CT_DIRECTION_REVERSED, FUNC_GEN_PEAK_SHAVING, FUNC_GRID_PEAK_SHAVING, FUNC_ON_GRID_ALWAYS_ON, FUNC_PV_ARC, FUNC_PV_ARC_FAULT_CLEAR, FUNC_PV_SELL_TO_GRID_EN, FUNC_RSD_DISABLE, FUNC_SMART_LOAD_ENABLE, FUNC_TOTAL_LOAD_COMPENSATION_EN, FUNC_TRIP_TIME_UNIT, FUNC_WATT_VOLT_EN]
@@ -18191,10 +18218,10 @@ registers:
   families: [GRIDBOSS]
   name: npe_relay_en
   fields:
-  - {name: npe_relay_en, portal_key: FUNC_NPE_RELAY_EN, grade: cloud-correlated}
+  - {name: npe_relay_en, portal_key: FUNC_NPE_RELAY_EN, grade: inferred}
   - {name: mid_bit_measurement, portal_key: MID_BIT_MEASUREMENT, grade: cloud-correlated}
   access: unverified
-  grade: cloud-correlated
+  grade: inferred
   basis: Single-register portal read binds the name; the raw value is 0, so the scale is not visible.
   scope: GridBOSS IAAB-1600
   portal_keys: [FUNC_NPE_RELAY_EN, MID_BIT_MEASUREMENT]
@@ -18301,7 +18328,7 @@ registers:
   families: [GRIDBOSS]
   name: grid_boss_function_word
   fields:
-  - {bits: '1', name: run_without_grid_midbox, portal_key: FUNC_RUN_WITHOUT_GRID_MIDBOX, grade: live-confirmed}
+  - {bits: '1', name: run_without_grid_midbox, portal_key: FUNC_RUN_WITHOUT_GRID_MIDBOX, grade: cloud-correlated}
   - {name: parallel_settings_role, portal_key: BIT_PARALLEL_SETTINGS_ROLE, grade: cloud-correlated}
   - {name: independent_midbox_mode, portal_key: FUNC_INDEPENDENT_MIDBOX_MODE, grade: cloud-correlated}
   - {name: micro_grid_mode_en, portal_key: FUNC_MICRO_GRID_MODE_EN, grade: cloud-correlated}

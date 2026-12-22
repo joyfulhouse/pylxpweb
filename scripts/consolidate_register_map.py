@@ -251,6 +251,21 @@ def bits_text(bits: Any) -> str:
     return str(low) if low == high else f"{low}-{high}"
 
 
+def second_check(row: dict[str, Any], item: dict[str, Any]) -> bool:
+    """Whether a field was seen to vary or was read locally as well.
+
+    Being the only bit that fits one constant word is a single observation.
+    """
+    if item.get("ha_local"):
+        return True
+    readings = [v for v in row["observed"].values() if isinstance(v, dict)]
+    if isinstance(item.get("observed"), dict):
+        return len(set(item["observed"].values())) > 1
+    if any(r.get("ha_local") for r in readings):
+        return True  # whole-word and time fields: the local entity shows the same word
+    return len({r.get("raw") for r in readings}) > 1
+
+
 def fields_for(
     src: Sources, space: str, address: int, family: str, row: dict[str, Any] | None, cap: str
 ) -> list[dict[str, Any]]:
@@ -273,6 +288,16 @@ def fields_for(
                 grade = "cloud-correlated"
         if isinstance(values, dict) and grade == "live-confirmed" and not any(values.values()):
             grade = "cloud-correlated"
+        if grade == "live-confirmed" and row and not second_check(row, item):
+            grade = "cloud-correlated"
+        key = item["cloud_field"]
+        if (
+            space == "gridboss_holding"
+            and address not in SELF_EVIDENT
+            and (address, key) in src.inverter_keys
+            and not GRIDBOSS_NAME.search(key)
+        ):
+            grade = "inferred"  # an inverter's label; nothing ties it to a GridBOSS
         entry: dict[str, Any] = {"bits": bits} if bits else {}
         entry["name"] = part_name(item["cloud_field"])
         entry["portal_key"] = item["cloud_field"]
@@ -532,9 +557,10 @@ LATER_TABLE = (
     "in 2024-2025, so older firmware may not have them."
 )
 H20_NOTE = (
-    "UNRESOLVED: nothing shows whether the mode is the whole word or only the low byte. An "
-    "LXP-LB-BR reads 512 (0x0200) while its portal shows No PV, and still 512 after an "
-    "acknowledged write of 0. The whole word, a mask of 0xFF and a mask of 7 all fit 0 and 4."
+    "UNRESOLVED outside the FAAB-27 image: whether the mode is the whole word or only the low "
+    "byte. LXP-LB-BR units read 512 (0x0200) while the portal shows No PV (#799); one still read "
+    "512 after an acknowledged write of 0 (#798). The whole word, a mask of 0xFF and a mask of 7 "
+    "all fit the values 0 and 4. The meaning of 0-7 depends on the model: see enumerations."
 )
 LAYOUT = "that the image fills this word from other data; not what it means"
 FLAT = "The library names this word {lib}; the portal, HA and both maps show a packed time."
@@ -699,6 +725,7 @@ OVERRIDES: list[dict[str, Any]] = [
     },
     {
         "at": ("inverter_holding", [233], ["EG4_OFFGRID"]),
+        "set": {"access": "unverified"},
         "conflicts": [
             "Firmware traces: the CEAA image rejects this register, and the CCAA image passes only "
             "bits 1 and 2 to the DSP."
@@ -741,6 +768,15 @@ OVERRIDES: list[dict[str, Any]] = [
         "notes": ["The Lux Power table describes this for three-phase models."],
     },
     {"at": ("inverter_holding", [2], ["EG4_OFFGRID", "LXP"]), "set": {"words": 5}},
+    {
+        "at": ("inverter_input", [19], ALL_INV),
+        "set": {
+            "encoding": "x / 1000 for 0 < x <= 1000; (1000 - x) / 1000 for 1000 < x < 2000; "
+            "0 and 2000 are not defined"
+        },
+        "remove": ["scale"],
+        "notes": ["Only 1.0 was seen live, so the second branch rests on the vendor table."],
+    },
     {
         "at": ("inverter_input", [5], ["EG4_HYBRID"]),
         "fields": {"0-7": {"grade": "live-confirmed"}},
@@ -798,11 +834,14 @@ OVERRIDES: list[dict[str, Any]] = [
     },
     {
         "at": ("gridboss_holding", [20], ["GRIDBOSS"]),
-        "fields": {"6-7": {"grade": "live-confirmed"}},
+        "fields": {"0-1": {"grade": "live-confirmed"}, "6-7": {"grade": "live-confirmed"}},
     },
     {
         "at": ("gridboss_holding", [229], ["GRIDBOSS"]),
-        "fields": {"13": {"name": "smart_port_2_shedding_en", "grade": "live-confirmed"}},
+        "fields": {
+            "8": {"grade": "live-confirmed"},
+            "13": {"name": "smart_port_2_shedding_en", "grade": "live-confirmed"},
+        },
     },
     {
         "at": ("gridboss_holding", [2101], ["GRIDBOSS"]),
@@ -839,7 +878,10 @@ FIRMWARE: list[dict[str, Any]] = [
         [19],
         "confirmed",
         "read-back is (machine << 13) | (odm << 9) | low byte, with 4 ODM bits and 2 machine "
-        "bits. The write uses another layout and an extra check.",
+        "bits; bit 15 is not placed. The write uses another layout and an extra check.",
+        fields={"13-14": {"name": "machine_type", "grade": "cloud-correlated"}},
+        drop_bits=["13-15"],
+        set={"grade_covers": "fields; the whole word and its use as a model code are confirmed"},
     ),
     traced(
         [20],
@@ -849,10 +891,12 @@ FIRMWARE: list[dict[str, Any]] = [
         "PV1+PV3, PV2+PV3 and all. This says nothing about EAAB (LXP-LB-BR) or other firmware.",
     ),
     traced(
-        [68, 69, 70, 71, 72, 73],
+        [68, 73],
         "confirmed",
-        "hour in the low byte (below 24), minute in the high byte (below 60).",
+        "the write check takes the low byte as an hour (below 24) and the high byte as a minute "
+        "(below 60).",
     ),
+    traced([69], "confirmed", "reads back with the hour low and the minute high, as H68."),
     traced(
         [110],
         "confirmed",
@@ -863,7 +907,8 @@ FIRMWARE: list[dict[str, Any]] = [
         [113],
         "confirmed",
         "two 2-bit fields, one per byte. Only 0-3 can be written, and only while the status is 0 "
-        "or 1. Writing 0 clears the high field; 1-3 changes the low one.",
+        "or 1. Writing 0 clears the high field; 1-3 changes the low one, "
+        "which is forced to 1 in some states.",
         remove=["scale"],
         fields={
             "0-1": {"name": "composed_phase_set", "grade": "cloud-correlated"},
@@ -911,6 +956,8 @@ def override(entry: dict[str, Any]) -> None:
         if rule.get("drop_fields"):
             entry.pop("fields", None)
         fields = {f.get("bits"): f for f in entry.get("fields", [])}
+        for bits in rule.get("drop_bits", []):
+            fields.pop(bits, None)
         for bits, part in rule.get("fields", {}).items():
             fields.setdefault(bits, {"bits": bits, "name": "", "grade": "inferred"}).update(part)
         if rule.get("fields"):
@@ -959,13 +1006,14 @@ def special(src: Sources) -> list[dict[str, Any]]:
             "name": f"weekly_{kind}",
             "words": 56,
             "encoding": "library layout: 7 days x 2 slots x (power, volt limit, start, end)",
-            "access": "RW-documented",
+            "access": "unverified",
             "notes": ["The library defines all 56 words but does not read them."],
         }
         out.append(
             {
                 **common,
                 "families": ["EG4_HYBRID"],
+                "access": "RW-traced",
                 "encoding": "7 days x 2 slots x (power low byte + SOC high byte, voltage, start, "
                 "end); times as H68",
                 "grade": "vendor-documented",
@@ -1341,6 +1389,30 @@ HEADER = {
         "vendor-documented": "The protocol table for that family lists it, or a published static "
         "trace of that family's firmware shows it (the basis says which).",
         "inferred": "Library definition, another family's table, a bare portal label or reasoning.",
+    },
+    "enumerations": {
+        "pv_input_mode": {
+            "note": "Three published, incompatible variants of inverter holding 20 (#449 REPORT). "
+            "Nothing ties one to BR, EU or US firmware, so do not pick one automatically.",
+            "two inputs": {0: "none", 1: "PV1", 2: "PV2", 3: "parallel", 4: "separate"},
+            "12KHybrid": {
+                0: "none",
+                1: "PV1",
+                2: "PV2",
+                3: "PV3",
+                4: "PV1 and PV2",
+                5: "PV1 and PV3",
+                6: "PV2 and PV3",
+                7: "all",
+            },
+            "TriP 6-20k": {
+                0: "independent strings",
+                1: "1 and 2 in parallel",
+                2: "1 and 3 in parallel",
+                3: "2 and 3 in parallel",
+                4: "all in parallel",
+            },
+        }
     },
     "access": {
         "R": "Input register, or read-only in the library.",
