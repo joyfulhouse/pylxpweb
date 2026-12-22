@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
@@ -12,13 +13,15 @@ from pylxpweb.device_kind import (
     GRIDBOSS_OWN_HOLDING_REGISTERS,
     DeviceKind,
     check_parameters_fit,
-    device_kind_from_api_type,
+    combine_device_kinds,
+    device_kind_from_portal_parameters,
     device_kind_from_type_code,
 )
 from pylxpweb.devices.inverters._features import DEVICE_TYPE_CODE_TO_FAMILY
 from pylxpweb.transports import DongleTransport, HTTPTransport, HybridTransport, ModbusTransport
 from pylxpweb.transports._register_readers import is_midbox_device
 from pylxpweb.transports.discovery import is_gridboss_device
+from pylxpweb.transports.exceptions import TransportWriteError
 
 SMART_PORT = {"BIT_MIDBOX_SP_MODE_1": 2}
 PV_INPUT = {"HOLD_PV_INPUT_MODE": 4}
@@ -46,12 +49,12 @@ def local(kind: type, words: dict[int, int]) -> ModbusTransport | DongleTranspor
     return transport
 
 
-def cloud(device_type: int) -> HTTPTransport:
+def cloud(code: str | None) -> HTTPTransport:
+    """A portal transport whose replies hold this type code. Writes are recorded."""
     client = MagicMock()
     control = client.api.control
-    control.read_parameters = AsyncMock(
-        return_value=SimpleNamespace(deviceType=device_type, parameters={})
-    )
+    named = {} if code is None else {"HOLD_DEVICE_TYPE_CODE": code}
+    control.read_parameters = AsyncMock(return_value=SimpleNamespace(parameters=named))
     control.write_parameter = AsyncMock(return_value=SimpleNamespace(success=True))
     control.control_function = AsyncMock(return_value=SimpleNamespace(success=True))
     transport = HTTPTransport(client, "TEST000001")
@@ -73,11 +76,86 @@ def test_the_other_checks_agree() -> None:
         assert is_gridboss_device(code) is is_midbox_device(code) is gridboss
 
 
-def test_kind_of_portal_types() -> None:
-    assert device_kind_from_api_type(9) is DeviceKind.GRIDBOSS
-    assert device_kind_from_api_type(6) is DeviceKind.INVERTER
-    assert device_kind_from_api_type(3) is DeviceKind.UNKNOWN
-    assert device_kind_from_api_type(None) is DeviceKind.UNKNOWN
+@pytest.mark.parametrize(
+    ("code", "kind"),
+    [
+        ("50", DeviceKind.GRIDBOSS),
+        *((str(code), DeviceKind.INVERTER) for code in (12, 44, 54, 2092, 10284, 16390)),
+        *((code, DeviceKind.UNKNOWN) for code in ("0", "9999", "", "abc", None)),
+    ],
+)
+def test_kind_of_portal_replies(code: str | None, kind: DeviceKind) -> None:
+    """The known codes are as recorded portal replies hold them: as text."""
+    assert device_kind_from_portal_parameters({"HOLD_DEVICE_TYPE_CODE": code}) is kind
+    assert device_kind_from_portal_parameters({"HOLD_COM_ADDR": 1}) is DeviceKind.UNKNOWN
+
+
+def test_combining_two_readings() -> None:
+    for first in DeviceKind:
+        assert combine_device_kinds(first, first) is first
+        assert combine_device_kinds(first, DeviceKind.UNKNOWN) is first
+        assert combine_device_kinds(DeviceKind.UNKNOWN, first) is first
+    one, other = DeviceKind.INVERTER, DeviceKind.GRIDBOSS
+    assert combine_device_kinds(one, other) is DeviceKind.UNKNOWN
+    assert combine_device_kinds(other, one) is DeviceKind.UNKNOWN
+
+
+async def read_code(transport: ModbusTransport | HTTPTransport, code: int, method: str) -> None:
+    """Let the device report this type code once."""
+    if isinstance(transport, HTTPTransport):
+        reply = SimpleNamespace(parameters={"HOLD_DEVICE_TYPE_CODE": str(code)})
+        transport._client.api.control.read_parameters.return_value = reply
+    else:
+        transport._read_holding_registers = AsyncMock(return_value=[code])
+    if method == "read_device_type":
+        await transport.read_device_type()
+    else:
+        await getattr(transport, method)(19, 1)
+
+
+@pytest.mark.parametrize(
+    ("make", "method"),
+    [
+        (lambda: local(ModbusTransport, {}), "read_device_type"),
+        (lambda: local(ModbusTransport, {}), "read_parameters"),
+        (lambda: cloud(None), "read_parameters"),
+        (lambda: cloud(None), "read_named_parameters"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("code", "misread", "wrong", "right"),
+    [(2092, 50, SMART_PORT, PV_INPUT), (50, 2092, PV_INPUT, SMART_PORT)],
+)
+async def test_one_misread_type_code(
+    make: Callable[[], ModbusTransport | HTTPTransport],
+    method: str,
+    code: int,
+    misread: int,
+    wrong: dict[str, int],
+    right: dict[str, int],
+) -> None:
+    """It must not turn the check around: then only wrong writes would pass."""
+    transport = make()
+    kind = device_kind_from_type_code(code)
+    await read_code(transport, code, method)
+    assert transport.device_kind is kind
+
+    for nothing in (0, 9999):
+        await read_code(transport, nothing, method)
+        assert transport.device_kind is kind
+
+    await read_code(transport, misread, method)
+    assert transport.device_kind is DeviceKind.UNKNOWN
+    transport._read_holding_registers = AsyncMock(return_value=[0])
+    assert await transport.write_named_parameters(right)
+    assert await transport.write_named_parameters(wrong)  # as without the check
+
+    await read_code(transport, 0, method)
+    assert transport.device_kind is DeviceKind.UNKNOWN
+    await read_code(transport, code, method)
+    assert transport.device_kind is kind
+    with pytest.raises(ValueError, match="belongs to"):
+        await transport.write_named_parameters(wrong)
 
 
 @pytest.mark.parametrize("kind", [ModbusTransport, DongleTransport])
@@ -152,8 +230,8 @@ async def test_inverter_bits_in_a_gridboss_soc_register(name: str) -> None:
             await transport.write_named_parameters({name: False})
         transport._write_holding_registers.assert_not_awaited()
 
-    http = cloud(9)
-    await http.read_named_parameters(233, 1)
+    http = cloud("50")
+    await http.read_named_parameters(0, 127)
     with pytest.raises(ValueError, match="belongs to an inverter"):
         await http.write_named_parameters({name: False})
     http._client.api.control.control_function.assert_not_awaited()
@@ -196,17 +274,17 @@ async def test_named_reads_on_a_gridboss() -> None:
 
 
 @pytest.mark.parametrize(
-    ("device_type", "wrong", "right"), [(9, PV_INPUT, SMART_PORT), (6, SMART_PORT, PV_INPUT)]
+    ("code", "wrong", "right"), [("50", PV_INPUT, SMART_PORT), ("54", SMART_PORT, PV_INPUT)]
 )
 async def test_cloud_write_for_the_other_kind(
-    device_type: int, wrong: dict[str, int], right: dict[str, int]
+    code: str, wrong: dict[str, int], right: dict[str, int]
 ) -> None:
-    transport = cloud(device_type)
+    transport = cloud(code)
     control = transport._client.api.control
     assert await transport.write_named_parameters(wrong)  # kind not known yet
     control.write_parameter.reset_mock()
 
-    await transport.read_named_parameters(0, 1)
+    await transport.read_named_parameters(0, 127)
     with pytest.raises(ValueError, match="Nothing was sent"):
         await transport.write_named_parameters(wrong)
     control.write_parameter.assert_not_awaited()
@@ -216,14 +294,36 @@ async def test_cloud_write_for_the_other_kind(
 
 
 async def test_hybrid_does_not_fall_back_to_the_portal() -> None:
-    http = cloud(9)
+    http = cloud("50")
     hybrid = HybridTransport(local(ModbusTransport, {19: 50}), http)
     hybrid._connected = True
     assert hybrid.device_kind is DeviceKind.UNKNOWN
-    await http.read_named_parameters(0, 1)
+    await http.read_named_parameters(0, 127)
     assert hybrid.device_kind is DeviceKind.GRIDBOSS
 
     with pytest.raises(ValueError, match="belongs to"):
         await hybrid.write_named_parameters(PV_INPUT)
     hybrid.local_transport._write_holding_registers.assert_not_awaited()
     http._client.api.control.write_parameter.assert_not_awaited()
+
+
+@pytest.mark.parametrize(("local_code", "portal_code"), [(50, "2092"), (2092, "50")])
+@pytest.mark.parametrize("local_works", [True, False])
+async def test_hybrid_whose_transports_disagree(
+    local_code: int, portal_code: str, local_works: bool
+) -> None:
+    """Neither is preferred, and neither refuses a write on its own."""
+    modbus, http = local(ModbusTransport, {19: local_code}), cloud(portal_code)
+    hybrid = HybridTransport(modbus, http)
+    hybrid._connected = True
+    await modbus.read_device_type()
+    assert hybrid.device_kind is device_kind_from_type_code(local_code)
+    await http.read_named_parameters(0, 127)
+    assert hybrid.device_kind is DeviceKind.UNKNOWN
+
+    if not local_works:
+        modbus._write_holding_registers.side_effect = TransportWriteError("no reply")
+    assert await hybrid.write_named_parameters(PV_INPUT)
+    assert await hybrid.write_named_parameters(SMART_PORT)
+    portal_writes = http._client.api.control.write_parameter.await_count
+    assert portal_writes == (0 if local_works else 2)

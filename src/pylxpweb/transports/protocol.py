@@ -20,6 +20,7 @@ from pylxpweb.device_kind import (
     GRIDBOSS_OWN_HOLDING_REGISTERS,
     DeviceKind,
     check_parameters_fit,
+    combine_device_kinds,
 )
 
 from .observation import RegisterObservation, RegisterObserver, _RegisterCapture
@@ -343,6 +344,7 @@ class BaseTransport:
         self._serial = serial
         self._connected = False
         self._device_kind = DeviceKind.UNKNOWN
+        self._same_device: BaseTransport | None = None  # set by HybridTransport
         self._op_lock = _ReentrantAsyncLock()
         self._register_observer = register_observer
         self._register_observer_generation = 0
@@ -359,12 +361,20 @@ class BaseTransport:
 
     @property
     def device_kind(self) -> DeviceKind:
-        """Inverter or GridBOSS, as last read from the device.
+        """Inverter or GridBOSS, as read from the device.
 
         UNKNOWN until the device type was read, and for type codes the library
-        does not know.
+        does not know. Also UNKNOWN after a reading that contradicts the one
+        before it, until the next clear one, and while the two transports of a
+        :class:`HybridTransport` contradict each other.
         """
-        return self._device_kind
+        if self._same_device is None:
+            return self._device_kind
+        return combine_device_kinds(self._device_kind, self._same_device._device_kind)
+
+    def _note_device_kind(self, kind: DeviceKind) -> None:
+        """Take in one reading. A single wrong one must not flip a known kind."""
+        self._device_kind = combine_device_kinds(self._device_kind, kind)
 
     @property
     def is_connected(self) -> bool:
@@ -715,7 +725,7 @@ class BaseTransport:
             ValueError: If parameter name is not recognized, or belongs only to
                 the other kind of device (inverter or GridBOSS) and the kind of
                 this one is known. Raw writes by address (``write_parameters``)
-                carry no name and are not checked.
+                and direct calls to ``client.api.control`` are not checked.
 
         Example:
             # Write a simple parameter

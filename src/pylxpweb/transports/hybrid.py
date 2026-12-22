@@ -97,6 +97,9 @@ class HybridTransport(BaseTransport):
         super().__init__(local_transport.serial)
         self._local = local_transport
         self._http = http_transport
+        # Each of the two checks named writes itself, so both need the same kind.
+        local_transport._same_device = http_transport
+        http_transport._same_device = local_transport
         self._prefer_local = prefer_local
         self._local_retry_interval = local_retry_interval
         self._local_failed_at: float | None = None
@@ -110,10 +113,11 @@ class HybridTransport(BaseTransport):
 
     @property
     def device_kind(self) -> DeviceKind:
-        """Inverter or GridBOSS, as read by either of the two transports."""
-        if self._local.device_kind is not DeviceKind.UNKNOWN:
-            return self._local.device_kind
-        return self._http.device_kind
+        """Inverter or GridBOSS, as read by either of the two transports.
+
+        UNKNOWN if they contradict each other.
+        """
+        return self._local.device_kind
 
     @property
     def is_using_local(self) -> bool:

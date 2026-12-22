@@ -10,19 +10,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `pylxpweb.device_kind`: whether a device is an inverter or a GridBOSS, as read
-  from holding register 19 or from the portal's `deviceType`. Transports report
-  it as `device_kind`. It is `UNKNOWN` until one of them was read, and for type
-  codes the library does not know, including 0.
+  from holding register 19, locally or through the portal. Transports report it
+  as `device_kind`. It is `UNKNOWN` until the register was read, for type codes the
+  library does not know (including 0), and while two readings contradict each other.
 
 ### Changed
 
 - **Behaviour change for Python callers:** `write_named_parameters` now refuses a
   parameter that belongs only to the other kind of device. It raises `ValueError`
-  before anything is sent, on every transport. Both kinds use some of the same
+  before anything is sent, on local, cloud and hybrid transports. Both kinds use some of the same
   registers for different settings, so such a write changed the wrong setting:
   `HOLD_PV_INPUT_MODE` on a GridBOSS overwrote the smart port modes, and
   `FUNC_BATTERY_BACKUP_CTRL` changed a smart load SOC limit. If the kind is
-  unknown, nothing changes. Raw writes by address are not checked.
+  unknown, nothing changes. This is not a check of every write: raw writes by
+  address are not checked, and neither are direct calls to `client.api.control`,
+  such as `write_parameter`, `control_function` and `control_bit_param`.
 - **Behaviour change for Python callers:** on a device known to be a GridBOSS,
   a local `read_named_parameters` returns `BIT_MIDBOX_SP_MODE_1` to `_4` for
   register 20, not `HOLD_PV_INPUT_MODE`. For the other registers where a GridBOSS

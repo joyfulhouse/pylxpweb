@@ -311,7 +311,6 @@ if TYPE_CHECKING:
         """Typed stubs so mypy sees attributes provided by the host class."""
 
         _serial: str
-        _device_kind: DeviceKind
         _inter_register_delay: float
         _inverter_family: InverterFamily | None
         _split_phase: bool
@@ -321,6 +320,8 @@ if TYPE_CHECKING:
         _register_observer: RegisterObserver | None
 
         def _new_register_capture(self) -> _RegisterCapture: ...
+
+        def _note_device_kind(self, kind: DeviceKind) -> None: ...
 
         async def _read_input_registers(self, start: int, count: int) -> list[int]: ...
 
@@ -1768,7 +1769,7 @@ class RegisterDataMixin(_DataMixinBase):
 
         # Raw reads and the parameter refresh both pass here.
         if DEVICE_TYPE_REGISTER in result:
-            self._device_kind = device_kind_from_type_code(result[DEVICE_TYPE_REGISTER])
+            self._note_device_kind(device_kind_from_type_code(result[DEVICE_TYPE_REGISTER]))
 
         if segments:
             await self._notify_observed_segments((RegisterSpace.HOLDING, segments))
@@ -1870,7 +1871,7 @@ class RegisterDataMixin(_DataMixinBase):
         segments = self._new_observed_segments()
         reader = _capture_register_reads(self._read_holding_registers, segments)
         result = await read_device_type_async(reader)
-        self._device_kind = device_kind_from_type_code(result)
+        self._note_device_kind(device_kind_from_type_code(result))
         if segments:
             await self._notify_observed_segments((RegisterSpace.HOLDING, segments))
         return result

@@ -13,14 +13,13 @@ read. See ``docs/design/device-families.md``.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from enum import StrEnum
+from typing import Any
 
 from pylxpweb.constants import (
     DEVICE_TYPE_CODE_GRIDBOSS,
     DEVICE_TYPE_CODE_SNA_PRO_EU,
-    DEVICE_TYPE_GRIDBOSS,
-    DEVICE_TYPE_INVERTER,
 )
 from pylxpweb.constants.registers import (
     MIDBOX_BIT_FIELD_LAYOUT,
@@ -31,7 +30,8 @@ __all__ = [
     "GRIDBOSS_OWN_HOLDING_REGISTERS",
     "DeviceKind",
     "check_parameters_fit",
-    "device_kind_from_api_type",
+    "combine_device_kinds",
+    "device_kind_from_portal_parameters",
     "device_kind_from_type_code",
 ]
 
@@ -69,13 +69,27 @@ def device_kind_from_type_code(device_type_code: int) -> DeviceKind:
     return DeviceKind.UNKNOWN
 
 
-def device_kind_from_api_type(device_type: int | None) -> DeviceKind:
-    """Return the kind for the ``deviceType`` of a portal reply."""
-    if device_type == DEVICE_TYPE_GRIDBOSS:
-        return DeviceKind.GRIDBOSS
-    if device_type == DEVICE_TYPE_INVERTER:
-        return DeviceKind.INVERTER
-    return DeviceKind.UNKNOWN
+def device_kind_from_portal_parameters(parameters: Mapping[str, Any]) -> DeviceKind:
+    """Return the kind for the named parameters of a portal reply.
+
+    The portal sends holding register 19 as text, such as ``"50"``. A reply for
+    other registers does not have it, and gives UNKNOWN.
+    """
+    try:
+        return device_kind_from_type_code(int(parameters["HOLD_DEVICE_TYPE_CODE"]))
+    except (KeyError, TypeError, ValueError):
+        return DeviceKind.UNKNOWN
+
+
+def combine_device_kinds(first: DeviceKind, second: DeviceKind) -> DeviceKind:
+    """Return what two readings of the same device say together.
+
+    UNKNOWN says nothing, so the other one counts. An inverter and a GridBOSS
+    contradict each other: one was misread, and it is not known which.
+    """
+    if second is DeviceKind.UNKNOWN or first is second:
+        return first
+    return second if first is DeviceKind.UNKNOWN else DeviceKind.UNKNOWN
 
 
 def check_parameters_fit(kind: DeviceKind, names: Iterable[str]) -> None:
@@ -90,6 +104,9 @@ def check_parameters_fit(kind: DeviceKind, names: Iterable[str]) -> None:
     an inverter name does at the other addresses is not known. An UNKNOWN kind
     passes as well, because smart port modes can be written before the device type
     was read, and some inverters report 0.
+
+    Only ``write_named_parameters`` of the transports calls this. Raw writes by
+    address and direct calls to ``client.api.control`` are not checked.
 
     Raises:
         ValueError: If a name belongs only to the other kind.
