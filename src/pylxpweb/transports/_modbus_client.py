@@ -114,6 +114,10 @@ class _ResendBlocked(Exception):
     """A backend tried to send a single-attempt frame again, or too late."""
 
 
+class _UnrelatedRefusal(Exception):
+    """An exception reply names another function than the write's."""
+
+
 class _BroadcastRefused(Exception):
     """A single-attempt write was addressed to every unit; nothing was sent."""
 
@@ -679,11 +683,20 @@ class ModbusConnectionUnit:
         except _ResendBlocked:
             if request.sends == 0:
                 raise RegisterLinkError("the connection was closed before the write") from None
-            # The only resend left enabled follows a "device busy" exception,
-            # so the device answered and refused; nothing was applied.
+            # The only resend left enabled follows a "device busy" exception
+            # that tmodbus matched to this request (by transaction ID on TCP,
+            # by function code on RTU), so the device refused; nothing was
+            # applied.
             raise RegisterExceptionResponse(
                 f"Modbus write error at address {address}: the device is busy", code=6
             ) from None
+        except _UnrelatedRefusal:
+            raise RegisterUnconfirmedWrite(_unconfirmed(address)) from None
+        except RegisterExceptionResponse as err:
+            raise RegisterExceptionResponse(
+                f"Modbus write error at address {address}: exception code {err.code}",
+                code=err.code,
+            ) from err.__cause__
         except RegisterLinkError as err:
             raise _after_send(err, address, request) from err.__cause__
         except asyncio.CancelledError:
@@ -837,6 +850,7 @@ def _tmodbus_one_shot(
 ) -> tuple[Any, Any]:
     """A sender and a tmodbus write PDU that can be put on the wire only once."""
     from modbus_connection.tmodbus import TmodbusUnit, _map_errors
+    from tmodbus.exceptions import ModbusResponseError
     from tmodbus.pdu.holding_registers import WriteMultipleRegistersPDU, WriteSingleRegisterPDU
 
     if not isinstance(unit, TmodbusUnit):
@@ -873,7 +887,12 @@ def _tmodbus_one_shot(
             return value
 
     async def write_once(self: Any, pdu: Any) -> None:
-        await self._client.execute(pdu)
+        try:
+            await self._client.execute(pdu)
+        except ModbusResponseError as err:
+            if err.function_code != pdu.function_code:
+                raise _UnrelatedRefusal from err
+            raise
 
     return _map_errors(write_once), OneShot(address, values[0] if len(values) == 1 else values)
 

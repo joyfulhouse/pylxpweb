@@ -244,8 +244,10 @@ class TestSingleAttemptWrite:
     ) -> None:
         peer.reply = refuse
         async with connected(peer, backend) as transport:
-            with pytest.raises(TransportWriteError):
+            with pytest.raises(TransportWriteError, match="write error at address 20") as caught:
                 await transport.write_registers_once(20, [4])
+            assert "may have been applied" not in str(caught.value)
+            assert "object at 0x" not in str(caught.value)
             assert transport._consecutive_link_errors == 0
         assert len(peer.writes) == 1
 
