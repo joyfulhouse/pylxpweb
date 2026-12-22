@@ -114,9 +114,9 @@ Open, so not usable either way: H11, H22, H74, H82, H103, H110, H116-H118, H120,
 |---|---|
 | 6000XP and 12000XP | Same family is right for sell-back, H20, H67/H161. Wrong for H233/H234 quick charge, which needs the firmware line. |
 | SNA PRO-EU (16390) | Looks like off-grid (SNA portal page, H161, H66), but has one phase, other units and no traced write limits. Mapping it to `EG4_OFFGRID` would open controls nobody has tested. Keep UNKNOWN. |
-| 18kPV with code 44 | The family is wrong for its registers. See the proposal below. |
+| 18kPV with code 44 | The `LXP` rule for I131-I132 is wrong for FAAB-27. See the proposal below. |
 | LXP-LB-US and LXP-LB-BR | Cannot be told apart: same code, and the portal calls a BR unit "LXP-LB-US 10K". |
-| H20 = 0x02nn on LXP-LB-BR | Not a model difference, and probably not the wiring. The same two units read 0 on EAAB-2728 (#603) and 0x02nn on EAAB-2A2B (#798), with the same parallel and phase settings (H112, H113). The firmware update is the likely cause. Two other settings changed as well, so it is not proven. The meaning of 0x02 is unknown. |
+| H20 = 0x02nn on LXP-LB-BR | Not a model difference, and probably not the wiring. The same two units read 0 on EAAB-2728 (#603) and 0x02nn on EAAB-2A2B (#798), with the same parallel and phase settings (H112, H113). The firmware update is the likely cause, but it is not proven: several settings also changed. Battery sharing (on to off) and H180 (100 to 0) changed the same way on both units. The meaning of 0x02 is unknown. |
 | LXP-EU 12K | Runs FAAB-2525, like the hybrids. Only its family says LXP. |
 | GEN-LB-EU | A firmware line of its own. `LXP` is a guess that opens controls. |
 | FlexBOSS and 18KPV | Same image file, same family. Only power and name differ. This case supports the current split. |
@@ -151,7 +151,7 @@ A guard was planned (`_device_type = "MIDBOX"` in `transports/protocol.py`), but
 - One function from the type code: 50 is a GridBOSS, a code in the family table is an inverter, **anything else is UNKNOWN**. A new code could be a new GridBOSS. 16390 is a known inverter although its family is UNKNOWN. Cloud devices use the API's `deviceType` (9 or 6).
 - The other tests for 50 (`is_midbox_device`, `is_gridboss_device`, `DEVICE_TYPE_MIDBOX`) call it.
 - **Set the kind from what was read, never from the class.** Both classes are also built when the type code could not be read. An inverter class that marks an unread GridBOSS as `INVERTER` would refuse its valid writes. eg4's bus wrapper has to pass the kind on.
-- **Refuse a named write only when the kind is known and does not match the name.** An UNKNOWN kind behaves as today. That matters because eg4 writes smart port modes through a transport that has no kind today, and an LXP 3.6K reads 0.
+- **Refuse a named write only when the kind is known and the name belongs to the other kind alone.** A name in neither map passes, as today: the cloud accepts many GridBOSS names that the library does not map. An UNKNOWN kind behaves as today. That matters because eg4 writes smart port modes through a transport that has no kind today, and an LXP 3.6K reads 0.
 - **Names shared by both devices stay allowed**, such as the serial number and clock. The GridBOSS name map holds only H20, so this needs an explicit list.
 - `HTTPTransport` has its own `write_named_parameters`. It needs the same check, or the guard covers local connections only.
 - Named reads on a known GridBOSS return the smart port names for H20. This changes the output for library users, so it belongs in the changelog. eg4 does not make this call.
@@ -181,7 +181,7 @@ Affects only entries that were created as version 1 and migrated. They have no `
 
 - **Today:** setup knows nothing about the family and creates a broad set of 152 sensors. The first live read corrects the features, and controls appear then. Nothing is deleted at setup.
 - **Do not simply rename the key.** In version 1 the user chose the family by hand, with a preselected default. Two cleanups act on any stored family: `_async_cleanup_family_excluded_entities` and `_async_cleanup_deprecated_battery_discharge_power_entities`. With a wrong stored value, the second deletes a real sensor (`battery_discharge_power`) on a 6000XP or 12000XP at every restart.
-- **Save the live type code instead.** After the first good read of register 19, store `device_type_code` and the family that belongs to it, once. Only for codes in the family table and 16390. From the next start the entry behaves like any other. eg4 already corrects stored families from the stored code in this way (#739).
+- **Save the live type code instead.** Store `device_type_code` and the family that belongs to it after **two matching reads** of register 19. Only for codes in the family table and 16390. If a later start reads a different known code twice, update the stored one. A single wrong read must not be stored for good, because the cleanups trust the stored code. From the next start the entry behaves like any other. eg4 already corrects stored families from the stored code in this way (#739).
 - **Saving must not reload the integration.** The update listener reloads on any data change, so this write needs an exception like the one for model labels.
 - Stop writing the unused `family` key.
 
@@ -194,7 +194,7 @@ Affects only entries that were created as version 1 and migrated. They have no `
 | 16390 | 44: all split-phase and three-phase sensors, PV4-PV6 | Same |
 | 0 and unknown codes | None | None |
 
-Most of these have no useful value. Some do: `grid_voltage_r` and `eps_voltage_r` on split-phase units repeat `grid_voltage` and `eps_voltage`, and `grid_current_l1` is a real current. Registry entries and history stay, but the entities become unavailable. New installations never had them. **That is a change in entity presence, so it needs a yes.** Leaving the bug alone is safe in the meantime.
+Most of these have no useful value. Some do: `grid_voltage_r` and `eps_voltage_r` on split-phase units repeat `grid_voltage` and `eps_voltage`, and `grid_current_l1` is a real current. Registry entries and history stay, except a leftover `battery_discharge_power` on models that are not off-grid, but the entities become unavailable. New installations with the default phase setting do not have them, except code 20. A migrated entry has no stored phase setting, so a three-phase owner must set it through reconfigure. **That is a change in entity presence, so it needs a yes.** Leaving the bug alone is safe in the meantime.
 
 ## 5. Where should capability live?
 
@@ -262,7 +262,7 @@ The question: treat it like a hybrid? Computed by running eg4's own rules for co
    - `_should_create_sensor` does not see the firmware today, and the registry cleanup looks only at the family. Both need the firmware line, and so does `_resolved_family_signature`, which decides when the cleanup runs again.
    - Act only on firmware read live. The stored code can be missing or older than the last update.
    - Units set to single-phase or three-phase do not have these sensors.
-2. Add the 15 entities for code 44 with FAAB-27 only after the owner in #728 has sent a read-only capture of those registers next to the portal's values. *Adds controls, so it needs a yes and this evidence.*
+2. Add the 15 entities for code 44 with FAAB-27 only after a read-only capture of those registers from the owner in #728. *Adds controls, so it needs a yes and this evidence.* That inverter has no cloud connection, so the capture cannot be compared with the portal. It can show that the registers answer with plausible values, not what each one does.
 
 ## Other proposals that change behaviour
 
@@ -272,7 +272,7 @@ The question: treat it like a hybrid? Computed by running eg4's own rules for co
 | 12KPV on EAAB: bring back `eps_apparent_power_l1/l2` | Two sensors return | Raw I131-I132 under load from a 12KPV |
 | Code 20: suggest single-phase, clear the three-phase flag | Default for new local entries; cloud entries lose R/S/T | Owner in #612 confirms the wiring |
 | Code 12: suggest single-phase | Default for new local entries only | Owner reports exist (#159). In #668, S and T show 26 V, 0 V and 4372 V on two units. |
-| 12000XP: two PV strings | PV3 sensors go away | None for the 12000XP; 6000XP unknown |
+| 12000XP: two PV strings (eg4 #821) | Five PV3 sensors go away | None for the 12000XP. For the 6000XP only the spec sheet says two. |
 | Off-grid H66: show percent, not kW | Unit and value of AC Charge Power change | A charge power reading at two settings |
 
 ## Steps
@@ -300,4 +300,5 @@ Steps 1 and 2 do not depend on each other. eg4 needs a pylxpweb release before i
 - One image per firmware line, no DSP code, no LXP-only image. No device was contacted for this analysis.
 - "No shipped path" in section 3 comes from reading the callers in both repositories, not from a test on a GridBOSS. Whether a version 1 entry could hold a GridBOSS was not established.
 - FAAB-2525 is known from version strings. The traced image is FAAB-27.
+- That #603 and #798 show the same two units rests on the same owner, the same entry ID and matching settings. The serial numbers are masked.
 - The entity comparison runs eg4's creation rules. It does not start Home Assistant.
