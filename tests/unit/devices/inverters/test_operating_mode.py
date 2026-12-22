@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from pylxpweb.devices.inverters.generic import GenericInverter
+from pylxpweb.exceptions import LuxpowerDeviceError
 from pylxpweb.models import OperatingMode, QuickChargeStatus, SuccessResponse
 
 
@@ -54,39 +55,36 @@ class TestOperatingModeControl:
         assert result is True
         inverter.set_standby_mode.assert_called_once_with(True)
 
-    @pytest.mark.asyncio
-    async def test_get_operating_mode_normal(self, inverter, mock_client):
-        """Test getting operating mode when in NORMAL state."""
-        # Mock read_parameters to return FUNC_EN with bit 9 set (normal mode)
-        inverter.read_parameters = AsyncMock(return_value={"FUNC_EN_REGISTER": 0b1000000000})
+    @pytest.mark.parametrize(
+        ("bit", "mode"), [(True, OperatingMode.NORMAL), (False, OperatingMode.STANDBY)]
+    )
+    @pytest.mark.parametrize("route", ["local", "cloud"])
+    async def test_get_operating_mode(self, inverter, mock_client, route, bit, mode):
+        """Both routes name the bit, which is set in normal operation."""
+        answer = {"FUNC_EPS_EN": not bit, "FUNC_SET_TO_STANDBY": bit}
+        if route == "local":
+            inverter._transport = MagicMock()
+            inverter._transport.read_named_parameters = AsyncMock(return_value=answer)
+        else:
+            mock_client.api.control.read_parameters = AsyncMock(
+                return_value=MagicMock(parameters=answer)
+            )
 
-        mode = await inverter.get_operating_mode()
+        assert await inverter.get_operating_mode() == mode
 
-        assert mode == OperatingMode.NORMAL
-        inverter.read_parameters.assert_called_once_with(21, 1)
+    @pytest.mark.parametrize("route", ["local", "cloud"])
+    async def test_get_operating_mode_missing(self, inverter, mock_client, route):
+        """An answer without the bit is not reported as standby."""
+        if route == "local":
+            inverter._transport = MagicMock()
+            inverter._transport.read_named_parameters = AsyncMock(return_value={})
+        else:
+            mock_client.api.control.read_parameters = AsyncMock(
+                return_value=MagicMock(parameters={})
+            )
 
-    @pytest.mark.asyncio
-    async def test_get_operating_mode_standby(self, inverter, mock_client):
-        """Test getting operating mode when in STANDBY state."""
-        # Mock read_parameters to return FUNC_EN with bit 9 clear (standby mode)
-        inverter.read_parameters = AsyncMock(return_value={"FUNC_EN_REGISTER": 0b0000000000})
-
-        mode = await inverter.get_operating_mode()
-
-        assert mode == OperatingMode.STANDBY
-        inverter.read_parameters.assert_called_once_with(21, 1)
-
-    @pytest.mark.asyncio
-    async def test_get_operating_mode_with_other_bits_set(self, inverter, mock_client):
-        """Test getting operating mode when other FUNC_EN bits are set."""
-        # Bit 9 set (normal), other bits also set
-        inverter.read_parameters = AsyncMock(
-            return_value={"FUNC_EN_REGISTER": 0b1111111111}  # All bits set
-        )
-
-        mode = await inverter.get_operating_mode()
-
-        assert mode == OperatingMode.NORMAL
+        with pytest.raises(LuxpowerDeviceError, match="FUNC_SET_TO_STANDBY"):
+            await inverter.get_operating_mode()
 
 
 class TestQuickChargeControl:
