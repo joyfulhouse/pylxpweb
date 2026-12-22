@@ -617,6 +617,23 @@ OVERRIDES: list[dict[str, Any]] = [
         "sources": ["454 FIRMWARE Other families"],
     },
     {
+        "at": ("inverter_holding", [234], ["EG4_HYBRID"]),
+        "notes": [
+            "Live write test on a FlexBOSS21 (2026-07-12): holding 233 bit 0 and this word in one "
+            "frame started a quick charge of the requested length. The record is a commit message "
+            "without raw values, so the grade stays."
+        ],
+        "sources": ["pylxpweb #229"],
+    },
+    {
+        "at": ("inverter_holding", [234], ["LXP"]),
+        "notes": [
+            "An owner's LXP-LB shows 60 here when quick charge starts and takes a higher value to "
+            "extend it. It refuses a write while quick charge is off."
+        ],
+        "sources": ["eg4 #251"],
+    },
+    {
         "at": ("inverter_holding", [11], ["EG4_OFFGRID"]),
         "conflicts": [
             "The tables put the inverter reboot at different bits: bit 5 in the 6000XP table, bit "

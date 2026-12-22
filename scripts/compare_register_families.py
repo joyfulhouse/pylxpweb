@@ -111,6 +111,12 @@ def matched(address: int) -> Verdict:
     }
 
 
+# Power, current and frequency settings, whose scale is not inherited (rule 2 in FAMILIES.md).
+# Listed by hand because the map has no unit for some of them. The last four are weekly schedules
+# with a power byte.
+RATED = {54, 117, 121, 240, 248, 249, 250, 252, 268, 500, 556, 612, 668}
+RATED_NOTE = "Holds a power, current or frequency setting, so the hybrid scale is not assumed."
+
 H, INPUT = "inverter_holding", "inverter_input"
 JUDGED: dict[tuple[str, str, int], Verdict] = {
     **{("EG4_OFFGRID", H, a): matched(a) for a in PRO_EU_MATCH},
@@ -149,8 +155,16 @@ JUDGED: dict[tuple[str, str, int], Verdict] = {
         "hybrids read 0."},
     **{("EG4_OFFGRID", H, a): verdict(
         "open", "open", "open",
-        f"{NO_WRITER} Whether they answer a read was not reported; a 12000XP reads 0.")
-       for a in (116, 117, 118, 135, 136)},
+        f"{NO_WRITER} A 12000XP and an SNA PRO-EU read 0 (eg4 #659, #760).")
+       for a in (116, 117, 118)},
+    ("EG4_OFFGRID", H, 135): verdict(
+        "supported", "supported", "documented",
+        "Raw 4990 on a 50 Hz SNA PRO-EU is 49.90 Hz in 0.01 Hz steps, the hybrid scale; the portal "
+        f"has no name for it (eg4 #760). A 12000XP reads 0. {NO_WRITER}", PRO_EU),
+    ("EG4_OFFGRID", H, 136): verdict(
+        "open", "open", "open",
+        f"{NO_WRITER} An SNA PRO-EU reads 5, without a portal value to decode it (eg4 #760); a "
+        "12000XP reads 0. The hybrid portal shows 1 / raw, the off-grid table says %Pm/Hz."),
     ("EG4_OFFGRID", H, 0): verdict(
         "supported", "supported", "differs",
         "Bits 5-7 hold the power rating code, but code 6 is a different rating on an 18KPV, a "
@@ -196,9 +210,9 @@ JUDGED: dict[tuple[str, str, int], Verdict] = {
         "but no measured charge power confirms it.", ["12000XP", *PRO_EU]),
     ("EG4_OFFGRID", H, 67): verdict(
         "supported", "supported", "differs",
-        "The charge stop on hybrids. Off-grid images stop on holding 161. This word is 0 on two "
-        f"12000XP units and a copy of holding 161 on an SNA PRO-EU (eg4 #760). {NO_WRITER}",
-        [*XP, *PRO_EU]),
+        "Address and scale rest on one SNA PRO-EU, where the word is a copy of holding 161 (eg4 "
+        "#760). Two 12000XP units read 0. The meaning differs because hybrids stop charging on "
+        f"this word and the CEAA and CCAA images on holding 161. {NO_WRITER}", PRO_EU),
     ("EG4_OFFGRID", H, 68): verdict(
         "supported", "supported", "supported",
         "Display and raw word moved together on one 12000XP (eg4 #766); a portal change moved it "
@@ -241,14 +255,23 @@ JUDGED: dict[tuple[str, str, int], Verdict] = {
         "Bits 1 and 3 have other names in the table than in the hybrid portal."),
     ("EG4_OFFGRID", H, 233): verdict(
         "absent", "absent", "absent",
-        "The CEAA image rejects the address, and off-grid owners report ILLEGAL DATA ADDRESS (eg4 "
-        "#296, #308; no raw capture). The CCAA image has it but passes on only bits 1 and 2, so "
+        "The CEAA image rejects the address, and a 12000XP refused a write with ILLEGAL DATA "
+        "ADDRESS (eg4 #296). The CCAA image has it but passes on only bits 1 and 2, so "
         "the hybrid quick-charge bit is not used.", ["12000XP"]),
     ("EG4_OFFGRID", H, 234): verdict(
-        "family-inferred", "family-inferred", "differs",
-        "Minutes on a 6000XP, where a nonzero value starts the charge (eg4 #745). On hybrids "
-        "holding 233 bit 0 starts it. The hybrid address and scale rest on the Lux Power table.",
+        "supported", "supported", "differs",
+        "Minutes on both, but on a 6000XP a nonzero value alone starts the charge (eg4 #745). On a "
+        "FlexBOSS21 holding 233 bit 0 starts it, and this word sets the length (pylxpweb #229).",
         ["6000XP"]),
+    ("LXP", H, 233): {
+        "location": "supported", "seen_on": ["LXP-LB"],
+        "why": "Bit 0 starts quick charge on an LXP-LB (eg4 #251), as on a FlexBOSS21 (pylxpweb "
+        "#229). The other bits rest on the tables."},
+    ("LXP", H, 234): verdict(
+        "supported", "supported", "supported",
+        "Minutes on an LXP-LB: holding 233 bit 0 starts the charge, this word goes to 60, and a "
+        "higher value extends it. It refuses a write while no charge runs (eg4 #251). A FlexBOSS21 "
+        "takes the length in the same frame as the start bit (pylxpweb #229).", ["LXP-LB"]),
     **{("EG4_OFFGRID", INPUT, a): verdict("supported", "supported", "supported", why)
        for a, why in (
         (4, "52.8 V on a 12000XP with the inverter's own battery sample at 52.8 V (eg4 #659)."),
@@ -257,8 +280,8 @@ JUDGED: dict[tuple[str, str, int], Verdict] = {
         (20, "218.6 V, the two legs add up to 219.3 V (eg4 #659); traced as a voltage."),
         (24, "1327 W, the two legs add up to 1323 W (eg4 #659); traced."),
         (81, "140.0 A with holding 101 at 140 A (eg4 #659)."),
-        (82, "140.0 A, the same raw word as input 81; 0.01 A steps would make it 14 A. Holding "
-             "102 is 200 there, so it is no second source (eg4 #659)."),
+        (82, "140.0 A, the same raw word as input 81. In 0.01 A steps it would be a 14 A limit, "
+             "but the battery discharges at 17.1 A in the same capture (eg4 #659)."),
         (98, "-17.1 A at 52.8 V is the 903 W that input 11 shows (eg4 #659)."),
         (127, "With input 128, adds up to input 20 (eg4 #659)."),
         (128, "With input 127, adds up to input 20 (eg4 #659)."),
@@ -391,6 +414,8 @@ def judge(
         labels = {"location": "documented", "encoding": encoding, "meaning": meaning}
     if family == "EG4_OFFGRID" and space == INPUT and address not in CEAA_INPUTS:
         labels = {**dict.fromkeys(AXES, "absent"), "why": "Not in the 12000XP image (ceaa-0709)."}
+    if labels["encoding"] == "family-inferred" and space == H and address in RATED:
+        labels |= {"encoding": "open", "why": RATED_NOTE}
     labels = {**labels, **JUDGED.get((family, space, address), {})}
     if {"supported", "differs"} & {labels[axis] for axis in AXES} and "seen_on" not in labels:
         if (family, space) != ("EG4_OFFGRID", INPUT):
@@ -442,7 +467,9 @@ def compare(entries: list[dict[str, Any]], src: base.Sources) -> list[dict[str, 
 
 
 def names_only(labels: Verdict) -> bool:
-    return not {"differs", "open", "absent"} & {labels[axis] for axis in AXES}
+    """Whether no source speaks against the hybrid entry; rule 2 alone does not count as one."""
+    axes = [a for a in AXES if a != "encoding" or labels.get("why") != RATED_NOTE]
+    return not {"differs", "open", "absent"} & {labels[axis] for axis in axes}
 
 
 def lowered(rows: list[dict[str, Any]], family: str) -> dict[str, list[tuple[str, int]]]:
