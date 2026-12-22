@@ -1,0 +1,179 @@
+space,addresses,constant,main_definitions,Codex_vendor_or_fw,Opus_preferred
+H,66,HOLD_AC_CHARGE_POWER_CMD,ac_charge_power,ACChgPowerCMD | AC_power_storage,ACChgPowerCMD
+H,67,HOLD_AC_CHARGE_SOC_LIMIT,ac_charge_soc_limit,ACChgSOCLimit,ACChgSOCLimit
+H,68,HOLD_AC_CHARGE_TIME_0_START,ac_charge_start_hour_1,ACCharge1Start,ACChgStartHour
+H,69,HOLD_AC_CHARGE_TIME_0_END,ac_charge_start_minute_1,ACCharge1End,ACChgEndHour
+H,70,HOLD_AC_CHARGE_TIME_1_START,ac_charge_end_hour_1,ACCharge2Start,ACChgStartHour1
+H,71,HOLD_AC_CHARGE_TIME_1_END,ac_charge_end_minute_1,ACCharge2End,ACChgEndHour1
+H,72,HOLD_AC_CHARGE_TIME_2_START,ac_charge_enable_period_1,ACCharge3Start,ACChgStartHour2
+H,73,HOLD_AC_CHARGE_TIME_2_END,ac_charge_enable_period_2,ACCharge3End,ACChgEndHour2
+H,120,HOLD_AC_CHARGE_TYPE_REGISTER,half_hour_ac_charge_start_enable | ac_charge_type | discharge_control_type | ongrid_eod_type | generator_charge_type,SysEnable,stSysEnable.bit.HalfHourACChrStartEn
+H,158,HOLD_AC_CHARGE_START_VOLTAGE,ac_charge_start_voltage,ACChgStartVolt | AC_start_voltage,"AC-charge start voltage — named cloud write path, storage and restoration"
+H,159,HOLD_AC_CHARGE_END_VOLTAGE,ac_charge_end_voltage,ACChgEndVolt | AC_end_voltage,"AC-charge end voltage — named cloud write path, storage and restoration"
+H,160,HOLD_AC_CHARGE_START_SOC,ac_charge_start_soc,ACChgStartSOC | AC_start_SOC,"AC-charge start SOC — named cloud write path, storage and restoration"
+H,74,HOLD_FORCED_CHG_POWER_CMD,forced_charge_power_command,ChgFirstPowerCMD,ChgFirstPowerCMD
+H,75,HOLD_FORCED_CHG_SOC_LIMIT,forced_charge_soc_limit,ChgFirstSOCLimit,ChgFirstSOCLimit
+H,76,HOLD_FORCED_CHARGE_TIME_0_START,forced_charge_time_0_start,PVCharge1Start,ChgFirstStartHour
+H,77,HOLD_FORCED_CHARGE_TIME_0_END,forced_charge_time_0_end,PVCharge1End,ChgFirstEndHour
+H,78,HOLD_FORCED_CHARGE_TIME_1_START,forced_charge_time_1_start,PVCharge2Start,ChgFirstStartHour1
+H,79,HOLD_FORCED_CHARGE_TIME_1_END,forced_charge_time_1_end,PVCharge2End,ChgFirstEndHour1
+H,80,HOLD_FORCED_CHARGE_TIME_2_START,forced_charge_time_2_start,PVCharge3Start,ChgFirstStartHour2
+H,81,HOLD_FORCED_CHARGE_TIME_2_END,forced_charge_time_2_end,PVCharge3End,ChgFirstEndHour2
+H,82,HOLD_FORCED_DISCHG_POWER_CMD,forced_discharge_power_command,ForcedDischgPowerCMD,ForcedDischgPowerCMD
+H,83,HOLD_FORCED_DISCHG_SOC_LIMIT,forced_discharge_soc_limit,ForcedDischgSOCLimit,ForcedDischgSOCLimit
+H,84,HOLD_FORCED_DISCHARGE_TIME_0_START,forced_discharge_time_0_start,ForcedDischarge1Start,ForcedDischgStartHour
+H,85,HOLD_FORCED_DISCHARGE_TIME_0_END,forced_discharge_time_0_end,ForcedDischarge1End,ForcedDischgEndHour
+H,86,HOLD_FORCED_DISCHARGE_TIME_1_START,forced_discharge_time_1_start,ForcedDischarge2Start,ForcedDischgStartHour1
+H,87,HOLD_FORCED_DISCHARGE_TIME_1_END,forced_discharge_time_1_end,ForcedDischarge2End,ForcedDischgEndHour1
+H,88,HOLD_FORCED_DISCHARGE_TIME_2_START,forced_discharge_time_2_start,ForcedDischarge3Start,ForcedDischgStartHour2
+H,89,HOLD_FORCED_DISCHARGE_TIME_2_END,forced_discharge_time_2_end,ForcedDischarge3End,ForcedDischgEndHour2
+H,152,HOLD_AC_FIRST_TIME_0_START,,ACFirst1Start,ACFirstStartHour
+H,153,HOLD_AC_FIRST_TIME_0_END,,ACFirst1End,ACFirstEndHour
+H,154,HOLD_AC_FIRST_TIME_1_START,,ACFirst2Start,ACFirstStartHour1
+H,155,HOLD_AC_FIRST_TIME_1_END,,ACFirst2End,ACFirstEndHour1
+H,156,HOLD_AC_FIRST_TIME_2_START,,ACFirst3Start,ACFirstStartHour2
+H,157,HOLD_AC_FIRST_TIME_2_END,,ACFirst3End,ACFirstEndHour2
+H,206,HOLD_GRID_PEAK_SHAVING_POWER,grid_peak_shaving_power,GridPeakShavingPower,"Peak-shaving period-1 power, 0.1 kW"
+H,232,HOLD_GRID_PEAK_SHAVING_POWER_2,grid_peak_shaving_power_2,GridPeakShavingPower1,"Peak-shaving period-2 power, 0.1 kW"
+H,207,HOLD_GRID_PEAK_SHAVING_SOC,grid_peak_shaving_soc,GridPeakShavingSOC,"Peak-shaving period-1 SOC, %"
+H,208,HOLD_GRID_PEAK_SHAVING_VOLT,grid_peak_shaving_volt,GridPeakShavingVolt,"Peak-shaving period-1 voltage, 0.1 V"
+H,218,HOLD_GRID_PEAK_SHAVING_SOC_2,grid_peak_shaving_soc_2,GridPeakShavingSOC1,FUNC_LSP_BAT_FIRST_33_EN
+H,219,HOLD_GRID_PEAK_SHAVING_VOLT_2,grid_peak_shaving_volt_2,GridPeakShavingVolt1,FUNC_LSP_BYPASS_10_EN
+H,209,HOLD_PEAK_SHAVING_TIME_0_START,,PeakShaving1Start,Peak-shaving window 1-2 packed times
+H,210,HOLD_PEAK_SHAVING_TIME_0_END,,PeakShaving1End,Peak-shaving window 1-2 packed times
+H,211,HOLD_PEAK_SHAVING_TIME_1_START,,PeakShaving2Start,Peak-shaving window 1-2 packed times
+H,212,HOLD_PEAK_SHAVING_TIME_1_END,,PeakShaving2End,Peak-shaving window 1-2 packed times
+H,256,HOLD_GEN_TIME_0_START,,GenCharge1Start,HOLD_GEN_START_HOUR_1
+H,257,HOLD_GEN_TIME_0_END,,GenCharge1End,HOLD_GEN_END_HOUR_1
+H,258,HOLD_GEN_TIME_1_START,,GenCharge2Start,HOLD_GEN_START_HOUR_2
+H,259,HOLD_GEN_TIME_1_END,,GenCharge2End,HOLD_GEN_END_HOUR_2
+H,269,HOLD_OFF_GRID_TIME_0_START,,,HOLD_OFF_GRID_START_HOUR_1
+H,270,HOLD_OFF_GRID_TIME_0_END,,,HOLD_OFF_GRID_END_HOUR_1
+H,271,HOLD_OFF_GRID_TIME_1_START,,,HOLD_OFF_GRID_START_HOUR_2
+H,272,HOLD_OFF_GRID_TIME_1_END,,,HOLD_OFF_GRID_END_HOUR_2
+H,273,HOLD_OFF_GRID_TIME_2_START,,,HOLD_OFF_GRID_START_HOUR_3
+H,274,HOLD_OFF_GRID_TIME_2_END,,,HOLD_OFF_GRID_END_HOUR_3
+H,99,HOLD_BAT_VOLT_MAX_CHG,charge_voltage_ref,ChargeVoltRef,ChargeVoltRef
+H,100,HOLD_OFF_GRID_EOD_VOLTAGE,discharge_cutoff_voltage,CutVoltForDischg,CutVoltForDischg
+H,100,HOLD_BAT_VOLT_MIN_CHG,discharge_cutoff_voltage,CutVoltForDischg,CutVoltForDischg
+H,101,HOLD_LEAD_ACID_CHARGE_RATE,charge_current_limit,ChargeRateChargeCurr,ChargeCurr
+H,102,HOLD_LEAD_ACID_DISCHARGE_RATE,discharge_current_limit,DischgRateDischgCurr,DischgCurr
+H,101,HOLD_BAT_VOLT_MAX_DISCHG,charge_current_limit,ChargeRateChargeCurr,ChargeCurr
+H,102,HOLD_BAT_VOLT_MIN_DISCHG,discharge_current_limit,DischgRateDischgCurr,DischgCurr
+H,103,HOLD_MAX_CHG_CURR,max_backflow_power_percent,MaxBackFlow,MaxBackFlow
+H,104,HOLD_MAX_DISCHG_CURR,,,DischgChgSWCMD
+H,105,HOLD_DISCHG_CUT_OFF_SOC_EOD,ongrid_discharge_cutoff_soc,EOD,EOD
+H,125,HOLD_SOC_LOW_LIMIT_EPS_DISCHG,offgrid_discharge_cutoff_soc,SOCLowLimitForEPSDischg,SOCLowLimitForEPSDischg
+H,169,HOLD_ON_GRID_EOD_VOLTAGE,ongrid_eod_voltage,OngridEOD_Voltage,OngridEOD_Voltage
+H,116,HOLD_P_TO_USER_START_DISCHG,ptouser_start_discharge,PtoUserStartdischg,PtoUserStartdischg
+H,227,HOLD_SYSTEM_CHARGE_SOC_LIMIT,system_charge_soc_limit,BatStopChgSOC,System charge SOC limit; the 101 top-balance end is the proven part (0–101 is the pinned library range — the 0 floor is untested)
+H,228,HOLD_SYSTEM_CHARGE_VOLT_LIMIT,system_charge_volt_limit,BatStopChgVolt,HOLD_SYSTEM_CHARGE_VOLT_LIMIT
+H,25,HOLD_GRID_VOLT_HIGH_1,grid_voltage_connection_low,GridVoltConnLow,GridVoltConnLow
+H,26,HOLD_GRID_VOLT_LOW_1,lsp_whole_bypass_1_enable | lsp_whole_bypass_2_enable | lsp_whole_bypass_3_enable | lsp_whole_battery_first_1_enable | lsp_whole_battery_first_2_enable | lsp_whole_battery_first_3_enable | lsp_whole_self_consumption_1_enable | lsp_whole_self_consumption_2_enable | lsp_whole_self_consumption_3_enable | lsp_battery_volt_or_soc,GridVoltConnHigh,GridVoltConnHigh
+H,27,HOLD_GRID_FREQ_HIGH_1,grid_frequency_connection_low,GridFreqConnLow,GridFreqConnLow
+H,28,HOLD_GRID_FREQ_LOW_1,grid_frequency_connection_high,GridFreqConnHigh,GridFreqConnHigh
+H,59,HOLD_Q_MODE,reactive_power_mode,ReactivePowerCMDType,ReactivePowerCMDType
+H,60,HOLD_Q_PV_MODE,reactive_power_pv_mode,ActivePowerPercentCMD,ActivePowerPercentCMD
+H,61,HOLD_Q_POWER,reactive_power_setting,ReactivePowerPercentCMD,ReactivePowerPercentCMD
+H,62,HOLD_Q_PV_POWER,reactive_power_pv_setting,PFCMD,PFCMD
+H,0,HOLD_SERIAL_NUMBER_H,,,HOLD_MODEL
+H,1,HOLD_SERIAL_NUMBER_L,,,Model rating bits and FlexBOSS offset bit
+H,2,HOLD_YEAR,,,SN[0]-Year
+H,3,HOLD_MONTH,,,SN[2]-week
+H,4,HOLD_DAY,,,SN[4]-Productcode
+H,5,HOLD_HOUR,,,SN[6]-Productcode
+H,6,HOLD_MINUTE,,,SN[8]-batchnumber
+H,7,HOLD_SECOND,,FWCode0_1,HOLD_FW_CODE
+H,8,HOLD_LANGUAGE,,FWCode2_3,
+H,9,HOLD_MODBUS_ADDRESS,com_protocol_version,SlaveVer_ComVer,SlaveVer
+H,10,HOLD_BAUD_RATE,controller_version,CntlVer_FWVer,CntlVer
+I,0,INPUT_STATUS,device_status,State,State
+I,1,INPUT_V_PV1,pv1_voltage,Vpv1,Vpv1
+I,2,INPUT_V_PV2,pv2_voltage,Vpv2,Vpv2
+I,3,INPUT_V_PV3,pv3_voltage,Vpv3,Vpv3
+I,4,INPUT_V_BAT,battery_voltage,Vbat,"Battery voltage, 0.1 V"
+I,5,INPUT_SOC_SOH,soc_soh_packed,SOC_SOH,SOC
+I,6 | 7,INPUT_P_PV1,pv1_power,InternalFault | Ppv1,InternalFault | Ppv1
+I,8 | 9,INPUT_P_PV2,pv2_power | pv3_power,Ppv2 | Ppv3,Ppv2 | Ppv3
+I,10 | 11,INPUT_P_PV3,charge_power | discharge_power,Pcharge | Pdischarge,Pcharge | Pdischarge
+I,12 | 13,INPUT_P_CHARGE,grid_voltage_r | grid_voltage_s,VacR | VacS,VacR | VacS
+I,14 | 15,INPUT_P_DISCHARGE,grid_voltage_t | grid_frequency,VacT | Fac,VacT | Fac
+I,16,INPUT_V_AC_R,inverter_power,Pinv,Pinv
+I,17,INPUT_V_AC_S,rectifier_power,Prec,Prec
+I,18,INPUT_V_AC_T,inverter_rms_current_r,IinvRMS,IinvRMS
+I,19,INPUT_F_AC,power_factor,PF,PF
+I,20 | 21,INPUT_P_INV,eps_voltage_r | eps_voltage_s,VepsR | EPS_R_DSP | VepsS | composite_bytes | DSP_word_unproven_voltage,"EPS R/aggregate voltage, 0.1 V | Decoded quantities whose physical meanings remain unknown"
+I,22 | 23,INPUT_P_REC,eps_voltage_t | eps_frequency,VepsT | composite_upper12_lower4 | DSP_word_unproven_voltage | Feps | EPS_frequency_word,"Decoded quantities whose physical meanings remain unknown | EPS frequency, 0.01 Hz"
+I,24 | 25,INPUT_PF,eps_power | eps_apparent_power,Peps | EPS_active_DSP | Seps | EPS_apparent_DSP | EPS_apparent_estimate_max_VI_over_100_or_P,"EPS active power, wire W; internal deciwatts ÷10 | EPS apparent power; whole VA off-grid, computed/clamped hybrid"
+I,26,INPUT_V_EPS_R,power_to_grid,Ptogrid,Ptogrid
+I,27,INPUT_V_EPS_S,power_to_user,Ptouser,Ptouser
+I,28,INPUT_V_EPS_T,pv1_energy_today,Epv1_day,Epv1_day
+I,29,INPUT_F_EPS,pv2_energy_today,Epv2_day,Epv2_day
+I,30 | 31,INPUT_P_EPS,pv3_energy_today | inverter_energy_today,Epv3_day | Einv_day,Epv3_day | Einv_day
+I,32,INPUT_S_EPS,ac_charge_energy_today,Erec_day,Erec_day
+I,33,INPUT_P_TO_GRID,charge_energy_today,Echg_day,Echg_day
+I,34 | 35,INPUT_P_TO_USER,discharge_energy_today | eps_energy_today,Edischg_day | Eeps_day,Edischg_day | Eeps_day
+I,36,INPUT_E_INV_ALL,grid_export_energy_today,Etogrid_day,Etogrid_day
+I,37,INPUT_E_REC_ALL,grid_import_energy_today,Etouser_day,Etouser_day
+I,38,INPUT_E_CHG_ALL,bus_voltage_1,Vbus1,"Bus voltage 1/2, 0.1 V"
+I,39,INPUT_E_DISCHG_ALL,bus_voltage_2,Vbus2,Vbus2
+I,40,INPUT_E_EPS_ALL,pv1_energy_total,Epv1_allL,Epv1_allL
+I,41,INPUT_E_TO_GRID_ALL,pv1_energy_total high,Epv1_allH,Epv1_allH
+I,42,INPUT_E_TO_USER_ALL,pv2_energy_total,Epv2_allL,Epv2_allL
+I,43,INPUT_V_BUS1,pv2_energy_total high,Epv2_allH,Epv2_allH
+I,44,INPUT_V_BUS2,pv3_energy_total,Epv3_allL,Epv3_allL
+I,45 | 46,INPUT_E_INV_DAY,pv3_energy_total high | inverter_energy_total,Epv3_allH | Einv_allL,Epv3_allH | Einv_allL
+I,47 | 48,INPUT_E_REC_DAY,inverter_energy_total high | ac_charge_energy_total,Einv_allH | Erec_allL,Einv_allH | Erec_allL
+I,49 | 50,INPUT_E_CHG_DAY,ac_charge_energy_total high | charge_energy_total,Erec_allH | Echg_allL,Erec_allH | Echg_allL
+I,51 | 52,INPUT_E_DISCHG_DAY,charge_energy_total high | discharge_energy_total,Echg_allH | Edischg_allL,Echg_allH | Edischg_allL
+I,53 | 54,INPUT_E_EPS_DAY,discharge_energy_total high | eps_energy_total,Edischg_allH | Eeps_allL,Edischg_allH | Eeps_allL
+I,55 | 56,INPUT_E_TO_GRID_DAY,eps_energy_total high | grid_export_energy_total,Eeps_allH | Etogrid_allL,Eeps_allH | Etogrid_allL
+I,57 | 58,INPUT_E_TO_USER_DAY,grid_export_energy_total high | grid_import_energy_total,Etogrid_allH | Etouser_allL,Etogrid_allH | Etouser_allL
+I,59,INPUT_V_BAT_LIMIT,grid_import_energy_total high,Etouser_allH,Etouser_allH
+I,60 | 61,INPUT_FAULT_CODE,fault_code | fault_code high,FaultCodeL | FaultCodeH,FaultCodeL | FaultCodeH
+I,62 | 63,INPUT_WARNING_CODE,warning_code | warning_code high,WarningCodeL | WarningCodeH,WarningCodeL | WarningCodeH
+I,64,INPUT_T_INNER,internal_temperature,Tinner,Tinner
+I,65,INPUT_T_RADIATOR_1,radiator_temperature_1,Tradiator1,Tradiator1
+I,66,INPUT_T_RADIATOR_2,radiator_temperature_2,Tradiator2,Tradiator2
+I,67,INPUT_T_BAT,battery_temperature,Tbat,Tbat
+I,68,INPUT_T_BAT_CONTROL,battery_control_temperature,,"Battery-control temperature, 0.1 °C"
+I,69 | 70,INPUT_RUNNING_TIME,running_time | running_time high,RunningTimeL | RunningTimeH,RunningTimeL | RunningTimeH
+I,72,INPUT_I_PV1,pv1_current,wAutoTestLimit,wAutoTestLimit
+I,73,INPUT_I_PV2,pv2_current,uwAutoTestDefaultTime,uwAutoTestDefaultTime
+I,74,INPUT_I_PV3,pv3_current,uwAutoTestTripValue,uwAutoTestTripValue
+I,75,INPUT_I_BAT,battery_current_inv,uwAutoTestTripTime,uwAutoTestTripTime
+I,76 | 77,INPUT_INTERNAL_FAULT,ac_input_type, | ACInputFlags, | ACInputType
+I,78 | 79,INPUT_FAULT_HISTORY_1,,,
+I,80,INPUT_BMS_BAT_TYPE,bms_battery_type,BatteryBrandAndLink,"BMS communication/battery type, asserted 0 CAN / 1 RS485"
+I,81,INPUT_BMS_MAX_CHG_CURR,bms_charge_current_limit,MaxChgCurr,MaxChgCurr
+I,82,INPUT_BMS_MAX_DISCHG_CURR,bms_discharge_current_limit,MaxDischgCurr,MaxDischgCurr
+I,83,INPUT_BMS_CHARGE_VOLT_REF,bms_charge_voltage_ref,ChargeVoltRef,ChargeVoltRef
+I,84,INPUT_BMS_DISCHG_CUT_VOLT,bms_discharge_cutoff,DischgCutVolt,DischgCutVolt
+I,85,INPUT_BMS_STATUS_0,bms_status_0,BatStatus0_BMS,BatStatus0_BMS
+I,86,INPUT_BMS_STATUS_1,bms_status_1,BatStatus1_BMS,BatStatus1_BMS
+I,87,INPUT_BMS_STATUS_2,bms_status_2,BatStatus2_BMS,BatStatus2_BMS
+I,88,INPUT_BMS_STATUS_3,bms_status_3,BatStatus3_BMS,BatStatus3_BMS
+I,89,INPUT_BMS_STATUS_4,bms_status_4,BatStatus4_BMS,BatStatus4_BMS
+I,90,INPUT_BMS_STATUS_5,bms_status_5,BatStatus5_BMS,BatStatus5_BMS
+I,91,INPUT_BMS_STATUS_6,bms_status_6,BatStatus6_BMS,BatStatus6_BMS
+I,92,INPUT_BMS_STATUS_7,bms_status_7,BatStatus7_BMS,BatStatus7_BMS
+I,93,INPUT_BMS_STATUS_8,bms_status_8,BatStatus8_BMS,BatStatus8_BMS
+I,94,INPUT_BMS_STATUS_9,bms_status_9,BatStatus9_BMS,BatStatus9_BMS
+I,95,INPUT_BMS_STATUS_INV,battery_status_inv,BatStatus_INV,BatStatus_INV
+I,96,INPUT_BMS_PARALLEL_NUM,battery_parallel_count,BatParallelNum,BatParallelNum
+I,97,INPUT_BMS_CAPACITY,battery_capacity_ah,BatCapacity,BatCapacity
+I,98,INPUT_BMS_CURRENT,battery_current_bms,BatCurrent_BMS,BatCurrent_BMS
+I,99,INPUT_BMS_FAULT_CODE,bms_fault_code,FaultCode_BMS,FaultCode_BMS
+I,100,INPUT_BMS_WARNING_CODE,bms_warning_code,WarningCode_BMS,WarningCode_BMS
+I,101,INPUT_BMS_MAX_CELL_VOLT,bms_max_cell_voltage,MaxCellVolt_BMS,"Maximum/minimum cell voltage, 0.001 V"
+I,102,INPUT_BMS_MIN_CELL_VOLT,bms_min_cell_voltage,MinCellVolt_BMS,"Maximum/minimum cell voltage, 0.001 V"
+I,103,INPUT_BMS_MAX_CELL_TEMP,bms_max_cell_temperature,MaxCellTemp_BMS,"Maximum/minimum cell temperature, signed 0.1 °C"
+I,104,INPUT_BMS_MIN_CELL_TEMP,bms_min_cell_temperature,MinCellTemp_BMS,"Maximum/minimum cell temperature, signed 0.1 °C"
+I,105,INPUT_BMS_FW_STATE,bms_fw_update_state,BMSUpdateAndDryContact,BMS update-state enum and b4 generator dry-contact indication
+I,106,INPUT_BMS_CYCLE_COUNT,bms_cycle_count,CycleCnt_BMS,BMS cycle count
+I,107,INPUT_BMS_INV_VOLT_SAMPLE,battery_voltage_inv_sample,BatVoltSample_INV,"Inverter-sampled battery voltage, 0.1 V"
+I,108,INPUT_T1,temperature_t1,T1,"T1/BT board temperature, 0.1 °C"
+I,109,INPUT_T2,temperature_t2,T2,temperature_t2
+I,110,INPUT_T3,temperature_t3,T3,temperature_t3
+I,111,INPUT_T4,temperature_t4,T4,temperature_t4
+I,112,INPUT_T5,temperature_t5,T5,temperature_t5
