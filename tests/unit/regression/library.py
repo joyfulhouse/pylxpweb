@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import importlib
 import inspect
@@ -188,6 +189,22 @@ def _modules() -> list[ModuleType]:
     return found
 
 
+def _only_imported(module: ModuleType) -> set[str]:
+    """Names a module imports for its own use: no public names of that module.
+
+    A package, or a module that lists the name in ``__all__``, offers it to others.
+    """
+    if hasattr(module, "__path__"):
+        return set()
+    imported = {
+        alias.asname or alias.name
+        for node in ast.walk(ast.parse(inspect.getsource(module)))
+        if isinstance(node, ast.ImportFrom)
+        for alias in node.names
+    }
+    return imported - set(getattr(module, "__all__", ()))
+
+
 def _signature(value: Any) -> str:
     try:
         shown = str(inspect.signature(value))
@@ -249,8 +266,9 @@ def public_names() -> dict[str, Section]:
     for module in _modules():
         section: Section = {}
         exported = getattr(module, "__all__", None)
+        only_imported = _only_imported(module)
         for name, value in vars(module).items():
-            if inspect.ismodule(value) or name in ("TYPE_CHECKING", "annotations"):
+            if inspect.ismodule(value) or name in only_imported | {"annotations", "TYPE_CHECKING"}:
                 continue
             if name.startswith("_") and not (exported and name in exported):
                 continue
