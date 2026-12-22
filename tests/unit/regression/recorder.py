@@ -13,7 +13,7 @@ from enum import Enum
 from typing import Any
 
 from pylxpweb.client import LuxpowerClient
-from pylxpweb.constants.registers import MIDBOX_BIT_FIELD_LAYOUT
+from pylxpweb.constants.registers import LOCAL_PARAM_SCALE_DIV10, MIDBOX_BIT_FIELD_LAYOUT
 from pylxpweb.devices.base import BaseDevice
 from pylxpweb.devices.inverters.base import BaseInverter
 from pylxpweb.devices.inverters.generic import GenericInverter
@@ -453,7 +453,10 @@ async def named_write_section(
     out: Section = {}
     for name in sorted(by_name, key=lambda key: (by_name[key], key)):
         is_bit = transport._is_bit_field_register(by_register.get(by_name[name], []))
-        for value in (True, False) if is_bit else (7,):
+        tried: tuple[Any, ...] = (True, False) if is_bit else (7,)
+        if name in LOCAL_PARAM_SCALE_DIV10:
+            tried += (4.67,)  # sent in tenths, so rounding shows
+        for value in tried:
             reset()
             take_log()
             result = await outcome(transport.write_named_parameters({name: value}))
