@@ -2510,11 +2510,11 @@ components:
           example: 0
         maxChgCurr:
           type: integer
-          description: Max charge current (÷100 for amps)
+          description: BMS charge current limit (÷10 for amps)
           example: 6000
         maxDischgCurr:
           type: integer
-          description: Max discharge current (÷100 for amps)
+          description: BMS discharge current limit (÷10 for amps)
           example: 6000
 
     EnergyInfo:
