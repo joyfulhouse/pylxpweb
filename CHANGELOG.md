@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The legacy `INPUT_*` address constants for input registers 6-59 were
   displaced (for example `INPUT_P_PV1` was `(6, 7)`; PV1 power is register 7).
   They now match the typed table in `pylxpweb.registers`. The library itself
-  never read them. Some change between an `int` and a pair. The scale comments
+  never read them. **Breaking for code that imports them:** 36 constants change
+  value, and 24 of those change between an `int` and a pair. The scale comments
   for registers 4, 81, 82 and 98 now say ÷10, and the one for holding register
   103 says 100 W steps instead of percent.
 
