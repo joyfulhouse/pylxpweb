@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With a local transport, the schedule getters (`get_ac_charge_schedule` and the
   other six) raise `LuxpowerDeviceError` if a time is missing from the answer.
   Before, it read as 00:00.
+- A local write of a single bit raises `TransportReadError` if the register is
+  missing from the answer it reads first. The built-in transports already refuse
+  such a short answer. For other transports, the other bits would have been set to 0.
 
 ### Removed
 

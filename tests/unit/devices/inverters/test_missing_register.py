@@ -9,6 +9,8 @@ import pytest
 from pylxpweb import LuxpowerClient
 from pylxpweb.devices.inverters.hybrid import HybridInverter
 from pylxpweb.exceptions import LuxpowerDeviceError
+from pylxpweb.transports.exceptions import TransportReadError
+from pylxpweb.transports.modbus import ModbusTransport
 
 
 def cloud(parameters: dict[str, object]) -> HybridInverter:
@@ -67,3 +69,17 @@ async def test_local_schedule_missing(words: dict[int, int]) -> None:
 async def test_local_schedule_midnight() -> None:
     schedule = await local({68: 0, 69: 0}).get_ac_charge_schedule(0)
     assert set(schedule.values()) == {0}
+
+
+async def test_bit_write_without_the_current_value() -> None:
+    """0 in its place would switch off the other 15 settings of the register."""
+    transport = ModbusTransport(host="127.0.0.1", serial="1234567890")
+    transport.read_parameters = AsyncMock(return_value={})
+    transport.write_parameters = AsyncMock(return_value=True)
+    with pytest.raises(TransportReadError, match="Register 21 was missing"):
+        await transport.write_named_parameters({"FUNC_EPS_EN": True})
+    inverter = cloud({})
+    inverter._transport = transport
+    with pytest.raises(LuxpowerDeviceError):
+        await inverter.set_charge_last(True)
+    transport.write_parameters.assert_not_awaited()
