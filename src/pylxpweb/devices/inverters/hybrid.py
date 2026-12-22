@@ -64,8 +64,18 @@ class HybridInverter(GenericInverter):
             - enabled: AC charge function enabled
             - power_percent: Charge power (0-100%)
             - soc_limit: Target SOC (0-101%; 101 = never stop)
-            - schedule1_enabled: Time schedule 1 enabled
-            - schedule2_enabled: Time schedule 2 enabled
+            - schedule1_enabled: Deprecated, see below
+            - schedule2_enabled: Deprecated, see below
+
+        .. deprecated:: 0.10.0
+            ``schedule1_enabled`` and ``schedule2_enabled`` do not say whether a
+            schedule is on. With a local transport they are always False. In
+            cloud mode each one is ``bool(value)`` of the portal's
+            ``HOLD_AC_CHARGE_ENABLE_1`` or ``HOLD_AC_CHARGE_ENABLE_2``, or False
+            if that key is missing; even the string ``"0"`` gives True. Do not
+            use them; a later release will remove them. The registers those keys
+            were assigned to, 72 and 73, hold the start and end time of AC
+            charge window 3.
 
         Example:
             >>> settings = await inverter.get_ac_charge_settings()
@@ -97,6 +107,7 @@ class HybridInverter(GenericInverter):
             "enabled": ac_charge_enabled,
             "power_percent": ac_params.get("HOLD_AC_CHARGE_POWER_CMD", 0),
             "soc_limit": ac_params.get("HOLD_AC_CHARGE_SOC_LIMIT", 0),
+            # Deprecated: always False with a local transport, whose keys are "reg_N".
             "schedule1_enabled": bool(ac_params.get("HOLD_AC_CHARGE_ENABLE_1", 0)),
             "schedule2_enabled": bool(ac_params.get("HOLD_AC_CHARGE_ENABLE_2", 0)),
         }

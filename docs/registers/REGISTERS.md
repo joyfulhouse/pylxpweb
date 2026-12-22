@@ -132,7 +132,7 @@ The table describes version 0.10.0b24. Fixes: H68-H73 in [#458](https://github.c
 
 | Register | Library in 0.10.0b24 | Needed | Evidence on hybrids | Changes what users see? |
 |---|---|---|---|---|
-| H68-H73 | Flat hour, minute and enable definitions | Packed times | H68 and H69 hour byte checked twice; H72 = 21 on one unit | Definitions: no. `get_ac_charge_settings()` reports H72 and H73 as enable flags: yes |
+| H68-H73 | Flat hour, minute and enable definitions | Packed times | H68 and H69 hour byte checked twice; H72 = 21 on one unit | Definitions: no. Removing the two schedule flags from `get_ac_charge_settings()`, which look for the old enable keys: yes |
 | H103 | A comment says whole percent | 100 W steps, as the definition already says | live-confirmed | No |
 | H66, H74, H82, H103, H202 | Scale 1 with a W or V unit; callers divide | Nothing for now. Local readers rely on the raw value. | live-confirmed (H74, H82, H103) | Yes, if the scale field changed |
 | H101, H102 | Maximum 140 A | At least 250 A | live-confirmed | Only for callers that enforce the bound |
