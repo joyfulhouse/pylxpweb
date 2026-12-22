@@ -70,6 +70,18 @@ SAME_REGISTER = {
     "inverter_input": {77},
 }  # fmt: skip
 
+# Local raw words of one SNA PRO-EU 6.5K (CHAA-0606, eg4 #760) that match the same unit's portal
+# values at the scale the hybrids use.
+PRO_EU_MATCH = {
+    22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 38, 40, 42, 43, 44, 45, 55, 56, 57,
+    58, 60, 63, 64, 65, 67, 75, 83, 90, 91, 99, 100, 101, 102, 105, 107, 109, 125, 144, 158, 159,
+    160, 169, 194, 195, 196, 197, 198, 201, 202, 204, 213, 214, 215, 216, 217, 220, 221, 222, 223,
+    227, 228, 229, 253, 254,
+}  # fmt: skip
+PRO_EU_NOTE = "Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760)."
+# The same dump, where hybrids only read 0 and so show no scale of their own.
+PRO_EU_LOCATION = {113, 119, 146, 148, 149, 150, 162, 164, 168}
+
 Verdict = dict[str, Any]
 
 
@@ -81,28 +93,65 @@ H, INPUT = "inverter_holding", "inverter_input"
 JUDGED: dict[tuple[str, str, int], Verdict] = {
     **{("EG4_OFFGRID", H, a): {"location": "supported", "encoding": "supported",
                                "why": RAW_MATCH_NOTE} for a in RAW_MATCH},
+    **{("EG4_OFFGRID", H, a): {"location": "supported", "encoding": "supported",
+                               "why": PRO_EU_NOTE}
+       for a in PRO_EU_MATCH},
+    **{("EG4_OFFGRID", H, a): {"location": "supported",
+                               "why": "Raw word and portal value agree on one SNA PRO-EU (eg4 "
+                               "#760). Hybrids read 0."}
+       for a in PRO_EU_LOCATION},
+    **{("EG4_OFFGRID", H, a): {"location": "supported", "encoding": "supported",
+                               "why": "Hour in the low byte, minute in the high byte on one SNA "
+                               "PRO-EU, as its portal shows (eg4 #760)."}
+       for a in (69, 77, 85, 152, 153)},
+    ("EG4_OFFGRID", H, 0): verdict(
+        "supported", "supported", "differs",
+        "Bits 5-7 hold the power rating code, but code 6 is a different rating on an 18KPV, a "
+        "12000XP and a 6000XP. Read it with holding 19."),
+    ("EG4_OFFGRID", H, 19): verdict(
+        "supported", "supported", "documented",
+        "The hybrid packing gives ODM 4, code 54 for 2102 (12000XP) and machine 2, code 6 for "
+        "16390 (SNA PRO-EU), which its portal also shows."),
+    ("EG4_OFFGRID", H, 115): verdict(
+        "supported", "differs", "documented",
+        "Raw 5020 on a 50 Hz SNA PRO-EU is 50.20 Hz in 0.01 Hz steps; hybrids use 0.001 Hz "
+        "(60040 for 60.04 Hz)."),
+    ("EG4_OFFGRID", H, 120): verdict(
+        "supported", "supported", "open",
+        "Raw 154 splits into the fields the SNA PRO-EU portal shows, but AC charge type 5 is "
+        "outside the hybrid list (0-3)."),
+    ("EG4_OFFGRID", H, 134): verdict(
+        "supported", "differs", "documented",
+        "Raw 4980 on a 50 Hz SNA PRO-EU is 49.80 Hz in 0.01 Hz steps; hybrids use 0.001 Hz."),
+    **{("EG4_OFFGRID", H, a): verdict(
+        "open", "open", "open",
+        "The CEAA trace says the holding handler jumps from 229 to 234, yet the portal has names "
+        "here.") for a in (230, 232)},
     ("EG4_OFFGRID", H, 20): verdict(
         "documented", "open", "open",
         "A 12000XP reads raw 4 and its portal shows 4, with a zero high byte. No mode change is on "
         "record for any off-grid unit."),
     ("EG4_OFFGRID", H, 21): verdict(
         "documented", "documented", "differs",
-        "Bit 7 (AC charge) is stored but unused on the CEAA and CCAA images. The other bits were "
-        "not compared one by one."),
+        "Bit 7 (AC charge) is stored but unused on the CEAA and CCAA images. That it gates "
+        "charging on hybrids rests on the portal, not on a trace."),
     ("EG4_OFFGRID", H, 22): verdict(
         "supported", "supported", "open",
-        "Scale matches, but 6.5 V is far below the documented 90-500 V range."),
+        "Scale matches on two models. The SNA PRO-EU has 80 V, but 12000XP units have 6.5 V, far "
+        "below the documented 90-500 V."),
     ("EG4_OFFGRID", H, 66): verdict(
         "supported", "differs", "open",
-        "Raw 100 with portal value 100, where the hybrid scale gives 10; the CEAA and CCAA images "
-        "refuse more than 100. Percent fits, but no measured charge power confirms it."),
+        "Raw 100 with portal value 100 on the same SNA PRO-EU, where the hybrid scale gives 10; a "
+        "12000XP also reads raw 100. The CEAA and CCAA images refuse more than 100. Percent fits, "
+        "but no measured charge power confirms it."),
     ("EG4_OFFGRID", H, 67): verdict(
-        "documented", "documented", "differs",
-        "The charge stop on hybrids. Off-grid units reject this control and stop on holding 161; "
-        "both 12000XP reads show 0."),
+        "supported", "supported", "differs",
+        "The charge stop on hybrids. Off-grid images stop on holding 161. This word is 0 on two "
+        "12000XP units and a copy of holding 161 on an SNA PRO-EU (eg4 #760)."),
     ("EG4_OFFGRID", H, 68): verdict(
         "supported", "supported", "supported",
-        "Display and raw word moved together on one 12000XP (eg4 #766)."),
+        "Display and raw word moved together on one 12000XP (eg4 #766); a portal change moved it "
+        "on an SNA PRO-EU (eg4 #760)."),
     ("EG4_OFFGRID", H, 74): verdict(
         "documented", "open", "documented",
         "Percent in both protocol tables, 0.1 kW on hybrids. Off-grid units read 0, and H66 shows "
@@ -123,11 +172,13 @@ JUDGED: dict[tuple[str, str, int], Verdict] = {
         "The active charge stop on the CEAA and CCAA images. On two hybrids a write is "
         "acknowledged and the word stays 0 (eg4 #570)."),
     ("EG4_OFFGRID", H, 176): verdict(
-        "documented", "open", "documented",
-        "One 12000XP reads raw 240 and another's portal shows 2400; hybrids use 0.1 kW."),
+        "supported", "open", "documented",
+        "0.1 kW on an SNA PRO-EU, as on hybrids: raw 90, portal 9. A 12000XP reads raw 240 and "
+        "another's portal shows 2400, which do not fit one unit."),
     ("EG4_OFFGRID", H, 177): verdict(
         "supported", "differs", "documented",
-        "Raw 15000 on a 12000XP is 15 kW in watts and 1500 kW at the hybrid scale."),
+        "Raw 7370 with portal value 7370 on the same SNA PRO-EU, and raw 15000 on a 12000XP: "
+        "watts, where hybrids use 0.1 kW."),
     ("EG4_OFFGRID", H, 179): verdict(
         "supported", "documented", "documented",
         "Bit 11 was set while the portal reported AC coupling on (eg4 #196). Bit 3 has two names."),
@@ -156,9 +207,20 @@ JUDGED: dict[tuple[str, str, int], Verdict] = {
         (130, "1031 W + 296 W, portal 1338 W (eg4 #196); traced."),
         (153, "1409 W, portal 1398 W (eg4 #196); traced."),
         (170, "1324 W, portal 1338 W (eg4 #196); traced."),
-        (193, "With input 194, adds up to input 12 (eg4 #659)."),
-        (194, "With input 193, adds up to input 12 (eg4 #659)."),
+        (48, "Inputs 54 + 58 - 48 give 5256.8 kWh, portal total usage 5259.4 kWh (eg4 #659)."),
+        (54, "Inputs 54 + 58 - 48 give 5256.8 kWh, portal total usage 5259.4 kWh (eg4 #659)."),
+        (58, "Inputs 54 + 58 - 48 give 5256.8 kWh, portal total usage 5259.4 kWh (eg4 #659)."),
+        (69, "Rose 5,624,612 s between two captures about 65 days apart (eg4 #659)."),
+        (121, "Traced as the generator voltage on the 12000XP image; reads 0 with no generator."),
+        (122, "Traced as the generator frequency on the 12000XP image; reads 0 with no generator."),
     )},
+    ("EG4_OFFGRID", "battery_input", 5008): verdict(
+        "supported", "supported", "supported",
+        "Raw 5396, 53.96 V, next to a readable module serial on a 6000XP (eg4 #739)."),
+    **{("EG4_OFFGRID", INPUT, a): verdict(
+        "open", "open", "open",
+        "Grid leg voltage on a 12000XP: 120.0 V and 120.1 V, input 12 reads 239.8 V (eg4 #659). "
+        "The tested hybrids read 0.") for a in (193, 194)},
     ("EG4_OFFGRID", INPUT, 14): verdict(
         "open", "open", "open",
         "2355.3 V on a 12000XP in two captures 65 days apart. Unknown on hybrids too."),

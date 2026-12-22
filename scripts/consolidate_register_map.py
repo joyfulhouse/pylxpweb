@@ -762,29 +762,49 @@ OVERRIDES: list[dict[str, Any]] = [
         "at": ("inverter_holding", [22], ["EG4_OFFGRID"]),
         "conflicts": [
             "A 12000XP reads raw 65 and a 12000XP portal dump shows 6.5 V. That agrees on the "
-            "scale but is far below the documented 90-500 V, so what it means there is open."
+            "scale but is far below the documented 90-500 V. An SNA PRO-EU has 80 V (eg4 #760)."
         ],
     },
     {
         "at": ("inverter_holding", [66], ["EG4_OFFGRID"]),
         "conflicts": [
-            "Percent fits better than 0.1 kW here: a 12000XP reads raw 100, a 12000XP portal dump "
-            "also shows 100 where 0.1 kW steps would show 10, and the CEAA and CCAA images refuse "
-            "more than 100. No measured charge power settles it."
+            "Not 0.1 kW steps here: an SNA PRO-EU reads raw 100 and its portal shows 100 (eg4 "
+            "#760), and a 12000XP also reads raw 100. The CEAA and CCAA images refuse more than "
+            "100. Percent fits, but no measured charge power confirms it."
         ],
     },
     {
         "at": ("inverter_holding", [176], ["EG4_OFFGRID"]),
         "conflicts": [
-            "A 12000XP reads raw 240 and another unit's portal dump shows 2400, so the unit is "
-            "open."
+            "Models differ: an SNA PRO-EU reads raw 90 and its portal shows 9, so 0.1 kW (eg4 "
+            "#760). A 12000XP reads raw 240 and another 12000XP portal shows 2400."
         ],
     },
     {
         "at": ("inverter_holding", [177], ["EG4_OFFGRID"]),
         "conflicts": [
-            "A 12000XP reads raw 15000, which is 15 kW in the documented 1 W steps and would be "
-            "1500 kW in the 0.1 kW steps hybrids use. Another unit's portal dump shows 5000."
+            "Watts are right here: an SNA PRO-EU reads raw 7370 and its portal shows 7370 (eg4 "
+            "#760), and a 12000XP reads raw 15000."
+        ],
+    },
+    {
+        "at": ("inverter_holding", [115, 134], ["EG4_OFFGRID"]),
+        "conflicts": [
+            "0.01 Hz is right here: a 50 Hz SNA PRO-EU reads raw 5020 and 4980 (eg4 #760)."
+        ],
+    },
+    {
+        "at": ("inverter_holding", [67], ["EG4_OFFGRID"]),
+        "conflicts": [
+            "Not the active stop on the CEAA and CCAA images, which use holding 161. It reads 0 on "
+            "12000XP units and the same as holding 161 on an SNA PRO-EU (eg4 #760)."
+        ],
+    },
+    {
+        "at": ("inverter_input", [81, 82, 98], ["EG4_OFFGRID"]),
+        "conflicts": [
+            "0.1 A fits a 12000XP, not the 0.01 A in the table: limits of 140 A, and 17.1 A at "
+            "52.8 V for 903 W (eg4 #659)."
         ],
     },
     {
@@ -1029,6 +1049,13 @@ def override(entry: dict[str, Any]) -> None:
             del entry["conflicts"]
 
 
+# Off-grid registers whose scale was seen on an off-grid unit; OVERRIDES says what was seen.
+OFFGRID_SCALE_SEEN = {
+    "inverter_holding": {66, 115, 134, 176, 177},
+    "inverter_input": {81, 82, 98},
+}
+
+
 def cross_family(entries: list[dict[str, Any]]) -> None:
     """Flag a family whose documented scale a hybrid reading contradicts."""
     hybrid = next((e for e in entries if e["families"] == ["EG4_HYBRID"]), None)
@@ -1042,9 +1069,11 @@ def cross_family(entries: list[dict[str, Any]]) -> None:
             (hybrid["scale"], (hybrid.get("unit") or "").lower()),
         )
         if mine != theirs and mine[1] and theirs[1]:
+            seen = entry["address"] in OFFGRID_SCALE_SEEN.get(entry["space"], ())
+            seen = seen and entry["families"] == ["EG4_OFFGRID"]
             entry.setdefault("conflicts", []).append(
-                f"EG4 hybrids read this in {hybrid['scale']:g} {hybrid['unit']} steps; "
-                "not tested on this family."
+                f"EG4 hybrids read this in {hybrid['scale']:g} {hybrid['unit']} steps"
+                + ("." if seen else "; not tested on this family.")
             )
 
 

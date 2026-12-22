@@ -16,7 +16,7 @@ registers:
   address: 0
   name: model_low_word
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: inferred, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
+  EG4_OFFGRID: {grade: inferred, location: supported, encoding: supported, meaning: differs, why: 'Bits 5-7 hold the power rating code, but code 6 is a different rating on an 18KPV, a 12000XP and a 6000XP. Read it with holding 19.'}
   LXP: {grade: inferred, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
 - space: inverter_holding
   address: 1
@@ -94,7 +94,7 @@ registers:
   address: 19
   name: device_type_code
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: inferred, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
+  EG4_OFFGRID: {grade: inferred, location: supported, encoding: supported, meaning: documented, why: 'The hybrid packing gives ODM 4, code 54 for 2102 (12000XP) and machine 2, code 6 for 16390 (SNA PRO-EU), which its portal also shows.'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 20
@@ -106,97 +106,97 @@ registers:
   address: 21
   name: function_enable_word_1
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: differs, why: Bit 7 (AC charge) is stored but unused on the CEAA and CCAA images. The other bits were not compared one by one.}
+  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: differs, why: 'Bit 7 (AC charge) is stored but unused on the CEAA and CCAA images. That it gates charging on hybrids rests on the portal, not on a trace.'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 22
   name: pv_start_voltage
   hybrid_grade: live-confirmed
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: open, why: 'Scale matches, but 6.5 V is far below the documented 90-500 V range.'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: open, why: 'Scale matches on two models. The SNA PRO-EU has 80 V, but 12000XP units have 6.5 V, far below the documented 90-500 V.'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 23
   name: grid_connection_wait_time
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 24
   name: grid_reconnection_wait_time
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 25
   name: grid_voltage_connection_low
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 26
   name: grid_connect_voltage_high
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 27
   name: grid_frequency_connection_low
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 28
   name: grid_frequency_connection_high
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 29
   name: grid_volt_limit1_low
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 30
   name: grid_volt_limit1_high
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: inferred, location: supported, encoding: supported, meaning: family-inferred, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: inferred, location: supported, encoding: supported, meaning: family-inferred, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 31
   name: grid_volt_limit1_low_time
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 32
   name: grid_volt_limit1_high_time
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 33
   name: grid_volt_limit2_low
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 34
   name: grid_volt_limit2_high
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 35
   name: grid_volt_limit2_low_time
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 36
   name: grid_volt_limit2_high_time
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 37
@@ -208,7 +208,7 @@ registers:
   address: 38
   name: grid_volt_limit3_high
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 39
@@ -220,7 +220,7 @@ registers:
   address: 40
   name: grid_volt_limit3_high_time
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 41
@@ -232,25 +232,25 @@ registers:
   address: 42
   name: grid_freq_limit1_low
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 43
   name: grid_freq_limit1_high
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 44
   name: grid_freq_limit1_low_time
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 45
   name: grid_freq_limit1_high_time
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 46
@@ -310,25 +310,25 @@ registers:
   address: 55
   name: v1_l
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 56
   name: v2_l
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 57
   name: v1_h
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 58
   name: v2_h
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 59
@@ -340,7 +340,7 @@ registers:
   address: 60
   name: active_power_percent_command
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 61
@@ -358,43 +358,43 @@ registers:
   address: 63
   name: power_soft_start_slope
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 64
   name: charge_power_percent
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 65
   name: discharge_power_percent
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 66
   name: ac_charge_power
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: differs, meaning: open, why: 'Raw 100 with portal value 100, where the hybrid scale gives 10; the CEAA and CCAA images refuse more than 100. Percent fits, but no measured charge power confirms it.'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: differs, meaning: open, why: 'Raw 100 with portal value 100 on the same SNA PRO-EU, where the hybrid scale gives 10; a 12000XP also reads raw 100. The CEAA and CCAA images refuse more than 100. Percent fits, but no measured charge power confirms it.'}
   LXP: {grade: vendor-documented, location: documented, encoding: open, meaning: documented}
 - space: inverter_holding
   address: 67
   name: ac_charge_soc_limit
   hybrid_grade: live-confirmed
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: differs, why: The charge stop on hybrids. Off-grid units reject this control and stop on holding 161; both 12000XP reads show 0.}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: differs, why: 'The charge stop on hybrids. Off-grid images stop on holding 161. This word is 0 on two 12000XP units and a copy of holding 161 on an SNA PRO-EU (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 68
   name: ac_charge_window_1_start
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: supported, why: 'Display and raw word moved together on one 12000XP (eg4 #766).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: supported, why: 'Display and raw word moved together on one 12000XP (eg4 #766); a portal change moved it on an SNA PRO-EU (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 69
   name: ac_charge_window_1_end
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Hour in the low byte, minute in the high byte on one SNA PRO-EU, as its portal shows (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 70
@@ -430,7 +430,7 @@ registers:
   address: 75
   name: forced_charge_soc_limit
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 76
@@ -442,7 +442,7 @@ registers:
   address: 77
   name: forced_charge_time_0_end
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Hour in the low byte, minute in the high byte on one SNA PRO-EU, as its portal shows (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 78
@@ -478,7 +478,7 @@ registers:
   address: 83
   name: forced_discharge_soc_limit
   hybrid_grade: live-confirmed
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 84
@@ -490,7 +490,7 @@ registers:
   address: 85
   name: forced_discharge_time_0_end
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Hour in the low byte, minute in the high byte on one SNA PRO-EU, as its portal shows (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 86
@@ -520,13 +520,13 @@ registers:
   address: 90
   name: eps_voltage_setting
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 91
   name: eps_frequency_setting
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 92
@@ -568,13 +568,13 @@ registers:
   address: 99
   name: charge_voltage_ref
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 100
   name: discharge_cutoff_voltage
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 101
@@ -586,7 +586,7 @@ registers:
   address: 102
   name: discharge_current_limit
   hybrid_grade: live-confirmed
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 103
@@ -598,7 +598,7 @@ registers:
   address: 105
   name: ongrid_discharge_cutoff_soc
   hybrid_grade: live-confirmed
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 106
@@ -610,7 +610,7 @@ registers:
   address: 107
   name: lead_acid_tempr_upper_limit_dischg
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 108
@@ -622,7 +622,7 @@ registers:
   address: 109
   name: lead_acid_tempr_upper_limit_chg
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 110
@@ -640,7 +640,7 @@ registers:
   address: 113
   name: set_composed_phase
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: family-inferred}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: documented, meaning: family-inferred, why: 'Raw word and portal value agree on one SNA PRO-EU (eg4 #760). Hybrids read 0.'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: family-inferred}
 - space: inverter_holding
   address: 114
@@ -652,7 +652,7 @@ registers:
   address: 115
   name: ovf_derate_start_point
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: open, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: differs, meaning: documented, why: Raw 5020 on a 50 Hz SNA PRO-EU is 50.20 Hz in 0.01 Hz steps; hybrids use 0.001 Hz (60040 for 60.04 Hz).}
   LXP: {grade: vendor-documented, location: documented, encoding: open, meaning: documented}
 - space: inverter_holding
   address: 116
@@ -676,13 +676,13 @@ registers:
   address: 119
   name: power_offset_wct
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: documented, meaning: documented, why: 'Raw word and portal value agree on one SNA PRO-EU (eg4 #760). Hybrids read 0.'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 120
   name: control_type_word
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: open, why: 'Raw 154 splits into the fields the SNA PRO-EU portal shows, but AC charge type 5 is outside the hybrid list (0-3).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 121
@@ -705,7 +705,7 @@ registers:
   address: 125
   name: offgrid_discharge_cutoff_soc
   hybrid_grade: live-confirmed
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 126
@@ -759,7 +759,7 @@ registers:
   address: 134
   name: uvf_derate_start_point
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: open, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: differs, meaning: documented, why: Raw 4980 on a 50 Hz SNA PRO-EU is 49.80 Hz in 0.01 Hz steps; hybrids use 0.001 Hz.}
   LXP: {grade: vendor-documented, location: documented, encoding: open, meaning: documented}
 - space: inverter_holding
   address: 135
@@ -819,7 +819,7 @@ registers:
   address: 144
   name: float_charge_voltage
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 145
@@ -831,7 +831,7 @@ registers:
   address: 146
   name: line_mode
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: family-inferred}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: documented, meaning: family-inferred, why: 'Raw word and portal value agree on one SNA PRO-EU (eg4 #760). Hybrids read 0.'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: family-inferred}
 - space: inverter_holding
   address: 147
@@ -843,19 +843,19 @@ registers:
   address: 148
   name: battery_nominal_voltage
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: documented, meaning: documented, why: 'Raw word and portal value agree on one SNA PRO-EU (eg4 #760). Hybrids read 0.'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 149
   name: equalization_voltage
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: documented, meaning: documented, why: 'Raw word and portal value agree on one SNA PRO-EU (eg4 #760). Hybrids read 0.'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 150
   name: equalization_interval
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: documented, meaning: documented, why: 'Raw word and portal value agree on one SNA PRO-EU (eg4 #760). Hybrids read 0.'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 151
@@ -867,13 +867,13 @@ registers:
   address: 152
   name: ac_first_start
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Hour in the low byte, minute in the high byte on one SNA PRO-EU, as its portal shows (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 153
   name: ac_first_end
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Hour in the low byte, minute in the high byte on one SNA PRO-EU, as its portal shows (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 154
@@ -903,19 +903,19 @@ registers:
   address: 158
   name: ac_charge_start_voltage
   hybrid_grade: live-confirmed
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 159
   name: ac_charge_end_voltage
   hybrid_grade: live-confirmed
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 160
   name: ac_charge_start_soc
   hybrid_grade: live-confirmed
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 161
@@ -927,7 +927,7 @@ registers:
   address: 162
   name: battery_low_voltage
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: documented, meaning: documented, why: 'Raw word and portal value agree on one SNA PRO-EU (eg4 #760). Hybrids read 0.'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 163
@@ -939,7 +939,7 @@ registers:
   address: 164
   name: battery_low_soc
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: documented, meaning: documented, why: 'Raw word and portal value agree on one SNA PRO-EU (eg4 #760). Hybrids read 0.'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 165
@@ -963,13 +963,13 @@ registers:
   address: 168
   name: ac_charge_battery_current
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: documented, meaning: documented, why: 'Raw word and portal value agree on one SNA PRO-EU (eg4 #760). Hybrids read 0.'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 169
   name: ongrid_eod_voltage
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 171
@@ -1005,13 +1005,13 @@ registers:
   address: 176
   name: max_grid_input_power
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: open, meaning: documented, why: One 12000XP reads raw 240 and another's portal shows 2400; hybrids use 0.1 kW.}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: open, meaning: documented, why: '0.1 kW on an SNA PRO-EU, as on hybrids: raw 90, portal 9. A 12000XP reads raw 240 and another''s portal shows 2400, which do not fit one unit.'}
   LXP: {grade: vendor-documented, location: documented, encoding: open, meaning: documented}
 - space: inverter_holding
   address: 177
   name: generator_rated_power
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: differs, meaning: documented, why: Raw 15000 on a 12000XP is 15 kW in watts and 1500 kW at the hybrid scale.}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: differs, meaning: documented, why: 'Raw 7370 with portal value 7370 on the same SNA PRO-EU, and raw 15000 on a 12000XP: watts, where hybrids use 0.1 kW.'}
   LXP: {grade: vendor-documented, location: documented, encoding: open, meaning: documented}
 - space: inverter_holding
   address: 178
@@ -1113,31 +1113,31 @@ registers:
   address: 194
   name: gen_charge_start_voltage
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 195
   name: gen_charge_end_voltage
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 196
   name: gen_charge_start_soc
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 197
   name: gen_charge_end_soc
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 198
   name: max_gen_charge_battery_current
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 199
@@ -1149,13 +1149,13 @@ registers:
   address: 201
   name: charge_first_volt
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 202
   name: stop_discharge_voltage
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 203
@@ -1167,7 +1167,7 @@ registers:
   address: 204
   name: lead_capacity
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 205
@@ -1221,31 +1221,31 @@ registers:
   address: 213
   name: smart_load_start_volt
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 214
   name: smart_load_end_volt
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 215
   name: smart_load_start_soc
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 216
   name: smart_load_end_soc
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 217
   name: start_pv_power
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 218
@@ -1263,25 +1263,25 @@ registers:
   address: 220
   name: ac_couple_start_soc
   hybrid_grade: live-confirmed
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 221
   name: ac_couple_end_soc
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 222
   name: ac_couple_start_volt
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 223
   name: ac_couple_end_volt
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 224
@@ -1305,25 +1305,25 @@ registers:
   address: 227
   name: system_charge_soc_limit
   hybrid_grade: live-confirmed
-  EG4_OFFGRID: {grade: inferred, location: supported, encoding: supported, meaning: family-inferred, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: inferred, location: supported, encoding: supported, meaning: family-inferred, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 228
   name: system_charge_volt_limit
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: inferred, location: supported, encoding: supported, meaning: family-inferred, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: inferred, location: supported, encoding: supported, meaning: family-inferred, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 229
   name: offline_timeout
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: inferred, location: supported, encoding: supported, meaning: family-inferred, why: 'Raw word on one 12000XP and portal value on another give the hybrid scale (eg4 #659, SNA dump).'}
+  EG4_OFFGRID: {grade: inferred, location: supported, encoding: supported, meaning: family-inferred, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: inferred, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
 - space: inverter_holding
   address: 230
   name: meter_configuration
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: inferred, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
+  EG4_OFFGRID: {grade: inferred, location: open, encoding: open, meaning: open, why: 'The CEAA trace says the holding handler jumps from 229 to 234, yet the portal has names here.'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 231
@@ -1335,7 +1335,7 @@ registers:
   address: 232
   name: grid_peak_shaving_power_2
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: inferred, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
+  EG4_OFFGRID: {grade: inferred, location: open, encoding: open, meaning: open, why: 'The CEAA trace says the holding handler jumps from 229 to 234, yet the portal has names here.'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_holding
   address: 233
@@ -1452,13 +1452,13 @@ registers:
   address: 253
   name: soc_hysteresis
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: inferred, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
+  EG4_OFFGRID: {grade: inferred, location: supported, encoding: supported, meaning: family-inferred, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
 - space: inverter_holding
   address: 254
   name: volt_hysteresis
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: inferred, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
+  EG4_OFFGRID: {grade: inferred, location: supported, encoding: supported, meaning: family-inferred, why: 'Raw word and portal value on one SNA PRO-EU give the hybrid scale (eg4 #760).'}
   LXP: {grade: vendor-documented, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
 - space: inverter_holding
   address: 256
@@ -1823,7 +1823,7 @@ registers:
   address: 48
   name: ac_charge_energy_total
   hybrid_grade: vendor-documented
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: supported, why: 'Inputs 54 + 58 - 48 give 5256.8 kWh, portal total usage 5259.4 kWh (eg4 #659).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_input
   address: 50
@@ -1841,7 +1841,7 @@ registers:
   address: 54
   name: eps_energy_total
   hybrid_grade: vendor-documented
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: supported, why: 'Inputs 54 + 58 - 48 give 5256.8 kWh, portal total usage 5259.4 kWh (eg4 #659).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_input
   address: 56
@@ -1853,7 +1853,7 @@ registers:
   address: 58
   name: grid_import_energy_total
   hybrid_grade: live-confirmed
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: supported, why: 'Inputs 54 + 58 - 48 give 5256.8 kWh, portal total usage 5259.4 kWh (eg4 #659).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_input
   address: 60
@@ -1901,7 +1901,7 @@ registers:
   address: 69
   name: running_time
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: supported, why: 'Rose 5,624,612 s between two captures about 65 days apart (eg4 #659).'}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_input
   address: 71
@@ -2189,13 +2189,13 @@ registers:
   address: 121
   name: generator_voltage
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: supported, why: Traced as the generator voltage on the 12000XP image; reads 0 with no generator.}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_input
   address: 122
   name: generator_frequency
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: supported, why: Traced as the generator frequency on the 12000XP image; reads 0 with no generator.}
   LXP: {grade: vendor-documented, location: documented, encoding: documented, meaning: documented}
 - space: inverter_input
   address: 123
@@ -2516,13 +2516,13 @@ registers:
   address: 193
   name: grid_l1_voltage
   hybrid_grade: inferred
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: supported, meaning: supported, why: 'With input 194, adds up to input 12 (eg4 #659).'}
+  EG4_OFFGRID: {grade: vendor-documented, location: open, encoding: open, meaning: open, why: 'Grid leg voltage on a 12000XP: 120.0 V and 120.1 V, input 12 reads 239.8 V (eg4 #659). The tested hybrids read 0.'}
   LXP: {grade: vendor-documented, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
 - space: inverter_input
   address: 194
   name: grid_l2_voltage
   hybrid_grade: inferred
-  EG4_OFFGRID: {grade: inferred, location: supported, encoding: supported, meaning: supported, why: 'With input 193, adds up to input 12 (eg4 #659).'}
+  EG4_OFFGRID: {grade: inferred, location: open, encoding: open, meaning: open, why: 'Grid leg voltage on a 12000XP: 120.0 V and 120.1 V, input 12 reads 239.8 V (eg4 #659). The tested hybrids read 0.'}
   LXP: {grade: vendor-documented, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
 - space: inverter_input
   address: 195
@@ -2754,7 +2754,7 @@ registers:
   address: 5008
   name: battery_voltage
   hybrid_grade: live-confirmed
-  EG4_OFFGRID: {grade: inferred, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
+  EG4_OFFGRID: {grade: inferred, location: supported, encoding: supported, meaning: supported, why: 'Raw 5396, 53.96 V, next to a readable module serial on a 6000XP (eg4 #739).'}
   LXP: {grade: inferred, location: family-inferred, encoding: family-inferred, meaning: family-inferred}
 - space: battery_input
   address: 5009

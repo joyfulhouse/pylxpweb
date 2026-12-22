@@ -758,7 +758,7 @@ registers:
   notes:
   - 'Keeper, portal-correlated (supported inverters (shipped pv_start_voltage control)): PV start voltage (MPPT activation floor), raw 0.1 V; cloud name HOLD_START_PV_VOLT returns/accepts already-scaled volts.'
   conflicts:
-  - A 12000XP reads raw 65 and a 12000XP portal dump shows 6.5 V. That agrees on the scale but is far below the documented 90-500 V, so what it means there is open.
+  - 'A 12000XP reads raw 65 and a 12000XP portal dump shows 6.5 V. That agrees on the scale but is far below the documented 90-500 V. An SNA PRO-EU has 80 V (eg4 #760).'
   sources: ['450 6kxp-modbus-2023-10-28 p.20, portal parameter read, keeper L284', '449 L:26, H, D']
 - space: inverter_holding
   address: 22
@@ -1999,8 +1999,8 @@ registers:
   - 'Keeper, portal-correlated (all): AC charge power, raw ×100 W / UI kW.'
   - 'Firmware trace (decoded CEAA/CCAA off-grid images): AC charge power: writable raw 0..100 (≥101 → exception 03) and DSP-propagated, but no charge-power consumer traceable — semantics NOT verifiable from firmware.'
   conflicts:
-  - 'Percent fits better than 0.1 kW here: a 12000XP reads raw 100, a 12000XP portal dump also shows 100 where 0.1 kW steps would show 10, and the CEAA and CCAA images refuse more than 100. No measured charge power settles it.'
-  - EG4 hybrids read this in 0.1 kW steps; not tested on this family.
+  - 'Not 0.1 kW steps here: an SNA PRO-EU reads raw 100 and its portal shows 100 (eg4 #760), and a 12000XP also reads raw 100. The CEAA and CCAA images refuse more than 100. Percent fits, but no measured charge power confirms it.'
+  - EG4 hybrids read this in 0.1 kW steps.
   sources: ['450 6kxp-modbus-2023-10-28 p.23, portal parameter read, keeper L287, keeper L288', '449 L:29, H W, #570 W, D']
 - space: inverter_holding
   address: 66
@@ -2037,7 +2037,7 @@ registers:
   sources: [454 live-confirmed, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.18, portal parameter read, keeper L289', '449 L:29, H, D']
 - space: inverter_holding
   address: 67
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
   name: ac_charge_soc_limit
   scale: 1
   unit: '%'
@@ -2050,7 +2050,25 @@ registers:
   library_name: ac_charge_soc_limit
   notes:
   - 'Keeper, portal-correlated (grid-tied only): AC-charge stop SOC, including 101 where supported.'
-  sources: ['450 6kxp-modbus-2023-10-28 p.23, portal parameter read, keeper L289', '449 L:29, H, D', '450 luxpower-modbus-rtu-2024-04-26 p.24, portal parameter read, keeper L289, lxp-bridge doc/LXP_REGISTERS.txt (MIT)']
+  conflicts:
+  - 'Not the active stop on the CEAA and CCAA images, which use holding 161. It reads 0 on 12000XP units and the same as holding 161 on an SNA PRO-EU (eg4 #760).'
+  sources: ['450 6kxp-modbus-2023-10-28 p.23, portal parameter read, keeper L289', '449 L:29, H, D']
+- space: inverter_holding
+  address: 67
+  families: [LXP]
+  name: ac_charge_soc_limit
+  scale: 1
+  unit: '%'
+  access: RW-documented
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: ACChgSOCLimit
+  vendor_range: 0-100
+  portal_keys: [HOLD_AC_CHARGE_SOC_LIMIT]
+  library_name: ac_charge_soc_limit
+  notes:
+  - 'Keeper, portal-correlated (grid-tied only): AC-charge stop SOC, including 101 where supported.'
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.24, portal parameter read, keeper L289, lxp-bridge doc/LXP_REGISTERS.txt (MIT)', '449 L:29, H, D']
 - space: inverter_holding
   address: 68
   families: [EG4_OFFGRID]
@@ -3671,7 +3689,22 @@ registers:
   sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.21, portal parameter read', '449 L:33, D', 454 FIRMWARE]
 - space: inverter_holding
   address: 115
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
+  name: ovfderate_start_point
+  scale: 0.01
+  unit: Hz
+  access: RW-documented
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: OVFDerateStartPoint
+  vendor_range: 5000-5200
+  conflicts:
+  - '0.01 Hz is right here: a 50 Hz SNA PRO-EU reads raw 5020 and 4980 (eg4 #760).'
+  - EG4 hybrids read this in 0.001 Hz steps.
+  sources: ['450 6kxp-modbus-2023-10-28 p.27, portal parameter read', '449 L:33, D']
+- space: inverter_holding
+  address: 115
+  families: [LXP]
   name: ovfderate_start_point
   scale: 0.01
   unit: Hz
@@ -3682,7 +3715,7 @@ registers:
   vendor_range: 5000-5200
   conflicts:
   - EG4 hybrids read this in 0.001 Hz steps; not tested on this family.
-  sources: ['450 6kxp-modbus-2023-10-28 p.27, portal parameter read', '449 L:33, D', '450 luxpower-modbus-rtu-2024-04-26 p.28, portal parameter read']
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.28, portal parameter read', '449 L:33, D']
 - space: inverter_holding
   address: 116
   families: [EG4_HYBRID]
@@ -4213,7 +4246,8 @@ registers:
   vendor_name: UVFDerateStartPoint
   vendor_range: 4500-5000
   conflicts:
-  - EG4 hybrids read this in 0.001 Hz steps; not tested on this family.
+  - '0.01 Hz is right here: a 50 Hz SNA PRO-EU reads raw 5020 and 4980 (eg4 #760).'
+  - EG4 hybrids read this in 0.001 Hz steps.
   sources: ['450 6kxp-modbus-2023-10-28 p.30, portal parameter read', '449 L:37, D']
 - space: inverter_holding
   address: 134
@@ -5523,8 +5557,8 @@ registers:
   portal_keys: [HOLD_MAX_AC_INPUT_POWER]
   library_name: max_grid_input_power
   conflicts:
-  - A 12000XP reads raw 240 and another unit's portal dump shows 2400, so the unit is open.
-  - EG4 hybrids read this in 0.1 kW steps; not tested on this family.
+  - 'Models differ: an SNA PRO-EU reads raw 90 and its portal shows 9, so 0.1 kW (eg4 #760). A 12000XP reads raw 240 and another 12000XP portal shows 2400.'
+  - EG4 hybrids read this in 0.1 kW steps.
   sources: ['450 6kxp-modbus-2023-10-28 p.32, portal parameter read', '449 L:39, H, D']
 - space: inverter_holding
   address: 176
@@ -5572,8 +5606,8 @@ registers:
   portal_keys: [HOLD_MAX_GENERATOR_INPUT_POWER]
   library_name: generator_rated_power
   conflicts:
-  - A 12000XP reads raw 15000, which is 15 kW in the documented 1 W steps and would be 1500 kW in the 0.1 kW steps hybrids use. Another unit's portal dump shows 5000.
-  - EG4 hybrids read this in 0.1 kW steps; not tested on this family.
+  - 'Watts are right here: an SNA PRO-EU reads raw 7370 and its portal shows 7370 (eg4 #760), and a 12000XP reads raw 15000.'
+  - EG4 hybrids read this in 0.1 kW steps.
   sources: ['450 6kxp-modbus-2023-10-28 p.32, portal parameter read', '449 L:39, H, D']
 - space: inverter_holding
   address: 177
@@ -10879,7 +10913,22 @@ registers:
   sources: [454 live-confirmed, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.10, keeper L222', '449 L:13, I, M']
 - space: inverter_input
   address: 81
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
+  name: bms_charge_current_limit
+  scale: 0.01
+  unit: A
+  access: R
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: MaxChgCurr
+  library_name: bms_charge_current_limit
+  conflicts:
+  - '0.1 A fits a 12000XP, not the 0.01 A in the table: limits of 140 A, and 17.1 A at 52.8 V for 903 W (eg4 #659).'
+  - EG4 hybrids read this in 0.1 A steps.
+  sources: ['450 6kxp-modbus-2023-10-28 p.12, keeper L222', '449 L:13, I']
+- space: inverter_input
+  address: 81
+  families: [LXP]
   name: bms_charge_current_limit
   scale: 0.01
   unit: A
@@ -10890,7 +10939,7 @@ registers:
   library_name: bms_charge_current_limit
   conflicts:
   - EG4 hybrids read this in 0.1 A steps; not tested on this family.
-  sources: ['450 6kxp-modbus-2023-10-28 p.12, keeper L222', '449 L:13, I', '450 luxpower-modbus-rtu-2024-04-26 p.12, keeper L222']
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.12, keeper L222', '449 L:13, I']
 - space: inverter_input
   address: 82
   families: [EG4_HYBRID]
@@ -10911,7 +10960,22 @@ registers:
   sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.10, keeper L222', '449 L:13, I, M']
 - space: inverter_input
   address: 82
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
+  name: bms_discharge_current_limit
+  scale: 0.01
+  unit: A
+  access: R
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: MaxDischgCurr
+  library_name: bms_discharge_current_limit
+  conflicts:
+  - '0.1 A fits a 12000XP, not the 0.01 A in the table: limits of 140 A, and 17.1 A at 52.8 V for 903 W (eg4 #659).'
+  - EG4 hybrids read this in 0.1 A steps.
+  sources: ['450 6kxp-modbus-2023-10-28 p.12, keeper L222', '449 L:13, I']
+- space: inverter_input
+  address: 82
+  families: [LXP]
   name: bms_discharge_current_limit
   scale: 0.01
   unit: A
@@ -10922,7 +10986,7 @@ registers:
   library_name: bms_discharge_current_limit
   conflicts:
   - EG4 hybrids read this in 0.1 A steps; not tested on this family.
-  sources: ['450 6kxp-modbus-2023-10-28 p.12, keeper L222', '449 L:13, I', '450 luxpower-modbus-rtu-2024-04-26 p.12, keeper L222']
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.12, keeper L222', '449 L:13, I']
 - space: inverter_input
   address: 83
   families: [EG4_HYBRID]
@@ -11300,7 +11364,23 @@ registers:
   sources: [454 live-confirmed, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.10, keeper L228', '449 L:14, I']
 - space: inverter_input
   address: 98
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
+  name: battery_current_bms
+  scale: 0.01
+  unit: A
+  signed: true
+  access: R
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: BatCurrent_BMS
+  library_name: battery_current_bms
+  conflicts:
+  - '0.1 A fits a 12000XP, not the 0.01 A in the table: limits of 140 A, and 17.1 A at 52.8 V for 903 W (eg4 #659).'
+  - EG4 hybrids read this in 0.1 A steps.
+  sources: ['450 6kxp-modbus-2023-10-28 p.12, keeper L228', '449 L:14, I']
+- space: inverter_input
+  address: 98
+  families: [LXP]
   name: battery_current_bms
   scale: 0.01
   unit: A
@@ -11312,7 +11392,7 @@ registers:
   library_name: battery_current_bms
   conflicts:
   - EG4 hybrids read this in 0.1 A steps; not tested on this family.
-  sources: ['450 6kxp-modbus-2023-10-28 p.12, keeper L228', '449 L:14, I', '450 luxpower-modbus-rtu-2024-04-26 p.12, keeper L228']
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.12, keeper L228', '449 L:14, I']
 - space: inverter_input
   address: 99
   families: [EG4_HYBRID]

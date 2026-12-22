@@ -107,13 +107,13 @@ Only the cases that change a decode are listed. "Hybrid" means the 18KPV and Fle
 | H68-H73 | Library: hour, minute, hour, minute, two enable flags. All other sources: three packed start and end times. | Packed: hour in the low byte, minute in the high byte. Only the 12000XP reading of H68 had a nonzero minute; the FAAB-27 firmware confirms the layout. |
 | H90, H91 | Library: small index values. Hybrids read 240 and 60. | Volts and hertz. |
 | H101, H102 | Vendor and library maximum: 140 A. Hybrids read 250. | Amps; the 140 A limit is wrong for these models. |
-| H115, H134 | Vendor: 0.01 Hz. Hybrids read 60040 for 60.04 Hz. | 0.001 Hz on hybrids. |
-| H176, H177 | Vendor and library: W. Portal: 120 is 12 kW. | 0.1 kW on hybrids. H176 read only 65535, which may mean no limit. |
+| H115, H134 | Vendor: 0.01 Hz. Hybrids read 60040 for 60.04 Hz. | 0.001 Hz on hybrids. 0.01 Hz off-grid, seen on an SNA PRO-EU. |
+| H176, H177 | Vendor and library: W. Portal: 120 is 12 kW. | 0.1 kW on hybrids. H176 read only 65535, which may mean no limit. Off-grid H177 is in watts; H176 differs between models. |
 | H179 bit 3 | Library and vendor: battery wakeup. Portal and recorded toggles: PV sell to grid. | PV sell to grid on hybrids. |
 | I19 | #450: a flat 0.001. #449, vendor and the library's own description: two branches, x/1000 up to 1000 and (1000-x)/1000 above it. | Two branches. Only 1.0 was seen live. |
 | I21, I22 | Vendor and library: S and T phase voltage. Firmware traces and live values: something else. | Unresolved on hybrids and on the 12000XP image. The table's names stay for the 6000XP. |
 | I72-I75 | Library: PV and battery current. Vendor: grid auto-test. | Vendor. No live read tells them apart. |
-| I81, I82, I98 | Vendor: 0.01 A. Live: 0.1 A. | 0.1 A on hybrids. The cloud field for I98 uses 0.01 A. |
+| I81, I82, I98 | Vendor: 0.01 A. Live: 0.1 A. | 0.1 A on hybrids, and it fits a 12000XP. The cloud field for I98 uses 0.01 A. |
 | I123 | Library and vendor: generator power. Firmware trace of the 12000XP: a seconds counter. | Counter on that image, generator power elsewhere. The same applies to I124-I126: status words there, generator energy elsewhere. |
 | I131, I132 | Library and vendor: L1 and L2 apparent power. Firmware trace of the FlexBOSS: a directional quantity and an event counter. | The trace, unresolved, on hybrids. Apparent power elsewhere. |
 | H601, H603, H606 | Portal: three separate settings. FAAB-27 firmware: words of the weekly forced-charge schedule. | Both, unresolved. The portal's names may hold on another family. |
@@ -121,7 +121,7 @@ Only the cases that change a decode are listed. "Hybrid" means the 18KPV and Fle
 ## Unresolved
 
 - H20: the high byte on anything but FAAB-27. For BR models: what 0x02 means, other firmware versions and other wiring.
-- Off-grid H22, H66, H74, H82, H103 and H176: the unit or meaning. See [FAMILIES.md](FAMILIES.md#off-grid-conflicts).
+- Off-grid H22, H66, H74, H82, H103, H120 and H176: the unit or meaning. See [FAMILIES.md](FAMILIES.md#off-grid-conflicts).
 - H601, H603 and H606: see the table above. All read 0.
 - H500-H723, the weekly schedules: the layout comes from one firmware image. Only the four block starts are tied to a portal name, and all words read 0.
 - H179 bits 9 and 10 (battery charge and discharge control): the FAAB-27 firmware always stores them equal, so the two controls cannot differ. Not tested on a device.
@@ -146,10 +146,10 @@ The table describes version 0.10.0b24. Fixes: H68-H73 in [#458](https://github.c
 | GridBOSS I18-I25 | No cloud field | `smartLoad1L1RmsCurr` to `smartLoad4L2RmsCurr` | live-confirmed for port 1 | No; the cloud path already reads them |
 | H59-H62 | Wrong names, bounds and signs | Vendor names and ranges | cloud-correlated | Yes, if the names change |
 | H26 | LSP bits | Voltage, 0.1 V | cloud-correlated | Yes |
-| H176, H177 | W; keys the portal does not return | On hybrids 0.1 kW; H177 is 1 W on a 12000XP, so not for every family. `HOLD_MAX_AC_INPUT_POWER` and `HOLD_MAX_GENERATOR_INPUT_POWER` | cloud-correlated | Yes |
+| H176, H177 | W; keys the portal does not return | On hybrids 0.1 kW; off-grid H177 is in watts, so not for every family. `HOLD_MAX_AC_INPUT_POWER` and `HOLD_MAX_GENERATOR_INPUT_POWER` | cloud-correlated | Yes |
 | H90, H91 | Index values | Volts and hertz | cloud-correlated | Yes |
 | I19 | Flat 0.001 on the local path | The two branches above, so 1500 is -0.5 and not 1.5 | vendor-documented; only 1.0 was seen | Yes, for a leading power factor |
-| H115, H134 | Not defined | 0.001 Hz | cloud-correlated; the firmware limits fit | New entries only |
+| H115, H134 | Not defined | 0.001 Hz on hybrids, 0.01 Hz off-grid | cloud-correlated; the firmware limits fit | New entries only |
 | H179 bit 3 | Definition key `FUNC_BAT_WAKEUP_EN`; the parameter table already has `FUNC_PV_SELL_TO_GRID_EN` | `FUNC_PV_SELL_TO_GRID_EN` | live-confirmed (recorded toggles) | Yes, if the key changes |
 | H500-H723 | The first word of each slot is power | Power in the low byte, SOC in the high byte | one firmware image | No; the definitions are not used yet |
 
