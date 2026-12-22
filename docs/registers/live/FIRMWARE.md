@@ -6,7 +6,7 @@ Static analysis of downloaded firmware images: FAAB-27 on 2026-12-21, and three 
 
 - **H20 on FAAB-27 is a whole-word enum from 0 to 7.** A write is rejected if the full 16-bit value is 8 or more, so 512 is refused. The high byte is not masked or ignored.
 - **The high byte of H20 always reads 0 on FAAB-27.** The setting is stored as one byte, and the reply fills in a zero high byte.
-- **The BR question is still open.** No EAAB image is on the portal, so 512 on LXP-LB-BR (EAAB-2A2B) could not be checked. This FAAB code cannot return that value. If the 512 reading is accurate, the EAAB code or its data path must differ.
+- **512 on LXP-LB-BR is partly explained.** On 2026-12-22 an owner set all eight modes in the portal and read 0x0200-0x0207 locally ([eg4_web_monitor#798](https://github.com/joyfulhouse/eg4_web_monitor/issues/798), firmware EAAB-2A2B). So on that site the low byte is the mode, and 512 is mode 0. The constant 0x02 in the high byte is unexplained: FAAB-27 cannot return it, and no EAAB image is on the portal.
 - **On the 12000XP and 6000XP, H20 has the same address but other meanings.** They accept only 0-4, and the 12000XP's own menu calls 0 "DC source input", not "no PV". See [Other families](#other-families).
 - H19, H68-H73, H110, H113, H115/H134, H179 and the weekly schedules (H500-H723) gained firmware evidence. See the table below.
 
@@ -102,11 +102,11 @@ The checks are **firmware-confirmed**. The meanings follow from them and match t
 | Firmware ignores the high byte | No. It rejects the write. |
 | Firmware masks the high byte | No |
 | High byte has its own meaning | No. It is never stored. |
-| EAAB stores or reports H20 differently | Not testable without an EAAB image |
+| EAAB stores or reports H20 differently | Yes, by the owner's readings. The code could not be checked without an EAAB image. |
 
-512 is also the value 2 with its bytes swapped. This image does keep a byte-swapped copy of H20 for another register window, but nothing links that to EAAB, so it is only an idea to test.
+The owner's readings ([eg4_web_monitor#798](https://github.com/joyfulhouse/eg4_web_monitor/issues/798)) were 0x0200-0x0207 for modes 0-7, so the mode is in the low byte on that site. This also rules out a byte swap, which would have put the mode in the high byte. The cause of the 0x02 is not known.
 
-For the library: FAAB-27 does not need a low-byte mask on H20, because the high byte is always 0. Whether a mask is right on EAAB is still unknown.
+For the library: FAAB-27 does not need a low-byte mask on H20, because the high byte is always 0. On the LXP-LB-BR site, the low byte gives the right mode for reads. What a write should do with the high byte there is not known.
 
 ## Other registers
 
@@ -216,7 +216,7 @@ Portal scans already in `docs/inverters/` name H20 `HOLD_PV_INPUT_MODE` on the 1
 - Register locations can be shared between these inverter families. The GridBOSS is the exception for H20.
 - Limits and labels cannot. `eg4_web_monitor` uses one list of eight labels for every model. On a 12000XP, "NO PV" would show for "DC source input" and "PV3" for "Same for 2 MPPTs". Choosing "PV1" or "PV2" would seem to work and later turn into 4, and "PV1 & PV3" and higher would be refused.
 - On XP models, the values the firmware keeps are 0 (DC source input), 3 (same for 2 MPPTs) and 4 (PV1 and PV2 independent). No XP was tested live.
-- The 512 on LXP-LB-BR is still unexplained. None of the three inverter images can store it or return it.
+- On the LXP-LB-BR site in #798, the low byte of H20 is the mode. The 0x02 in the high byte is unexplained: none of the three inverter images can store it or return it.
 
 ## Limits
 

@@ -5,7 +5,7 @@ The data is in [observations.yaml](observations.yaml): one entry per register wi
 
 ## Main results
 
-- **H20 is a plain number from 0 to 7 on the 18KPV.** A later write test stored and read back every value ([LIVE-WRITES.md](LIVE-WRITES.md)). The 512 seen on an LXP-LB-BR is still unexplained, and the off-grid XP models give the values other meanings ([FIRMWARE.md](FIRMWARE.md#other-families)).
+- **H20 is a plain number from 0 to 7 on the 18KPV.** A later write test stored and read back every value ([LIVE-WRITES.md](LIVE-WRITES.md)). On one LXP-LB-BR site the mode is the low byte, with an unexplained 0x02 in the high byte. The off-grid XP models give the values other meanings ([FIRMWARE.md](FIRMWARE.md#other-families)).
 - **AC charge windows are packed times.** H68-H73 each hold the hour in the low byte and the minute in the high byte. The library's names for these six registers are wrong.
 - **H176 and H177 use steps of 0.1 kW.** The library and the vendor table both say 1 W. Several other vendor units also do not fit these devices; they are listed below.
 - **The portal returns names that do not apply to the device it is reading.** A name in a portal response is not proof that the register has that meaning on that model.
@@ -60,11 +60,11 @@ During these observations, no register or setting was written, no Home Assistant
 | 18KPV | 0 | 0 | NO PV |
 | FlexBOSS21 | 4 | 4 | PV1 & PV2 |
 
-These reads alone confirm the name and two values of the enum. They leave open whether the mode is only the low byte, and what 512 (high byte 2) means. A device with a nonzero H20 high byte is needed to settle that.
+These reads alone confirm the name and two values of the enum. They cannot show what a nonzero high byte means, because both devices read 0 there. An LXP-LB-BR owner has since read 0x0200-0x0207 for modes 0-7 ([eg4_web_monitor#798](https://github.com/joyfulhouse/eg4_web_monitor/issues/798)), so on that site the low byte is the mode. Only the constant 0x02 is unexplained.
 
 A write test the next day set the 18KPV to each value from 1 to 7 and back to 0. Every value read back exactly, with a zero high byte. See [LIVE-WRITES.md](LIVE-WRITES.md).
 
-[FIRMWARE.md](FIRMWARE.md) adds static analysis of one FAAB-27 image: it accepts only 0-7 as a whole word and always returns a zero high byte. The LXP-LB-BR firmware was not available, so 512 is still unexplained.
+[FIRMWARE.md](FIRMWARE.md) adds static analysis of one FAAB-27 image: it accepts only 0-7 as a whole word and always returns a zero high byte. The LXP-LB-BR firmware was not available, so the source of the 0x02 could not be checked.
 
 On the GridBOSS, H20 is a different register: two bits per smart port. Port 1 reads 2 (AC couple), and Home Assistant agrees.
 

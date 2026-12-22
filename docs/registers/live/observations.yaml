@@ -413,9 +413,10 @@ observations:
   note: Normal values are 0 and 4. In a write test on 2026-12-22 the 18KPV stored and read back every value from 1 to 7, always with a zero high byte, and was set
     back to 0. See LIVE-WRITES.md.
   open_question:
-    question: Is the mode only the low byte, with a separate high byte (raw 512 seen on another model)?
+    question: What does the high byte mean when it is not 0?
     status: unresolved
-    reason: No readable device has a nonzero H20 high byte.
+    reason: Both devices here read 0. An LXP-LB-BR owner read 0x0200-0x0207 for modes 0-7 (eg4_web_monitor#798), so the low byte is the mode there. The constant 0x02 is
+      unexplained.
   access: read; write tested through the cloud portal on the 18KPV (values 0-7)
 - register: 21
   space: inverter_holding
