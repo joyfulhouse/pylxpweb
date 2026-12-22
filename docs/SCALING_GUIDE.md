@@ -221,7 +221,7 @@ energy_wh = scale_energy_value("todayYielding", 90, to_kwh=False)  # 9.0 Wh
 "HOLD_GRID_FREQ_HIGH_1": ScaleFactor.SCALE_100,
 
 # Power/SOC Parameters (NO SCALING)
-"HOLD_AC_CHARGE_POWER_CMD": ScaleFactor.SCALE_NONE,  # Watts
+"HOLD_AC_CHARGE_POWER_CMD": ScaleFactor.SCALE_NONE,  # cloud: kW on EG4 hybrids; caller scales the raw value
 "HOLD_AC_CHARGE_SOC_LIMIT": ScaleFactor.SCALE_NONE,  # Percentage
 ```
 
@@ -561,7 +561,7 @@ If API scaling changes (rare):
 ## Reference
 
 - **Source Code**: `src/pylxpweb/constants.py` (lines 1186-1637)
-- **Analysis**: `docs/claude/PARAMETER_MAPPING_ANALYSIS.md`
+- **Register map**: [registers/REGISTERS.md](registers/REGISTERS.md), and [registers/FAMILIES.md](registers/FAMILIES.md) for scales that differ between families
 - **EG4 Monitor**: `research/eg4_web_monitor/custom_components/eg4_web_monitor/utils.py`
 - **Sample Data**: `research/eg4_web_monitor/.../samples/`
 

@@ -5,6 +5,8 @@
 > The serial number and sample values shown are generic examples, not real device data.
 > Use the utilities in `utils/` to generate register maps for your own devices.
 
+> **Note**: The portal also prints inverter names here. A GridBOSS has its own settings at H20 and in most of H224-H280, and an inverter name in the lower addresses does not show that the setting does anything. See [FAMILIES.md](../registers/FAMILIES.md#gridboss).
+
 ## Metadata
 
 - **Timestamp**: 2025-11-19 (Example)

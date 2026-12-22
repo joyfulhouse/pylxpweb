@@ -793,16 +793,7 @@ serialNum=1234567890&paramIds=21,22,23
 }
 ```
 
-**Common Parameter IDs**:
-
-| ID | Name | Description | Range | Unit |
-|----|------|-------------|-------|------|
-| 21 | System Charge SOC Limit | Maximum battery charge level (101 = top balancing) | 0-101 | % |
-| 22 | AC Charge Power | AC charging power limit | 0-max rated | W |
-| 23 | PV Charge Power | PV charging power limit | 0-max rated | W |
-| 64 | Operating Mode | 0=Normal, 1=Standby | 0-1 | enum |
-| 65 | Quick Charge | 0=Off, 1=On | 0-1 | bool |
-| 66 | Battery Backup (EPS) | 0=Off, 1=On | 0-1 | bool |
+> **The IDs in the examples of this section are not register addresses.** In the register map, H21 is the function bit field, H22 the PV start voltage, H66 the AC charge power and H227 the system charge SOC limit. Use the names and addresses in [the register map](../registers/REGISTERS.md), and check [which ones differ between families](../registers/FAMILIES.md).
 
 **Caching**: Recommended TTL of 2 minutes (parameters change with user controls).
 

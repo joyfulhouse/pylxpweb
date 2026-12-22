@@ -16,7 +16,7 @@ from typing import Literal
 # ============================================================================
 # Centralized scaling configuration for all API data types.
 # Source: Analysis of EG4 Web Monitor and actual API responses.
-# Reference: docs/claude/PARAMETER_MAPPING_ANALYSIS.md
+# Reference: docs/registers/REGISTERS.md (evidence) and FAMILIES.md (differences).
 #
 # **Design Rationale**:
 # - Use dictionaries for O(1) lookup performance
@@ -309,7 +309,8 @@ PARAMETER_SCALING: dict[str, ScaleFactor] = {
     "HOLD_GRID_FREQ_LOW_1": ScaleFactor.SCALE_100,
     "HOLD_EPS_FREQ_SET": ScaleFactor.SCALE_100,
     # Power Parameters (direct Watts or percentage)
-    "HOLD_AC_CHARGE_POWER_CMD": ScaleFactor.SCALE_NONE,  # Watts
+    # Cloud named reads return kW on EG4 hybrids; caller scales the local raw value.
+    "HOLD_AC_CHARGE_POWER_CMD": ScaleFactor.SCALE_NONE,
     "HOLD_FORCED_CHG_POWER_CMD": ScaleFactor.SCALE_NONE,  # 100W units (0-150=0-15kW); caller scales
     "HOLD_FORCED_DISCHG_POWER_CMD": ScaleFactor.SCALE_NONE,  # 100W units like reg 74; caller scales
     # 100W units like regs 66/74/82 (NOT percent, GH eg4_web_monitor#274);
