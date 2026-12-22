@@ -713,6 +713,8 @@ class BaseTransport:
             LOCAL_PARAM_SCALE_DIV10,
         )
 
+        from .exceptions import TransportReadError
+
         register_to_params, param_to_register = self._resolve_register_mappings(
             param_names=list(parameters.keys()),
         )
@@ -756,7 +758,13 @@ class BaseTransport:
         # Handle bit field registers with read-modify-write
         for register_addr, bit_updates in bit_field_registers.items():
             current_values = await self.read_parameters(register_addr, 1)
-            current_value = current_values.get(register_addr, 0)
+            if register_addr not in current_values:
+                # 0 would clear every other setting in this register.
+                raise TransportReadError(
+                    f"Register {register_addr} was missing from the answer, so its other "
+                    "bits are unknown. Nothing was written to it."
+                )
+            current_value = current_values[register_addr]
             param_keys = register_to_params.get(register_addr, [])
 
             new_value = current_value
