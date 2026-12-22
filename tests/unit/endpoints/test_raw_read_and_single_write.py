@@ -11,7 +11,7 @@ import aiohttp
 import pytest
 
 from pylxpweb.client import LuxpowerClient
-from pylxpweb.exceptions import LuxpowerAPIError
+from pylxpweb.exceptions import LuxpowerAPIError, LuxpowerConnectionError
 from pylxpweb.models import ParameterReadResponse
 
 SERIAL = "1234567890"
@@ -111,7 +111,7 @@ async def test_expired_session_is_renewed_without_reenabling_replays(
     with (
         patch.object(client, "_renew_authentication", AsyncMock()),
         patch("pylxpweb.client.asyncio.sleep", AsyncMock()),
-        pytest.raises(LuxpowerAPIError, match="DATAFRAME_TIMEOUT"),
+        pytest.raises(LuxpowerConnectionError, match="DATAFRAME_TIMEOUT"),
     ):
         await client.api.control.write_parameter(
             SERIAL, "HOLD_PV_INPUT_MODE", "4", retry_transient=False

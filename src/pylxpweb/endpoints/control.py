@@ -193,8 +193,10 @@ class ControlEndpoints(BaseEndpoint):
             client_type: Client type (WEB/APP)
             remote_set_type: Set type (NORMAL/QUICK)
             retry_transient: Replay the write after a transient portal error.
-                Pass False when a repeated write would be unsafe; the error is
-                then raised and means the outcome is unknown.
+                Pass False when a repeated write would be unsafe. The error is
+                then raised (as LuxpowerAPIError, or LuxpowerConnectionError if
+                the session had to be renewed first) and means the outcome is
+                unknown.
 
         Returns:
             SuccessResponse: Operation result
