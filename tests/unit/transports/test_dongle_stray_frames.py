@@ -14,6 +14,7 @@ import asyncio
 import contextlib
 import struct
 from collections.abc import AsyncIterator, Callable, Iterator
+from typing import Any
 from unittest.mock import patch
 
 import pytest
@@ -87,8 +88,10 @@ class InOrderDongle:
         self.delay = REPLY_DELAY
         self.before: Callable[[int], list[bytes]] = lambda _index: []
         self.answer: Callable[[int], bool] = lambda _index: True
+        self.hang_up: Callable[[int], bool] = lambda _index: False
         self.dials = 0
         self.requests: list[tuple[int, str, int, int]] = []
+        self.reply_serial: str | None = None
         self.port = 0
         self._server: asyncio.Server | None = None
         self._tasks: set[asyncio.Task[None]] = set()
@@ -120,6 +123,8 @@ class InOrderDongle:
                 self.requests.append((connection, serial, func, register))
                 for frame in self.before(index):
                     writer.write(frame)
+                if self.hang_up(index):
+                    break
                 if not self.answer(index):
                     continue
                 if func == MODBUS_WRITE_SINGLE:
@@ -128,7 +133,7 @@ class InOrderDongle:
                 else:
                     values = [self.registers.get(register + i, 0) for i in range(value)]
                 await asyncio.sleep(self.delay)
-                writer.write(_reply(func, register, values, serial=serial))
+                writer.write(_reply(func, register, values, serial=self.reply_serial or serial))
         self._tasks.discard(task)
         writer.close()
 
@@ -339,6 +344,111 @@ async def test_a_steady_stream_of_strays_does_not_extend_the_grace(dongle: InOrd
         task.cancel()
         await transport.async_shutdown()
     assert dongle.dials == 2
+
+
+@pytest.mark.usefixtures("short_grace")
+@pytest.mark.parametrize(
+    ("before", "hang_up"),
+    [
+        pytest.param([[CLOUD_REPLY], []], [False, True], id="stray-then-hang-up"),
+        pytest.param([[CLOUD_REPLY], [CLOUD_REPLY]], [True, True], id="stray-and-hang-up-twice"),
+        pytest.param(
+            [[CLOUD_REPLY, _reply(MODBUS_READ_HOLDING, 20, [1])]] * 2,
+            [False, False],
+            id="stray-and-short-read-twice",
+        ),
+    ],
+)
+async def test_one_resend_after_a_stray_whatever_fails_next(
+    dongle: InOrderDongle, before: list[list[bytes]], hang_up: list[bool]
+) -> None:
+    """The limit holds across every kind of failure; a third request would succeed."""
+    dongle.before = lambda index: before[index] if index < 2 else []
+    dongle.hang_up = lambda index: index < 2 and hang_up[index]
+    dongle.answer = lambda index: index >= 2
+    transport = _make(dongle)
+    try:
+        with pytest.raises(TransportReadError):
+            await transport._read_holding_registers(20, 2)
+    finally:
+        await transport.async_shutdown()
+    assert len(dongle.requests) == 2
+    assert dongle.dials <= 2
+
+
+@pytest.mark.usefixtures("short_grace")
+async def test_resend_shares_the_response_timeout(dongle: InOrderDongle) -> None:
+    """A stray, then silence, must not cost a grace period plus a full timeout."""
+    dongle.before = lambda index: [CLOUD_REPLY] if index == 0 else []
+    dongle.answer = lambda _index: False
+    transport = _make(dongle, timeout=30.0)
+    waits: list[float] = []
+    receive_answer = transport._receive_answer
+
+    async def record(channel: Any, generation: int, timeout: float, **kwargs: Any) -> list[int]:
+        waits.append(timeout)
+        if len(waits) == 2:
+            raise TimeoutError
+        return await receive_answer(channel, generation, timeout, **kwargs)
+
+    try:
+        with (
+            patch.object(transport, "_receive_answer", record),
+            pytest.raises(TransportTimeoutError),
+        ):
+            await transport._read_holding_registers(20, 1)
+    finally:
+        await transport.async_shutdown()
+    assert waits[0] == 30.0
+    assert SHORT_GRACE <= waits[1] <= 30.0 - SHORT_GRACE
+
+
+# ----------------------------------------------------------------------
+# TLS and serial detection
+# ----------------------------------------------------------------------
+
+
+@pytest.mark.usefixtures("short_grace")
+@pytest.mark.parametrize(
+    "stray",
+    [
+        pytest.param(HEARTBEAT, id="heartbeat"),
+        pytest.param(
+            _reply(MODBUS_READ_HOLDING, 20, [9], tcp_func=TCP_FUNC_READ_PARAM), id="read-param"
+        ),
+        pytest.param(
+            _reply(MODBUS_READ_HOLDING, 20, [9], tcp_func=TCP_FUNC_WRITE_PARAM), id="write-param"
+        ),
+    ],
+)
+async def test_other_kinds_of_frame_are_skipped_under_tls(
+    dongle: InOrderDongle, stray: bytes
+) -> None:
+    """Without the TCP-function requirement these must still not pass as the answer."""
+    dongle.registers[20] = 4
+    dongle.delay = SHORT_GRACE * 2
+    dongle.before = lambda _index: [stray]
+    transport = _make(dongle)
+    try:
+        await transport.connect()
+        transport._ssl_active = True  # only the parsing differs; the socket stays plain
+        assert await transport._read_holding_registers(20, 1) == [4]
+    finally:
+        await transport.async_shutdown()
+    assert dongle.dials == len(dongle.requests) == 1
+
+
+async def test_stray_does_not_set_a_detected_serial(dongle: InOrderDongle) -> None:
+    dongle.registers[20] = 4
+    dongle.before = lambda _index: [_reply(MODBUS_READ_INPUT, 80, [7], serial=SERIAL_B)]
+    transport = _make(dongle, serial="")
+    dongle.reply_serial = SERIAL_A
+    try:
+        assert await transport._read_holding_registers(20, 1) == [4]
+        assert transport._serial == SERIAL_A
+    finally:
+        await transport.async_shutdown()
+    assert dongle.dials == 1
 
 
 # ----------------------------------------------------------------------

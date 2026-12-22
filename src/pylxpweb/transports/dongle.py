@@ -190,10 +190,6 @@ class _DongleAnswerError(TransportReadError):
     """
 
 
-class _UnrelatedFrameError(TransportResponseMismatchError):
-    """A kind of frame that never answers a register request (heartbeat, parameters)."""
-
-
 class DongleTransport(RegisterDataMixin, BaseTransport):
     """WiFi Dongle TCP transport for local inverter communication.
 
@@ -1301,7 +1297,8 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
         expected_func: int | None,
         expected_register: int | None,
         expected_count: int | None,
-        expected_tcp_func: int | None,
+        request_tcp_func: int,
+        strays: list[TransportReadError],
     ) -> list[int]:
         """Wait for the answer to the request just sent, skipping other frames.
 
@@ -1311,10 +1308,11 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
         (#464).  A stray frame therefore does not end the wait.
 
         * Heartbeats and parameter frames are never our answer.  They are
-          skipped and the full ``timeout`` still applies.
+          skipped by their TCP function, and the full ``timeout`` still applies.
         * Any other frame that is not our answer (wrong serial, function or
           register, or unreadable) may have come instead of it, so from the
-          first one the wait is limited to ``_STRAY_REPLY_GRACE``.  If our
+          first one the wait is limited to ``_STRAY_REPLY_GRACE``.  It is
+          added to ``strays``, so the caller can limit its resends.  If our
           answer does not follow, that frame's error is raised and
           ``channel.reply_pending`` stays set, so the caller replaces the
           connection.
@@ -1336,7 +1334,7 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
                 # Assemble one complete protocol frame.  The deadline bounds
                 # the whole wait; neither fragments nor stray frames restart it.
                 response = await asyncio.wait_for(self._receive_frame(), timeout=remaining)
-            except TimeoutError as err:
+            except (TimeoutError, _DongleFrameError) as err:
                 if stray is not None:
                     raise stray from err
                 raise
@@ -1347,21 +1345,32 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
                     f"(generation {generation} -> {channel.generation}); "
                     "discarding the stale frame"
                 )
+            # A TLS-PSK reply does not carry the translated-Modbus function, so
+            # that one is only required without TLS.  The functions of other
+            # kinds of frame are recognized either way.
+            tcp_func = response[7]
+            if tcp_func != request_tcp_func and tcp_func in _TCP_FUNC_NAMES:
+                _LOGGER.debug(
+                    "[%s] Skipped a %s frame while waiting for a reply",
+                    self._serial,
+                    _TCP_FUNC_NAMES[tcp_func],
+                )
+                remaining = max(0.0, deadline - loop.time())
+                continue
             try:
                 registers = self._parse_response(
                     response,
                     expected_func,
                     expected_register,
                     expected_count,
-                    expected_tcp_func=expected_tcp_func,
+                    expected_tcp_func=None if self._ssl_active else request_tcp_func,
                 )
             except _DongleAnswerError:
                 channel.reply_pending = False
                 raise
-            except _UnrelatedFrameError as err:
-                _LOGGER.debug("Skipped a frame while waiting for a reply: %s", err)
             except TransportReadError as err:
                 _LOGGER.debug("Skipped a frame while waiting for a reply: %s", err)
+                strays.append(err)
                 if stray is None:
                     stray = err
                     deadline = min(deadline, loop.time() + _STRAY_REPLY_GRACE)
@@ -1441,7 +1450,7 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
             packet: Packet bytes to send
             max_retries: Number of retry attempts for transient errors
                 (empty responses, socket errors, refusals, short reads).  At
-                most one of them follows a wait that saw only stray frames.
+                most one of them follows a stray frame.
             expected_func: Expected Modbus function code (0x03, 0x04, 0x06, 0x10).
                 When provided, rejects responses with a different function code.
                 Handles exception responses (high bit set) by masking to base code.
@@ -1476,8 +1485,14 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
             # Generation of the stream this attempt ran on (None until a
             # stream was in use); error handlers scope their teardown to it.
             generation: int | None = None
-            resent_after_stray = False
+            # Once a stray has been seen, only one more attempt is made,
+            # whatever fails next: a dongle that keeps sending them must not be
+            # redialed in a loop.
+            strays: list[TransportReadError] = []
+            started = asyncio.get_running_loop().time()
             for attempt in range(max_retries + 1):
+                resend_after_stray = bool(strays)
+                may_retry = attempt < max_retries and not resend_after_stray
                 self._raise_if_shutdown()
                 try:
                     # An earlier request was abandoned with its reply still due
@@ -1544,19 +1559,26 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
                     await writer.drain()
                     self._raise_if_shutdown()
 
+                    timeout = timeout_override if timeout_override is not None else self._timeout
+                    if resend_after_stray:
+                        # Share the call's timeout with the first wait, so a
+                        # stray cannot make a call hold the dongle for much
+                        # longer than one timeout (eg4_web_monitor#790).
+                        elapsed = asyncio.get_running_loop().time() - started
+                        timeout = max(min(timeout, _STRAY_REPLY_GRACE), timeout - elapsed)
                     # The request's own TCP function (packet byte 7) is the
                     # expected response function, so an unsolicited heartbeat
                     # or proxied param frame is never mis-parsed as this reply
-                    # (#320).  If TLS-PSK is used, the dongle does not respond
-                    # with the tcp_func header, so it is not checked then.
+                    # (#320).
                     return await self._receive_answer(
                         channel,
                         generation,
-                        timeout_override if timeout_override is not None else self._timeout,
+                        timeout,
                         expected_func=expected_func,
                         expected_register=expected_register,
                         expected_count=expected_count,
-                        expected_tcp_func=None if self._ssl_active else packet[7],
+                        request_tcp_func=packet[7],
+                        strays=strays,
                     )
 
                 except _DongleFrameError as err:
@@ -1571,7 +1593,7 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
                     self._raise_if_shutdown()
                     await self._teardown_connection(expected_generation=generation)
                     self._raise_if_shutdown()
-                    if attempt < max_retries:
+                    if may_retry:
                         _LOGGER.debug(
                             "[%s] Frame error (attempt %d/%d): %s, reconnecting...",
                             self._serial,
@@ -1598,7 +1620,7 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
                     self._raise_if_shutdown()
                     await self._teardown_connection(expected_generation=generation)
                     self._raise_if_shutdown()
-                    if retry_on_timeout and attempt < max_retries:
+                    if retry_on_timeout and may_retry:
                         _LOGGER.warning(
                             "[%s] Timeout on attempt %d/%d, will reconnect and resend",
                             self._serial,
@@ -1625,7 +1647,7 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
                     await self._teardown_connection(expected_generation=generation)
                     self._raise_if_shutdown()
 
-                    if attempt < max_retries:
+                    if may_retry:
                         _LOGGER.warning(
                             "[%s] Socket error on attempt %d/%d: %s, will reconnect on next retry",
                             self._serial,
@@ -1644,16 +1666,11 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
                     last_error = err
                     self._raise_if_shutdown()
                     if channel.reply_pending:
-                        # Only frames that are not our answer arrived.  Ask
-                        # again on a new connection, but once per call: a
-                        # dongle that keeps doing this must not be redialed
-                        # in a loop.
+                        # Only frames that are not our answer arrived, so ask
+                        # again on a new connection.
                         await self._teardown_connection(expected_generation=generation)
                         self._raise_if_shutdown()
-                        if resent_after_stray:
-                            raise
-                        resent_after_stray = True
-                    if attempt < max_retries:
+                    if may_retry:
                         _LOGGER.debug(
                             "[%s] Read error (attempt %d/%d): %s, retrying...",
                             self._serial,
@@ -1823,12 +1840,7 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
                     ),
                     _format_frame_fields(tcp_func=response_tcp_func),
                 )
-                error_type = (
-                    _UnrelatedFrameError
-                    if response_tcp_func in _TCP_FUNC_NAMES
-                    else TransportResponseMismatchError
-                )
-                raise error_type(
+                raise TransportResponseMismatchError(
                     f"[{self._serial}] Unexpected TCP function "
                     f"0x{response_tcp_func:02x} ({label}): {context} "
                     "— misrouted/unsolicited frame"
@@ -1913,6 +1925,7 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
 
         # 1. Inverter serial must match (always checked)
         response_serial = data_frame[2:12]
+        detected_serial: str | None = None
         if self._serial:
             expected_serial = self._serial.encode("ascii").ljust(10, b"\x00")[:10]
             if response_serial != expected_serial:
@@ -1928,8 +1941,7 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
             detected = response_serial.decode("ascii", errors="replace").rstrip("\x00")
             if len(detected) != 10 or not detected.isascii() or not detected.isprintable():
                 _raise_mismatch(f"Unparseable response serial {detected!r} ({mismatch_context})")
-            self._serial = detected
-            _LOGGER.debug("Detected inverter serial: %s", self._serial)
+            detected_serial = detected
 
         # 2. Function code must match (mask high bit for exception responses)
         if expected_func is not None:
@@ -1940,6 +1952,11 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
         # 3. Start register must match
         if expected_register is not None and response_register != expected_register:
             _raise_mismatch(f"Response register mismatch: {mismatch_context}")
+
+        # Adopt a detected serial only now: a stray must not set it.
+        if detected_serial is not None:
+            self._serial = detected_serial
+            _LOGGER.debug("Detected inverter serial: %s", self._serial)
 
         # Check for Modbus exception (function code with high bit set)
         if modbus_func & 0x80:
