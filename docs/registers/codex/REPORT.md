@@ -22,15 +22,32 @@ A byte swap would yield 2, which is PV2 in both non-TriP enums. That does not ex
 
 ### Cloud frame cross-check
 
-The separate live researcher compared little-endian words from cloud `remoteRead(20,1)` and `remoteRead(0,127)` with the named response fields and HA labels. H19 comes from the longer read. The HA installation uses hybrid mode, so its labels may rely on the same decoder. Firmware versions and synchronized local register samples were unavailable in this evidence.
+The separate live researcher compared little-endian words from cloud `remoteRead(20,1)` and `remoteRead(0,127)` with the named response fields and HA labels. H19 comes from the longer read. The HA installation uses hybrid mode, so its labels may rely on the same decoder. Firmware below is cloud-reported. Synchronized local register samples were unavailable.
 
 | Device | H19 | H20 | Named cloud value | HA label |
 |---|---|---|---|---|
-| 18KPV | 0x082C | 0x0000 | HOLD_PV_INPUT_MODE = 0 | NO PV |
-| FlexBOSS21 | 0x282C | 0x0004 | HOLD_PV_INPUT_MODE = 4 | PV1 & PV2 |
-| GridBOSS | 0x0032 | 0x0002 | MIDBOX_HOLD_SMART_PORT_MODE = 2, BIT_MIDBOX_SP_MODE_1 through 4 = 2, 0, 0, 0 | AC Couple, Unused, Unused, Unused |
+| 18KPV fAAB-2727 | 0x082C | 0x0000 | HOLD_PV_INPUT_MODE = 0 | NO PV |
+| FlexBOSS21 FAAB-2727 | 0x282C | 0x0004 | HOLD_PV_INPUT_MODE = 4 | PV1 & PV2 |
+| GridBOSS IAAB-1600 | 0x0032 | 0x0002 | MIDBOX_HOLD_SMART_PORT_MODE = 2, BIT_MIDBOX_SP_MODE_1 through 4 = 2, 0, 0, 0 | AC Couple, Unused, Unused, Unused |
 
 Both inverter words at H19 have low byte 44. That byte alone cannot distinguish these models or identify BR. The H20 observations agree with the 12KHybrid labels, though the two-input scheme also allows 0 (none) and 4 (separate). Neither inverter exercises a high H20 bit. GridBOSS port 1 agrees with the low two-bit field. These are single-state comparisons, graded community-only. The BR conclusion is unchanged.
+
+### Other observations on these builds
+
+I compared the published RR tables with the independently pushed map. The YAML includes selected isolated holding reads, the H19/H20 cross-check and named runtime comparisons. Selected cloud fields are strings to preserve leading zeros. A key can be missing from a single-address response while still present in a cached block. Neither its absence nor the returned aliases establish hardware support. No RR observation raised a hardware grade.
+
+| Addresses | Assessment for the two hybrids unless stated |
+|---|---|
+| H19, H21/22/26 | H19 differs by bit 13, consistent with the machine-type fields 0 and 1. Both show ODM 4. No unique mask follows. The H21 decoder returns more flags than bits. H26 on the 18KPV gives 2520 and 252 V plus LSP flags. Treat these as overlays. |
+| H59-62, H64 | Named fields favor reactive command type, active percent, reactive percent and PF respectively. H61 is 100 despite the protocol range. H64 uses HOLD_CHARGE_POWER_PERCENT_CMD in the isolated read. |
+| H66/74/82/103 | H66 is zero, which leaves its scale unresolved. The other three give raw 10/120/160 and named 1/12/16 on both units. HA on the 18KPV reports kW. This supports 100 W steps, including H103 despite the percent key. |
+| H68-73 and other windows | Single-address responses include both hour and minute. H210 = 0x3B14 gives 20:59, H257 and H270 = 0x3B17 give 23:59. This supports the packed interpretation. All-zero weekly blocks give no such test. |
+| H90/91, H99-104 | The 240 and 60 words fit engineering units and exceed the proposed select indices. H99/100 support decivolts. H101/102 show 250 A above the stated 140 A limit. H104 zero remains unresolved. |
+| H110/112/120 and H148-166 | H110 = 1056 fits bit 10. The other set bit is ambiguous. H112 returns role 2 on the 18KPV and 1 on FlexBOSS21. Zero values at H120 and several battery fields cannot prove a working mode or acceptable lower bound. |
+| H176/177/202/228 | Named values are one tenth of raw. H176 = 65535 may be a sentinel. |
+| H179, H218/219/229, H233/234 | H179 = 4168 and PV sell enabled support the EG4 bit 3 interpretation, with bits 6 and 12 also set. LSP and smart-port aliases overlap other settings. H233 = 4096 fits sporadic charge. Neither isolated H234 response supplied the SNA key from the snapshot union. |
+| I4, I21/22, I72-75, I81/82/98 | Runtime values support tenths for battery voltage and BMS current limits. The reported S/T values are implausible as voltages. Auto-test versus current at I72-75 remains unresolved. I98 runtime values fit hundredths of an amp approximately. Sequential HA readings cannot settle the local divisor. |
+| GH224/225/227/229/230/2101 and GI18-25 | GridBOSS GH227 gives 120 on both cloud paths, with time unit unknown. GH229 = 256 fits port 1 AC coupling. GH230 = 15450 gives 90/60 for start/end SOC. Zero at GH224/225/2101 is inconclusive. The eight smart-load current names are cloud candidates only. |
 
 ## Coverage and interpretation
 
@@ -51,12 +68,12 @@ Each word counts once per family and space. These are research leads. A generic 
 
 | Space | Words with a lead (union) | Gaps | Firmware-confirmed | Live-observed | Vendor-documented | Community-only | Inferred | Unknown claims |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| H | 484 | 366 | 8 | 3 | 234 | 473 | 228 | 3 |
-| I | 326 | 296 | 38 | 0 | 213 | 166 | 12 | 0 |
-| GH | 241 | 150 | 0 | 4 | 0 | 433 | 0 | 0 |
-| GI | 116 | 16 | 0 | 0 | 0 | 92 | 0 | 0 |
+| H | 484 | 366 | 8 | 3 | 234 | 585 | 228 | 3 |
+| I | 326 | 296 | 38 | 0 | 213 | 178 | 12 | 0 |
+| GH | 241 | 150 | 0 | 4 | 0 | 439 | 0 | 0 |
+| GI | 116 | 16 | 0 | 0 | 0 | 100 | 0 | 0 |
 
-The last six columns count individual claims across all families once, including concurrent or conflicting claims at one address. There are 1,061 record starts and 1,907 claims. Unknown regional H20 layouts are explicit claims. Other unmapped words appear as unknown ranges separately. Missing properties of individual claims are also unknown. No claim about a single bit promotes its neighbors.
+The last six columns count individual claims across all families once, including concurrent or conflicting claims at one address. There are 1,061 record starts and 2,045 claims. Unknown regional H20 layouts are explicit claims. Other unmapped words appear as unknown ranges separately. Missing properties of individual claims are also unknown. No claim about a single bit promotes its neighbors.
 
 ### Reading the YAML
 
@@ -77,7 +94,7 @@ I inspected the two default-branch trees independently, extracted address/field 
 | C, F, P | pylxpweb `constants/registers.py` including the named resolver and schedule configuration, `constants/fault_codes.py` bit labels and `devices/inverters/_features.py` model decoding. C also has incompatible legacy constants, e.g. alternate H0-10 and two-word PV power at I6. Prefer the active decoder when describing software. |
 | D | Non-example Markdown block tables in `docs/inverters` grouped by model and reported firmware. The 18KPV and GridBoss example files were excluded from the index. Parameter aliases and unrelated LSP keys can coexist in a block. |
 | Bridge, Poldim | [lxp-bridge register notes](https://github.com/celsworth/lxp-bridge/blob/6d6fceed04e8ba19da977094c1f5a1198b7658bb/doc/LXP_REGISTERS.txt) identify H20 and call out H21/H110 masks. [EG4-Inverter-Modbus](https://github.com/poldim/EG4-Inverter-Modbus/tree/2f4858b2bfa530ce24658c8d7e22896809880cbc/custom_components/eg4_inverter_modbus) reads a uint16 in hub.py and supplies the eight labels in const.py. No BR mask is established. |
-| RR | Redacted read-only cloud and HA observations supplied by the separate Codex live researcher on 2026-12-21. The table above records all values used. |
+| RR | Redacted read-only cloud and HA observations supplied by the separate Codex live researcher on 2026-12-21. [Published comparison](https://github.com/joyfulhouse/pylxpweb/blob/bad771df981b565ef5feaca78823cc6d2728e00e/docs/registers/live-codex/README.md), [holding frames](https://github.com/joyfulhouse/pylxpweb/blob/bad771df981b565ef5feaca78823cc6d2728e00e/docs/registers/live-codex/holding.csv), [runtime fields](https://github.com/joyfulhouse/pylxpweb/blob/bad771df981b565ef5feaca78823cc6d2728e00e/docs/registers/live-codex/input.csv) and [116 missing-key cases](https://github.com/joyfulhouse/pylxpweb/blob/bad771df981b565ef5feaca78823cc6d2728e00e/docs/registers/live-codex/key-differences.csv). |
 | W, MB, M | eg4_web_monitor [hardware ledger](https://github.com/joyfulhouse/eg4_web_monitor/blob/ae33680f5c58fa49f7381db94159e227a77a081e/llmwiki/40-hardware/registers.md), [GridBOSS integration fields and recorded deltas](https://github.com/joyfulhouse/eg4_web_monitor/blob/ae33680f5c58fa49f7381db94159e227a77a081e/custom_components/eg4_web_monitor/const/midbox.py), and `docs/reference/MODBUS_DOCS.md` on I81/82. |
 | FO, FH, FG, Probe | Under the pinned [firmware directory](https://github.com/joyfulhouse/eg4_web_monitor/tree/ae33680f5c58fa49f7381db94159e227a77a081e/docs/reference/firmware), OFFGRID_EPS_REGISTERS.md, HYBRID_EPS_REGISTERS.md, OFFGRID_GENERATOR_REGISTERS.md and re/REGISTER_MAP_LIVE_PROBE.md respectively. |
 | # | eg4_web_monitor issues or PRs by number. [#570 trace findings](https://github.com/joyfulhouse/eg4_web_monitor/issues/570#issuecomment-5273044579) and [#569 image provenance](https://github.com/joyfulhouse/eg4_web_monitor/pull/569#issuecomment-5273044416) cover the analyzed CEAA and CCAA images only. |

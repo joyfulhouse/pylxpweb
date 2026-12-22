@@ -88,15 +88,17 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_LANGUAGE"]}
       - address: 19
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 2092, "request": "single", "selected_fields": {"BIT_DEVICE_TYPE_ODM": "4", "BIT_MACHINE_TYPE": "0", "HOLD_DEVICE_TYPE_CODE": "2092"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 10284, "request": "single", "selected_fields": {"BIT_DEVICE_TYPE_ODM": "4", "BIT_MACHINE_TYPE": "1", "HOLD_DEVICE_TYPE_CODE": "10284"}}
           - {"name": "DeviceType", "grade": "vendor-documented", "source": "L:24", "access": "RW-class", "enum": {"0": "default", "3": "XOLTA"}, "printed_range": [0, 31]}
           - {"name": "device_type_code", "grade": "community-only", "source": "H", "access": "definition_R", "key": "HOLD_DEVICE_TYPE_CODE"}
           - {"name": "device_type", "grade": "community-only", "source": "W", "access": "?", "enum": {"44": "LXP_LB_as_reported", "50": "GridBOSS", "54": "SNA_US_12K"}}
           - {"name": "identity_word", "grade": "community-only", "source": "#766", "access": "R", "models": ["EG4_OFFGRID"], "firmware": "ceaa-0709", "model": "12000XP 15 kW", "observed_hex": "0036"}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["BIT_DEVICE_TYPE_ODM", "BIT_MACHINE_TYPE", "HOLD_DEVICE_TYPE_CODE"]}
-          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "raw": 2092, "needs": "pair", "models": ["EG4_HYBRID"]}
-          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "raw": 10284, "needs": "pair", "models": ["EG4_HYBRID"]}
       - address: 20
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_PV_INPUT_MODE": "0"}, "ha_label": "NO PV"}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 4, "request": "single", "selected_fields": {"HOLD_PV_INPUT_MODE": "4"}, "ha_label": "PV1 & PV2"}
           - {"name": "PVInputModel", "grade": "vendor-documented", "source": "L:24-25 E:14 #799", "access": "RW-class", "variants": {"two_inputs": ["no_PV", "PV1", "PV2", "parallel", "separate"], "12KHybrid": ["no_PV", "PV1", "PV2", "PV3", "PV1+2", "PV1+3", "PV2+3", "PV1+2+3"], "TriP_6_20k": ["independent", "parallel12", "parallel13", "parallel23", "parallel123"]}}
           - {"name": "pv_input_mode", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_PV_INPUT_MODE", "bounds": [0, 7]}
           - {"name": "HOLD_PV_INPUT_MODE", "grade": "unknown", "source": "#798 #799", "access": "?", "models": ["LXP"], "model": "LXP-LB-BR", "firmware": "EAAB-2A2B", "reported": {"readback": 512, "portal": "No PV", "requested": 0}, "needs": "BR"}
@@ -105,10 +107,10 @@ maps:
           - {"name": "legacy_raw", "grade": "community-only", "source": "Probe", "access": "R", "models": ["EG4_HYBRID"], "firmware": "fAAB-2727", "samples": [0, 4]}
           - {"name": "PV_Input_Model", "grade": "community-only", "source": "Bridge Poldim", "access": "?", "enum": ["none", "PV1", "PV2", "PV3", "PV1+2", "PV1+3", "PV2+3", "all"], "caveat": "order from Poldim only"}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_PV_INPUT_MODE"]}
-          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "raw": 0, "needs": "pair", "models": ["EG4_HYBRID"], "ha_label": "NO PV", "HOLD_PV_INPUT_MODE": 0}
-          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "raw": 4, "needs": "pair", "models": ["EG4_HYBRID"], "ha_label": "PV1 & PV2", "HOLD_PV_INPUT_MODE": 4}
       - address: 21
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 65237, "request": "single", "selected_fields": {"FUNC_AC_CHARGE": "true", "FUNC_LSP_AC_CHARGE": "false", "FUNC_LSP_SET_TO_STANDBY": "true", "FUNC_SET_TO_STANDBY": "true"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 65237, "request": "single", "selected_fields": {"FUNC_AC_CHARGE": "true", "FUNC_LSP_AC_CHARGE": "false", "FUNC_LSP_SET_TO_STANDBY": "true", "FUNC_SET_TO_STANDBY": "true"}}
           - {"name": "FuncEn", "grade": "vendor-documented", "source": "L:25-26", "access": "RW-class", "fields": {"0": "EPS", "1": "OVF_derate", "2": "DRMS", "3": "LVRT", "4": "anti_island", "5": "neutral_detect", "6": "grid_soft_start", "7": "AC_charge", "8": "seamless", "9": "power_on", "10": "forced_discharge", "11": "forced_charge", "12": "ISO", "13": "GFCI", "14": "DCI", "15": "feed_in"}}
           - {"name": "eps_enable", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "FUNC_EPS_EN", "lsb": 0, "bits": 1}
           - {"name": "overload_derate_enable", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "FUNC_OVF_LOAD_DERATE_EN", "lsb": 1, "bits": 1}
@@ -131,6 +133,8 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["FUNC_AC_CHARGE", "FUNC_ANTI_ISLAND_EN", "FUNC_DCI_EN", "FUNC_DRMS_EN", "FUNC_EPS_EN", "FUNC_FEED_IN_GRID_EN", "FUNC_FORCED_CHG_EN", "FUNC_FORCED_DISCHG_EN", "FUNC_GFCI_EN", "FUNC_GRID_ON_POWER_SS_EN", "FUNC_ISO_EN", "FUNC_LSP_AC_CHARGE", "FUNC_LSP_BAT_ACTIVATION_EN", "FUNC_LSP_BYPASS_EN", "FUNC_LSP_BYPASS_MODE_EN", "FUNC_LSP_CHARGE_PRIORITY_EN", "FUNC_LSP_FAN_CHECK_EN", "FUNC_LSP_ISO_EN", "FUNC_LSP_LCD_REMOTE_DIS_CHG_EN", "FUNC_LSP_SELF_CONSUMPTION_EN", "FUNC_LSP_SET_TO_STANDBY", "FUNC_LSP_WHOLE_DAY_SCHEDULE_EN", "FUNC_LVRT_EN", "FUNC_NEUTRAL_DETECT_EN", "FUNC_OVF_LOAD_DERATE_EN", "FUNC_SET_TO_STANDBY", "FUNC_SW_SEAMLESSLY_EN"]}
       - address: 22
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 1400, "request": "single", "selected_fields": {"HOLD_START_PV_VOLT": "140"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 1400, "request": "single", "selected_fields": {"HOLD_START_PV_VOLT": "140"}}
           - {"name": "StartPVVolt", "grade": "vendor-documented", "source": "L:26", "access": "RW-class", "scale": 0.1, "unit": "V", "printed_range": [900, 5000]}
           - {"name": "pv_start_voltage", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_START_PV_VOLT", "unit": "V", "scale": 0.1, "bounds": [90.0, 500.0]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_START_PV_VOLT"]}
@@ -151,6 +155,8 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_GRID_VOLT_CONN_LOW"]}
       - address: 26
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 2520, "request": "single", "selected_fields": {"HOLD_GRID_VOLT_CONN_HIGH": "252"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 2520, "request": "single", "selected_fields": {"HOLD_GRID_VOLT_CONN_HIGH": "252"}}
           - {"name": "GridVoltConnHigh", "grade": "vendor-documented", "source": "L:26", "access": "RW-class", "scale": 0.1, "unit": "V"}
           - {"name": "lsp_whole_bypass_1_enable", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "FUNC_LSP_WHOLE_BYPASS_1_EN", "lsb": 0, "bits": 1}
           - {"name": "lsp_whole_bypass_2_enable", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "FUNC_LSP_WHOLE_BYPASS_2_EN", "lsb": 1, "bits": 1}
@@ -296,21 +302,25 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_V2H"]}
       - address: 59
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_REACTIVE_POWER_CMD_TYPE": "0"}}
           - {"name": "ReactivePowerCMDType", "grade": "vendor-documented", "source": "L:29", "access": "RW-class", "enum": ["unity", "fixed_PF", "default_PF_or_US_QP", "custom_PF", "capacitive", "inductive", "QV", "dynamic_QV"], "printed_range": [0, 7]}
           - {"name": "reactive_power_mode", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_Q_MODE", "bounds": [0, 4]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_REACTIVE_POWER_CMD_TYPE"]}
       - address: 60
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 100, "request": "single", "selected_fields": {"HOLD_ACTIVE_POWER_PERCENT_CMD": "100"}}
           - {"name": "ActivePowerPercentCMD", "grade": "vendor-documented", "source": "L:29", "access": "RW-class", "scale": 1, "unit": "%", "printed_range": [0, 100]}
           - {"name": "reactive_power_pv_mode", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_Q_PV_MODE", "bounds": [0, 4]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_ACTIVE_POWER_PERCENT_CMD"]}
       - address: 61
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 100, "request": "single", "selected_fields": {"HOLD_REACTIVE_POWER_PERCENT_CMD": "100"}}
           - {"name": "ReactivePowerPercentCMD", "grade": "vendor-documented", "source": "L:29", "access": "RW-class", "scale": 1, "unit": "%", "printed_range": [0, 60]}
           - {"name": "reactive_power_setting", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_Q_POWER", "unit": "%", "scale": 1.0, "signed": true, "bounds": [-100, 100]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_REACTIVE_POWER_PERCENT_CMD"]}
       - address: 62
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 1000, "request": "single", "selected_fields": {"HOLD_PF_CMD": "1000", "HOLD_PF_CMD_TEXT": "1"}}
           - {"name": "PFCMD", "grade": "vendor-documented", "source": "L:29", "access": "RW-class", "scale": 0.001, "unit": null}
           - {"name": "reactive_power_pv_setting", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_Q_PV_POWER", "unit": "%", "scale": 1.0, "signed": true, "bounds": [-100, 100]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_PF_CMD", "HOLD_PF_CMD_TEXT"]}
@@ -320,16 +330,22 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_POWER_SOFT_START_SLOPE"]}
       - address: 64
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 80, "request": "single", "selected_fields": {"HOLD_CHARGE_POWER_PERCENT_CMD": "80"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 80, "request": "single", "selected_fields": {"HOLD_CHARGE_POWER_PERCENT_CMD": "80"}}
           - {"name": "ChargePowerPercentCMD", "grade": "vendor-documented", "source": "L:29", "access": "RW-class", "scale": 1, "unit": "%", "printed_range": [0, 100]}
           - {"name": "charge_power_percent", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_CHG_POWER_PERCENT_CMD", "unit": "%", "scale": 1.0, "bounds": [0, 100]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_CHARGE_POWER_PERCENT_CMD"]}
       - address: 65
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 100, "request": "single", "selected_fields": {"HOLD_DISCHG_POWER_PERCENT_CMD": "100"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 100, "request": "single", "selected_fields": {"HOLD_DISCHG_POWER_PERCENT_CMD": "100"}}
           - {"name": "DischgPowerPercentCMD", "grade": "vendor-documented", "source": "L:29", "access": "RW-class", "scale": 1, "unit": "%", "printed_range": [0, 100]}
           - {"name": "discharge_power_percent", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_DISCHG_POWER_PERCENT_CMD", "unit": "%", "scale": 1.0, "bounds": [0, 100]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_DISCHG_POWER_PERCENT_CMD"]}
       - address: 66
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_AC_CHARGE_POWER_CMD": "0"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_AC_CHARGE_POWER_CMD": "0"}}
           - {"name": "ACChgPowerCMD", "grade": "vendor-documented", "source": "L:29", "access": "RW-class", "scale": 1, "unit": "%", "printed_range": [0, 100]}
           - {"name": "ac_charge_power", "grade": "community-only", "source": "H W", "access": "definition_RW", "key": "HOLD_AC_CHARGE_POWER_CMD", "unit": "W", "scale": 100, "bounds": [0, 10000], "caveat": "description and ledger override divisor metadata"}
           - {"name": "AC_power_storage", "grade": "firmware-confirmed", "source": "#570 W", "access": "RW-trace", "models": ["EG4_OFFGRID"], "firmware": "CEAA and CCAA images in #569", "constraint": "DSP consumer unresolved", "raw_range": [0, 100]}
@@ -341,6 +357,8 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_AC_CHARGE_SOC_LIMIT"]}
       - address: 68
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 21, "request": "single", "selected_fields": {"HOLD_AC_CHARGE_START_HOUR": "21", "HOLD_AC_CHARGE_START_MINUTE": "00"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 21, "request": "single", "selected_fields": {"HOLD_AC_CHARGE_START_HOUR": "21", "HOLD_AC_CHARGE_START_MINUTE": "00"}}
           - {"name": "ACCharge1Start", "grade": "vendor-documented", "source": "L:29-30", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "ac_charge_start_hour_1", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_AC_CHARGE_START_HOUR_1", "bounds": [0, 23], "conflict": "Use packed schedule evidence separately"}
           - {"name": "ACCharge1Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
@@ -348,36 +366,48 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_AC_CHARGE_START_HOUR", "HOLD_AC_CHARGE_START_MINUTE"]}
       - address: 69
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 16, "request": "single", "selected_fields": {"HOLD_AC_CHARGE_END_HOUR": "16", "HOLD_AC_CHARGE_END_MINUTE": "00"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 16, "request": "single", "selected_fields": {"HOLD_AC_CHARGE_END_HOUR": "16", "HOLD_AC_CHARGE_END_MINUTE": "00"}}
           - {"name": "ACCharge1End", "grade": "vendor-documented", "source": "L:30", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "ac_charge_start_minute_1", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_AC_CHARGE_START_MINUTE_1", "bounds": [0, 59], "conflict": "Use packed schedule evidence separately"}
           - {"name": "ACCharge1End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_AC_CHARGE_END_HOUR", "HOLD_AC_CHARGE_END_MINUTE"]}
       - address: 70
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_AC_CHARGE_START_HOUR_1": "00", "HOLD_AC_CHARGE_START_MINUTE_1": "00"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_AC_CHARGE_START_HOUR_1": "00", "HOLD_AC_CHARGE_START_MINUTE_1": "00"}}
           - {"name": "ACCharge2Start", "grade": "vendor-documented", "source": "L:30", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "ac_charge_end_hour_1", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_AC_CHARGE_END_HOUR_1", "bounds": [0, 23], "conflict": "Use packed schedule evidence separately"}
           - {"name": "ACCharge2Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_AC_CHARGE_START_HOUR_1", "HOLD_AC_CHARGE_START_MINUTE_1"]}
       - address: 71
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_AC_CHARGE_END_HOUR_1": "00", "HOLD_AC_CHARGE_END_MINUTE_1": "00"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_AC_CHARGE_END_HOUR_1": "00", "HOLD_AC_CHARGE_END_MINUTE_1": "00"}}
           - {"name": "ACCharge2End", "grade": "vendor-documented", "source": "L:30", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "ac_charge_end_minute_1", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_AC_CHARGE_END_MINUTE_1", "bounds": [0, 59], "conflict": "Use packed schedule evidence separately"}
           - {"name": "ACCharge2End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_AC_CHARGE_END_HOUR_1", "HOLD_AC_CHARGE_END_MINUTE_1"]}
       - address: 72
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_AC_CHARGE_START_HOUR_2": "00", "HOLD_AC_CHARGE_START_MINUTE_2": "00"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 21, "request": "single", "selected_fields": {"HOLD_AC_CHARGE_START_HOUR_2": "21", "HOLD_AC_CHARGE_START_MINUTE_2": "00"}}
           - {"name": "ACCharge3Start", "grade": "vendor-documented", "source": "L:30", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "ac_charge_enable_period_1", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_AC_CHARGE_ENABLE_1", "bounds": [0, 1], "conflict": "Use packed schedule evidence separately"}
           - {"name": "ACCharge3Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_AC_CHARGE_START_HOUR_2", "HOLD_AC_CHARGE_START_MINUTE_2"]}
       - address: 73
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_AC_CHARGE_END_HOUR_2": "00", "HOLD_AC_CHARGE_END_MINUTE_2": "00"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_AC_CHARGE_END_HOUR_2": "00", "HOLD_AC_CHARGE_END_MINUTE_2": "00"}}
           - {"name": "ACCharge3End", "grade": "vendor-documented", "source": "L:30", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "ac_charge_enable_period_2", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_AC_CHARGE_ENABLE_2", "bounds": [0, 1], "conflict": "Use packed schedule evidence separately"}
           - {"name": "ACCharge3End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_AC_CHARGE_END_HOUR_2", "HOLD_AC_CHARGE_END_MINUTE_2"]}
       - address: 74
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 10, "request": "single", "selected_fields": {"HOLD_FORCED_CHG_POWER_CMD": "1"}, "ha_state": "1 kW"}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 10, "request": "single", "selected_fields": {"HOLD_FORCED_CHG_POWER_CMD": "1"}}
           - {"name": "ChgFirstPowerCMD", "grade": "vendor-documented", "source": "L:30", "access": "RW-class", "scale": 1, "unit": "%", "printed_range": [0, 100]}
           - {"name": "forced_charge_power_command", "grade": "community-only", "source": "H W", "access": "definition_RW", "key": "HOLD_FORCED_CHG_POWER_CMD", "unit": "W", "scale": 100, "bounds": [0, 15000], "caveat": "description and ledger override divisor metadata"}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_FORCED_CHG_POWER_CMD"]}
@@ -388,42 +418,52 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_FORCED_CHG_SOC_LIMIT"]}
       - address: 76
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 8, "request": "single", "selected_fields": {"HOLD_FORCED_CHARGE_START_HOUR": "08", "HOLD_FORCED_CHARGE_START_MINUTE": "00"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 8, "request": "single", "selected_fields": {"HOLD_FORCED_CHARGE_START_HOUR": "08", "HOLD_FORCED_CHARGE_START_MINUTE": "00"}}
           - {"name": "PVCharge1Start", "grade": "vendor-documented", "source": "L:30", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "forced_charge_time_0_start", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_FORCED_CHARGE_TIME_0_START", "conflict": "Use packed schedule evidence separately"}
           - {"name": "PVCharge1Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_FORCED_CHARGE_START_HOUR", "HOLD_FORCED_CHARGE_START_MINUTE"]}
       - address: 77
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 16, "request": "single", "selected_fields": {"HOLD_FORCED_CHARGE_END_HOUR": "16", "HOLD_FORCED_CHARGE_END_MINUTE": "00"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 16, "request": "single", "selected_fields": {"HOLD_FORCED_CHARGE_END_HOUR": "16", "HOLD_FORCED_CHARGE_END_MINUTE": "00"}}
           - {"name": "PVCharge1End", "grade": "vendor-documented", "source": "L:30", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "forced_charge_time_0_end", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_FORCED_CHARGE_TIME_0_END", "conflict": "Use packed schedule evidence separately"}
           - {"name": "PVCharge1End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_FORCED_CHARGE_END_HOUR", "HOLD_FORCED_CHARGE_END_MINUTE"]}
       - address: 78
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_FORCED_CHARGE_START_HOUR_1": "00", "HOLD_FORCED_CHARGE_START_MINUTE_1": "00"}}
           - {"name": "PVCharge2Start", "grade": "vendor-documented", "source": "L:30", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "forced_charge_time_1_start", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_FORCED_CHARGE_TIME_1_START", "conflict": "Use packed schedule evidence separately"}
           - {"name": "PVCharge2Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_FORCED_CHARGE_START_HOUR_1", "HOLD_FORCED_CHARGE_START_MINUTE_1"]}
       - address: 79
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_FORCED_CHARGE_END_HOUR_1": "00", "HOLD_FORCED_CHARGE_END_MINUTE_1": "00"}}
           - {"name": "PVCharge2End", "grade": "vendor-documented", "source": "L:30", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "forced_charge_time_1_end", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_FORCED_CHARGE_TIME_1_END", "conflict": "Use packed schedule evidence separately"}
           - {"name": "PVCharge2End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_FORCED_CHARGE_END_HOUR_1", "HOLD_FORCED_CHARGE_END_MINUTE_1"]}
       - address: 80
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_FORCED_CHARGE_START_HOUR_2": "00", "HOLD_FORCED_CHARGE_START_MINUTE_2": "00"}}
           - {"name": "PVCharge3Start", "grade": "vendor-documented", "source": "L:30", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "forced_charge_time_2_start", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_FORCED_CHARGE_TIME_2_START", "conflict": "Use packed schedule evidence separately"}
           - {"name": "PVCharge3Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_FORCED_CHARGE_START_HOUR_2", "HOLD_FORCED_CHARGE_START_MINUTE_2"]}
       - address: 81
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_FORCED_CHARGE_END_HOUR_2": "00", "HOLD_FORCED_CHARGE_END_MINUTE_2": "00"}}
           - {"name": "PVCharge3End", "grade": "vendor-documented", "source": "L:30", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "forced_charge_time_2_end", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_FORCED_CHARGE_TIME_2_END", "conflict": "Use packed schedule evidence separately"}
           - {"name": "PVCharge3End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_FORCED_CHARGE_END_HOUR_2", "HOLD_FORCED_CHARGE_END_MINUTE_2"]}
       - address: 82
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 120, "request": "single", "selected_fields": {"HOLD_FORCED_DISCHG_POWER_CMD": "12"}, "ha_state": "12.0 kW"}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 120, "request": "single", "selected_fields": {"HOLD_FORCED_DISCHG_POWER_CMD": "12"}}
           - {"name": "ForcedDischgPowerCMD", "grade": "vendor-documented", "source": "L:31", "access": "RW-class", "scale": 1, "unit": "%", "printed_range": [0, 100]}
           - {"name": "forced_discharge_power_command", "grade": "community-only", "source": "H W", "access": "definition_RW", "key": "HOLD_FORCED_DISCHG_POWER_CMD", "unit": "W", "scale": 100, "bounds": [0, 25500], "caveat": "description and ledger override divisor metadata"}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_FORCED_DISCHG_POWER_CMD"]}
@@ -434,47 +474,57 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_FORCED_DISCHG_SOC_LIMIT"]}
       - address: 84
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 16, "request": "single", "selected_fields": {"HOLD_FORCED_DISCHARGE_START_HOUR": "16", "HOLD_FORCED_DISCHARGE_START_MINUTE": "00"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 16, "request": "single", "selected_fields": {"HOLD_FORCED_DISCHARGE_START_HOUR": "16", "HOLD_FORCED_DISCHARGE_START_MINUTE": "00"}}
           - {"name": "ForcedDischarge1Start", "grade": "vendor-documented", "source": "L:31", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "forced_discharge_time_0_start", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_FORCED_DISCHARGE_TIME_0_START", "conflict": "Use packed schedule evidence separately"}
           - {"name": "ForcedDischarge1Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_FORCED_DISCHARGE_START_HOUR", "HOLD_FORCED_DISCHARGE_START_MINUTE"]}
       - address: 85
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 21, "request": "single", "selected_fields": {"HOLD_FORCED_DISCHARGE_END_HOUR": "21", "HOLD_FORCED_DISCHARGE_END_MINUTE": "00"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 21, "request": "single", "selected_fields": {"HOLD_FORCED_DISCHARGE_END_HOUR": "21", "HOLD_FORCED_DISCHARGE_END_MINUTE": "00"}}
           - {"name": "ForcedDischarge1End", "grade": "vendor-documented", "source": "L:31", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "forced_discharge_time_0_end", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_FORCED_DISCHARGE_TIME_0_END", "conflict": "Use packed schedule evidence separately"}
           - {"name": "ForcedDischarge1End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_FORCED_DISCHARGE_END_HOUR", "HOLD_FORCED_DISCHARGE_END_MINUTE"]}
       - address: 86
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_FORCED_DISCHARGE_START_HOUR_1": "00", "HOLD_FORCED_DISCHARGE_START_MINUTE_1": "00"}}
           - {"name": "ForcedDischarge2Start", "grade": "vendor-documented", "source": "L:31", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "forced_discharge_time_1_start", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_FORCED_DISCHARGE_TIME_1_START", "conflict": "Use packed schedule evidence separately"}
           - {"name": "ForcedDischarge2Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_FORCED_DISCHARGE_START_HOUR_1", "HOLD_FORCED_DISCHARGE_START_MINUTE_1"]}
       - address: 87
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_FORCED_DISCHARGE_END_HOUR_1": "00", "HOLD_FORCED_DISCHARGE_END_MINUTE_1": "00"}}
           - {"name": "ForcedDischarge2End", "grade": "vendor-documented", "source": "L:31", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "forced_discharge_time_1_end", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_FORCED_DISCHARGE_TIME_1_END", "conflict": "Use packed schedule evidence separately"}
           - {"name": "ForcedDischarge2End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_FORCED_DISCHARGE_END_HOUR_1", "HOLD_FORCED_DISCHARGE_END_MINUTE_1"]}
       - address: 88
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_FORCED_DISCHARGE_START_HOUR_2": "00", "HOLD_FORCED_DISCHARGE_START_MINUTE_2": "00"}}
           - {"name": "ForcedDischarge3Start", "grade": "vendor-documented", "source": "L:31", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "forced_discharge_time_2_start", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_FORCED_DISCHARGE_TIME_2_START", "conflict": "Use packed schedule evidence separately"}
           - {"name": "ForcedDischarge3Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_FORCED_DISCHARGE_START_HOUR_2", "HOLD_FORCED_DISCHARGE_START_MINUTE_2"]}
       - address: 89
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_FORCED_DISCHARGE_END_HOUR_2": "00", "HOLD_FORCED_DISCHARGE_END_MINUTE_2": "00"}}
           - {"name": "ForcedDischarge3End", "grade": "vendor-documented", "source": "L:31", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "forced_discharge_time_2_end", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_FORCED_DISCHARGE_TIME_2_END", "conflict": "Use packed schedule evidence separately"}
           - {"name": "ForcedDischarge3End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_FORCED_DISCHARGE_END_HOUR_2", "HOLD_FORCED_DISCHARGE_END_MINUTE_2"]}
       - address: 90
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 240, "request": "single", "selected_fields": {"HOLD_EPS_VOLT_SET": "240"}}
           - {"name": "EPSVoltageSet", "grade": "vendor-documented", "source": "L:31", "access": "RW-class", "scale": 1.0, "unit": "V", "values": [230, 240, 277, 208, 220]}
           - {"name": "output_voltage_select", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_INVERTER_OUTPUT_VOLTAGE", "bounds": [0, 3], "enum": [230, 240, 277, 208]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_EPS_VOLT_SET"]}
       - address: 91
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 60, "request": "single", "selected_fields": {"HOLD_EPS_FREQ_SET": "60"}}
           - {"name": "EPSFreqSet", "grade": "vendor-documented", "source": "L:31", "access": "RW-class", "scale": 1.0, "unit": "Hz", "values": [50, 60]}
           - {"name": "output_frequency_select", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_INVERTER_OUTPUT_FREQUENCY", "bounds": [0, 1], "enum": [50, 60]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_EPS_FREQ_SET"]}
@@ -500,32 +550,40 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626"], "keys": ["HOLD_DELAY_TIME_FOR_OVER_F_DERATE"]}
       - address: 99
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 550, "request": "single", "selected_fields": {"HOLD_LEAD_ACID_CHARGE_VOLT_REF": "55"}}
           - {"name": "ChargeVoltRef", "grade": "vendor-documented", "source": "L:32", "access": "RW-class", "scale": 0.1, "unit": "V", "printed_range": [500, 590]}
           - {"name": "charge_voltage_ref", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_LEAD_ACID_CHARGE_VOLTAGE_REF", "unit": "V", "scale": 0.1, "bounds": [50.0, 59.0]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_LEAD_ACID_CHARGE_VOLT_REF"]}
       - address: 100
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 400, "request": "single", "selected_fields": {"HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT": "40"}}
           - {"name": "CutVoltForDischg", "grade": "vendor-documented", "source": "L:32", "access": "RW-class", "scale": 0.1, "unit": "V", "printed_range": [400, 520]}
           - {"name": "discharge_cutoff_voltage", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT", "unit": "V", "scale": 0.1, "bounds": [40.0, 50.0]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT"]}
       - address: 101
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 250, "request": "single", "selected_fields": {"HOLD_LEAD_ACID_CHARGE_RATE": "250"}, "ha_state": "250 A"}
           - {"name": "ChargeRateChargeCurr", "grade": "vendor-documented", "source": "L:32", "access": "RW-class", "scale": 1, "unit": "A", "printed_range": [0, 140]}
           - {"name": "charge_current_limit", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_LEAD_ACID_CHARGE_RATE", "unit": "A", "scale": 1.0, "bounds": [0, 140]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_LEAD_ACID_CHARGE_RATE"]}
       - address: 102
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 250, "request": "single", "selected_fields": {"HOLD_LEAD_ACID_DISCHARGE_RATE": "250"}, "ha_state": "250 A"}
           - {"name": "DischgRateDischgCurr", "grade": "vendor-documented", "source": "L:32", "access": "RW-class", "scale": 1, "unit": "A", "printed_range": [0, 140]}
           - {"name": "discharge_current_limit", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_LEAD_ACID_DISCHARGE_RATE", "unit": "A", "scale": 1.0, "bounds": [0, 140]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_LEAD_ACID_DISCHARGE_RATE"]}
       - address: 103
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 160, "request": "single", "selected_fields": {"HOLD_FEED_IN_GRID_POWER_PERCENT": "16"}, "ha_state": "16.0 kW"}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 160, "request": "single", "selected_fields": {"HOLD_FEED_IN_GRID_POWER_PERCENT": "16"}}
           - {"name": "MaxBackFlow", "grade": "vendor-documented", "source": "L:32", "access": "RW-class", "scale": 1, "unit": "%", "printed_range": [0, 100]}
           - {"name": "max_backflow_power_percent", "grade": "community-only", "source": "H W", "access": "definition_RW", "key": "HOLD_FEED_IN_GRID_POWER_PERCENT", "unit": "W", "scale": 100, "bounds": [0, 25500], "caveat": "description and ledger override divisor metadata"}
           - {"name": "HOLD_MAX_CHG_CURR", "grade": "community-only", "source": "C", "access": "?", "caveat": "isolated constant, conflicts with primary map, no hardware attribution"}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_FEED_IN_GRID_POWER_PERCENT"]}
       - address: 104
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single"}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single"}
           - {"name": "HOLD_MAX_DISCHG_CURR", "grade": "community-only", "source": "C", "access": "?", "caveat": "isolated constant, conflicts with primary map, no hardware attribution"}
       - address: 105
         claims:
@@ -550,6 +608,8 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_LEAD_ACID_TEMPR_UPPER_LIMIT_CHG"]}
       - address: 110
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 1056, "request": "single", "selected_fields": {"BIT_CT_SAMPLE_RATIO": "1", "BIT_PVCT_SAMPLE_RATIO": "0", "FUNC_GREEN_EN": "false", "FUNC_TAKE_LOAD_TOGETHER": "true"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 1056, "request": "single", "selected_fields": {"BIT_CT_SAMPLE_RATIO": "1", "BIT_PVCT_SAMPLE_RATIO": "0", "FUNC_GREEN_EN": "false", "FUNC_TAKE_LOAD_TOGETHER": "true"}}
           - {"name": "FunctionEn1", "grade": "vendor-documented", "source": "L:32-33", "access": "RW-class", "fields": {"0": "PV_grid_off", "1": "fast_zero_export", "2": "micro_grid", "3": "shared_battery", "4": "charge_last", "5-6": "CT_ratio", "7": "offgrid_buzzer_or_12K_dry_contact", "8-9": {"ACS3600": ["PV", "special_load"], "12K": ["unused", "special_load", "AC_couple"]}, "10": "take_load_together", "11": ["self_use", "charge_first"], "12-13": "PV_CT_ratio", "14": {"offgrid": "green", "12K": "absolute_zero_export"}, "15": {"offgrid": "eco", "12K": ["20ms", "10ms"]}}, "ratio_denominators": [1000, 3000, 2000], "ratio_12K": "combined four bits at 5-6 and 12-13, text ambiguous on order, adds 3=4000 4=6000"}
           - {"name": "pv_grid_off_enable", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "FUNC_PV_GRID_OFF_EN", "lsb": 0, "bits": 1}
           - {"name": "run_without_grid", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "FUNC_RUN_WITHOUT_GRID", "lsb": 1, "bits": 1}
@@ -566,6 +626,8 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["BIT_CT_SAMPLE_RATIO", "BIT_PVCT_SAMPLE_RATIO", "BIT_PVCT_SAMPLE_TYPE", "BIT_WORKING_MODE", "FUNC_BATTERY_ECO_EN", "FUNC_BAT_SHARED", "FUNC_BUZZER_EN", "FUNC_CHARGE_LAST", "FUNC_GO_TO_OFFGRID", "FUNC_GREEN_EN", "FUNC_MICRO_GRID_EN", "FUNC_PV_GRID_OFF_EN", "FUNC_RUN_WITHOUT_GRID", "FUNC_TAKE_LOAD_TOGETHER"]}
       - address: 112
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 2, "request": "single", "selected_fields": {"HOLD_SET_MASTER_OR_SLAVE": "2"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 1, "request": "single", "selected_fields": {"HOLD_SET_MASTER_OR_SLAVE": "1"}}
           - {"name": "SetSystemType", "grade": "vendor-documented", "source": "L:33", "access": "RW-class", "enum": ["standalone", "parallel_primary", "secondary", "three_phase_master", "dual_208_master"]}
           - {"name": "system_type", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_SYSTEM_TYPE", "bounds": [0, 3]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_SET_MASTER_OR_SLAVE"]}
@@ -602,6 +664,8 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_CT_POWER_OFFSET"]}
       - address: 120
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"BIT_AC_CHARGE_TYPE": "0", "BIT_BAT_CONNECT_SETTING": "0", "BIT_DISCHG_CONTROL_TYPE": "0", "BIT_GENERATOR_CHARGE_TYPE": "0", "BIT_ON_GRID_EOD_TYPE": "0", "BIT_SMART_LOAD_BASED_ON": "0", "FUNC_HALF_HOUR_AC_CHG_START_EN": "false", "FUNC_PHASE_INDEPEND_COMPENSATE_EN": "false", "FUNC_SNA_BAT_DISCHARGE_CONTROL": "false"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"BIT_AC_CHARGE_TYPE": "0", "BIT_BAT_CONNECT_SETTING": "0", "BIT_DISCHG_CONTROL_TYPE": "0", "BIT_GENERATOR_CHARGE_TYPE": "0", "BIT_ON_GRID_EOD_TYPE": "0", "BIT_SMART_LOAD_BASED_ON": "0", "FUNC_HALF_HOUR_AC_CHG_START_EN": "false", "FUNC_PHASE_INDEPEND_COMPENSATE_EN": "false", "FUNC_SNA_BAT_DISCHARGE_CONTROL": "false"}}
           - {"name": "SysEnable", "grade": "vendor-documented", "source": "L:34", "access": "RW-class", "fields": {"0": "half_hour_AC", "1-3": {"general": ["disabled", "time", "voltage", "SOC", "volt_and_time", "SOC_and_time"], "12K": ["time", "SOC_or_voltage", "time_and_SOC_or_voltage"]}, "4-5": ["voltage", "SOC", "both"], "6": ["EOD_voltage", "EOD_SOC"], "7": ["gen_voltage", "gen_SOC"], "8": "separate_zero_export"}}
           - {"name": "half_hour_ac_charge_start_enable", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "FUNC_HALF_HOUR_AC_CHG_START_EN", "lsb": 0, "bits": 1}
           - {"name": "ac_charge_type", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "BIT_AC_CHARGE_TYPE", "lsb": 1, "bits": 3, "bounds": [0, 7]}
@@ -703,11 +767,13 @@ maps:
           - {"name": "battery_capacity", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_BATTERY_CAPACITY", "unit": "Ah", "scale": 1.0, "bounds": [0, 10000]}
       - address: 148
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_NOMINAL_BATTERY_VOLTAGE": "0"}}
           - {"name": "BatterynominalVoltage", "grade": "vendor-documented", "source": "L:38", "access": "RW-class", "scale": 0.1, "unit": "V", "printed_range": [400, 590]}
           - {"name": "battery_nominal_voltage", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_BATTERY_NOMINAL_VOLTAGE", "unit": "V", "scale": 0.1, "bounds": [40.0, 59.0]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_NOMINAL_BATTERY_VOLTAGE"]}
       - address: 149
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_EQUALIZATION_VOLTAGE": "0"}}
           - {"name": "EqualizationVolt", "grade": "vendor-documented", "source": "L:38", "access": "RW-class", "printed_range": [500, 590]}
           - {"name": "equalization_voltage", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_EQUALIZATION_VOLTAGE", "unit": "V", "scale": 0.1, "bounds": [50.0, 59.0]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_EQUALIZATION_VOLTAGE"]}
@@ -723,36 +789,42 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_EQUALIZATION_TIME"]}
       - address: 152
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_AC_FIRST_START_HOUR": "00", "HOLD_AC_FIRST_START_MINUTE": "00"}}
           - {"name": "ACFirst1Start", "grade": "vendor-documented", "source": "L:38", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "HOLD_AC_FIRST_TIME_0_START", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "ACFirst1Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_AC_FIRST_START_HOUR", "HOLD_AC_FIRST_START_MINUTE"]}
       - address: 153
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_AC_FIRST_END_HOUR": "00", "HOLD_AC_FIRST_END_MINUTE": "00"}}
           - {"name": "ACFirst1End", "grade": "vendor-documented", "source": "L:38", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "HOLD_AC_FIRST_TIME_0_END", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "ACFirst1End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_AC_FIRST_END_HOUR", "HOLD_AC_FIRST_END_MINUTE"]}
       - address: 154
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_AC_FIRST_START_HOUR_1": "00", "HOLD_AC_FIRST_START_MINUTE_1": "00"}}
           - {"name": "ACFirst2Start", "grade": "vendor-documented", "source": "L:38", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "HOLD_AC_FIRST_TIME_1_START", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "ACFirst2Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_AC_FIRST_START_HOUR_1", "HOLD_AC_FIRST_START_MINUTE_1"]}
       - address: 155
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_AC_FIRST_END_HOUR_1": "00", "HOLD_AC_FIRST_END_MINUTE_1": "00"}}
           - {"name": "ACFirst2End", "grade": "vendor-documented", "source": "L:38", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "HOLD_AC_FIRST_TIME_1_END", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "ACFirst2End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_AC_FIRST_END_HOUR_1", "HOLD_AC_FIRST_END_MINUTE_1"]}
       - address: 156
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_AC_FIRST_START_HOUR_2": "00", "HOLD_AC_FIRST_START_MINUTE_2": "00"}}
           - {"name": "ACFirst3Start", "grade": "vendor-documented", "source": "L:38", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "HOLD_AC_FIRST_TIME_2_START", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "ACFirst3Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_AC_FIRST_START_HOUR_2", "HOLD_AC_FIRST_START_MINUTE_2"]}
       - address: 157
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_AC_FIRST_END_HOUR_2": "00", "HOLD_AC_FIRST_END_MINUTE_2": "00"}}
           - {"name": "ACFirst3End", "grade": "vendor-documented", "source": "L:38", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "HOLD_AC_FIRST_TIME_2_END", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "ACFirst3End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
@@ -777,17 +849,20 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_AC_CHARGE_START_BATTERY_SOC"]}
       - address: 161
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_AC_CHARGE_END_BATTERY_SOC": "0"}}
           - {"name": "ac_charge_end_soc", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_AC_CHARGE_END_BATTERY_SOC", "unit": "%", "scale": 1.0, "bounds": [20, 100]}
           - {"name": "window_end_SOC", "grade": "community-only", "source": "C #558", "access": "?", "models": ["EG4_HYBRID"], "model": "FlexBOSS21", "firmware": "FAAB-2525", "caveat": "appeared unused, overall stop at H67"}
           - {"name": "AC_end_SOC", "grade": "firmware-confirmed", "source": "#570 W", "access": "RW-trace", "models": ["EG4_OFFGRID"], "firmware": "CEAA and CCAA images in #569", "constraint": ">= H160", "raw_range": [20, 100], "scale": 1, "unit": "%"}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_AC_CHARGE_END_BATTERY_SOC"]}
       - address: 162
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_BATTERY_WARNING_VOLTAGE": "0"}}
           - {"name": "BatLowVoltage", "grade": "vendor-documented", "source": "L:39", "access": "RW-class", "scale": 0.1, "unit": "V", "printed_range": [400, 500]}
           - {"name": "battery_low_voltage", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_BATTERY_LOW_VOLTAGE", "unit": "V", "scale": 0.1, "bounds": [40.0, 50.0]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_BATTERY_WARNING_VOLTAGE"]}
       - address: 163
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_BATTERY_WARNING_RECOVERY_VOLTAGE": "0"}}
           - {"name": "BatLowBackVoltage", "grade": "vendor-documented", "source": "L:39", "access": "RW-class", "scale": 0.1, "unit": "V", "printed_range": [420, 520]}
           - {"name": "battery_low_back_voltage", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_BATTERY_LOW_BACK_VOLTAGE", "unit": "V", "scale": 0.1, "bounds": [42.0, 52.0]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_BATTERY_WARNING_RECOVERY_VOLTAGE"]}
@@ -798,11 +873,13 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_BATTERY_WARNING_SOC"]}
       - address: 165
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_BATTERY_WARNING_RECOVERY_SOC": "0"}}
           - {"name": "BatLowBackSOC", "grade": "vendor-documented", "source": "L:39", "access": "RW-class", "scale": 1, "unit": "%", "printed_range": [20, 100]}
           - {"name": "battery_low_back_soc", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_BATTERY_LOW_BACK_SOC", "unit": "%", "scale": 1.0, "bounds": [20, 100]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_BATTERY_WARNING_RECOVERY_SOC"]}
       - address: 166
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_BATTERY_LOW_TO_UTILITY_VOLTAGE": "0"}}
           - {"name": "BatLowtoUtilityVoltage", "grade": "vendor-documented", "source": "L:39", "access": "RW-class", "scale": 0.1, "unit": "V", "printed_range": [444, 514]}
           - {"name": "battery_low_to_utility_voltage", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_BATTERY_LOW_TO_UTILITY_VOLTAGE", "unit": "V", "scale": 0.1, "bounds": [44.4, 51.4]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_BATTERY_LOW_TO_UTILITY_VOLTAGE"]}
@@ -838,11 +915,13 @@ maps:
           - {"name": "SOCCurve_InnerResistance", "grade": "vendor-documented", "source": "L:39", "access": "RW-class", "scale": 1, "unit": "mΩ", "printed_range": [0, 100]}
       - address: 176
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 65535, "request": "single", "selected_fields": {"HOLD_MAX_AC_INPUT_POWER": "6553.5"}}
           - {"name": "MaxGridInputPower", "grade": "vendor-documented", "source": "L:39", "access": "RW-class", "scale": 1, "unit": "W"}
           - {"name": "max_grid_input_power", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_MAX_GRID_INPUT_POWER", "unit": "W", "scale": 1.0}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_MAX_AC_INPUT_POWER"]}
       - address: 177
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 120, "request": "single", "selected_fields": {"HOLD_MAX_GENERATOR_INPUT_POWER": "12"}}
           - {"name": "GenRatePower", "grade": "vendor-documented", "source": "L:39", "access": "RW-class", "scale": 1, "unit": "W"}
           - {"name": "generator_rated_power", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_GEN_RATED_POWER", "unit": "W", "scale": 1.0}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_MAX_GENERATOR_INPUT_POWER"]}
@@ -851,6 +930,8 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["BIT_FAN_1_MAX_SPEED", "BIT_FAN_2_MAX_SPEED", "FUNC_FAN_SPEED_SLOPE_CTRL_1", "FUNC_FAN_SPEED_SLOPE_CTRL_2"]}
       - address: 179
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 4168, "request": "single", "selected_fields": {"FUNC_GEN_PEAK_SHAVING": "false", "FUNC_GRID_PEAK_SHAVING": "false", "FUNC_PV_SELL_TO_GRID_EN": "true"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 4168, "request": "single", "selected_fields": {"FUNC_GEN_PEAK_SHAVING": "false", "FUNC_GRID_PEAK_SHAVING": "false", "FUNC_PV_SELL_TO_GRID_EN": "true"}}
           - {"name": "FunctionEn2", "grade": "vendor-documented", "source": "L:39-40", "access": "RW-class", "fields": {"0": "AC_CT_reversed", "1": "PV_CT_reversed", "2": "AFCI_clear", "3": "battery_wakeup_or_PV_sell_first", "4": "volt_watt", "5": "trip_time_unit", "6": "active_power_cmd", "7": "grid_peak_shaving", "8": "gen_peak_shaving", "9": "charge_by_voltage", "10": "discharge_by_voltage", "11": "AC_coupling", "12": "PV_arc", "13": "smart_load_instead_of_generator", "14": "RSD_disable", "15": "always_on_grid"}}
           - {"name": "ac_ct_direction", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "FUNC_AC_CT_DIRECTION", "lsb": 0, "bits": 1}
           - {"name": "pv_ct_direction", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "FUNC_PV_CT_DIRECTION", "lsb": 1, "bits": 1}
@@ -962,6 +1043,8 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["_12K_HOLD_CHARGE_FIRST_VOLT"]}
       - address: 202
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 400, "request": "single", "selected_fields": {"_12K_HOLD_STOP_DISCHG_VOLT": "40"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 400, "request": "single", "selected_fields": {"_12K_HOLD_STOP_DISCHG_VOLT": "40"}}
           - {"name": "ForceDichgEndVolt", "grade": "vendor-documented", "source": "L:41", "access": "RW-class", "scale": 0.1, "unit": "V", "printed_range": [400, 560]}
           - {"name": "stop_discharge_voltage", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "_12K_HOLD_STOP_DISCHG_VOLT", "unit": "V", "scale": 1.0, "bounds": [40, 56]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626"], "keys": ["_12K_HOLD_STOP_DISCHG_VOLT"]}
@@ -995,24 +1078,30 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626"], "keys": ["_12K_HOLD_GRID_PEAK_SHAVING_VOLT"]}
       - address: 209
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 16, "request": "single", "selected_fields": {"LSP_HOLD_DIS_CHG_POWER_TIME_37": "16", "LSP_HOLD_DIS_CHG_POWER_TIME_38": "00"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 16, "request": "single", "selected_fields": {"LSP_HOLD_DIS_CHG_POWER_TIME_37": "16", "LSP_HOLD_DIS_CHG_POWER_TIME_38": "00"}}
           - {"name": "PeakShaving1Start", "grade": "vendor-documented", "source": "L:41", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "HOLD_PEAK_SHAVING_TIME_0_START", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "PeakShaving1Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626"], "keys": ["LSP_HOLD_DIS_CHG_POWER_TIME_37", "LSP_HOLD_DIS_CHG_POWER_TIME_38"]}
       - address: 210
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 15124, "request": "single", "selected_fields": {"LSP_HOLD_DIS_CHG_POWER_TIME_39": "20", "LSP_HOLD_DIS_CHG_POWER_TIME_40": "59"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 15124, "request": "single", "selected_fields": {"LSP_HOLD_DIS_CHG_POWER_TIME_39": "20", "LSP_HOLD_DIS_CHG_POWER_TIME_40": "59"}}
           - {"name": "PeakShaving1End", "grade": "vendor-documented", "source": "L:41", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "HOLD_PEAK_SHAVING_TIME_0_END", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "PeakShaving1End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626"], "keys": ["LSP_HOLD_DIS_CHG_POWER_TIME_39", "LSP_HOLD_DIS_CHG_POWER_TIME_40"]}
       - address: 211
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"LSP_HOLD_DIS_CHG_POWER_TIME_41": "00", "LSP_HOLD_DIS_CHG_POWER_TIME_42": "00"}}
           - {"name": "PeakShaving2Start", "grade": "vendor-documented", "source": "L:41", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "HOLD_PEAK_SHAVING_TIME_1_START", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "PeakShaving2Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626"], "keys": ["LSP_HOLD_DIS_CHG_POWER_TIME_41", "LSP_HOLD_DIS_CHG_POWER_TIME_42"]}
       - address: 212
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"LSP_HOLD_DIS_CHG_POWER_TIME_43": "00", "LSP_HOLD_DIS_CHG_POWER_TIME_44": "00"}}
           - {"name": "PeakShaving2End", "grade": "vendor-documented", "source": "L:41-42", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "HOLD_PEAK_SHAVING_TIME_1_END", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "PeakShaving2End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
@@ -1039,12 +1128,16 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["FUNC_LSP_BAT_FIRST_17_EN", "FUNC_LSP_BAT_FIRST_18_EN", "FUNC_LSP_BAT_FIRST_19_EN", "FUNC_LSP_BAT_FIRST_20_EN", "FUNC_LSP_BAT_FIRST_21_EN", "FUNC_LSP_BAT_FIRST_22_EN", "FUNC_LSP_BAT_FIRST_23_EN", "FUNC_LSP_BAT_FIRST_24_EN", "FUNC_LSP_BAT_FIRST_25_EN", "FUNC_LSP_BAT_FIRST_26_EN", "FUNC_LSP_BAT_FIRST_27_EN", "FUNC_LSP_BAT_FIRST_28_EN", "FUNC_LSP_BAT_FIRST_29_EN", "FUNC_LSP_BAT_FIRST_30_EN", "FUNC_LSP_BAT_FIRST_31_EN", "FUNC_LSP_BAT_FIRST_32_EN", "_12K_HOLD_START_PV_POWER"]}
       - address: 218
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 50, "request": "single", "selected_fields": {"_12K_HOLD_GRID_PEAK_SHAVING_SOC_2": "50"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 50, "request": "single", "selected_fields": {"_12K_HOLD_GRID_PEAK_SHAVING_SOC_2": "50"}}
           - {"name": "GridPeakShavingSOC1", "grade": "vendor-documented", "source": "L:42", "access": "RW-class", "scale": 1, "unit": "%", "printed_range": [0, 100]}
           - {"name": "grid_peak_shaving_soc_2", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "_12K_HOLD_GRID_PEAK_SHAVING_SOC_2", "unit": "%", "scale": 1.0, "bounds": [0, 100]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626"], "keys": ["FUNC_LSP_BAT_FIRST_33_EN", "FUNC_LSP_BAT_FIRST_34_EN", "FUNC_LSP_BAT_FIRST_35_EN", "FUNC_LSP_BAT_FIRST_36_EN", "FUNC_LSP_BAT_FIRST_37_EN", "FUNC_LSP_BAT_FIRST_38_EN", "FUNC_LSP_BAT_FIRST_39_EN", "FUNC_LSP_BAT_FIRST_40_EN", "FUNC_LSP_BAT_FIRST_41_EN", "FUNC_LSP_BAT_FIRST_42_EN", "FUNC_LSP_BAT_FIRST_43_EN", "FUNC_LSP_BAT_FIRST_44_EN", "FUNC_LSP_BAT_FIRST_45_EN", "FUNC_LSP_BAT_FIRST_46_EN", "FUNC_LSP_BAT_FIRST_47_EN", "FUNC_LSP_BAT_FIRST_48_EN", "_12K_HOLD_GRID_PEAK_SHAVING_SOC_2"]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["SNA12KUS@ceaa-000507"], "keys": ["FUNC_LSP_BAT_FIRST_33_EN", "FUNC_LSP_BAT_FIRST_34_EN", "FUNC_LSP_BAT_FIRST_35_EN", "FUNC_LSP_BAT_FIRST_36_EN", "FUNC_LSP_BAT_FIRST_37_EN", "FUNC_LSP_BAT_FIRST_38_EN", "FUNC_LSP_BAT_FIRST_39_EN", "FUNC_LSP_BAT_FIRST_40_EN", "FUNC_LSP_BAT_FIRST_41_EN", "FUNC_LSP_BAT_FIRST_42_EN", "FUNC_LSP_BAT_FIRST_43_EN", "FUNC_LSP_BAT_FIRST_44_EN", "FUNC_LSP_BAT_FIRST_45_EN", "FUNC_LSP_BAT_FIRST_46_EN", "FUNC_LSP_BAT_FIRST_47_EN", "FUNC_LSP_BAT_FIRST_48_EN"]}
       - address: 219
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 520, "request": "single", "selected_fields": {"_12K_HOLD_GRID_PEAK_SHAVING_VOLT_2": "52"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 520, "request": "single", "selected_fields": {"_12K_HOLD_GRID_PEAK_SHAVING_VOLT_2": "52"}}
           - {"name": "GridPeakShavingVolt1", "grade": "vendor-documented", "source": "L:42", "access": "RW-class", "scale": 0.1, "unit": "V", "printed_range": [480, 590]}
           - {"name": "grid_peak_shaving_volt_2", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "_12K_HOLD_GRID_PEAK_SHAVING_VOLT_2", "unit": "V", "scale": 0.1, "bounds": [40.0, 64.0]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626"], "keys": ["FUNC_LSP_BYPASS_10_EN", "FUNC_LSP_BYPASS_11_EN", "FUNC_LSP_BYPASS_12_EN", "FUNC_LSP_BYPASS_13_EN", "FUNC_LSP_BYPASS_14_EN", "FUNC_LSP_BYPASS_15_EN", "FUNC_LSP_BYPASS_16_EN", "FUNC_LSP_BYPASS_1_EN", "FUNC_LSP_BYPASS_2_EN", "FUNC_LSP_BYPASS_3_EN", "FUNC_LSP_BYPASS_4_EN", "FUNC_LSP_BYPASS_5_EN", "FUNC_LSP_BYPASS_6_EN", "FUNC_LSP_BYPASS_7_EN", "FUNC_LSP_BYPASS_8_EN", "FUNC_LSP_BYPASS_9_EN", "_12K_HOLD_GRID_PEAK_SHAVING_VOLT_2"]}
@@ -1084,11 +1177,14 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_SYSTEM_CHARGE_SOC_LIMIT"]}
       - address: 228
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 595, "request": "single", "selected_fields": {"HOLD_SYSTEM_CHARGE_VOLT_LIMIT": "59.5"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 595, "request": "single", "selected_fields": {"HOLD_SYSTEM_CHARGE_VOLT_LIMIT": "59.5"}}
           - {"name": "BatStopChgVolt", "grade": "vendor-documented", "source": "L:42", "access": "RW-class", "scale": 0.1, "unit": "V", "printed_range": [400, 595]}
           - {"name": "system_charge_volt_limit", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "HOLD_SYSTEM_CHARGE_VOLT_LIMIT", "unit": "V", "scale": 0.1, "bounds": [48.0, 60.0]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_SYSTEM_CHARGE_VOLT_LIMIT"]}
       - address: 229
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 360, "request": "single", "selected_fields": {"FUNC_AC_COUPLE_EN_1": "true", "HOLD_OFFLINE_TIMEOUT": "36"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["FUNC_AC_COUPLE_EN_1", "FUNC_AC_COUPLE_EN_2", "FUNC_AC_COUPLE_EN_3", "FUNC_AC_COUPLE_EN_4", "FUNC_SHEDDING_MODE_EN_1", "FUNC_SHEDDING_MODE_EN_2", "FUNC_SHEDDING_MODE_EN_3", "FUNC_SHEDDING_MODE_EN_4", "FUNC_SMART_LOAD_EN_1", "FUNC_SMART_LOAD_EN_2", "FUNC_SMART_LOAD_EN_3", "FUNC_SMART_LOAD_EN_4", "FUNC_SMART_LOAD_GRID_ON_1", "FUNC_SMART_LOAD_GRID_ON_2", "FUNC_SMART_LOAD_GRID_ON_3", "FUNC_SMART_LOAD_GRID_ON_4", "HOLD_OFFLINE_TIMEOUT"]}
       - address: 230
         claims:
@@ -1105,6 +1201,8 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626"], "keys": ["_12K_HOLD_GRID_PEAK_SHAVING_POWER_2"]}
       - address: 233
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 4096, "request": "single", "selected_fields": {"FUNC_SPORADIC_CHARGE": "true"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 4096, "request": "single", "selected_fields": {"FUNC_SPORADIC_CHARGE": "true"}}
           - {"name": "Function4", "grade": "vendor-documented", "source": "L:43", "access": "RW-class", "fields": {"0": "quick_charge", "1": "backup", "2": "maintenance", "3": "working_mode", "4-7": ["none", "RSD", "dark_start", "smart_load", "noncritical_load"], "8-9": ["grid_to_user", "inverter_grid_port"], "10": "overfrequency_fstop"}}
           - {"name": "quick_charge_start_enable", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "FUNC_QUICK_CHG_START_EN", "lsb": 0, "bits": 1}
           - {"name": "battery_backup_enable", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "FUNC_BATTERY_BACKUP_CTRL", "lsb": 1, "bits": 1}
@@ -1119,6 +1217,8 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["BIT_DRY_CONTRACTOR_MULTIPLEX", "BIT_LCD_TYPE", "BIT_OUT_CT_POSITION", "FUNC_BATTERY_BACKUP_CTRL", "FUNC_BATTERY_CALIBRATION_EN", "FUNC_ENERTEK_WORKING_MODE", "FUNC_FAN_DC3", "FUNC_QUICK_CHARGE_CTRL", "FUNC_SPORADIC_CHARGE"]}
       - address: 234
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "absent": "SNA_HOLD_QUICK_CHARGE_MINUTE"}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "absent": "SNA_HOLD_QUICK_CHARGE_MINUTE"}
           - {"name": "QuickChgTime", "grade": "vendor-documented", "source": "L:43", "access": "RW-class", "scale": 1, "unit": "min"}
           - {"name": "quick_charge_minute", "grade": "community-only", "source": "H", "access": "definition_RW", "key": "SNA_HOLD_QUICK_CHARGE_MINUTE", "unit": "min", "scale": 1.0, "bounds": [0, 1440]}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["SNA12KUS@ceaa-000507"], "keys": ["SNA_HOLD_QUICK_CHARGE_MINUTE"]}
@@ -1192,24 +1292,29 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["_12K_HOLD_VOLT_HYSTERESIS"]}
       - address: 256
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_GEN_START_HOUR_1": "00", "HOLD_GEN_START_MINUTE_1": "00"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_GEN_START_HOUR_1": "00", "HOLD_GEN_START_MINUTE_1": "00"}}
           - {"name": "GenCharge1Start", "grade": "vendor-documented", "source": "L:43", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "HOLD_GEN_TIME_0_START", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "GenCharge1Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_GEN_START_HOUR_1", "HOLD_GEN_START_MINUTE_1"]}
       - address: 257
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 15127, "request": "single", "selected_fields": {"HOLD_GEN_END_HOUR_1": "23", "HOLD_GEN_END_MINUTE_1": "59"}}
           - {"name": "GenCharge1End", "grade": "vendor-documented", "source": "L:43", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "HOLD_GEN_TIME_0_END", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "GenCharge1End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_GEN_END_HOUR_1", "HOLD_GEN_END_MINUTE_1"]}
       - address: 258
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_GEN_START_HOUR_2": "00", "HOLD_GEN_START_MINUTE_2": "00"}}
           - {"name": "GenCharge2Start", "grade": "vendor-documented", "source": "L:43-44", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "HOLD_GEN_TIME_1_START", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "GenCharge2Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626", "SNA12KUS@ceaa-000507"], "keys": ["HOLD_GEN_START_HOUR_2", "HOLD_GEN_START_MINUTE_2"]}
       - address: 259
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_GEN_END_HOUR_2": "00", "HOLD_GEN_END_MINUTE_2": "00"}}
           - {"name": "GenCharge2End", "grade": "vendor-documented", "source": "L:44", "access": "RW-class", "components": ["hour", "minute"]}
           - {"name": "HOLD_GEN_TIME_1_END", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "GenCharge2End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
@@ -1227,31 +1332,38 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626"], "keys": ["HOLD_EXPORT_LOCK_POWER"]}
       - address: 269
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_OFF_GRID_START_HOUR_1": "00", "HOLD_OFF_GRID_START_MINUTE_1": "00"}}
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_OFF_GRID_START_HOUR_1": "00", "HOLD_OFF_GRID_START_MINUTE_1": "00"}}
           - {"name": "HOLD_OFF_GRID_TIME_0_START", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "OffGrid1Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626"], "keys": ["HOLD_OFF_GRID_START_HOUR_1", "HOLD_OFF_GRID_START_MINUTE_1"]}
       - address: 270
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 15127, "request": "single", "selected_fields": {"HOLD_OFF_GRID_END_HOUR_1": "23", "HOLD_OFF_GRID_END_MINUTE_1": "59"}}
           - {"name": "HOLD_OFF_GRID_TIME_0_END", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "OffGrid1End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626"], "keys": ["HOLD_OFF_GRID_END_HOUR_1", "HOLD_OFF_GRID_END_MINUTE_1"]}
       - address: 271
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_OFF_GRID_START_HOUR_2": "00", "HOLD_OFF_GRID_START_MINUTE_2": "00"}}
           - {"name": "HOLD_OFF_GRID_TIME_1_START", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "OffGrid2Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626"], "keys": ["HOLD_OFF_GRID_START_HOUR_2", "HOLD_OFF_GRID_START_MINUTE_2"]}
       - address: 272
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_OFF_GRID_END_HOUR_2": "00", "HOLD_OFF_GRID_END_MINUTE_2": "00"}}
           - {"name": "HOLD_OFF_GRID_TIME_1_END", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "OffGrid2End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626"], "keys": ["HOLD_OFF_GRID_END_HOUR_2", "HOLD_OFF_GRID_END_MINUTE_2"]}
       - address: 273
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_OFF_GRID_START_HOUR_3": "00", "HOLD_OFF_GRID_START_MINUTE_3": "00"}}
           - {"name": "HOLD_OFF_GRID_TIME_2_START", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "OffGrid3Start", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626"], "keys": ["HOLD_OFF_GRID_START_HOUR_3", "HOLD_OFF_GRID_START_MINUTE_3"]}
       - address: 274
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "raw": 0, "request": "single", "selected_fields": {"HOLD_OFF_GRID_END_HOUR_3": "00", "HOLD_OFF_GRID_END_MINUTE_3": "00"}}
           - {"name": "HOLD_OFF_GRID_TIME_2_END", "grade": "community-only", "source": "C", "access": "?"}
           - {"name": "OffGrid3End", "grade": "community-only", "source": "C", "access": "RW-path", "fields": {"0-7": "hour", "8-15": "minute"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["12KPV@EAAB-2525", "FlexBOSS18@FAAB-2525", "FlexBOSS21@FAAB-2525", "LXPEU12K@FAAB-2525", "LXPEU12K@fAAB-2525", "LXPUS810K@EAAB-2626"], "keys": ["HOLD_OFF_GRID_END_HOUR_3", "HOLD_OFF_GRID_END_MINUTE_3"]}
@@ -1954,6 +2066,8 @@ maps:
           - {"name": "pv3_voltage", "grade": "community-only", "source": "I", "access": "R", "key": "vpv3", "unit": "V", "scale": 0.1}
       - address: 4
         claims:
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "cloud_key": "vBat", "cloud_value": "528", "ha_state": "52.8 V"}
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "cloud_key": "vBat", "cloud_value": "528", "ha_state": "52.8 V"}
           - {"name": "Vbat", "grade": "vendor-documented", "source": "L:10", "access": "R", "scale": 0.1, "unit": "V"}
           - {"name": "battery_voltage", "grade": "community-only", "source": "I", "access": "R", "key": "vBat", "unit": "V", "scale": 0.1}
       - address: 5
@@ -2023,12 +2137,16 @@ maps:
           - {"name": "EPS_R_DSP", "grade": "firmware-confirmed", "source": "FH", "access": "R", "models": ["EG4_HYBRID"], "firmware": "FAAB-2727", "unit": "V", "scale": 0.1}
       - address: 21
         claims:
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "cloud_key": "vepss", "cloud_value": "2560"}
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "cloud_key": "vepss", "cloud_value": "43712"}
           - {"name": "VepsS", "grade": "vendor-documented", "source": "L:10", "access": "R", "scale": 0.1, "unit": "V"}
           - {"name": "eps_voltage_s", "grade": "community-only", "source": "I", "access": "R", "key": "vepss", "unit": "V", "scale": 0.1}
           - {"name": "composite_bytes", "grade": "firmware-confirmed", "source": "FO", "access": "R", "models": ["EG4_OFFGRID"], "firmware": "ceaa-0709"}
           - {"name": "DSP_word_unproven_voltage", "grade": "firmware-confirmed", "source": "FH", "access": "R", "models": ["EG4_HYBRID"], "firmware": "FAAB-2727"}
       - address: 22
         claims:
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "cloud_key": "vepst", "cloud_value": "8256"}
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "cloud_key": "vepst", "cloud_value": "11338"}
           - {"name": "VepsT", "grade": "vendor-documented", "source": "L:10", "access": "R", "scale": 0.1, "unit": "V"}
           - {"name": "eps_voltage_t", "grade": "community-only", "source": "I", "access": "R", "key": "vepst", "unit": "V", "scale": 0.1}
           - {"name": "composite_upper12_lower4", "grade": "firmware-confirmed", "source": "FO", "access": "R", "models": ["EG4_OFFGRID"], "firmware": "ceaa-0709"}
@@ -2245,11 +2363,15 @@ maps:
           - {"name": "bms_battery_type", "grade": "community-only", "source": "I", "access": "R"}
       - address: 81
         claims:
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "cloud_key": "maxChgCurr", "cloud_value": "5000", "ha_state": "500.0 A"}
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "cloud_key": "maxChgCurr", "cloud_value": "6000", "ha_state": "600.0 A"}
           - {"name": "MaxChgCurr", "grade": "vendor-documented", "source": "L:13", "access": "R", "scale": 0.01, "unit": "A"}
           - {"name": "bms_charge_current_limit", "grade": "community-only", "source": "I", "access": "R", "key": "maxChgCurr", "unit": "A", "scale": 0.1}
           - {"name": "BMS_current_limit", "grade": "community-only", "source": "M", "access": "R", "models": ["EG4_HYBRID"], "model": "FlexBOSS21 example", "unit": "A", "scale": 0.1}
       - address: 82
         claims:
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "cloud_key": "maxDischgCurr", "cloud_value": "6000", "ha_state": "600.0 A"}
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "cloud_key": "maxDischgCurr", "cloud_value": "6000", "ha_state": "600.0 A"}
           - {"name": "MaxDischgCurr", "grade": "vendor-documented", "source": "L:13", "access": "R", "scale": 0.01, "unit": "A"}
           - {"name": "bms_discharge_current_limit", "grade": "community-only", "source": "I", "access": "R", "key": "maxDischgCurr", "unit": "A", "scale": 0.1}
           - {"name": "BMS_current_limit", "grade": "community-only", "source": "M", "access": "R", "models": ["EG4_HYBRID"], "model": "FlexBOSS21 example", "unit": "A", "scale": 0.1}
@@ -2315,6 +2437,8 @@ maps:
           - {"name": "battery_capacity_ah", "grade": "community-only", "source": "I", "access": "R", "unit": "Ah", "scale": 1.0}
       - address: 98
         claims:
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "18KPV", "firmware": "fAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "cloud_key": "bmsBatCurrent", "cloud_value": "-4660", "ha_state": "-46.4 A"}
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "FlexBOSS21", "firmware": "FAAB-2727", "needs": "pair", "models": ["EG4_HYBRID"], "cloud_key": "bmsBatCurrent", "cloud_value": "-4400", "ha_state": "-43.6 A"}
           - {"name": "BatCurrent_BMS", "grade": "vendor-documented", "source": "L:14", "access": "R", "scale": 0.01, "unit": "A", "signed": true}
           - {"name": "battery_current_bms", "grade": "community-only", "source": "I", "access": "R", "unit": "A", "scale": 0.1, "signed": true}
       - address: 99
@@ -2882,17 +3006,17 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["GridBoss@IAAB-1600"], "keys": ["HOLD_LANGUAGE"]}
       - address: 19
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "firmware": "IAAB-1600", "needs": "pair", "raw": 50, "request": "window", "selected_fields": {"BIT_DEVICE_TYPE_ODM": "0", "BIT_MACHINE_TYPE": "0", "HOLD_DEVICE_TYPE_CODE": "50"}}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["GridBoss@IAAB-1600"], "keys": ["BIT_DEVICE_TYPE_ODM", "BIT_MACHINE_TYPE", "HOLD_DEVICE_TYPE_CODE"]}
-          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "raw": 50, "needs": "pair"}
       - address: 20
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "firmware": "IAAB-1600", "needs": "pair", "raw": 2, "request": "single", "selected_fields": {"BIT_MIDBOX_SP_MODE_1": "2", "BIT_MIDBOX_SP_MODE_2": "0", "BIT_MIDBOX_SP_MODE_3": "0", "BIT_MIDBOX_SP_MODE_4": "0", "MIDBOX_HOLD_SMART_PORT_MODE": "2"}, "ha_label": ["AC Couple", "Unused", "Unused", "Unused"]}
           - {"name": "BIT_MIDBOX_SP_MODE_1", "grade": "community-only", "source": "C G", "access": "RW-path", "lsb": 0, "bits": 2, "enum": ["unused", "smart_load", "AC_couple", null]}
           - {"name": "BIT_MIDBOX_SP_MODE_2", "grade": "community-only", "source": "C G", "access": "RW-path", "lsb": 2, "bits": 2, "enum": ["unused", "smart_load", "AC_couple", null]}
           - {"name": "BIT_MIDBOX_SP_MODE_3", "grade": "community-only", "source": "C G", "access": "RW-path", "lsb": 4, "bits": 2, "enum": ["unused", "smart_load", "AC_couple", null]}
           - {"name": "BIT_MIDBOX_SP_MODE_4", "grade": "community-only", "source": "C G", "access": "RW-path", "lsb": 6, "bits": 2, "enum": ["unused", "smart_load", "AC_couple", null]}
           - {"name": "port4_mode", "grade": "live-observed", "source": "MB", "access": "R", "firmware": "IAAB-1300", "changed_bit": 6, "raw": [21, 85, 21], "portal": "unused to smart_load and back"}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["GridBoss@IAAB-1600"], "keys": ["BIT_MIDBOX_SP_MODE_1", "BIT_MIDBOX_SP_MODE_2", "BIT_MIDBOX_SP_MODE_3", "BIT_MIDBOX_SP_MODE_4", "MIDBOX_HOLD_SMART_PORT_MODE"]}
-          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "raw": 2, "needs": "pair", "ha_label": ["AC Couple", "Unused", "Unused", "Unused"], "MIDBOX_HOLD_SMART_PORT_MODE": 2, "port_modes": [2, 0, 0, 0]}
       - address: 21
         claims:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["GridBoss@IAAB-1600"], "keys": ["FUNC_AC_CHARGE", "FUNC_ANTI_ISLAND_EN", "FUNC_DCI_EN", "FUNC_DRMS_EN", "FUNC_EPS_EN", "FUNC_FEED_IN_GRID_EN", "FUNC_FORCED_CHG_EN", "FUNC_FORCED_DISCHG_EN", "FUNC_GFCI_EN", "FUNC_GRID_ON_POWER_SS_EN", "FUNC_ISO_EN", "FUNC_LSP_AC_CHARGE", "FUNC_LSP_BAT_ACTIVATION_EN", "FUNC_LSP_BYPASS_EN", "FUNC_LSP_BYPASS_MODE_EN", "FUNC_LSP_CHARGE_PRIORITY_EN", "FUNC_LSP_FAN_CHECK_EN", "FUNC_LSP_ISO_EN", "FUNC_LSP_LCD_REMOTE_DIS_CHG_EN", "FUNC_LSP_SELF_CONSUMPTION_EN", "FUNC_LSP_SET_TO_STANDBY", "FUNC_LSP_WHOLE_DAY_SCHEDULE_EN", "FUNC_LVRT_EN", "FUNC_NEUTRAL_DETECT_EN", "FUNC_OVF_LOAD_DERATE_EN", "FUNC_SET_TO_STANDBY", "FUNC_SW_SEAMLESSLY_EN"]}
@@ -3304,10 +3428,12 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["GridBoss@IAAB-1600"], "keys": ["FUNC_LSP_BYPASS_33_EN", "FUNC_LSP_BYPASS_34_EN", "FUNC_LSP_BYPASS_35_EN", "FUNC_LSP_BYPASS_36_EN", "FUNC_LSP_BYPASS_37_EN", "FUNC_LSP_BYPASS_38_EN", "FUNC_LSP_BYPASS_39_EN", "FUNC_LSP_BYPASS_40_EN", "FUNC_LSP_BYPASS_41_EN", "FUNC_LSP_BYPASS_42_EN", "FUNC_LSP_BYPASS_43_EN", "FUNC_LSP_BYPASS_44_EN", "FUNC_LSP_BYPASS_45_EN", "FUNC_LSP_BYPASS_46_EN", "FUNC_LSP_BYPASS_47_EN", "FUNC_LSP_BYPASS_48_EN"]}
       - address: 224
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "firmware": "IAAB-1600", "needs": "pair", "raw": 0, "request": "single", "selected_fields": {"MIDBOX_HOLD_GEN_VOLT_SOC_ENABLE": "0"}}
           - {"name": "MIDBOX_HOLD_GEN_VOLT_SOC_ENABLE_RAW", "grade": "community-only", "source": "MB #705", "access": "R-path", "caveat": "diagnostic only"}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["GridBoss@IAAB-1600"], "keys": ["MIDBOX_HOLD_GEN_VOLT_SOC_ENABLE"]}
       - address: 225
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "firmware": "IAAB-1600", "needs": "pair", "raw": 0, "request": "single", "selected_fields": {"MIDBOX_HOLD_GEN_REMOTE_CTRL": "0"}}
           - {"name": "MIDBOX_HOLD_GEN_REMOTE_CTRL_RAW", "grade": "community-only", "source": "MB #705", "access": "R-path", "caveat": "remote start hazard, never exercise"}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["GridBoss@IAAB-1600"], "keys": ["MIDBOX_HOLD_GEN_REMOTE_CTRL"]}
       - address: 226
@@ -3318,6 +3444,7 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["GridBoss@IAAB-1600"], "keys": ["FUNC_AC_COUPLE_DARK_START_EN", "FUNC_AC_COUPLE_ON_EPS_PORT_EN", "FUNC_GEN_CTRL", "FUNC_GRID_CT_CONNECTION_EN", "FUNC_MIDBOX_EN", "FUNC_NTC_DETECTION", "FUNC_N_PE_CONNECT_INNER_EN", "FUNC_PARALLEL_DATA_SYNC_EN", "FUNC_RETAIN_SHUTDOWN", "FUNC_RETAIN_STANDBY", "FUNC_RUN_WITHOUT_GRID_12K", "MIDBOX_HOLD_GEN_WARN_UP_TIME"]}
       - address: 227
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "firmware": "IAAB-1600", "needs": "pair", "raw": 120, "request": "single", "selected_fields": {"MIDBOX_HOLD_GEN_COOL_DOWN_TIME": "120"}}
           - {"name": "MIDBOX_HOLD_GEN_COOL_DOWN_TIME_RAW", "grade": "community-only", "source": "MB #705", "access": "R-path", "caveat": "diagnostic only"}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["GridBoss@IAAB-1600"], "keys": ["MIDBOX_HOLD_GEN_COOL_DOWN_TIME"]}
       - address: 228
@@ -3327,6 +3454,7 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["GridBoss@IAAB-1600"], "keys": ["MIDBOX_HOLD_GEN_REMOTE_TURN_OFF_TIME"]}
       - address: 229
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "firmware": "IAAB-1600", "needs": "pair", "raw": 256, "request": "single", "selected_fields": {"FUNC_AC_COUPLE_EN_1": "true", "HOLD_OFFLINE_TIMEOUT": "25.6"}}
           - {"name": "FUNC_SMART_LOAD_EN_1", "grade": "community-only", "source": "MB", "access": "RW-path", "lsb": 0, "bits": 1, "enum": ["disabled", "enabled"]}
           - {"name": "FUNC_SMART_LOAD_GRID_ON_1", "grade": "community-only", "source": "MB", "access": "RW-path", "lsb": 4, "bits": 1, "enum": ["disabled", "enabled"]}
           - {"name": "FUNC_AC_COUPLE_EN_1", "grade": "community-only", "source": "MB", "access": "RW-path", "lsb": 8, "bits": 1, "enum": ["disabled", "enabled"]}
@@ -3347,6 +3475,7 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["GridBoss@IAAB-1600"], "keys": ["FUNC_AC_COUPLE_EN_1", "FUNC_AC_COUPLE_EN_2", "FUNC_AC_COUPLE_EN_3", "FUNC_AC_COUPLE_EN_4", "FUNC_SHEDDING_MODE_EN_1", "FUNC_SHEDDING_MODE_EN_2", "FUNC_SHEDDING_MODE_EN_3", "FUNC_SHEDDING_MODE_EN_4", "FUNC_SMART_LOAD_EN_1", "FUNC_SMART_LOAD_EN_2", "FUNC_SMART_LOAD_EN_3", "FUNC_SMART_LOAD_EN_4", "FUNC_SMART_LOAD_GRID_ON_1", "FUNC_SMART_LOAD_GRID_ON_2", "FUNC_SMART_LOAD_GRID_ON_3", "FUNC_SMART_LOAD_GRID_ON_4", "HOLD_OFFLINE_TIMEOUT"]}
       - address: 230
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "firmware": "IAAB-1600", "needs": "pair", "raw": 15450, "request": "single", "selected_fields": {"BIT_METER_NUMBER": "10", "BIT_METER_PHASE": "2", "MIDBOX_HOLD_SL_END_SOC_1": "60", "MIDBOX_HOLD_SL_START_SOC_1": "90"}}
           - {"name": "MIDBOX_HOLD_SL_START_SOC_1", "grade": "community-only", "source": "MB", "access": "RW-path", "lsb": 0, "bits": 8, "scale": 1.0, "unit": "%"}
           - {"name": "MIDBOX_HOLD_SL_END_SOC_1", "grade": "community-only", "source": "MB", "access": "RW-path", "lsb": 8, "bits": 8, "scale": 1.0, "unit": "%"}
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["GridBoss@IAAB-1600"], "keys": ["BIT_METER_NUMBER", "BIT_METER_PHASE", "MIDBOX_HOLD_SL_END_SOC_1", "MIDBOX_HOLD_SL_START_SOC_1"]}
@@ -3765,6 +3894,7 @@ maps:
           - {"name": "cloud_block", "grade": "community-only", "source": "D", "access": "cloud_R", "block_length": 1, "snapshots": ["GridBoss@IAAB-1600"], "keys": ["MIDBOX_HOLD_BUSBAR_PCS_RATING"]}
       - address: 2101
         claims:
+          - {"name": "remoteRead_word", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "firmware": "IAAB-1600", "needs": "pair", "raw": 0, "request": "single", "selected_fields": {"BIT_SMART_LOAD_BASE_ON_1": "0"}}
           - {"name": "BIT_SMART_LOAD_BASE_ON_1", "grade": "community-only", "source": "MB", "access": "RW-path", "lsb": 1, "bits": 1, "enum": ["time", "SOC_or_voltage"]}
           - {"name": "BIT_SMART_LOAD_BASE_ON_2", "grade": "community-only", "source": "MB", "access": "RW-path", "lsb": 2, "bits": 1, "enum": ["time", "SOC_or_voltage"]}
           - {"name": "BIT_SMART_LOAD_BASE_ON_3", "grade": "community-only", "source": "MB", "access": "RW-path", "lsb": 3, "bits": 1, "enum": ["time", "SOC_or_voltage"]}
@@ -3841,27 +3971,35 @@ maps:
           - {"name": "ups_l2_current", "grade": "community-only", "source": "G", "access": "R", "key": "upsL2RmsCurr", "unit": "A", "scale": 0.1}
       - address: 18
         claims:
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "firmware": "IAAB-1600", "needs": "pair", "cloud_key": "smartLoad1L1RmsCurr", "cloud_value": "13", "ha_state": "1.3 A"}
           - {"name": "smart_port1_l1_current", "grade": "community-only", "source": "G", "access": "R", "unit": "A", "scale": 0.1}
       - address: 19
         claims:
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "firmware": "IAAB-1600", "needs": "pair", "cloud_key": "smartLoad1L2RmsCurr", "cloud_value": "25", "ha_state": "2.6 A"}
           - {"name": "smart_port1_l2_current", "grade": "community-only", "source": "G", "access": "R", "unit": "A", "scale": 0.1}
       - address: 20
         claims:
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "firmware": "IAAB-1600", "needs": "pair", "cloud_key": "smartLoad2L1RmsCurr", "cloud_value": "2"}
           - {"name": "smart_port2_l1_current", "grade": "community-only", "source": "G", "access": "R", "unit": "A", "scale": 0.1}
       - address: 21
         claims:
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "firmware": "IAAB-1600", "needs": "pair", "cloud_key": "smartLoad2L2RmsCurr", "cloud_value": "1"}
           - {"name": "smart_port2_l2_current", "grade": "community-only", "source": "G", "access": "R", "unit": "A", "scale": 0.1}
       - address: 22
         claims:
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "firmware": "IAAB-1600", "needs": "pair", "cloud_key": "smartLoad3L1RmsCurr", "cloud_value": "4"}
           - {"name": "smart_port3_l1_current", "grade": "community-only", "source": "G", "access": "R", "unit": "A", "scale": 0.1}
       - address: 23
         claims:
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "firmware": "IAAB-1600", "needs": "pair", "cloud_key": "smartLoad3L2RmsCurr", "cloud_value": "5"}
           - {"name": "smart_port3_l2_current", "grade": "community-only", "source": "G", "access": "R", "unit": "A", "scale": 0.1}
       - address: 24
         claims:
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "firmware": "IAAB-1600", "needs": "pair", "cloud_key": "smartLoad4L1RmsCurr", "cloud_value": "3"}
           - {"name": "smart_port4_l1_current", "grade": "community-only", "source": "G", "access": "R", "unit": "A", "scale": 0.1}
       - address: 25
         claims:
+          - {"name": "runtime_cloud_field", "source": "RR", "grade": "community-only", "access": "cloud_R", "model": "GridBOSS", "firmware": "IAAB-1600", "needs": "pair", "cloud_key": "smartLoad4L2RmsCurr", "cloud_value": "2"}
           - {"name": "smart_port4_l2_current", "grade": "community-only", "source": "G", "access": "R", "unit": "A", "scale": 0.1}
       - address: 26
         claims:
