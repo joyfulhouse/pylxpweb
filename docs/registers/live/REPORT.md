@@ -62,6 +62,8 @@ No register or setting was written, no Home Assistant service was called, and no
 
 This confirms the name and two values of the enum. It leaves open whether the mode is only the low byte, and what 512 (high byte 2) means. A device with a nonzero H20 high byte is needed to settle that.
 
+[FIRMWARE.md](FIRMWARE.md) adds static analysis of one FAAB-27 image: it accepts only 0-7 as a whole word and always returns a zero high byte. The LXP-LB-BR firmware was not available, so 512 is still unexplained.
+
 On the GridBOSS, H20 is a different register: two bits per smart port. Port 1 reads 2 (AC couple), and Home Assistant agrees.
 
 ## Other packed registers
@@ -111,7 +113,7 @@ H66, H74, H82, H103 and H202 also read as raw / 10. The library's descriptions a
 
 ## Unresolved
 
-- **H601, H603 and H606** have their own portal names, but they fall inside the weekly forced-charge block (H556-H611) in the library layout. All of them read 0.
+- **H601, H603 and H606** have their own portal names, but they fall inside the weekly forced-charge block (H556-H611) in the library layout. All of them read 0. In the FAAB-27 firmware they are only part of the weekly schedule; see [FIRMWARE.md](FIRMWARE.md).
 - **Weekly schedules (H500-H723)** are all 0. The portal confirms the four block starts at H500, H556, H612 and H668, but not the layout inside them.
 - **GridBOSS H2032-H2098** equal H253-H319 word for word. The portal names none of them.
 - **GridBOSS I10 and I11** (grid current): the portal field is always 0 while the local value fits the leg power. Do not use the portal field as a check.
