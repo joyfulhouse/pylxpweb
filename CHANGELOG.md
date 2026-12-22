@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The definitions for holding registers 68-73 (AC charge schedule) no longer
+  bound each word as a separate hour, minute or enable flag. Each one is a
+  packed time (hour in the low byte, minute in the high byte), so the old
+  limits excluded values such as 14:30. The descriptions now name the window
+  and edge. Names and parameter keys are unchanged, and nothing in the library
+  enforced the old limits.
+
 ## [0.10.0b24] - 2026-12-21
 
 ### Fixed
