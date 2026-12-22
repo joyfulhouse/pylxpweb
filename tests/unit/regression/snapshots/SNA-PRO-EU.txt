@@ -1413,7 +1413,7 @@ HybridInverter.set_system_charge_volt_limit(voltage=52.3) = write H228=523 (FC06
 same as modbus = 323 of 323 values
 
 [named writes/dongle]
-same as modbus = 60 of 249 values
+same as modbus = 64 of 249 values
 H15 HOLD_COM_ADDR=7 = write H15=7 (FC06) | read H15 x1 -> True
 H15 HOLD_MODBUS_ADDRESS=7 = write H15=7 (FC06) | read H15 x1 -> True
 H16 HOLD_LANGUAGE=7 = write H16=7 (FC06) | read H16 x1 -> True
@@ -1599,10 +1599,6 @@ H271 HOLD_OFF_GRID_TIME_1_START=7 = write H271=7 (FC06) | read H271 x1 -> True
 H272 HOLD_OFF_GRID_TIME_1_END=7 = write H272=7 (FC06) | read H272 x1 -> True
 H273 HOLD_OFF_GRID_TIME_2_START=7 = write H273=7 (FC06) | read H273 x1 -> True
 H274 HOLD_OFF_GRID_TIME_2_END=7 = write H274=7 (FC06) | read H274 x1 -> True
-GridBOSS name H20 BIT_MIDBOX_SP_MODE_1=2 = read H20 x1 | write H20=6 (FC06) | read H20 x1 -> True
-GridBOSS name H20 BIT_MIDBOX_SP_MODE_2=2 = read H20 x1 | write H20=8 (FC06) | read H20 x1 -> True
-GridBOSS name H20 BIT_MIDBOX_SP_MODE_3=2 = read H20 x1 | write H20=36 (FC06) | read H20 x1 -> True
-GridBOSS name H20 BIT_MIDBOX_SP_MODE_4=2 = read H20 x1 | write H20=132 (FC06) | read H20 x1 -> True
 
 [identity/hybrid]
 same as modbus = 17 of 19 values
