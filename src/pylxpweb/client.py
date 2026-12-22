@@ -38,6 +38,7 @@ from .api_namespace import APINamespace
 from .constants import (
     BACKOFF_BASE_DELAY_SECONDS,
     BACKOFF_MAX_DELAY_SECONDS,
+    HTTP_OK,
     HTTP_UNAUTHORIZED,
     MAX_LOGIN_RETRIES,
     MAX_TRANSIENT_ERROR_RETRIES,
@@ -86,6 +87,9 @@ def _raise_if_session_closed(
     if _session_is_closed(session):
         raise LuxpowerSessionClosedError("HTTP session was closed during the request") from cause
 
+
+# A 307 or 308 redirect would make aiohttp send the same POST again.
+_REQUEST_ONCE: dict[str, Any] = {"allow_redirects": False}
 
 # Portal refusal for an operation the account may not perform. Not transient:
 # replaying it immediately cannot succeed and still counts against the account.
@@ -595,7 +599,7 @@ class LuxpowerClient:
         data: dict[str, Any] | None = None,
         cache_key: str | None = None,
         cache_endpoint: str | None = None,
-        retry_transient: bool = True,
+        single_attempt: bool = False,
         _retry_count: int = 0,
     ) -> dict[str, Any]:
         """Make an HTTP request to the API.
@@ -613,12 +617,10 @@ class LuxpowerClient:
             data: Request data (will be form-encoded for POST)
             cache_key: Optional cache key for response caching
             cache_endpoint: Optional endpoint key for cache TTL lookup
-            retry_transient: Replay the request after a transient API error.
-                Pass False for a write that must not be repeated: such an error
-                (DATAFRAME_TIMEOUT, for example) does not say whether the
-                inverter applied it. A request the portal rejected because the
-                session had expired is still sent again after re-authentication;
-                it never reached the inverter.
+            single_attempt: Send exactly one HTTP request. Transient errors,
+                an expired session and redirects are raised instead of being
+                handled by another request. For a write, any error then means
+                the outcome is unknown.
             _retry_count: Internal retry counter (do not set manually)
 
         Returns:
@@ -675,8 +677,13 @@ class LuxpowerClient:
         authentication_generation = self._authentication_generation
 
         try:
-            async with session.request(method, url, data=data, headers=headers) as response:
+            async with session.request(
+                method, url, data=data, headers=headers, **_REQUEST_ONCE if single_attempt else {}
+            ) as response:
                 response.raise_for_status()
+                if single_attempt and response.status != HTTP_OK:
+                    # A redirect that was not followed, for example.
+                    raise LuxpowerAPIError(f"HTTP {response.status}: unexpected reply")
                 json_data: dict[str, Any] = await response.json()
                 # A reply decoded after the session closed (client shutting down)
                 # must not drive a retry, backoff, re-auth or a usable login
@@ -692,7 +699,7 @@ class LuxpowerClient:
 
                     # Check if this is a transient error that should be retried
                     is_transient = self._is_transient_error(error_msg)
-                    can_retry = retry_transient and _retry_count < MAX_TRANSIENT_ERROR_RETRIES
+                    can_retry = not single_attempt and _retry_count < MAX_TRANSIENT_ERROR_RETRIES
                     if is_transient and can_retry:
                         self._handle_request_error()
                         _LOGGER.warning(
@@ -745,6 +752,8 @@ class LuxpowerClient:
             # Session expired and API returned HTML login page instead of JSON
             _raise_if_session_closed(session, err)
             self._handle_request_error(err)
+            if single_attempt:
+                raise LuxpowerAPIError(f"Reply is not JSON (HTTP {err.status})") from err
             _LOGGER.warning(
                 "Got HTML response instead of JSON (session expired), attempting to re-authenticate"
             )
@@ -756,7 +765,6 @@ class LuxpowerClient:
                     data=data,
                     cache_key=cache_key,
                     cache_endpoint=cache_endpoint,
-                    retry_transient=retry_transient,
                     retry_count=_retry_count,
                 )
             except LuxpowerAuthError:
@@ -780,7 +788,7 @@ class LuxpowerClient:
         except aiohttp.ClientResponseError as err:
             _raise_if_session_closed(session, err)
             self._handle_request_error(err)
-            if err.status == HTTP_UNAUTHORIZED:
+            if err.status == HTTP_UNAUTHORIZED and not single_attempt:
                 # Session expired - try to re-authenticate once
                 _LOGGER.warning("Got 401 Unauthorized, attempting to re-authenticate")
                 try:
@@ -791,7 +799,6 @@ class LuxpowerClient:
                         data=data,
                         cache_key=cache_key,
                         cache_endpoint=cache_endpoint,
-                        retry_transient=retry_transient,
                         retry_count=_retry_count,
                     )
                 except LuxpowerAuthError:
@@ -846,7 +853,6 @@ class LuxpowerClient:
         data: dict[str, Any] | None,
         cache_key: str | None,
         cache_endpoint: str | None,
-        retry_transient: bool = True,
         retry_count: int,
     ) -> dict[str, Any]:
         """Renew once and replay one request without changing its public signature."""
@@ -863,7 +869,6 @@ class LuxpowerClient:
                 data=data,
                 cache_key=cache_key,
                 cache_endpoint=cache_endpoint,
-                retry_transient=retry_transient,
                 _retry_count=retry_count,
             )
         finally:

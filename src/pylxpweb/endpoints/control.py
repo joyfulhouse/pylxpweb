@@ -131,8 +131,8 @@ class ControlEndpoints(BaseEndpoint):
             start_register: Starting register address
             point_number: Number of registers to read (max 127 in practice)
             auto_retry: Enable automatic retry on failure
-            use_cache: Accept a cached response. Pass False to make the portal
-                read the inverter now; the response still refreshes the cache.
+            use_cache: Accept a response this client has cached. Pass False to
+                always ask the portal; the response is not cached either.
 
         Returns:
             ParameterReadResponse: Contains inverterSn, deviceType, startRegister,
@@ -161,7 +161,8 @@ class ControlEndpoints(BaseEndpoint):
             "POST",
             "/WManage/web/maintain/remoteRead/read",
             data=data,
-            cache_key=cache_key,
+            # Without a key, no retry inside the request can hit the cache.
+            cache_key=cache_key if use_cache else None,
             cache_endpoint="parameter_read",
         )
         return ParameterReadResponse.model_validate(response)
@@ -174,7 +175,7 @@ class ControlEndpoints(BaseEndpoint):
         client_type: str = "WEB",
         remote_set_type: str = "NORMAL",
         *,
-        retry_transient: bool = True,
+        single_attempt: bool = False,
     ) -> SuccessResponse:
         """Write a configuration parameter to the inverter.
 
@@ -192,11 +193,10 @@ class ControlEndpoints(BaseEndpoint):
             value_text: Value to write (as string)
             client_type: Client type (WEB/APP)
             remote_set_type: Set type (NORMAL/QUICK)
-            retry_transient: Replay the write after a transient portal error.
-                Pass False when a repeated write would be unsafe. The error is
-                then raised (as LuxpowerAPIError, or LuxpowerConnectionError if
-                the session had to be renewed first) and means the outcome is
-                unknown.
+            single_attempt: Send exactly one request to the portal. Any error
+                then means the outcome is unknown: read the parameter before
+                writing again. An expired session is an error too, so make an
+                authenticated read shortly before.
 
         Returns:
             SuccessResponse: Operation result
@@ -223,7 +223,7 @@ class ControlEndpoints(BaseEndpoint):
             "POST",
             "/WManage/web/maintain/remoteSet/write",
             data=data,
-            retry_transient=retry_transient,
+            single_attempt=single_attempt,
         )
         result = SuccessResponse.model_validate(response)
 
