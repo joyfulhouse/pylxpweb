@@ -323,7 +323,9 @@ if TYPE_CHECKING:
 
         async def _read_holding_registers(self, start: int, count: int) -> list[int]: ...
 
-        async def _write_holding_registers(self, start: int, values: list[int]) -> bool: ...
+        async def _write_holding_registers(
+            self, start: int, values: list[int], *, single_attempt: bool = False
+        ) -> bool: ...
 
         async def _notify_register_observer(
             self,
@@ -1813,6 +1815,46 @@ class RegisterDataMixin(_DataMixinBase):
         if 110 in parameters:
             self._last_hold_110 = parameters[110]
 
+        return True
+
+    async def write_registers_once(self, address: int, values: list[int]) -> bool:
+        """Write consecutive holding registers with exactly one request frame.
+
+        One FC06 frame for one value, one FC16 frame for more. Neither this
+        library nor its Modbus backend resends it in this call, whatever
+        ``retries`` or ``pymodbus_retries`` say, so a caller can check the
+        current value first and know that nothing is written later than that
+        one frame. :meth:`write_parameters` makes no such promise on Modbus
+        TCP/serial, where an unanswered frame may be resent.
+
+        Any :class:`TransportError` after the frame went out means the outcome
+        is unknown: the device may have applied it. Do not repeat the call
+        without reading the registers again.
+
+        Args:
+            address: First register address.
+            values: 1 to 123 register words (0-65535).
+
+        Returns:
+            True once the device acknowledged the write.
+
+        Raises:
+            ValueError: ``address`` or ``values`` do not fit in one frame.
+            TransportWriteError: Refused, unacknowledged, or not supported by
+                the Modbus backend (then nothing was sent).
+            TransportTimeoutError: No acknowledgement in time.
+            TransportConnectionError: Not connected.
+        """
+        if (
+            not 1 <= len(values) <= 123
+            or type(address) is not int
+            or not 0 <= address <= 0x10000 - len(values)
+            or any(type(value) is not int or not 0 <= value <= 0xFFFF for value in values)
+        ):
+            raise ValueError(f"Not one Modbus write frame: address={address!r}, values={values!r}")
+        await self._write_holding_registers(address, list(values), single_attempt=True)
+        if address <= 110 < address + len(values):
+            self._last_hold_110 = values[110 - address]
         return True
 
     # ------------------------------------------------------------------

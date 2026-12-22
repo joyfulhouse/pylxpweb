@@ -2035,12 +2035,16 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
         self,
         address: int,
         values: list[int],
+        *,
+        single_attempt: bool = False,  # noqa: ARG002
     ) -> bool:
         """Write holding registers.
 
         Args:
             address: Starting register address
             values: List of values to write
+            single_attempt: Accepted for the shared interface. Every dongle
+                write already sends its frame exactly once (see below).
 
         Returns:
             True if write succeeded
@@ -2195,6 +2199,11 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
         """Serialised write of holding (configuration) registers."""
         async with self._operation():
             return await super().write_parameters(parameters)
+
+    async def write_registers_once(self, address: int, values: list[int]) -> bool:
+        """Serialised single-frame write (see the base class)."""
+        async with self._operation():
+            return await super().write_registers_once(address, values)
 
     # Remaining inherited multi-request reads (review): without these
     # overrides a coordinator poll could interleave with a write retry /

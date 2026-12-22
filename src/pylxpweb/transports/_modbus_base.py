@@ -35,6 +35,7 @@ from ._modbus_client import (
     RegisterExceptionResponse,
     RegisterInvalidResponse,
     RegisterLinkError,
+    RegisterSingleAttemptUnsupported,
     RegisterTimeoutError,
 )
 from ._register_data import (
@@ -542,12 +543,17 @@ class BaseModbusTransport(RegisterDataMixin, BaseTransport):
         self,
         address: int,
         values: list[int],
+        *,
+        single_attempt: bool = False,
     ) -> bool:
         """Write holding registers.
 
         Args:
             address: Starting register address
             values: List of values to write
+            single_attempt: Put exactly one frame on the wire. Without it the
+                backend may resend an unanswered frame inside this call
+                (pymodbus: up to ``pymodbus_retries`` more times).
 
         Returns:
             True if write succeeded
@@ -561,7 +567,9 @@ class BaseModbusTransport(RegisterDataMixin, BaseTransport):
         async with self._lock:
             try:
                 unit = self._require_active_unit()
-                if len(values) == 1:
+                if single_attempt:
+                    await self._request(unit.write_once(address, values))
+                elif len(values) == 1:
                     await self._request(unit.write_register(address, values[0]))
                 else:
                     await self._request(unit.write_registers(address, values))
@@ -583,6 +591,11 @@ class BaseModbusTransport(RegisterDataMixin, BaseTransport):
                 )
                 failure: TransportError = TransportWriteError(str(err))
                 cause = err.__cause__
+            except RegisterSingleAttemptUnsupported as err:
+                # Nothing was sent, so this says nothing about the link.
+                raise TransportWriteError(
+                    f"[{self._serial}] Single-attempt write not available: {err}"
+                ) from err
             except RegisterTimeoutError as err:
                 self._consecutive_errors += 1
                 self._consecutive_link_errors += 1
@@ -750,6 +763,15 @@ class BaseModbusTransport(RegisterDataMixin, BaseTransport):
         """
         async with self._op_guard():
             return await super().write_parameters(parameters)
+
+    async def write_registers_once(self, address: int, values: list[int]) -> bool:
+        """Write one FC06/FC16 frame, never resent (see the base class).
+
+        A reconnect due from earlier errors happens before the frame is sent,
+        never after it.
+        """
+        async with self._op_guard():
+            return await super().write_registers_once(address, values)
 
     async def write_named_parameters(
         self,
