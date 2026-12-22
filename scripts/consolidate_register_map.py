@@ -43,7 +43,7 @@ PINS = {
     "449": "b042842def1b79f45f86edc3f07e5fc0ec668fc6",
     "450": "7bf104c3e03eea44efaaaf0b3ac7f433476b0efc",
     "452": "bad771df981b565ef5feaca78823cc6d2728e00e",
-    "454": "763f33094534dca27394f53d3647b81e587fda7a",
+    "454": "f634bdfde672148efedb9ddfd77592e66db04430",
 }
 REPO = "https://github.com/joyfulhouse/pylxpweb"
 GRADES = (
@@ -564,11 +564,12 @@ LATER_TABLE = (
     "in 2024-2025, so older firmware may not have them."
 )
 H20_NOTE = (
-    "UNRESOLVED outside the FAAB-27 image: what the high byte holds. On one LXP-LB-BR site "
-    "(EAAB-2A2B) the low byte is the mode and the high byte stays 0x02 (#798). Nothing shows "
-    "whether other models or firmware set the high byte. The meaning of 0-7 depends on the model: "
-    "see enumerations."
+    "The FAAB-27, CEAA-05 and CCAA-xx15 images store one byte and always return a zero high byte. "
+    "UNRESOLVED on other firmware: on one LXP-LB-BR site (EAAB-2A2B) the low byte is the mode and "
+    "the high byte stays 0x02 (#798). What a value means depends on the model: see enumerations."
 )
+XP = "the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images"
+NO_WRITER = f"There is no write handler in {XP} (firmware-confirmed, #454 FIRMWARE)"
 LAYOUT = "that the image fills this word from other data; not what it means"
 FLAT = "The library names this word {lib}; the portal, HA and both maps show a packed time."
 OVERRIDES: list[dict[str, Any]] = [
@@ -577,19 +578,106 @@ OVERRIDES: list[dict[str, Any]] = [
         "set": {
             "status": "unresolved",
             "access": "refused",
-            "grade_covers": "the name and the word values 0 and 4; not the high byte",
+            "grade_covers": "the name and storing 0-7 with a zero high byte on an 18KPV; not what "
+            "a mode does",
             "observed_values": {0: "NO PV", 4: "PV1 & PV2"},
         },
         "conflicts": [H20_NOTE],
     },
     {
-        "at": ("inverter_holding", [20], ["EG4_OFFGRID", "LXP"]),
+        "at": ("inverter_holding", [20], ["LXP"]),
         "set": {
             "status": "unresolved",
             "access": "refused",
             "grade_covers": "the name and the documented enumerations; not the high byte",
         },
         "conflicts": [H20_NOTE],
+    },
+    {
+        "at": ("inverter_holding", [20], ["EG4_OFFGRID"]),
+        "set": {
+            "status": "unresolved",
+            "access": "refused",
+            "encoding": "one byte; the high byte always reads 0",
+            "grade_covers": "the name, the storage and the accepted values 0-4; not what a mode "
+            "does to the PV inputs",
+        },
+        "notes": [
+            f"Firmware: {XP} accept 0-4, refuse 5 and above, and default to 4. A settings check "
+            "keeps 0, 3 and 4 and turns 1 and 2 into 4 (firmware-confirmed); it probably runs at "
+            "start-up (firmware-suggested).",
+            "Firmware: the 12000XP menu names are under enumerations (firmware-confirmed). The "
+            "6000XP image has no menu text, so the names are only suggested there.",
+        ],
+        "conflicts": [
+            'The hybrid names do not fit: the 12000XP menu calls 0 "DC source input", not no PV, '
+            'and 3 "Same for 2 MPPTs", not PV3.',
+            H20_NOTE,
+        ],
+        "sources": ["454 FIRMWARE Other families"],
+    },
+    {
+        "at": ("inverter_holding", [11], ["EG4_OFFGRID"]),
+        "conflicts": [
+            "The tables put the inverter reboot at different bits: bit 5 in the 6000XP table, bit "
+            "7 in the 18KPV and Lux Power tables. Bit 5 is a BMS charge switch in the 18KPV table. "
+            "Not tested."
+        ],
+    },
+    {
+        "at": ("inverter_holding", [136, 193], ["EG4_OFFGRID", "LXP"]),
+        "conflicts": [
+            "The hybrid portal decodes this as 1 / raw; the table says %Pm/Hz. Not tested on this "
+            "family."
+        ],
+    },
+    {
+        "at": ("inverter_holding", [16, 22], ["EG4_OFFGRID"]),
+        "conflicts": [f"{NO_WRITER}. It can still be read."],
+        "sources": ["454 FIRMWARE Other families"],
+    },
+    {
+        "at": ("inverter_holding", [67, 115, 116, 117, 118, 134, 135, 136], ["EG4_OFFGRID"]),
+        "conflicts": [f"{NO_WRITER}."],
+        "sources": ["454 FIRMWARE Other families"],
+    },
+    {
+        "at": ("inverter_holding", [15, 64, 65], ["EG4_OFFGRID"]),
+        "notes": [f"Firmware: same address in {XP} (firmware-confirmed)."],
+        "sources": ["454 FIRMWARE Other families"],
+    },
+    {
+        "at": ("inverter_holding", [*range(68, 74)], ["EG4_OFFGRID"]),
+        "notes": [
+            f"Firmware: same address in {XP}, hour in the low byte and minute in the high byte "
+            "(firmware-confirmed)."
+        ],
+        "sources": ["454 FIRMWARE Other families"],
+    },
+    {
+        "at": ("inverter_holding", [158], ["EG4_OFFGRID"]),
+        "notes": ["Firmware: the XP images accept 384-570, FAAB-27 accepts 400-570."],
+        "sources": ["454 FIRMWARE Other families"],
+    },
+    {
+        "at": ("inverter_input", [3], ["EG4_OFFGRID"]),
+        "notes": ["Firmware: a constant 0 in the CEAA-05 image (firmware-suggested)."],
+        "sources": ["454 FIRMWARE Other families"],
+    },
+    {
+        "at": ("inverter_input", [171, 172], ["EG4_OFFGRID"]),
+        "conflicts": [
+            "Not in the ceaa-0709 image. A 12000XP reads 0 here while the portal shows 5259.4 kWh "
+            "of total usage (eg4 #659)."
+        ],
+    },
+    {
+        "at": ("gridboss_holding", [20], ["GRIDBOSS"]),
+        "notes": [
+            "Firmware: the IAAB-16 image stores this as the smart port modes, two bits per port, "
+            "and accepts 0-255 (firmware-confirmed)."
+        ],
+        "sources": ["454 FIRMWARE Other families"],
     },
     {
         "at": ("inverter_holding", [26], ALL_INV),
@@ -790,7 +878,8 @@ OVERRIDES: list[dict[str, Any]] = [
     {
         "at": ("inverter_holding", [115, 134], ["EG4_OFFGRID"]),
         "conflicts": [
-            "0.01 Hz is right here: a 50 Hz SNA PRO-EU reads raw 5020 and 4980 (eg4 #760)."
+            "0.01 Hz is right on an SNA PRO-EU: at 50 Hz it reads raw 5020 and 4980 (eg4 #760). "
+            "12000XP units read 0."
         ],
     },
     {
@@ -1570,10 +1659,17 @@ HEADER = {
     },
     "enumerations": {
         "pv_input_mode": {
-            "note": "Three published, incompatible variants of inverter holding 20 (#449 REPORT). "
-            "Two LXP-LB-BR portals show code 4 as PV1 and PV2, which fits the 12KHybrid list and "
-            "no other. Nothing ties a variant to EU or US firmware, so do not pick one "
-            "automatically.",
+            "note": "Three published, incompatible variants of inverter holding 20 (#449 REPORT), "
+            "and the 12000XP's own menu (#454 FIRMWARE). The portal of an LXP-LB-BR lists the "
+            "12KHybrid names (eg4 #798). The 6000XP behaves like the 12000XP but has no menu "
+            "text. Nothing ties a variant to EU or US firmware, so do not pick one automatically.",
+            "12000XP menu": {
+                0: "DC source input",
+                1: "NULL (unused)",
+                2: "NULL (unused)",
+                3: "Same for 2 MPPTs",
+                4: "PV1,PV2,independent",
+            },
             "two inputs": {0: "none", 1: "PV1", 2: "PV2", 3: "parallel", 4: "separate"},
             "12KHybrid": {
                 0: "none",

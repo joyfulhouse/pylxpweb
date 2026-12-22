@@ -18,7 +18,7 @@ sources:
     what: 'Codex live data: A 18KPV, B FlexBOSS21, G GridBOSS'
   '454':
     pr: https://github.com/joyfulhouse/pylxpweb/pull/454
-    file: https://github.com/joyfulhouse/pylxpweb/blob/763f33094534dca27394f53d3647b81e587fda7a/docs/registers/live/observations.yaml
+    file: https://github.com/joyfulhouse/pylxpweb/blob/f634bdfde672148efedb9ddfd77592e66db04430/docs/registers/live/observations.yaml
     what: Opus live data; FIRMWARE is FIRMWARE.md beside it
 families:
   EG4_HYBRID: '12KPV, 18KPV, FlexBOSS. Live data: one 18KPV and one FlexBOSS21.'
@@ -40,9 +40,16 @@ grades:
   inferred: Library definition, another family's table, a bare portal label or reasoning.
 enumerations:
   pv_input_mode:
-    note: Three published, incompatible variants of inverter holding 20 (#449 REPORT). Two LXP-LB-BR portals
-      show code 4 as PV1 and PV2, which fits the 12KHybrid list and no other. Nothing ties a variant to
-      EU or US firmware, so do not pick one automatically.
+    note: 'Three published, incompatible variants of inverter holding 20 (#449 REPORT), and the 12000XP''s
+      own menu (#454 FIRMWARE). The portal of an LXP-LB-BR lists the 12KHybrid names (eg4 #798). The 6000XP
+      behaves like the 12000XP but has no menu text. Nothing ties a variant to EU or US firmware, so do
+      not pick one automatically.'
+    12000XP menu:
+      0: DC source input
+      1: NULL (unused)
+      2: NULL (unused)
+      3: Same for 2 MPPTs
+      4: PV1,PV2,independent
     two inputs:
       0: none
       1: PV1
@@ -364,6 +371,8 @@ registers:
   grade: vendor-documented
   basis: The protocol table for this family lists it.
   vendor_name: ResetSetting.EnergyRecordClr; ResetSetting.AlltoDefault; ResetSetting.AdjRatioClr; ResetSetting.FaultRecordClr; ResetSetting.InvReboot
+  conflicts:
+  - 'The tables put the inverter reboot at different bits: bit 5 in the 6000XP table, bit 7 in the 18KPV and Lux Power tables. Bit 5 is a BMS charge switch in the 18KPV table. Not tested.'
   sources: ['450 6kxp-modbus-2023-10-28 p.19, portal parameter read', '449 L:24']
 - space: inverter_holding
   address: 11
@@ -490,7 +499,9 @@ registers:
   vendor_range: 0-150
   portal_keys: [HOLD_MODBUS_ADDRESS]
   library_name: modbus_address
-  sources: ['450 6kxp-modbus-2023-10-28 p.19, portal parameter read', '449 L:24, H, D']
+  notes:
+  - 'Firmware: same address in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images (firmware-confirmed).'
+  sources: ['450 6kxp-modbus-2023-10-28 p.19, portal parameter read', '449 L:24, H, D', 454 FIRMWARE Other families]
 - space: inverter_holding
   address: 15
   families: [LXP]
@@ -520,7 +531,7 @@ registers:
   sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.14, portal parameter read', '449 L:24, H, D']
 - space: inverter_holding
   address: 16
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
   name: language
   scale: 1
   access: RW-documented
@@ -530,7 +541,22 @@ registers:
   vendor_range: 0-1
   portal_keys: [HOLD_LANGUAGE]
   library_name: language
-  sources: ['450 6kxp-modbus-2023-10-28 p.19, portal parameter read', '449 L:24, H, D', '450 luxpower-modbus-rtu-2024-04-26 p.19, portal parameter read, lxp-bridge doc/LXP_REGISTERS.txt (MIT)']
+  conflicts:
+  - 'There is no write handler in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images (firmware-confirmed, #454 FIRMWARE). It can still be read.'
+  sources: ['450 6kxp-modbus-2023-10-28 p.19, portal parameter read', '449 L:24, H, D', 454 FIRMWARE Other families]
+- space: inverter_holding
+  address: 16
+  families: [LXP]
+  name: language
+  scale: 1
+  access: RW-documented
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: Language
+  vendor_range: 0-1
+  portal_keys: [HOLD_LANGUAGE]
+  library_name: language
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.19, portal parameter read, lxp-bridge doc/LXP_REGISTERS.txt (MIT)', '449 L:24, H, D']
 - space: inverter_holding
   address: 19
   families: [EG4_HYBRID]
@@ -600,7 +626,7 @@ registers:
   - An earlier write of 0 over the dongle was acknowledged and the word still read 512 (#798).
   - The LXPUS810K dump (firmware EAAB-2626) shows 0, probably from the same owner's LXP-LB-BR 10kW. That is the portal's decoded value, not the raw word.
   conflicts:
-  - 'UNRESOLVED outside the FAAB-27 image: what the high byte holds. On one LXP-LB-BR site (EAAB-2A2B) the low byte is the mode and the high byte stays 0x02 (#798). Nothing shows whether other models or firmware set the high byte. The meaning of 0-7 depends on the model: see enumerations.'
+  - 'The FAAB-27, CEAA-05 and CCAA-xx15 images store one byte and always return a zero high byte. UNRESOLVED on other firmware: on one LXP-LB-BR site (EAAB-2A2B) the low byte is the mode and the high byte stays 0x02 (#798). What a value means depends on the model: see enumerations.'
   sources: ['450 #798 #799', '449 #798 #799', 452 README, 454 REPORT H20, docs/inverters LXPUS810K, 'pylxpweb #121 #126']
 - space: inverter_holding
   address: 20
@@ -610,7 +636,7 @@ registers:
   observed_values: {0: NO PV, 4: PV1 & PV2}
   access: refused
   grade: live-confirmed
-  grade_covers: the name and the word values 0 and 4; not the high byte
+  grade_covers: the name and storing 0-7 with a zero high byte on an 18KPV; not what a mode does
   status: unresolved
   basis: Single-register portal read binds the name; raw and shown value fix the decode; a second value or HA's local read agrees.
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
@@ -619,14 +645,36 @@ registers:
   portal_keys: [HOLD_PV_INPUT_MODE]
   library_name: pv_input_mode
   notes:
-  - Values 0 and 4 only, both with a zero high byte. Whole-word enum, low-byte enum and signed readings all give the same result, so these units cannot show which is right.
+  - Normal values are 0 and 4. In a write test on 2026-12-22 the 18KPV stored and read back every value from 1 to 7, always with a zero high byte, and was set back to 0. See LIVE-WRITES.md.
   - 'Firmware (one FAAB-27 image, static), confirmed: a write of 8 or more, taken as the full 16 bits, is refused; the value is stored as one byte and always reads back with a zero high byte. 0-7 are none, PV1, PV2, PV3, PV1+PV2, PV1+PV3, PV2+PV3 and all. This says nothing about EAAB (LXP-LB-BR) or other firmware.'
   conflicts:
-  - 'UNRESOLVED outside the FAAB-27 image: what the high byte holds. On one LXP-LB-BR site (EAAB-2A2B) the low byte is the mode and the high byte stays 0x02 (#798). Nothing shows whether other models or firmware set the high byte. The meaning of 0-7 depends on the model: see enumerations.'
+  - 'The FAAB-27, CEAA-05 and CCAA-xx15 images store one byte and always return a zero high byte. UNRESOLVED on other firmware: on one LXP-LB-BR site (EAAB-2A2B) the low byte is the mode and the high byte stays 0x02 (#798). What a value means depends on the model: see enumerations.'
   sources: [454 live-confirmed, 452 A live-confirmed, 452 B live-confirmed, '450 eg4-18kpv-12lv-modbus p.14, portal parameter read', '449 L:24-25 E:14 #799, H, Probe, Bridge Poldim, D', 454 FIRMWARE]
 - space: inverter_holding
   address: 20
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
+  name: pv_input_mode
+  scale: 1
+  encoding: one byte; the high byte always reads 0
+  access: refused
+  grade: vendor-documented
+  grade_covers: the name, the storage and the accepted values 0-4; not what a mode does to the PV inputs
+  status: unresolved
+  basis: The protocol table for this family lists it.
+  vendor_name: PVInputModel
+  vendor_range: 0-4For12KHybrid:0-7
+  portal_keys: [HOLD_PV_INPUT_MODE]
+  library_name: pv_input_mode
+  notes:
+  - 'Firmware: the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images accept 0-4, refuse 5 and above, and default to 4. A settings check keeps 0, 3 and 4 and turns 1 and 2 into 4 (firmware-confirmed); it probably runs at start-up (firmware-suggested).'
+  - 'Firmware: the 12000XP menu names are under enumerations (firmware-confirmed). The 6000XP image has no menu text, so the names are only suggested there.'
+  conflicts:
+  - 'The hybrid names do not fit: the 12000XP menu calls 0 "DC source input", not no PV, and 3 "Same for 2 MPPTs", not PV3.'
+  - 'The FAAB-27, CEAA-05 and CCAA-xx15 images store one byte and always return a zero high byte. UNRESOLVED on other firmware: on one LXP-LB-BR site (EAAB-2A2B) the low byte is the mode and the high byte stays 0x02 (#798). What a value means depends on the model: see enumerations.'
+  sources: ['450 6kxp-modbus-2023-10-28 p.19, portal parameter read', '449 L:24-25 E:14 #799, H, Bridge Poldim, D', 454 FIRMWARE Other families]
+- space: inverter_holding
+  address: 20
+  families: [LXP]
   name: pv_input_mode
   scale: 1
   access: refused
@@ -639,8 +687,8 @@ registers:
   portal_keys: [HOLD_PV_INPUT_MODE]
   library_name: pv_input_mode
   conflicts:
-  - 'UNRESOLVED outside the FAAB-27 image: what the high byte holds. On one LXP-LB-BR site (EAAB-2A2B) the low byte is the mode and the high byte stays 0x02 (#798). Nothing shows whether other models or firmware set the high byte. The meaning of 0-7 depends on the model: see enumerations.'
-  sources: ['450 6kxp-modbus-2023-10-28 p.19, portal parameter read', '449 L:24-25 E:14 #799, H, Bridge Poldim, D', '450 luxpower-modbus-rtu-2024-04-26 p.19, portal parameter read, lxp-bridge doc/LXP_REGISTERS.txt (MIT), https://github.com/joyfulhouse/eg4_web_monitor/pull/799#issuecomment-7921755601, https://github.com/joyfulhouse/eg4_web_monitor/issues/798', '449 L:24-25 E:14 #799, H, #798 #799, D #798, Bridge Poldim, D']
+  - 'The FAAB-27, CEAA-05 and CCAA-xx15 images store one byte and always return a zero high byte. UNRESOLVED on other firmware: on one LXP-LB-BR site (EAAB-2A2B) the low byte is the mode and the high byte stays 0x02 (#798). What a value means depends on the model: see enumerations.'
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.19, portal parameter read, lxp-bridge doc/LXP_REGISTERS.txt (MIT), https://github.com/joyfulhouse/eg4_web_monitor/pull/799#issuecomment-7921755601, https://github.com/joyfulhouse/eg4_web_monitor/issues/798', '449 L:24-25 E:14 #799, H, #798 #799, D #798, Bridge Poldim, D']
 - space: inverter_holding
   address: 21
   families: [EG4_HYBRID]
@@ -759,7 +807,8 @@ registers:
   - 'Keeper, portal-correlated (supported inverters (shipped pv_start_voltage control)): PV start voltage (MPPT activation floor), raw 0.1 V; cloud name HOLD_START_PV_VOLT returns/accepts already-scaled volts.'
   conflicts:
   - 'A 12000XP reads raw 65 and a 12000XP portal dump shows 6.5 V. That agrees on the scale but is far below the documented 90-500 V. An SNA PRO-EU has 80 V (eg4 #760).'
-  sources: ['450 6kxp-modbus-2023-10-28 p.20, portal parameter read, keeper L284', '449 L:26, H, D']
+  - 'There is no write handler in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images (firmware-confirmed, #454 FIRMWARE). It can still be read.'
+  sources: ['450 6kxp-modbus-2023-10-28 p.20, portal parameter read, keeper L284', '449 L:26, H, D', 454 FIRMWARE Other families]
 - space: inverter_holding
   address: 22
   families: [LXP]
@@ -1922,7 +1971,7 @@ registers:
   sources: [454 live-confirmed, 452 A live-confirmed, 452 B live-confirmed, '450 eg4-18kpv-12lv-modbus p.18, portal parameter read, keeper L285', '449 L:29, H, D']
 - space: inverter_holding
   address: 64
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
   name: charge_power_percent
   scale: 1
   unit: '%'
@@ -1933,7 +1982,23 @@ registers:
   vendor_range: 0-100
   portal_keys: [HOLD_CHARGE_POWER_PERCENT_CMD]
   library_name: charge_power_percent
-  sources: ['450 6kxp-modbus-2023-10-28 p.23, portal parameter read, keeper L285', '449 L:29, H, D', '450 luxpower-modbus-rtu-2024-04-26 p.24, portal parameter read, keeper L285, lxp-bridge doc/LXP_REGISTERS.txt (MIT)']
+  notes:
+  - 'Firmware: same address in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images (firmware-confirmed).'
+  sources: ['450 6kxp-modbus-2023-10-28 p.23, portal parameter read, keeper L285', '449 L:29, H, D', 454 FIRMWARE Other families]
+- space: inverter_holding
+  address: 64
+  families: [LXP]
+  name: charge_power_percent
+  scale: 1
+  unit: '%'
+  access: RW-documented
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: ChargePowerPercentCMD
+  vendor_range: 0-100
+  portal_keys: [HOLD_CHARGE_POWER_PERCENT_CMD]
+  library_name: charge_power_percent
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.24, portal parameter read, keeper L285, lxp-bridge doc/LXP_REGISTERS.txt (MIT)', '449 L:29, H, D']
 - space: inverter_holding
   address: 65
   families: [EG4_HYBRID]
@@ -1951,7 +2016,7 @@ registers:
   sources: [454 cloud-correlated, 452 A live-confirmed, 452 B live-confirmed, '450 eg4-18kpv-12lv-modbus p.18, portal parameter read, keeper L286', '449 L:29, H, D']
 - space: inverter_holding
   address: 65
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
   name: discharge_power_percent
   scale: 1
   unit: '%'
@@ -1962,7 +2027,23 @@ registers:
   vendor_range: 0-100
   portal_keys: [HOLD_DISCHG_POWER_PERCENT_CMD]
   library_name: discharge_power_percent
-  sources: ['450 6kxp-modbus-2023-10-28 p.23, portal parameter read, keeper L286', '449 L:29, H, D', '450 luxpower-modbus-rtu-2024-04-26 p.24, portal parameter read, keeper L286, lxp-bridge doc/LXP_REGISTERS.txt (MIT)']
+  notes:
+  - 'Firmware: same address in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images (firmware-confirmed).'
+  sources: ['450 6kxp-modbus-2023-10-28 p.23, portal parameter read, keeper L286', '449 L:29, H, D', 454 FIRMWARE Other families]
+- space: inverter_holding
+  address: 65
+  families: [LXP]
+  name: discharge_power_percent
+  scale: 1
+  unit: '%'
+  access: RW-documented
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: DischgPowerPercentCMD
+  vendor_range: 0-100
+  portal_keys: [HOLD_DISCHG_POWER_PERCENT_CMD]
+  library_name: discharge_power_percent
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.24, portal parameter read, keeper L286, lxp-bridge doc/LXP_REGISTERS.txt (MIT)', '449 L:29, H, D']
 - space: inverter_holding
   address: 66
   families: [EG4_HYBRID]
@@ -2052,7 +2133,8 @@ registers:
   - 'Keeper, portal-correlated (grid-tied only): AC-charge stop SOC, including 101 where supported.'
   conflicts:
   - 'Not the active stop on the CEAA and CCAA images, which use holding 161. It reads 0 on 12000XP units and the same as holding 161 on an SNA PRO-EU (eg4 #760).'
-  sources: ['450 6kxp-modbus-2023-10-28 p.23, portal parameter read, keeper L289', '449 L:29, H, D']
+  - 'There is no write handler in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images (firmware-confirmed, #454 FIRMWARE).'
+  sources: ['450 6kxp-modbus-2023-10-28 p.23, portal parameter read, keeper L289', '449 L:29, H, D', 454 FIRMWARE Other families]
 - space: inverter_holding
   address: 67
   families: [LXP]
@@ -2121,9 +2203,10 @@ registers:
   notes:
   - 'Keeper, portal-correlated (control-capable): AC-charge window 1-3 start/end packed times.'
   - 'Recorded setting change (one 12000XP, 15 kW revision: EG4_OFFGRID, H19 type 54, shown in HA as EG4-15KXP, firmware string ceaa-0709 (reporter-stated scope metadata; claim limited to the): AC-charge window 1 start, the setting the unit''s own display edits as AC charge start time 1: low byte hour (24 h), high byte minute.'
+  - 'Firmware: same address in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images, hour in the low byte and minute in the high byte (firmware-confirmed).'
   conflicts:
   - The library names this word ac_charge_start_hour_1; the portal, HA and both maps show a packed time.
-  sources: ['450 6kxp-modbus-2023-10-28 p.23, portal parameter read, keeper L290, keeper L291', '449 L:29-30, H, C, #766 #769, D']
+  sources: ['450 6kxp-modbus-2023-10-28 p.23, portal parameter read, keeper L290, keeper L291', '449 L:29-30, H, C, #766 #769, D', 454 FIRMWARE Other families]
 - space: inverter_holding
   address: 68
   families: [LXP]
@@ -2165,7 +2248,26 @@ registers:
   sources: [454 live-confirmed, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.18, portal parameter read, keeper L290', '449 L:30, H, C, D', 454 FIRMWARE]
 - space: inverter_holding
   address: 69
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
+  name: ac_charge_window_1_end
+  fields:
+  - {bits: 0-7, name: hour, grade: vendor-documented}
+  - {bits: 8-15, name: minute, grade: vendor-documented}
+  access: RW-documented
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: ACChgEndMinute
+  portal_keys: [HOLD_AC_CHARGE_END_HOUR, HOLD_AC_CHARGE_END_MINUTE]
+  library_name: ac_charge_start_minute_1
+  notes:
+  - 'Keeper, portal-correlated (control-capable): AC-charge window 1-3 start/end packed times.'
+  - 'Firmware: same address in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images, hour in the low byte and minute in the high byte (firmware-confirmed).'
+  conflicts:
+  - The library names this word ac_charge_start_minute_1; the portal, HA and both maps show a packed time.
+  sources: ['450 6kxp-modbus-2023-10-28 p.24, portal parameter read, keeper L290', '449 L:30, H, C, D', 454 FIRMWARE Other families]
+- space: inverter_holding
+  address: 69
+  families: [LXP]
   name: ac_charge_window_1_end
   fields:
   - {bits: 0-7, name: hour, grade: vendor-documented}
@@ -2180,7 +2282,7 @@ registers:
   - 'Keeper, portal-correlated (control-capable): AC-charge window 1-3 start/end packed times.'
   conflicts:
   - The library names this word ac_charge_start_minute_1; the portal, HA and both maps show a packed time.
-  sources: ['450 6kxp-modbus-2023-10-28 p.24, portal parameter read, keeper L290', '449 L:30, H, C, D', '450 luxpower-modbus-rtu-2024-04-26 p.25, portal parameter read, keeper L290, lxp-bridge doc/LXP_REGISTERS.txt (MIT)']
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.25, portal parameter read, keeper L290, lxp-bridge doc/LXP_REGISTERS.txt (MIT)', '449 L:30, H, C, D']
 - space: inverter_holding
   address: 70
   families: [EG4_HYBRID]
@@ -2202,7 +2304,26 @@ registers:
   sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.18, portal parameter read, keeper L290', '449 L:30, H, C, D']
 - space: inverter_holding
   address: 70
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
+  name: ac_charge_window_2_start
+  fields:
+  - {bits: 0-7, name: hour, vendor_name: ACChgStartHour1, unit: hour, grade: vendor-documented}
+  - {bits: 8-15, name: minute, vendor_name: ACChgStartMinute1, unit: min, grade: vendor-documented}
+  access: RW-documented
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: ACChgStartHour1; ACChgStartMinute1
+  portal_keys: [HOLD_AC_CHARGE_START_HOUR_1, HOLD_AC_CHARGE_START_MINUTE_1]
+  library_name: ac_charge_end_hour_1
+  notes:
+  - 'Keeper, portal-correlated (control-capable): AC-charge window 1-3 start/end packed times.'
+  - 'Firmware: same address in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images, hour in the low byte and minute in the high byte (firmware-confirmed).'
+  conflicts:
+  - The library names this word ac_charge_end_hour_1; the portal, HA and both maps show a packed time.
+  sources: ['450 6kxp-modbus-2023-10-28 p.24, portal parameter read, keeper L290', '449 L:30, H, C, D', 454 FIRMWARE Other families]
+- space: inverter_holding
+  address: 70
+  families: [LXP]
   name: ac_charge_window_2_start
   fields:
   - {bits: 0-7, name: hour, vendor_name: ACChgStartHour1, unit: hour, grade: vendor-documented}
@@ -2217,7 +2338,7 @@ registers:
   - 'Keeper, portal-correlated (control-capable): AC-charge window 1-3 start/end packed times.'
   conflicts:
   - The library names this word ac_charge_end_hour_1; the portal, HA and both maps show a packed time.
-  sources: ['450 6kxp-modbus-2023-10-28 p.24, portal parameter read, keeper L290', '449 L:30, H, C, D', '450 luxpower-modbus-rtu-2024-04-26 p.25, portal parameter read, keeper L290, lxp-bridge doc/LXP_REGISTERS.txt (MIT)']
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.25, portal parameter read, keeper L290, lxp-bridge doc/LXP_REGISTERS.txt (MIT)', '449 L:30, H, C, D']
 - space: inverter_holding
   address: 71
   families: [EG4_HYBRID]
@@ -2239,7 +2360,26 @@ registers:
   sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.18, portal parameter read, keeper L290', '449 L:30, H, C, D']
 - space: inverter_holding
   address: 71
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
+  name: ac_charge_window_2_end
+  fields:
+  - {bits: 0-7, name: hour, vendor_name: ACChgEndHour1, unit: hour, grade: vendor-documented}
+  - {bits: 8-15, name: minute, vendor_name: ACChgEndMinute1, unit: min, grade: vendor-documented}
+  access: RW-documented
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: ACChgEndHour1; ACChgEndMinute1
+  portal_keys: [HOLD_AC_CHARGE_END_HOUR_1, HOLD_AC_CHARGE_END_MINUTE_1]
+  library_name: ac_charge_end_minute_1
+  notes:
+  - 'Keeper, portal-correlated (control-capable): AC-charge window 1-3 start/end packed times.'
+  - 'Firmware: same address in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images, hour in the low byte and minute in the high byte (firmware-confirmed).'
+  conflicts:
+  - The library names this word ac_charge_end_minute_1; the portal, HA and both maps show a packed time.
+  sources: ['450 6kxp-modbus-2023-10-28 p.24, portal parameter read, keeper L290', '449 L:30, H, C, D', 454 FIRMWARE Other families]
+- space: inverter_holding
+  address: 71
+  families: [LXP]
   name: ac_charge_window_2_end
   fields:
   - {bits: 0-7, name: hour, vendor_name: ACChgEndHour1, unit: hour, grade: vendor-documented}
@@ -2254,7 +2394,7 @@ registers:
   - 'Keeper, portal-correlated (control-capable): AC-charge window 1-3 start/end packed times.'
   conflicts:
   - The library names this word ac_charge_end_minute_1; the portal, HA and both maps show a packed time.
-  sources: ['450 6kxp-modbus-2023-10-28 p.24, portal parameter read, keeper L290', '449 L:30, H, C, D', '450 luxpower-modbus-rtu-2024-04-26 p.25, portal parameter read, keeper L290, lxp-bridge doc/LXP_REGISTERS.txt (MIT)']
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.25, portal parameter read, keeper L290, lxp-bridge doc/LXP_REGISTERS.txt (MIT)', '449 L:30, H, C, D']
 - space: inverter_holding
   address: 72
   families: [EG4_HYBRID]
@@ -2276,7 +2416,26 @@ registers:
   sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.18, portal parameter read, keeper L290', '449 L:30, H, C, D']
 - space: inverter_holding
   address: 72
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
+  name: ac_charge_window_3_start
+  fields:
+  - {bits: 0-7, name: hour, vendor_name: ACChgStartHour2, unit: hour, grade: vendor-documented}
+  - {bits: 8-15, name: minute, vendor_name: ACChgStartMinute2, unit: min, grade: vendor-documented}
+  access: RW-documented
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: ACChgStartHour2; ACChgStartMinute2
+  portal_keys: [HOLD_AC_CHARGE_START_HOUR_2, HOLD_AC_CHARGE_START_MINUTE_2]
+  library_name: ac_charge_enable_period_1
+  notes:
+  - 'Keeper, portal-correlated (control-capable): AC-charge window 1-3 start/end packed times.'
+  - 'Firmware: same address in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images, hour in the low byte and minute in the high byte (firmware-confirmed).'
+  conflicts:
+  - The library names this word ac_charge_enable_period_1; the portal, HA and both maps show a packed time.
+  sources: ['450 6kxp-modbus-2023-10-28 p.24, portal parameter read, keeper L290', '449 L:30, H, C, D', 454 FIRMWARE Other families]
+- space: inverter_holding
+  address: 72
+  families: [LXP]
   name: ac_charge_window_3_start
   fields:
   - {bits: 0-7, name: hour, vendor_name: ACChgStartHour2, unit: hour, grade: vendor-documented}
@@ -2291,7 +2450,7 @@ registers:
   - 'Keeper, portal-correlated (control-capable): AC-charge window 1-3 start/end packed times.'
   conflicts:
   - The library names this word ac_charge_enable_period_1; the portal, HA and both maps show a packed time.
-  sources: ['450 6kxp-modbus-2023-10-28 p.24, portal parameter read, keeper L290', '449 L:30, H, C, D', '450 luxpower-modbus-rtu-2024-04-26 p.25, portal parameter read, keeper L290, lxp-bridge doc/LXP_REGISTERS.txt (MIT)']
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.25, portal parameter read, keeper L290, lxp-bridge doc/LXP_REGISTERS.txt (MIT)', '449 L:30, H, C, D']
 - space: inverter_holding
   address: 73
   families: [EG4_HYBRID]
@@ -2314,7 +2473,26 @@ registers:
   sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.18, portal parameter read, keeper L290', '449 L:30, H, C, D', 454 FIRMWARE]
 - space: inverter_holding
   address: 73
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
+  name: ac_charge_window_3_end
+  fields:
+  - {bits: 0-7, name: hour, vendor_name: ACChgEndHour2, unit: hour, grade: vendor-documented}
+  - {bits: 8-15, name: minute, vendor_name: ACChgEndMinute2, unit: min, grade: vendor-documented}
+  access: RW-documented
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: ACChgEndHour2; ACChgEndMinute2
+  portal_keys: [HOLD_AC_CHARGE_END_HOUR_2, HOLD_AC_CHARGE_END_MINUTE_2]
+  library_name: ac_charge_enable_period_2
+  notes:
+  - 'Keeper, portal-correlated (control-capable): AC-charge window 1-3 start/end packed times.'
+  - 'Firmware: same address in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images, hour in the low byte and minute in the high byte (firmware-confirmed).'
+  conflicts:
+  - The library names this word ac_charge_enable_period_2; the portal, HA and both maps show a packed time.
+  sources: ['450 6kxp-modbus-2023-10-28 p.24, portal parameter read, keeper L290', '449 L:30, H, C, D', 454 FIRMWARE Other families]
+- space: inverter_holding
+  address: 73
+  families: [LXP]
   name: ac_charge_window_3_end
   fields:
   - {bits: 0-7, name: hour, vendor_name: ACChgEndHour2, unit: hour, grade: vendor-documented}
@@ -2329,7 +2507,7 @@ registers:
   - 'Keeper, portal-correlated (control-capable): AC-charge window 1-3 start/end packed times.'
   conflicts:
   - The library names this word ac_charge_enable_period_2; the portal, HA and both maps show a packed time.
-  sources: ['450 6kxp-modbus-2023-10-28 p.24, portal parameter read, keeper L290', '449 L:30, H, C, D', '450 luxpower-modbus-rtu-2024-04-26 p.25, portal parameter read, keeper L290']
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.25, portal parameter read, keeper L290', '449 L:30, H, C, D']
 - space: inverter_holding
   address: 74
   families: [EG4_HYBRID]
@@ -3699,9 +3877,10 @@ registers:
   vendor_name: OVFDerateStartPoint
   vendor_range: 5000-5200
   conflicts:
-  - '0.01 Hz is right here: a 50 Hz SNA PRO-EU reads raw 5020 and 4980 (eg4 #760).'
+  - '0.01 Hz is right on an SNA PRO-EU: at 50 Hz it reads raw 5020 and 4980 (eg4 #760). 12000XP units read 0.'
+  - 'There is no write handler in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images (firmware-confirmed, #454 FIRMWARE).'
   - EG4 hybrids read this in 0.001 Hz steps.
-  sources: ['450 6kxp-modbus-2023-10-28 p.27, portal parameter read', '449 L:33, D']
+  sources: ['450 6kxp-modbus-2023-10-28 p.27, portal parameter read', '449 L:33, D', 454 FIRMWARE Other families]
 - space: inverter_holding
   address: 115
   families: [LXP]
@@ -3746,7 +3925,9 @@ registers:
   library_name: ptouser_start_discharge
   notes:
   - 'Keeper, portal-correlated (grid-tied; CT required): Import threshold to start discharge, W.'
-  sources: ['450 6kxp-modbus-2023-10-28 p.27, portal parameter read, keeper L306', '449 L:33, H, D']
+  conflicts:
+  - 'There is no write handler in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images (firmware-confirmed, #454 FIRMWARE).'
+  sources: ['450 6kxp-modbus-2023-10-28 p.27, portal parameter read, keeper L306', '449 L:33, H, D', 454 FIRMWARE Other families]
 - space: inverter_holding
   address: 116
   families: [LXP]
@@ -3787,7 +3968,9 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: PtoUserStartchg
   vendor_range: --50W
-  sources: ['450 6kxp-modbus-2023-10-28 p.27, portal parameter read', '449 L:33, W']
+  conflicts:
+  - 'There is no write handler in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images (firmware-confirmed, #454 FIRMWARE).'
+  sources: ['450 6kxp-modbus-2023-10-28 p.27, portal parameter read', '449 L:33, W', 454 FIRMWARE Other families]
 - space: inverter_holding
   address: 117
   families: [LXP]
@@ -3816,7 +3999,7 @@ registers:
   sources: [454 cloud-correlated, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.21, portal parameter read', '449 L:33, H, D']
 - space: inverter_holding
   address: 118
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
   name: voltage_start_derating
   scale: 0.1
   unit: V
@@ -3826,7 +4009,22 @@ registers:
   vendor_name: VbatStartDerating
   portal_keys: [HOLD_VBAT_START_DERATING]
   library_name: voltage_start_derating
-  sources: ['450 6kxp-modbus-2023-10-28 p.27, portal parameter read', '449 L:33, H, D', '450 luxpower-modbus-rtu-2024-04-26 p.28, portal parameter read, lxp-bridge doc/LXP_REGISTERS.txt (MIT)']
+  conflicts:
+  - 'There is no write handler in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images (firmware-confirmed, #454 FIRMWARE).'
+  sources: ['450 6kxp-modbus-2023-10-28 p.27, portal parameter read', '449 L:33, H, D', 454 FIRMWARE Other families]
+- space: inverter_holding
+  address: 118
+  families: [LXP]
+  name: voltage_start_derating
+  scale: 0.1
+  unit: V
+  access: RW-documented
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: VbatStartDerating
+  portal_keys: [HOLD_VBAT_START_DERATING]
+  library_name: voltage_start_derating
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.28, portal parameter read, lxp-bridge doc/LXP_REGISTERS.txt (MIT)', '449 L:33, H, D']
 - space: inverter_holding
   address: 119
   families: [EG4_HYBRID]
@@ -4246,9 +4444,10 @@ registers:
   vendor_name: UVFDerateStartPoint
   vendor_range: 4500-5000
   conflicts:
-  - '0.01 Hz is right here: a 50 Hz SNA PRO-EU reads raw 5020 and 4980 (eg4 #760).'
+  - '0.01 Hz is right on an SNA PRO-EU: at 50 Hz it reads raw 5020 and 4980 (eg4 #760). 12000XP units read 0.'
+  - 'There is no write handler in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images (firmware-confirmed, #454 FIRMWARE).'
   - EG4 hybrids read this in 0.001 Hz steps.
-  sources: ['450 6kxp-modbus-2023-10-28 p.30, portal parameter read', '449 L:37, D']
+  sources: ['450 6kxp-modbus-2023-10-28 p.30, portal parameter read', '449 L:37, D', 454 FIRMWARE Other families]
 - space: inverter_holding
   address: 134
   families: [LXP]
@@ -4280,7 +4479,7 @@ registers:
   sources: [454 cloud-correlated, '450 eg4-18kpv-12lv-modbus p.23, portal parameter read', '449 L:37']
 - space: inverter_holding
   address: 135
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
   name: uvfderate_end_point
   scale: 0.01
   unit: Hz
@@ -4289,7 +4488,21 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: UVFDerateEndPoint
   vendor_range: 4500-5000
-  sources: ['450 6kxp-modbus-2023-10-28 p.30, portal parameter read', '449 L:37', '450 luxpower-modbus-rtu-2024-04-26 p.32, portal parameter read']
+  conflicts:
+  - 'There is no write handler in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images (firmware-confirmed, #454 FIRMWARE).'
+  sources: ['450 6kxp-modbus-2023-10-28 p.30, portal parameter read', '449 L:37', 454 FIRMWARE Other families]
+- space: inverter_holding
+  address: 135
+  families: [LXP]
+  name: uvfderate_end_point
+  scale: 0.01
+  unit: Hz
+  access: RW-documented
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: UVFDerateEndPoint
+  vendor_range: 4500-5000
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.32, portal parameter read', '449 L:37']
 - space: inverter_holding
   address: 136
   families: [EG4_HYBRID]
@@ -4315,7 +4528,10 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: OVFDerateRatio
   vendor_range: 1-100
-  sources: ['450 6kxp-modbus-2023-10-28 p.30, portal parameter read', '449 L:37, D']
+  conflicts:
+  - 'There is no write handler in the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images (firmware-confirmed, #454 FIRMWARE).'
+  - The hybrid portal decodes this as 1 / raw; the table says %Pm/Hz. Not tested on this family.
+  sources: ['450 6kxp-modbus-2023-10-28 p.30, portal parameter read', '449 L:37, D', 454 FIRMWARE Other families]
 - space: inverter_holding
   address: 136
   families: [LXP]
@@ -4327,6 +4543,8 @@ registers:
   vendor_name: OVFDerateRatio
   vendor_range: 1-100
   portal_keys: [HOLD_OVF_DROOP_KOF]
+  conflicts:
+  - The hybrid portal decodes this as 1 / raw; the table says %Pm/Hz. Not tested on this family.
   sources: ['450 luxpower-modbus-rtu-2024-04-26 p.32, portal parameter read', '449 L:37, D']
 - space: inverter_holding
   address: 137
@@ -5014,7 +5232,8 @@ registers:
   notes:
   - 'Keeper, portal-correlated (other families): AC-charge start voltage, 0.1 V.'
   - 'Firmware trace (decoded CEAA (12000XP) and CCAA (6000XP) off-grid images): AC-charge start voltage, 0.1 V; FC06/FC16 writer enforces raw 384..570 and ≤H159; consumed by the charge state machine.'
-  sources: ['450 6kxp-modbus-2023-10-28 p.31, portal parameter read, keeper L311, keeper L313', '449 L:38, H, #570 W, D']
+  - 'Firmware: the XP images accept 384-570, FAAB-27 accepts 400-570.'
+  sources: ['450 6kxp-modbus-2023-10-28 p.31, portal parameter read, keeper L311, keeper L313', '449 L:38, H, #570 W, D', 454 FIRMWARE Other families]
 - space: inverter_holding
   address: 158
   families: [LXP]
@@ -6191,6 +6410,8 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: UVFIncreaseRatio
   vendor_range: 1-100
+  conflicts:
+  - The hybrid portal decodes this as 1 / raw; the table says %Pm/Hz. Not tested on this family.
   sources: ['450 6kxp-modbus-2023-10-28 p.33, portal parameter read', '449 L:40, D']
 - space: inverter_holding
   address: 193
@@ -6203,6 +6424,8 @@ registers:
   vendor_name: UVFIncreaseRatio
   vendor_range: 1-100
   portal_keys: [HOLD_UVF_DROOP_KUF]
+  conflicts:
+  - The hybrid portal decodes this as 1 / raw; the table says %Pm/Hz. Not tested on this family.
   sources: ['450 luxpower-modbus-rtu-2024-04-26 p.35, portal parameter read', '449 L:40, D']
 - space: inverter_holding
   address: 194
@@ -8996,7 +9219,7 @@ registers:
   sources: [454 live-confirmed, 452 A cloud-correlated, 452 B cloud-correlated, '450 eg4-18kpv-12lv-modbus p.7, keeper L178', '449 L:10, I']
 - space: inverter_input
   address: 3
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
   name: pv3_voltage
   scale: 0.1
   unit: V
@@ -9006,7 +9229,22 @@ registers:
   vendor_name: Vpv3
   vendor_range: 0-65536
   library_name: pv3_voltage
-  sources: ['450 6kxp-modbus-2023-10-28 p.9, keeper L178', '449 L:10, I', '450 luxpower-modbus-rtu-2024-04-26 p.9, keeper L178']
+  notes:
+  - 'Firmware: a constant 0 in the CEAA-05 image (firmware-suggested).'
+  sources: ['450 6kxp-modbus-2023-10-28 p.9, keeper L178', '449 L:10, I', 454 FIRMWARE Other families]
+- space: inverter_input
+  address: 3
+  families: [LXP]
+  name: pv3_voltage
+  scale: 0.1
+  unit: V
+  access: R
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: Vpv3
+  vendor_range: 0-65536
+  library_name: pv3_voltage
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.9, keeper L178', '449 L:10, I']
 - space: inverter_input
   address: 4
   families: [EG4_HYBRID]
@@ -13117,7 +13355,7 @@ registers:
   sources: [454 live-confirmed, 450 keeper L259, '449 L:18, I']
 - space: inverter_input
   address: 171
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
   name: load_energy_today
   scale: 0.1
   unit: kWh
@@ -13128,7 +13366,23 @@ registers:
   library_name: load_energy_today
   notes:
   - 'Keeper, portal-correlated (all): Inverter-served Eload_day, 0.1 kWh.'
-  sources: ['450 6kxp-modbus-2023-10-28 p.15, keeper L259', '449 L:18, I', '450 luxpower-modbus-rtu-2024-04-26 p.15, keeper L259']
+  conflicts:
+  - 'Not in the ceaa-0709 image. A 12000XP reads 0 here while the portal shows 5259.4 kWh of total usage (eg4 #659).'
+  sources: ['450 6kxp-modbus-2023-10-28 p.15, keeper L259', '449 L:18, I']
+- space: inverter_input
+  address: 171
+  families: [LXP]
+  name: load_energy_today
+  scale: 0.1
+  unit: kWh
+  access: R
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: Eload_day
+  library_name: load_energy_today
+  notes:
+  - 'Keeper, portal-correlated (all): Inverter-served Eload_day, 0.1 kWh.'
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.15, keeper L259', '449 L:18, I']
 - space: inverter_input
   address: 172
   words: 2
@@ -13146,7 +13400,7 @@ registers:
 - space: inverter_input
   address: 172
   words: 2
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
   name: load_energy_total
   scale: 0.1
   unit: kWh
@@ -13157,7 +13411,24 @@ registers:
   library_name: load_energy_total
   notes:
   - 'Keeper, portal-correlated (all): Inverter-served Eload_all, U32, 0.1 kWh.'
-  sources: ['450 6kxp-modbus-2023-10-28 p.15, keeper L260', '449 L:18, I', '450 luxpower-modbus-rtu-2024-04-26 p.15, keeper L260']
+  conflicts:
+  - 'Not in the ceaa-0709 image. A 12000XP reads 0 here while the portal shows 5259.4 kWh of total usage (eg4 #659).'
+  sources: ['450 6kxp-modbus-2023-10-28 p.15, keeper L260', '449 L:18, I']
+- space: inverter_input
+  address: 172
+  words: 2
+  families: [LXP]
+  name: load_energy_total
+  scale: 0.1
+  unit: kWh
+  access: R
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: Eload_allL
+  library_name: load_energy_total
+  notes:
+  - 'Keeper, portal-correlated (all): Inverter-served Eload_all, U32, 0.1 kWh.'
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.15, keeper L260', '449 L:18, I']
 - space: inverter_input
   address: 174
   families: [EG4_HYBRID]
@@ -15077,7 +15348,8 @@ registers:
   portal_keys: [BIT_MIDBOX_SP_MODE_1, BIT_MIDBOX_SP_MODE_2, BIT_MIDBOX_SP_MODE_3, BIT_MIDBOX_SP_MODE_4, MIDBOX_HOLD_SMART_PORT_MODE]
   notes:
   - Two bits per smart port. Port 1 reads 2 (AC couple), and HA agrees.
-  sources: [454 cloud-correlated, 452 G live-confirmed, '450 portal parameter read, keeper L422', '449 C G, MB, D']
+  - 'Firmware: the IAAB-16 image stores this as the smart port modes, two bits per port, and accepts 0-255 (firmware-confirmed).'
+  sources: [454 cloud-correlated, 452 G live-confirmed, '450 portal parameter read, keeper L422', '449 C G, MB, D', 454 FIRMWARE Other families]
 - space: gridboss_holding
   address: 21
   families: [GRIDBOSS]
