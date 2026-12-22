@@ -11,11 +11,10 @@ updates:
       - "dependencies"
       - "github-actions"
     commit-message:
-      prefix: "chore(deps)"
+      prefix: "chore"
       include: "scope"
 
-  # Python dependencies (using uv ecosystem)
-  # Note: If this fails, we'll fall back to "pip" ecosystem
+  # Python dependencies
   - package-ecosystem: "uv"
     directory: "/"
     schedule:
@@ -26,10 +25,14 @@ updates:
       - "dependencies"
       - "python"
     commit-message:
-      prefix: "chore(deps)"
+      prefix: "chore"
       include: "scope"
     # Group minor and patch updates
     groups:
+      security-updates:
+        applies-to: "security-updates"
+        patterns:
+          - "*"
       development-dependencies:
         dependency-type: "development"
         update-types:
@@ -40,9 +43,6 @@ updates:
         update-types:
           - "minor"
           - "patch"
-    # Ensure compatibility with uv
-    reviewers:
-      - "bryanli"
     # uv_build is a hermetic release pin: it must match the uv bundled in the
     # release workflow's digest-pinned BUILD_IMAGE (offline build). Bumping it
     # alone breaks the release build (see #307/#308 regression).
