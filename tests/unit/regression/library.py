@@ -8,6 +8,7 @@ import inspect
 import pkgutil
 import re
 import sys
+import warnings
 from dataclasses import MISSING, fields, is_dataclass
 from enum import Enum
 from types import ModuleType
@@ -16,6 +17,14 @@ from typing import Any
 import pylxpweb
 from pylxpweb.constants.registers import get_register_to_param_mapping
 from pylxpweb.devices.base import BaseDevice
+from pylxpweb.devices.inverters._features import (
+    _DEPRECATED_FAMILY_NAMES,
+    InverterFamily,
+    InverterFeatures,
+    get_family_features,
+    get_inverter_family,
+    resolve_family,
+)
 from pylxpweb.devices.inverters.base import BaseInverter
 from pylxpweb.devices.parallel_group import ParallelGroup
 from pylxpweb.endpoints.control import ControlEndpoints
@@ -28,7 +37,9 @@ from pylxpweb.registers import (
 )
 from pylxpweb.transports import _field_mappings, _register_data
 from pylxpweb.transports._modbus_client import resolve_backend
+from pylxpweb.transports._register_readers import is_midbox_device
 from pylxpweb.transports.battery_modbus import BatteryModbusTransport
+from pylxpweb.transports.discovery import get_model_family_name, is_gridboss_device
 
 from .captures import CAPTURES
 from .recorder import Section, dongle_transport, modbus_transport, text
@@ -106,6 +117,34 @@ def parameter_names() -> dict[str, Section]:
             if "not mapped" not in str(error):
                 cloud[f"H{address}=123"] = "refused: " + " ".join(str(error).split())[:70]
     return sections | {"cloud write by register (others: not mapped)": cloud}
+
+
+def families() -> dict[str, Section]:
+    """Every way to get from a type code or a stored name to a family or a kind."""
+    by_code: Section = {}
+    codes = {code for code in range(65536) if get_inverter_family(code) != InverterFamily.UNKNOWN}
+    codes |= {code for code in range(65536) if get_model_family_name(code) != "UNKNOWN"}
+    for code in sorted(codes | {0, 1, 9999} | {capture.type_code for capture in CAPTURES}):
+        by_code[f"type code {code}"] = (
+            f"family {get_inverter_family(code)}, name {get_model_family_name(code)!r}, "
+            f"GridBOSS {is_gridboss_device(code)}/{is_midbox_device(code)}, "
+            f"features {text(InverterFeatures.from_device_type_code(code))}"
+        )
+    by_name: Section = {}
+    for name in [*InverterFamily.__members__.values(), *_DEPRECATED_FAMILY_NAMES, "GridBOSS", ""]:
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            try:
+                family = resolve_family(str(name))
+                shown = f"{family}, features {text(InverterFeatures.from_family(family))}"
+            except ValueError as error:
+                shown = f"refused, {error}"
+        by_name[f"name {str(name)!r}"] = shown + (", with a warning" if caught else "")
+    return {
+        "families by type code (others: UNKNOWN)": by_code,
+        "families by name": by_name,
+        "family defaults": {str(f): text(get_family_features(f)) for f in InverterFamily},
+    }
 
 
 def read_plan() -> dict[str, Section]:
@@ -265,7 +304,7 @@ def public_names() -> dict[str, Section]:
 
 
 SNAPSHOTS = {
-    "library-registers": lambda: registers() | parameter_names() | field_mappings(),
+    "library-registers": lambda: families() | registers() | parameter_names() | field_mappings(),
     "library-reads": read_plan,
 }
 PUBLIC_NAMES = "library-public-names"

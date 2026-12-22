@@ -415,7 +415,8 @@ async def named_write_section(
         reset()
         take_log()
         result = await outcome(transport.write_named_parameters({name: 2}))
-        out[f"GridBOSS name H{smart_port_names[name]} {name}=2"] = (
+        register = f"H{smart_port_names[name]}" if name in smart_port_names else "unmapped"
+        out[f"GridBOSS name {register} {name}=2"] = (
             f"{_requests(take_log()) or 'nothing sent'} -> {result}"
         )
     assert by_register.keys() <= smart_port.keys()
