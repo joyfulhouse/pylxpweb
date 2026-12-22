@@ -126,6 +126,8 @@ class TestACChargeOperations:
             ),
             ({"HOLD_AC_CHARGE_ENABLE_1": 21, "HOLD_AC_CHARGE_ENABLE_2": 0}, (True, False)),
             ({"HOLD_AC_CHARGE_ENABLE_1": 0, "HOLD_AC_CHARGE_ENABLE_2": 23}, (False, True)),
+            # bool() of a string: "0" is True, unlike the number 0
+            ({"HOLD_AC_CHARGE_ENABLE_1": "0", "HOLD_AC_CHARGE_ENABLE_2": 0}, (True, False)),
         ],
     )
     async def test_deprecated_schedule_flags_follow_the_named_portal_keys(

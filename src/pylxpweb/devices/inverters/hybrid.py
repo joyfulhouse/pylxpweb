@@ -69,9 +69,10 @@ class HybridInverter(GenericInverter):
 
         .. deprecated:: 0.10.0
             ``schedule1_enabled`` and ``schedule2_enabled`` do not say whether a
-            schedule is on. They are True only if a portal reply contains
-            ``HOLD_AC_CHARGE_ENABLE_1`` or ``HOLD_AC_CHARGE_ENABLE_2`` with a
-            nonzero value. With a local transport they are always False. Do not
+            schedule is on. With a local transport they are always False. In
+            cloud mode each one is ``bool(value)`` of the portal's
+            ``HOLD_AC_CHARGE_ENABLE_1`` or ``HOLD_AC_CHARGE_ENABLE_2``, or False
+            if that key is missing; even the string ``"0"`` gives True. Do not
             use them; a later release will remove them. The registers those keys
             were assigned to, 72 and 73, hold the start and end time of AC
             charge window 3.

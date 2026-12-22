@@ -24,10 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `schedule1_enabled` and `schedule2_enabled` in the result of
   `get_ac_charge_settings()`. They do not say whether a schedule is on. With a
-  local transport they are always `False`; in cloud mode they are `True` only if
-  the portal returns `HOLD_AC_CHARGE_ENABLE_1` or `_2` with a nonzero value. The
-  registers behind those keys, 72 and 73, hold the start and end time of AC
-  charge window 3. The returned values are unchanged for now.
+  local transport they are always `False`. In cloud mode each one is
+  `bool(value)` of the portal's `HOLD_AC_CHARGE_ENABLE_1` or `_2`, or `False` if
+  that key is missing; even the string `"0"` gives `True`. The registers behind
+  those keys, 72 and 73, hold the start and end time of AC charge window 3. The
+  returned values are unchanged for now.
 
 ### Fixed
 
