@@ -453,7 +453,7 @@ class InverterRuntime(BaseModel):
     - Most voltages: ÷10 (vpv1-3, vacr/s/t, vepsr/s/t, vBat)
     - Bus voltages: ÷100 (vBus1, vBus2)
     - Frequency: ÷100 (fac, feps, genFreq)
-    - Currents: ÷100 (maxChgCurr, maxDischgCurr)
+    - BMS current limits: ÷10 (maxChgCurr, maxDischgCurr); the *Value fields are amps
     - Power: no scaling (direct watts)
     - Temperature: no scaling (direct Celsius)
 
