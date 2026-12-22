@@ -51,6 +51,12 @@ async def test_cloud_value_present(value: int | str) -> None:
     assert limit == int(value)
 
 
+async def test_cloud_value_under_the_portal_name() -> None:
+    """The portal has its own name for register 116, so this used to read 0."""
+    inverter = cloud({"HOLD_P_TO_USER_START_DISCHG": "100"})
+    assert await inverter.get_start_discharge_power() == 100
+
+
 @pytest.mark.parametrize("words", [{}, {68: 0x1E15}], ids=["both", "end only"])
 async def test_local_schedule_missing(words: dict[int, int]) -> None:
     """00:00 is a valid time, so it must not stand in for a missing one."""
