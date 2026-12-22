@@ -144,7 +144,7 @@ class ControlEndpoints(BaseEndpoint):
 
         See Also:
             - constants.REGISTER_TO_PARAM_KEYS: Verified register→parameter mappings
-            - research/REGISTER_NUMBER_MAPPING.md: Complete register documentation
+            - docs/registers/REGISTERS.md: Register map with evidence grades
         """
         await self.client._ensure_authenticated()
 
@@ -206,8 +206,8 @@ class ControlEndpoints(BaseEndpoint):
         Common parameters:
         - HOLD_SYSTEM_CHARGE_SOC_LIMIT: Battery charge limit (%)
         - HOLD_SYSTEM_DISCHARGE_SOC_LIMIT: Battery discharge limit (%)
-        - HOLD_AC_CHARGE_POWER: AC charge power limit (W)
-        - HOLD_AC_DISCHARGE_POWER: AC discharge power limit (W)
+        - HOLD_AC_CHARGE_POWER_CMD: AC charge power limit (kW on EG4 hybrids)
+        - HOLD_FORCED_DISCHG_POWER_CMD: Forced discharge power limit (kW on EG4 hybrids)
 
         Args:
             inverter_sn: Inverter serial number

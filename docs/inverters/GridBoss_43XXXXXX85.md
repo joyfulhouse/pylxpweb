@@ -1,6 +1,8 @@
 # Grid Boss Register Map
 ## Serial Number: 43******85
 
+> **Note**: The portal also prints inverter names here. A GridBOSS has its own settings at H20 and in most of H224-H280, and an inverter name in the lower addresses does not show that the setting does anything. See [FAMILIES.md](../registers/FAMILIES.md#gridboss).
+
 ## Metadata
 
 - **Timestamp**: 2025-12-18T11:58:50.666267-07:00
