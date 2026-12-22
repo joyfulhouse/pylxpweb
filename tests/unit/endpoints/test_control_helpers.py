@@ -14,6 +14,7 @@ from pylxpweb.constants import (
     HOLD_GRID_PEAK_SHAVING_VOLT_2,
 )
 from pylxpweb.endpoints.control import ControlEndpoints
+from pylxpweb.exceptions import LuxpowerDeviceError
 from pylxpweb.models import ParameterReadResponse, SuccessResponse
 
 SERIAL = "1234567890"
@@ -163,16 +164,16 @@ class TestFunctionStatusHelpers:
             "get_green_mode_status",
         ],
     )
-    async def test_status_missing_field_defaults_false(
+    async def test_status_missing_field_raises(
         self, control: ControlEndpoints, method_name: str
     ) -> None:
-        """Verify status method defaults to False when parameter key is absent."""
+        """A function that is not in the answer is not reported as off."""
         mock_params = Mock(spec=ParameterReadResponse)
         mock_params.parameters = {}
         control.read_parameters = AsyncMock(return_value=mock_params)
 
-        status = await getattr(control, method_name)(SERIAL)
-        assert status is False
+        with pytest.raises(LuxpowerDeviceError, match="missing from the cloud response"):
+            await getattr(control, method_name)(SERIAL)
 
 
 class TestBulkParameterRead:
@@ -493,9 +494,8 @@ class TestSystemChargeSocLimit:
         [
             ({"HOLD_SYSTEM_CHARGE_SOC_LIMIT": 90}, 90),
             ({"HOLD_SYSTEM_CHARGE_SOC_LIMIT": 101}, 101),
-            ({}, 100),
         ],
-        ids=["normal", "top_balance", "default_100"],
+        ids=["normal", "top_balance"],
     )
     async def test_get_system_charge_soc_limit(
         self, control: ControlEndpoints, params: dict[str, int], expected: int
@@ -507,6 +507,49 @@ class TestSystemChargeSocLimit:
 
         control.read_device_parameters_ranges.assert_called_once_with(SERIAL)
         assert limit == expected
+
+
+class TestMissingSettings:
+    """A setting that is not in the portal's answer must not read as a number."""
+
+    @pytest.mark.parametrize(
+        "method_name",
+        [
+            "get_ac_charge_type",
+            "get_battery_charge_current",
+            "get_battery_discharge_current",
+            "get_system_charge_soc_limit",
+        ],
+    )
+    async def test_single_value_raises(self, control: ControlEndpoints, method_name: str) -> None:
+        control.read_device_parameters_ranges = AsyncMock(return_value={})
+
+        with pytest.raises(LuxpowerDeviceError, match="missing from the cloud response"):
+            await getattr(control, method_name)(SERIAL)
+
+    async def test_ac_charge_type_time_is_still_zero(self, control: ControlEndpoints) -> None:
+        control.read_device_parameters_ranges = AsyncMock(return_value={"BIT_AC_CHARGE_TYPE": "0"})
+
+        assert await control.get_ac_charge_type(SERIAL) == 0
+
+    async def test_soc_limits_keep_the_one_that_is_there(self, control: ControlEndpoints) -> None:
+        control.read_device_parameters_ranges = AsyncMock(
+            return_value={"HOLD_AC_CHARGE_SOC_LIMIT": "0"}
+        )
+
+        assert await control.get_ac_charge_soc_limits(SERIAL) == {"start_soc": None, "end_soc": 0}
+
+    @pytest.mark.parametrize("missing", [{}, {"HOLD_AC_CHARGE_START_BATTERY_VOLTAGE": ""}])
+    async def test_voltage_limits_keep_the_one_that_is_there(
+        self, control: ControlEndpoints, missing: dict[str, str]
+    ) -> None:
+        control.read_device_parameters_ranges = AsyncMock(
+            return_value={"HOLD_AC_CHARGE_END_BATTERY_VOLTAGE": "58.5"} | missing
+        )
+
+        limits = await control.get_ac_charge_voltage_limits(SERIAL)
+
+        assert limits == {"start_voltage": None, "end_voltage": 58.5}
 
 
 class TestACChargeScheduleCloud:
@@ -620,26 +663,25 @@ class TestACChargeScheduleCloud:
         }
 
     @pytest.mark.asyncio
-    async def test_get_schedule_present_but_null_field_defaults_zero(
-        self, control: ControlEndpoints
+    @pytest.mark.parametrize("unreadable", [None, "", "oops"])
+    async def test_get_schedule_unreadable_field_raises(
+        self, control: ControlEndpoints, unreadable: str | None
     ) -> None:
-        """A field present-but-null must default to 0, not raise int(None)."""
-        control.read_device_parameters_ranges = AsyncMock(
-            return_value={
-                "HOLD_AC_CHARGE_START_HOUR": None,
-                "HOLD_AC_CHARGE_START_MINUTE": 30,
-                # END_HOUR / END_MINUTE absent entirely
-            }
-        )
-
-        schedule = await control.get_ac_charge_schedule(SERIAL, 0)
-
-        assert schedule == {
-            "start_hour": 0,
-            "start_minute": 30,
-            "end_hour": 0,
-            "end_minute": 0,
+        """00:00 is a valid time, so it must not stand in for a missing one."""
+        times = {
+            "HOLD_AC_CHARGE_START_HOUR": 0,
+            "HOLD_AC_CHARGE_START_MINUTE": 30,
+            "HOLD_AC_CHARGE_END_HOUR": unreadable,
+            "HOLD_AC_CHARGE_END_MINUTE": 0,
         }
+        control.read_device_parameters_ranges = AsyncMock(return_value=times)
+
+        with pytest.raises(LuxpowerDeviceError, match="HOLD_AC_CHARGE_END_HOUR is missing"):
+            await control.get_ac_charge_schedule(SERIAL, 0)
+
+        del times["HOLD_AC_CHARGE_END_HOUR"]
+        with pytest.raises(LuxpowerDeviceError, match="HOLD_AC_CHARGE_END_HOUR is missing"):
+            await control.get_ac_charge_schedule(SERIAL, 0)
 
     @pytest.mark.asyncio
     async def test_get_schedule_clamps_out_of_range(self, control: ControlEndpoints) -> None:
@@ -660,25 +702,6 @@ class TestACChargeScheduleCloud:
             "start_minute": 59,
             "end_hour": 0,
             "end_minute": 45,
-        }
-
-    @pytest.mark.asyncio
-    async def test_get_schedule_non_numeric_defaults_zero(self, control: ControlEndpoints) -> None:
-        """Non-numeric garbage coerces to 0 rather than raising."""
-        control.read_device_parameters_ranges = AsyncMock(
-            return_value={
-                "HOLD_AC_CHARGE_START_HOUR": "",
-                "HOLD_AC_CHARGE_START_MINUTE": "oops",
-            }
-        )
-
-        schedule = await control.get_ac_charge_schedule(SERIAL, 0)
-
-        assert schedule == {
-            "start_hour": 0,
-            "start_minute": 0,
-            "end_hour": 0,
-            "end_minute": 0,
         }
 
 
