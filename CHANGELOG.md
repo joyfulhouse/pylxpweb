@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Behaviour change for Python callers:** the getters of the cloud client
+  (`client.api.control`) invented a value when the portal's answer did not contain
+  the setting:
+
+  | Getters | Before | Now |
+  |---|---|---|
+  | `get_battery_backup_status` and the 11 other on/off getters | `False` | raise `LuxpowerDeviceError` |
+  | `get_ac_charge_type` | 0 (time) | raises `LuxpowerDeviceError` |
+  | `get_battery_charge_current`, `get_battery_discharge_current` | 200 | raise `LuxpowerDeviceError` |
+  | `get_system_charge_soc_limit` | 100 | raises `LuxpowerDeviceError` |
+  | The seven schedule getters | 00:00 | raise `LuxpowerDeviceError` |
+  | `get_ac_charge_soc_limits`, `get_ac_charge_voltage_limits` | 0 | `None` for the missing value |
+
+  Inverter methods that ask the cloud client pass this on.
+
 ## [0.10.0b25] - 2026-12-21
 
 ### Changed
