@@ -24,6 +24,9 @@ The dongle and hybrid sections hold only what differs from Modbus.
 `snapshots/library-*.txt` holds what does not depend on a device: register
 tables, parameter names, read groups, transport timing and public names.
 
+Names that a module only imports for its own use are not public and not
+recorded, unless the module lists them in `__all__` or is a package.
+
 A snapshot says what the code does today. It does not say that this is right.
 
 ## What is not recorded
@@ -69,3 +72,5 @@ check the diff line by line:
     python -m tests.unit.regression.update library
 
 New public names do not fail the test. A name that goes away or changes does.
+If you move a function or class and import it back into its old module, the test
+says `now: from <new module>`: the old import still works.
