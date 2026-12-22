@@ -65,7 +65,7 @@ def _reply(
     bad_crc: bool = False,
 ) -> bytes:
     data = bytes([0x01, func]) + serial.encode("ascii") + struct.pack("<H", register)
-    if func == MODBUS_WRITE_SINGLE:
+    if func in (MODBUS_WRITE_SINGLE, MODBUS_WRITE_MULTI):
         data += struct.pack("<H", values[0])
     else:
         data += bytes([len(values) * 2]) + struct.pack(f"<{len(values)}H", *values)
@@ -272,8 +272,10 @@ async def test_only_heartbeats_is_still_a_timeout(dongle: InOrderDongle) -> None
     """Heartbeats must not extend the response timeout either."""
     dongle.before = lambda _index: [HEARTBEAT, HEARTBEAT]
     dongle.answer = lambda _index: False
-    transport = _make(dongle, timeout=0.3)
+    transport = _make(dongle)
     try:
+        await transport.connect()
+        transport._timeout = 0.3
         with pytest.raises(TransportTimeoutError):
             await transport._read_holding_registers(20, 1)
     finally:
@@ -521,9 +523,9 @@ async def test_refusal_and_short_read_keep_the_connection(dongle: InOrderDongle)
 # Write frames on the wire
 # ----------------------------------------------------------------------
 
-_WRITE_REFUSAL = _wrap(
-    bytes([0x01, MODBUS_WRITE_SINGLE | 0x80]) + SERIAL_A.encode("ascii") + struct.pack("<HB", 20, 4)
-)
+
+def _refusal(func: int) -> bytes:
+    return _wrap(bytes([0x01, func | 0x80]) + SERIAL_A.encode("ascii") + struct.pack("<HB", 20, 4))
 
 
 def _write_frames(fake: InOrderDongle) -> int:
@@ -531,29 +533,40 @@ def _write_frames(fake: InOrderDongle) -> int:
 
 
 @pytest.mark.usefixtures("short_grace")
-@pytest.mark.parametrize("values", [[1], [1, 2]], ids=["fc06", "fc16"])
+@pytest.mark.parametrize(
+    ("func", "values"),
+    [(MODBUS_WRITE_SINGLE, [1]), (MODBUS_WRITE_MULTI, [1, 2])],
+    ids=["fc06", "fc16"],
+)
 @pytest.mark.parametrize(
     "frames",
     [
-        pytest.param([], id="silence"),
-        pytest.param([HEARTBEAT], id="heartbeat-only"),
-        pytest.param([CLOUD_REPLY], id="stray-only"),
-        pytest.param([_reply(MODBUS_WRITE_SINGLE, 20, [1], bad_crc=True)], id="bad-crc-ack"),
-        pytest.param([_reply(MODBUS_WRITE_SINGLE, 21, [1])], id="ack-for-another-register"),
-        pytest.param([_reply(MODBUS_WRITE_SINGLE, 20, [3])], id="ack-for-another-value"),
-        pytest.param([_WRITE_REFUSAL], id="refusal"),
+        pytest.param(lambda _func: [], id="silence"),
+        pytest.param(lambda _func: [HEARTBEAT], id="heartbeat-only"),
+        pytest.param(lambda _func: [CLOUD_REPLY], id="stray-only"),
+        pytest.param(lambda func: [_reply(func, 20, [1], bad_crc=True)], id="bad-crc-ack"),
+        pytest.param(lambda func: [_reply(func, 21, [1])], id="ack-for-another-register"),
+        # FC06 echoes the value (1) and FC16 the register count (2): 3 fits neither.
+        pytest.param(lambda func: [_reply(func, 20, [3])], id="ack-for-another-value"),
+        pytest.param(lambda func: [_refusal(func)], id="refusal"),
     ],
 )
 async def test_register_write_without_its_ack_is_sent_once(
-    dongle: InOrderDongle, frames: list[bytes], values: list[int]
+    dongle: InOrderDongle,
+    frames: Callable[[int], list[bytes]],
+    func: int,
+    values: list[int],
 ) -> None:
     """The device may have applied it, so ``write_parameters`` fails and never resends."""
-    dongle.before = lambda _index: frames
+    dongle.before = lambda _index: frames(func)
     dongle.answer = lambda _index: False
-    transport = _make(dongle, timeout=0.6)
+    transport = _make(dongle)
     try:
+        await transport.connect()
+        transport._timeout = 0.6  # for the reply; connecting keeps the longer one
         with pytest.raises((TransportWriteError, TransportTimeoutError)):
             await transport.write_parameters(dict(enumerate(values, start=20)))
+        transport._timeout = 5.0
         # Nor does the next request bring it back.
         dongle.before = lambda _index: []
         dongle.answer = lambda _index: True
@@ -585,7 +598,7 @@ async def test_named_write_repeats_its_sequence_only_as_configured(
     A plain value is sent again without a fresh read; only bit fields are re-read.
     """
     dongle.answer = lambda _index: False
-    transport = _make(dongle, timeout=0.3)
+    transport = _make(dongle, timeout=1.5)  # also limits each reconnect
     transport._write_retries = write_retries
     try:
         with (

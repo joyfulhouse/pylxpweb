@@ -1312,7 +1312,7 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
         * Any other frame that is not our answer (wrong serial, function or
           register, or unreadable) may have come instead of it, so from the
           first one the wait is limited to ``_STRAY_REPLY_GRACE``.  It is
-          added to ``strays``, so the caller can limit its resends.  If our
+          noted in ``strays``, so the caller can limit its resends.  If our
           answer does not follow, that frame's error is raised and
           ``channel.reply_pending`` stays set, so the caller replaces the
           connection.
@@ -1370,7 +1370,8 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
                 raise
             except TransportReadError as err:
                 _LOGGER.debug("Skipped a frame while waiting for a reply: %s", err)
-                strays.append(err)
+                if not strays:
+                    strays.append(err)
                 if stray is None:
                     stray = err
                     deadline = min(deadline, loop.time() + _STRAY_REPLY_GRACE)
@@ -1487,7 +1488,7 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
             generation: int | None = None
             # Once a stray has been seen, only one more attempt is made,
             # whatever fails next: a dongle that keeps sending them must not be
-            # redialed in a loop.
+            # redialed in a loop.  Holds the first stray.
             strays: list[TransportReadError] = []
             started = asyncio.get_running_loop().time()
             for attempt in range(max_retries + 1):
@@ -2433,7 +2434,7 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
                     if attempt < attempts:
                         _LOGGER.warning(
                             "Parameter write sequence failed (attempt %d/%d) for %s: %s "
-                            "— reconnecting and retrying with a fresh register read",
+                            "— reconnecting and repeating it (bit fields are re-read)",
                             attempt,
                             attempts,
                             sorted(parameters),
