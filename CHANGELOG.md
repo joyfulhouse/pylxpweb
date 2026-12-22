@@ -18,8 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Behaviour change for Python callers:** `write_named_parameters` now refuses a
   parameter that belongs only to the other kind of device. It raises `ValueError`
-  before anything is sent, on local, cloud and hybrid transports. Both kinds use some of the same
-  registers for different settings, so such a write changed the wrong setting:
+  before anything is sent, on local, cloud and hybrid transports. Both kinds use
+  some of the same registers for different settings, so such a write changed the
+  wrong setting:
   `HOLD_PV_INPUT_MODE` on a GridBOSS overwrote the smart port modes, and
   `FUNC_BATTERY_BACKUP_CTRL` changed a smart load SOC limit. If the kind is
   unknown, nothing changes. This is not a check of every write: raw writes by
@@ -30,6 +31,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   register 20, not `HOLD_PV_INPUT_MODE`. For the other registers where a GridBOSS
   has a setting of its own (for example 227 or 233), it returns the address as
   the key instead of an inverter name.
+
+### Removed
+
+- Three wrong entries in `PARAMETER_SCALING`. They contradicted the register
+  definitions in `pylxpweb.registers`, and the library never read them. An SNA
+  PRO-EU dump with raw and portal values side by side (eg4_web_monitor#760)
+  confirms the definitions:
+
+  | Parameter | Register | Entry said | Raw | Portal | Definition |
+  |---|---:|---|---:|---|---|
+  | `HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT` | 100 | ÷100 | 420 | 42 V | ÷10 |
+  | `HOLD_EQUALIZATION_VOLTAGE` | 149 | ÷100 | 588 | 58.8 V | ÷10 |
+  | `HOLD_AC_CHARGE_BATTERY_CURRENT` | 168 | ÷10 | 30 | 30 A | whole amps |
+
+  `PARAMETER_SCALING[name]` now raises `KeyError` for these names. Use
+  `HOLDING_BY_API_KEY[name].scale` from `pylxpweb.registers`.
 
 ## [0.10.0b25] - 2026-12-21
 
