@@ -1,6 +1,8 @@
 # SNA12K-US Register Map
 ## Serial Number: 52******68
 
+> **Note**: This is a 12000XP. The names below are the portal's shared inverter names. On this model H20 has other value names than on hybrids (4 is "PV1,PV2,independent"), and the firmware rejects H233. See [FAMILIES.md](../registers/FAMILIES.md#off-grid-conflicts).
+
 ## Metadata
 
 - **Timestamp**: 2025-12-15T01:32:59.842047+00:00

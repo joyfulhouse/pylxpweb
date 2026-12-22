@@ -1,6 +1,6 @@
 """Canonical inverter input register map.
 
-Single source of truth for ALL inverter input registers (0-232).
+The library's one table of inverter input registers (0-232), for every family.
 Cross-validated against:
   - Luxpower Modbus RTU Protocol (Table 7 Input Register Mapping)
   - EG4-18KPV-12LV Modbus Protocol specification
@@ -11,7 +11,9 @@ Each RegisterDefinition carries the full identity chain:
   register address → scale/signed → canonical name → cloud API field → HA sensor key
 
 The `models` field controls which inverter families support each register.
-ALL = every family.  Use specific frozensets to restrict.
+ALL = every family.  Use specific frozensets to restrict.  ALL means that the
+library does not restrict the register, not that it was checked on every model:
+12000XP firmware lacks some, e.g. 171-173 (docs/registers/FAMILIES.md).
 
 Register layout follows Luxpower convention (SOC/SOH packed in reg 5).
 EG4 18KPV documentation shows separate regs but actual hardware uses packed format.

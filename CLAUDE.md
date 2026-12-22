@@ -69,9 +69,15 @@ There are two different "device type" concepts:
 **Device Type Code Mapping:**
 | Code | Family | Example Models |
 |------|--------|----------------|
-| 54 | SNA Series | SNA12K-US (split-phase, US) |
-| 2092 | PV Series | 18KPV (high-voltage DC, US) |
-| 12 | LXP-EU Series | LXP-EU 12K (European) |
+| 54, 2102 | EG4_OFFGRID | 12000XP (`SNA12K-US`) |
+| 38 | EG4_OFFGRID | 6000XP |
+| 2092 | EG4_HYBRID | 12KPV, 18KPV |
+| 10284 | EG4_HYBRID | FlexBOSS18, FlexBOSS21 |
+| 12 | LXP | LXP-EU 12K |
+| 44 | LXP | LXP-LB-BR 10K |
+| 50 | GridBOSS | GridBOSS (separate register set) |
+
+**Registers across families:** inverter families share most register addresses, but not every unit, limit or value meaning. Never assume that a decode or a write range from one family holds for another, and treat the GridBOSS as its own register set. Check [docs/registers/FAMILIES.md](docs/registers/FAMILIES.md) before you add or change a register; [docs/registers/REGISTERS.md](docs/registers/REGISTERS.md) has the evidence grades.
 
 **Feature Detection:**
 ```python

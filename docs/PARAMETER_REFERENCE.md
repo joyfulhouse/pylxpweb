@@ -38,6 +38,8 @@ The Luxpower/EG4 API supports two primary parameter operations:
 
 ---
 
+> **Inverter families differ.** Register addresses are mostly shared between inverter families, but units, limits and the meaning of a value are not always. The entries below describe EG4 hybrids unless they say otherwise. [registers/FAMILIES.md](registers/FAMILIES.md) lists the known differences.
+
 ## Parameter Categories
 
 ### 1. Battery Charge/Discharge Control
@@ -119,7 +121,7 @@ response = await client.write_parameter(
 - **Type**: Write
 - **Range**: 0-100 %
 - **Unit**: Percent
-- **Purpose**: Maximum SOC when charging from AC grid
+- **Purpose**: Maximum SOC when charging from AC grid. The 12000XP and 6000XP firmware stops at `HOLD_AC_CHARGE_END_BATTERY_SOC` (H161) instead.
 - **Use Case**: Prevent full charge from grid during TOU high-rate periods
 
 #### On-Grid SOC Cut-Off
@@ -147,8 +149,8 @@ response = await client.write_parameter(
 #### AC Charge Power
 - **Parameter Name**: `HOLD_AC_CHARGE_POWER_CMD`
 - **Type**: Write
-- **Range**: 0-12000 W (device dependent)
-- **Unit**: Watts
+- **Range**: 0-15 kW (device dependent)
+- **Unit**: Kilowatts on EG4 hybrids. An SNA PRO-EU portal shows 100 for raw 100, which is not kilowatts; percent fits but is not proven. Other models were not checked. See [FAMILIES.md](registers/FAMILIES.md#off-grid-conflicts).
 - **Purpose**: Maximum power draw from AC grid for battery charging
 - **Precision**: Supports decimal values (0.1 kW increments) as of v2.2.4
 
@@ -157,15 +159,15 @@ response = await client.write_parameter(
 response = await client.write_parameter(
     inverter_sn="1234567890",
     hold_param="HOLD_AC_CHARGE_POWER_CMD",
-    value_text="5000"  # 5kW AC charge power
+    value_text="5"  # 5 kW on an EG4 hybrid
 )
 ```
 
 #### PV Charge Power (Forced Charge)
 - **Parameter Name**: `HOLD_FORCED_CHG_POWER_CMD`
 - **Type**: Write
-- **Range**: 0-18000 W (device dependent)
-- **Unit**: Watts
+- **Range**: 0-15 kW (device dependent)
+- **Unit**: Kilowatts on EG4 hybrids; not checked on other families
 - **Purpose**: Maximum power from PV for battery charging
 
 #### Grid Peak Shaving Power

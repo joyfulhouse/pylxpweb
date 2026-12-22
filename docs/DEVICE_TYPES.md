@@ -67,6 +67,8 @@ Within each device type code family, the `powerRating` field differentiates spec
 
 ## Model Families
 
+A family says which features and defaults the library uses. **It does not mean that every register works the same way in it.** Across the inverter families, most addresses are shared, but units, limits and value meanings can differ, and they can differ inside a family too: the 12000XP, 6000XP and SNA PRO-EU disagree on several registers. [registers/FAMILIES.md](registers/FAMILIES.md) has the evidence, which covers one firmware version per model.
+
 ### EG4 Off-Grid Series (EG4_OFFGRID)
 
 **Device Type Code:** 54
@@ -110,8 +112,8 @@ Within each device type code family, the `powerRating` field differentiates spec
 
 | powerRating | Model | Power | Firmware Prefix |
 |-------------|-------|-------|-----------------|
-| 2 | 12KPV | 12kW | EAAB-* |
-| 6 | 18KPV | 18kW | EAAB-* |
+| 2 | 12KPV | 12kW | EAAB-* seen |
+| 6 | 18KPV | 18kW | EAAB-* and fAAB-* seen |
 
 #### FlexBOSS Series (Device Type Code: 10284)
 
@@ -146,7 +148,7 @@ Within each device type code family, the `powerRating` field differentiates spec
 
 **Target Markets:** Europe (LXP-EU), Brazil (LXP-LB-BR), Low-voltage DC (LXP-LV)
 
-All Luxpower-branded inverters share the same register layout and are grouped into a single `LXP` family.
+Luxpower-branded inverters are grouped into a single `LXP` family. Their register names and addresses agree with the EG4 hybrids wherever both have a protocol table, but that is mostly table evidence. One difference is known: on one LXP-LB-BR site, H20 (PV input mode) has 0x02 in the high byte. The SNA PRO-EU (type code 16390) is a Luxpower model on the off-grid platform and is not in this family. See [registers/FAMILIES.md](registers/FAMILIES.md#lxp).
 
 **Key Features:**
 - EU grid compliance (some models)
@@ -170,7 +172,7 @@ All Luxpower-branded inverters share the same register layout and are grouped in
 
 **Sample Models:**
 - LXP-EU 12K: 12kW, device type code 12, HOLD_MODEL 0x19AC0 (reg0=0x9AC0, reg1=0x0001)
-- LXP-US 10K: 10kW, device type code 44, HOLD_MODEL 0x99A85 (reg0=0x9A85, reg1=0x0009)
+- "LXP-US 10K": 10kW, device type code 44, HOLD_MODEL 0x99A85 (reg0=0x9A85, reg1=0x0009). The portal uses this label, but the unit behind this sample is probably an LXP-LB-BR 10K; there is no dump from a confirmed US unit.
 
 > **Note**: The LXP-LV 6048 and similar low-voltage models have not had their device type code discovered yet. When connected, they will use `LXP` family register maps but may show as `UNKNOWN` family until mapped.
 
@@ -204,6 +206,8 @@ All Luxpower-branded inverters share the same register layout and are grouped in
 
 **Sample Models:**
 - GridBOSS: device type code 50, HOLD_MODEL 0x400902C0
+
+**Registers:** a separate set. H20 is the smart port modes, not PV input mode, and most settings from H224 up differ from an inverter. See [registers/FAMILIES.md](registers/FAMILIES.md#gridboss).
 
 > **Note**: GridBOSS devices are handled separately from standard inverters in the API. They use `deviceType=9` for API routing and have their own runtime endpoint (`getMidboxRuntime`).
 

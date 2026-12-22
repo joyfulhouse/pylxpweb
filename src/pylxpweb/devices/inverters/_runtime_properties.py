@@ -584,10 +584,11 @@ class InverterRuntimePropertiesMixin:
         """Whether the generator input is currently energised.
 
         Derived from the GEN terminal's own voltage and frequency (regs
-        121/122) — genuine measurements on every family that read 0 with
-        nothing attached.  Deliberately NOT from generator_power, which was the
-        previous implementation and is wrong on both families: on EG4_OFFGRID
-        reg 123 is a 1 Hz counter, so `> 0` latched True until the 16-bit wrap;
+        121/122).  A 12000XP firmware trace shows real measurements there; both
+        EG4 families read 0 with nothing attached.  Deliberately NOT from
+        generator_power, which was the previous implementation and is wrong on
+        both families: on EG4_OFFGRID reg 123 is a 1 Hz counter, so `> 0`
+        latched True until the 16-bit wrap;
         on EG4_HYBRID reg 123 reports whatever crosses the multiplexed GEN
         terminal, including AC-coupled PV, so it read True with no generator
         present (eg4_web_monitor#544).

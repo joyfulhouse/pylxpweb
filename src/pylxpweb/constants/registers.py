@@ -138,7 +138,7 @@ SCHEDULE_CONFIGS: dict[ScheduleType, ScheduleConfig] = {
 # INVERTER PARAMETER MAPPINGS (Hold Registers)
 # ============================================================================
 # Source: EG4-18KPV-12LV Modbus Protocol specification
-# Complete documentation: docs/api/PARAMETER_MAPPING.md
+# Evidence and family differences: docs/registers/REGISTERS.md and FAMILIES.md
 
 # Critical Control Register (Address 21) - Function Enable Bit Field
 FUNC_EN_REGISTER = 21
@@ -169,7 +169,9 @@ FUNC_EN_2_BIT_BATTERY_BACKUP_CTRL = 1  # Confirmed via live toggle test
 FUNC_EN_2_BIT_SPORADIC_CHARGE = 12  # Sporadic charge enable (confirmed via Modbus)
 
 # AC Charge Parameters
-HOLD_AC_CHARGE_POWER_CMD = 66  # AC charge power in 100W units (0-150 = 0.0-15.0 kW)
+# AC charge power in 100W units (0-150 = 0.0-15.0 kW) on EG4 hybrids. Not on off-grid models:
+# their firmware refuses more than 100, and percent fits (docs/registers/FAMILIES.md).
+HOLD_AC_CHARGE_POWER_CMD = 66
 HOLD_AC_CHARGE_SOC_LIMIT = 67  # AC charge SOC limit (0-101%; 101 = never stop)
 # AC Charge Time Schedule (regs 68-73) - packed time format (Modbus)
 # Format: value = (hour & 0xFF) | ((minute & 0xFF) << 8)
@@ -579,7 +581,7 @@ WEB_PARAM_TO_HOLD_REGISTER = {
 # ============================================================================
 # VERIFIED API REGISTER MAPPINGS (Live Testing)
 # ============================================================================
-# Source: Live API testing with 18KPV inverter (research/register_number_mapping.json)
+# Source: Live API testing with 18KPV inverter
 # These mappings confirmed by querying individual registers (startRegister=N, pointNumber=1)
 #
 # NOTE: Parameter keys returned by API are DIFFERENT from register addresses!
@@ -1078,8 +1080,9 @@ def _offgrid_register_to_param_keys() -> dict[int, list[str]]:
     """Return the EG4_OFFGRID register→param mapping.
 
     Historical seam: register 110 diverged per family until the 2026-07-21
-    18kPV toggle test (eg4_web_monitor #476) unified the layouts; the
-    base mapping is now correct for every family. Still returns a copy,
+    18kPV toggle test (eg4_web_monitor #476) unified the layouts. The
+    names and addresses are shared; units, limits and value meanings can
+    still differ (docs/registers/FAMILIES.md). Still returns a copy,
     like the pre-unification override did, so callers cannot mutate the
     shared module-level table — including its per-register key lists.
     """
@@ -1954,7 +1957,9 @@ def get_register_to_param_mapping(
 ) -> dict[int, list[str]]:
     """Get the register-to-parameter mapping for an inverter family.
 
-    All families share one mapping.  ``EG4_OFFGRID`` (SNA platform —
+    All inverter families share one mapping of names to addresses.  It says
+    nothing about units, limits or value meanings, which can differ (see
+    docs/registers/FAMILIES.md).  ``EG4_OFFGRID`` (SNA platform —
     12000XP/6000XP) once overrode register 110, but the 2026-07-21 18kPV
     green-mode toggle test (eg4_web_monitor #476) unified the bit layout
     across families; the ``EG4_OFFGRID`` branch is now a back-compat seam

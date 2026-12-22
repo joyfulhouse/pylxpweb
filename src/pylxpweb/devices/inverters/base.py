@@ -3153,7 +3153,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
     async def set_ac_charge_power(self, power_kw: float) -> bool:
         """Set AC charge power limit.
 
-        Universal control: All inverters support AC charging.
+        The kW scale is confirmed for EG4 hybrids only. Off-grid models use
+        another unit in register 66 (docs/registers/FAMILIES.md).
 
         Args:
             power_kw: Power limit in kilowatts (0.0 to 15.0)
@@ -3178,7 +3179,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
     def ac_charge_power_limit(self) -> float | None:
         """Get current AC charge power limit from cached parameters.
 
-        Universal control: All inverters support AC charging.
+        The kW scale is confirmed for EG4 hybrids only. Off-grid models use
+        another unit in register 66 (docs/registers/FAMILIES.md).
 
         Returns:
             Current power limit in kilowatts, or None if parameters not loaded

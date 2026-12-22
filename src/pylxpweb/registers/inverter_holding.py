@@ -1,7 +1,10 @@
 """Canonical inverter holding register map.
 
-Single source of truth for ALL inverter holding registers (function code 0x03).
-These are configuration parameters that can be read and written via Modbus.
+The library's one table of inverter holding registers (function code 0x03), used
+for every inverter family.  Addresses are shared, but scales, limits and value
+meanings here come mostly from EG4 hybrids and can differ on other models, e.g.
+registers 20, 66, 115, 134 and 177 (docs/registers/FAMILIES.md).  A definition
+does not mean that a model accepts a write.  A GridBOSS has its own registers.
 
 Cross-validated against:
   - EG4-18KPV-12LV Modbus Protocol specification (holding registers 0-202)

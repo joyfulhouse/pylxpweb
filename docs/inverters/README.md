@@ -2,6 +2,8 @@
 
 This directory contains human-readable register map documentation for various Luxpower/EG4 inverter models.
 
+> **These are portal dumps, not proof of what a register does.** The portal uses one shared list of names for all inverters and prints them for a GridBOSS too. A name on a page shows what the portal assumes. For example, it names H233 on a 12000XP, whose firmware rejects that register. [../registers/FAMILIES.md](../registers/FAMILIES.md) compares the models, and [../registers/REGISTERS.md](../registers/REGISTERS.md) grades the evidence.
+
 ## Available Register Maps
 
 ### Example Register Maps (Sanitized)
@@ -45,7 +47,7 @@ Real device data contributed by users (serial numbers masked):
 - **Total Parameters**: 582
 - **Contributed via**: [Issue #79](https://github.com/joyfulhouse/pylxpweb/issues/79)
 
-#### SNA12KUS (12kPV)
+#### SNA12KUS (12000XP)
 - **Files**: [`SNA12KUS_52XXXXXX68.md`](SNA12KUS_52XXXXXX68.md), [`SNA12KUS_52XXXXXX68.json`](SNA12KUS_52XXXXXX68.json)
 - **Device Type Code**: 54
 - **Register Ranges**: 0-274
@@ -55,6 +57,12 @@ Real device data contributed by users (serial numbers masked):
 - **Files**: [`LXPEU12K_43XXXXXX13.md`](LXPEU12K_43XXXXXX13.md), [`LXPEU12K_51XXXXXX57.md`](LXPEU12K_51XXXXXX57.md)
 - **Device Type Code**: 12
 - **Register Ranges**: 0-274
+
+#### LXPUS810K
+- **Files**: [`LXPUS810K_43XXXXXX94.md`](LXPUS810K_43XXXXXX94.md), [`LXPUS810K_43XXXXXX94.json`](LXPUS810K_43XXXXXX94.json)
+- **Device Type Code**: 44
+- **Firmware**: EAAB-2626
+- **Probably an LXP-LB-BR 10K.** The portal calls it "LXP-US 8-10K", but its masked serial and firmware match a unit whose owner calls it an LXP-LB-BR ([Issue #121](https://github.com/joyfulhouse/pylxpweb/issues/121))
 
 > **Note**: Example register maps are sanitized with generic serial numbers.
 > Community contributions have serial numbers masked (e.g., `45XXXXXX59`) for privacy.
@@ -96,7 +104,7 @@ Each file includes comprehensive metadata:
 
 These markdown files are ideal for:
 - Understanding device register layouts
-- Planning parameter read/write operations
+- Planning parameter reads. Do not plan writes from them: units, limits and value meanings differ between models
 - Comparing register maps across device types
 - API client development reference
 - Home Assistant integration development

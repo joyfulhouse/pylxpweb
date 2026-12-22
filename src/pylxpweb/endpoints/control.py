@@ -144,7 +144,7 @@ class ControlEndpoints(BaseEndpoint):
 
         See Also:
             - constants.REGISTER_TO_PARAM_KEYS: Verified register→parameter mappings
-            - research/REGISTER_NUMBER_MAPPING.md: Complete register documentation
+            - docs/registers/REGISTERS.md: Register map with evidence grades
         """
         await self.client._ensure_authenticated()
 
