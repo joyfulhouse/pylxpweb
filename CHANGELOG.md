@@ -38,8 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Only EG4 hybrids were compared with a local reading, and their discharge
   limit had a single value (600 A). For the LXP-EU 12K and 12000XP the change
   rests on portal captures alone.
-- Development dependency locks were refreshed (#455). The runtime dependencies
-  are unchanged.
+- Development dependency locks were refreshed (#455). The declared runtime
+  requirements are unchanged.
 
 ### Added
 
@@ -48,12 +48,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   parameters are the portal's own decoding and can hide bits it does not know.
 - `control.read_parameters(..., use_cache=False)` asks the portal again instead
   of returning a response this client has cached, and raises `LuxpowerAPIError`
-  if the reply names another inverter or register range.
+  if the reply names another inverter or register range. The cached copy of
+  that read is dropped, and the new reply is not cached.
 - `control.write_parameter(..., single_attempt=True)` sends at most one write
   POST to the portal (a login may precede it). By default a write is repeated
   after a transient error such as `DATAFRAME_TIMEOUT`, although it is unknown
-  whether the inverter applied the first one. The default is unchanged
-  (eg4_web_monitor#799).
+  whether the inverter applied the first one. That default is unchanged
+  (eg4_web_monitor#799). With the option, middleware of an injected aiohttp
+  session is bypassed, and a redirect or a session the portal rejects is raised
+  as an error.
 
 ### Deprecated
 
@@ -83,12 +86,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   later replies one request behind. The request used to be resent on the same
   connection while the first was still unanswered, so a later read of the same
   register could return the old value, or appear to confirm a write. Now such
-  frames are skipped and the request is not resent. If our reply doesn't
-  follow, the connection is replaced, and a read is resent at most once. A raw
-  register write (`write_parameters`) is still sent exactly once. A request
-  that was cancelled, or a write acknowledged with another value, also gets a
-  new connection before the next request. Reproduced offline only. A stray
-  reply with the same serial, function and register still can't be told apart
+  frames are skipped and the request is not resent. If a mismatched or damaged
+  frame arrives, we wait up to 3 s more for our reply; if it doesn't come, the
+  connection is replaced, and a read is resent at most once. `write_parameters`
+  still sends each write frame once, and `write_named_parameters` still repeats
+  its sequence as before. A request that was cancelled, or a write acknowledged
+  with another value, also gets a new connection before the next request.
+  Reproduced offline only. A stray reply with the same serial, function and
+  register still can't be told apart
   ([#464](https://github.com/joyfulhouse/pylxpweb/issues/464)).
 
 ## [0.10.0b24] - 2026-12-21
