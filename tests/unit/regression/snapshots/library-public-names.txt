@@ -75,9 +75,6 @@ EG4SlaveProtocol = from pylxpweb.battery_protocols.eg4_slave
 __all__ = BatteryProtocol BatteryRegister BatteryRegisterBlock EG4MasterProtocol EG4SlaveProtocol MasterReconstruction decode_ascii detect_protocol signed_int16
 
 [pylxpweb.battery_protocols.base]
-ScaleFactor = from pylxpweb.constants.scaling
-apply_scale = from pylxpweb.constants.scaling
-BatteryData = from pylxpweb.transports.data
 signed_int16 = function (raw: 'int') -> 'int'
 decode_ascii = function (registers: 'dict[int, int]', start: 'int', count: 'int') -> 'str'
 BatteryRegister = class(object)
@@ -100,19 +97,9 @@ BatteryProtocol.decode_cell_voltages = staticmethod (raw_regs: 'dict[int, int]',
 BatteryProtocol.decode = method (self, raw_regs: 'dict[int, int]', battery_index: 'int' = 0) -> 'BatteryData'
 
 [pylxpweb.battery_protocols.detection]
-BatteryProtocol = from pylxpweb.battery_protocols.base
-EG4MasterProtocol = from pylxpweb.battery_protocols.eg4_master
-EG4SlaveProtocol = from pylxpweb.battery_protocols.eg4_slave
 detect_protocol = function (raw_regs: 'dict[int, int]') -> 'BatteryProtocol'
 
 [pylxpweb.battery_protocols.eg4_master]
-Literal = instance of _TypedCacheSpecialForm
-ScaleFactor = from pylxpweb.constants.scaling
-BatteryData = from pylxpweb.transports.data
-BatteryProtocol = from pylxpweb.battery_protocols.base
-BatteryRegister = from pylxpweb.battery_protocols.base
-BatteryRegisterBlock = from pylxpweb.battery_protocols.base
-signed_int16 = from pylxpweb.battery_protocols.base
 MasterReconstruction = instance of TypeAliasType
 EG4MasterProtocol = class(BatteryProtocol)
 EG4MasterProtocol.name = 'eg4_master'
@@ -124,40 +111,12 @@ EG4MasterProtocol.decode_with_slaves = method (self, raw_regs: 'dict[int, int]',
 EG4MasterProtocol.reconstruct_with_slaves = method (self, raw_regs: 'dict[int, int]', slave_data: 'list[BatteryData]', battery_index: 'int' = 0, *, topology_complete: 'bool' = False) -> 'tuple[BatteryData, MasterReconstruction]'
 
 [pylxpweb.battery_protocols.eg4_slave]
-ScaleFactor = from pylxpweb.constants.scaling
-BatteryData = from pylxpweb.transports.data
-BatteryProtocol = from pylxpweb.battery_protocols.base
-BatteryRegister = from pylxpweb.battery_protocols.base
-BatteryRegisterBlock = from pylxpweb.battery_protocols.base
-decode_ascii = from pylxpweb.battery_protocols.base
-signed_int16 = from pylxpweb.battery_protocols.base
 EG4SlaveProtocol = class(BatteryProtocol)
 EG4SlaveProtocol.name = 'eg4_slave'
 EG4SlaveProtocol.register_blocks = tuple of 2, sha256 d618305a0a36, [BatteryRegisterBlock(start=0, count=39, registers=[BatteryRegister(address=0, n...
 EG4SlaveProtocol.decode = method (self, raw_regs: 'dict[int, int]', battery_index: 'int' = 0) -> 'BatteryData'
 
 [pylxpweb.client]
-APINamespace = from pylxpweb.api_namespace
-BACKOFF_BASE_DELAY_SECONDS = 1.0
-BACKOFF_MAX_DELAY_SECONDS = 60.0
-HTTP_OK = 200
-HTTP_UNAUTHORIZED = 401
-MAX_LOGIN_RETRIES = 3
-MAX_TRANSIENT_ERROR_RETRIES = 3
-TRANSIENT_ERROR_MESSAGES = {'BUSY', 'COMMUNICATION_ERROR', 'DATAFRAME_TIMEOUT', 'DEVICE_BUSY', 'TIMEOUT'}
-AnalyticsEndpoints = from pylxpweb.endpoints.analytics
-ControlEndpoints = from pylxpweb.endpoints.control
-DeviceEndpoints = from pylxpweb.endpoints.devices
-ExportEndpoints = from pylxpweb.endpoints.export
-FirmwareEndpoints = from pylxpweb.endpoints.firmware
-ForecastingEndpoints = from pylxpweb.endpoints.forecasting
-PlantEndpoints = from pylxpweb.endpoints.plants
-LuxpowerAPIBlockedError = from pylxpweb.exceptions
-LuxpowerAPIError = from pylxpweb.exceptions
-LuxpowerAuthError = from pylxpweb.exceptions
-LuxpowerConnectionError = from pylxpweb.exceptions
-LuxpowerSessionClosedError = from pylxpweb.exceptions
-LoginResponse = from pylxpweb.models
 LuxpowerClient = class(object)
 LuxpowerClient.__init__ = method (self, username: 'str', password: 'str', *, base_url: 'str' = 'https://monitor.eg4electronics.com', verify_ssl: 'bool' = True, timeout: 'int' = 30, session: 'aiohttp.ClientSession | None' = None, iana_timezone: 'str | None' = None) -> 'None'
 LuxpowerClient.close = async method (self) -> 'None'
@@ -242,7 +201,6 @@ current_epoch = from pylxpweb.clock.zone
 __all__ = Bucket CLOCK_WRITE_SCOPE ClockDecodeError ClockDisciplineConfig ClockDisciplineManager ClockError ClockEvent ClockGuardViolation ClockMode ClockPort ClockReading ClockUnavailable ClockWriteAmbiguous ClockWriteCapability ClockWriteNotPermitted ClockWriteRejected Decision Defer DeviceClockState DriftFit EvalContext Evaluation GroupClockState GroupPreflight GroupStatus GuardResult HOLD_CLOCK_COUNT HOLD_CLOCK_START IntentStatus IssueSignal Latch LatchReason MemberPreflight MemberReport Noop Phase RawClockRead ReadingSnapshot TickReport TransportClockPort TransportKind TrimRecord WriteKind WriteRequest ZoneEpoch check_write_guards classify compute_target current_epoch decode_clock encode_clock evaluate fit_drift grace_deadline plan_group_dst_step preflight_group_dst_step projected_writes_per_year tolerance write_capability
 
 [pylxpweb.clock.codec]
-ClockDecodeError = from pylxpweb.clock.errors
 HOLD_CLOCK_START = 12
 HOLD_CLOCK_COUNT = 3
 DECODE_YEAR_MIN = 2000
@@ -324,7 +282,6 @@ fit_drift = function (samples: 'Sequence[tuple[datetime, float]]') -> 'DriftFit 
 projected_writes_per_year = function (seconds_per_day: 'float', threshold: 'timedelta') -> 'float'
 
 [pylxpweb.clock.errors]
-LuxpowerError = from pylxpweb.exceptions
 ClockError = class(LuxpowerError)
 ClockDecodeError = class(ClockError, ValueError)
 ClockUnavailable = class(ClockError)
@@ -334,11 +291,6 @@ ClockWriteAmbiguous = class(ClockError)
 ClockGuardViolation = class(ClockError)
 
 [pylxpweb.clock.group]
-ClockDisciplineConfig = from pylxpweb.clock.config
-Bucket = from pylxpweb.clock.model
-IssueSignal = from pylxpweb.clock.policy
-local_wall = from pylxpweb.clock.zone
-require_utc = from pylxpweb.clock.zone
 GROUP_STATE_VERSION = 1
 GroupStatus = class(StrEnum)
 GroupStatus.STEPPING = stepping
@@ -383,15 +335,6 @@ start_rollback_at_cutoff = function (state: 'GroupClockState') -> 'GroupClockSta
 record_rollback_result = function (state: 'GroupClockState', member: 'str', *, ok: 'bool') -> 'tuple[GroupClockState, tuple[IssueSignal, ...]]'
 
 [pylxpweb.clock.guards]
-encode_clock = from pylxpweb.clock.codec
-round_to_second = from pylxpweb.clock.codec
-ClockDisciplineConfig = from pylxpweb.clock.config
-ClockReading = from pylxpweb.clock.model
-tolerance = from pylxpweb.clock.model
-WriteKind = from pylxpweb.clock.state
-ZoneEpoch = from pylxpweb.clock.zone
-local_wall = from pylxpweb.clock.zone
-require_utc = from pylxpweb.clock.zone
 GuardResult = class(object)
 GuardResult.__init__ = method (self, ok: 'bool', reason: 'str | None', target_wall: 'datetime | None' = None, words: 'tuple[int, int, int] | None' = None, predicted_inverter_wall: 'datetime | None' = None) -> None
 GuardResult.ok = field bool
@@ -404,24 +347,6 @@ predict_inverter_wall = function (reading: 'ClockReading', at_utc: 'datetime') -
 check_write_guards = function (*, kind: 'WriteKind', reading: 'ClockReading', send_utc: 'datetime', tz: 'tzinfo', target_theta: 'timedelta', compensation: 'timedelta', epoch: 'ZoneEpoch | None', config: 'ClockDisciplineConfig', schedule_boundaries: 'Iterable[time]' = ()) -> 'GuardResult'
 
 [pylxpweb.clock.manager]
-LuxpowerError = from pylxpweb.exceptions
-ClockDisciplineConfig = from pylxpweb.clock.config
-ClockWriteNotPermitted = from pylxpweb.clock.errors
-GuardResult = from pylxpweb.clock.guards
-check_write_guards = from pylxpweb.clock.guards
-Bucket = from pylxpweb.clock.model
-ClockReading = from pylxpweb.clock.model
-ClockEvent = from pylxpweb.clock.policy
-Decision = instance of UnionType
-EvalContext = from pylxpweb.clock.policy
-IssueSignal = from pylxpweb.clock.policy
-WriteRequest = from pylxpweb.clock.policy
-evaluate = from pylxpweb.clock.policy
-note_cloud_dst_flip = from pylxpweb.clock.policy
-ClockPort = from pylxpweb.clock.port
-DeviceClockState = from pylxpweb.clock.state
-IntentStatus = from pylxpweb.clock.state
-Phase = from pylxpweb.clock.state
 ClockMode = class(StrEnum)
 ClockMode.OBSERVE = observe
 ClockMode.ACT = act
@@ -455,11 +380,6 @@ ClockDisciplineManager.restore_state = method (self, data: 'Mapping[str, object]
 ClockDisciplineManager.tick = async method (self) -> 'TickReport'
 
 [pylxpweb.clock.model]
-decode_clock = from pylxpweb.clock.codec
-ClockUnavailable = from pylxpweb.clock.errors
-ZoneEpoch = from pylxpweb.clock.zone
-require_utc = from pylxpweb.clock.zone
-utc_offset = from pylxpweb.clock.zone
 READ_SKEW_MAX_S = 0.5
 RawClockRead = class(object)
 RawClockRead.__init__ = method (self, words: 'tuple[int, int, int]', sent_utc: 'datetime', received_utc: 'datetime', sent_mono: 'float', received_mono: 'float') -> None
@@ -489,31 +409,6 @@ classify = function (reading: 'ClockReading', *, tz: 'tzinfo', epoch: 'ZoneEpoch
 external_jump = function (earlier: 'ClockReading', later: 'ClockReading', *, jump_min: 'timedelta', drift_ppm: 'float') -> 'timedelta | None'
 
 [pylxpweb.clock.policy]
-TRIM_PROVEN_WINDOW_COUNT = 8
-TRIM_WRITES_KEPT = 16
-ClockDisciplineConfig = from pylxpweb.clock.config
-TransportKind = from pylxpweb.clock.config
-fit_drift = from pylxpweb.clock.drift
-ClockError = from pylxpweb.clock.errors
-Bucket = from pylxpweb.clock.model
-ClockReading = from pylxpweb.clock.model
-classify = from pylxpweb.clock.model
-external_jump = from pylxpweb.clock.model
-RECENT_READINGS_MAX = 3
-TRIM_HISTORY_MAX = 16
-DeviceClockState = from pylxpweb.clock.state
-IntentStatus = from pylxpweb.clock.state
-LatchReason = from pylxpweb.clock.state
-Phase = from pylxpweb.clock.state
-ReadingSnapshot = from pylxpweb.clock.state
-TrimRecord = from pylxpweb.clock.state
-WriteIntent = from pylxpweb.clock.state
-WriteKind = from pylxpweb.clock.state
-ZoneEpoch = from pylxpweb.clock.zone
-advance_epoch = from pylxpweb.clock.zone
-local_wall = from pylxpweb.clock.zone
-require_utc = from pylxpweb.clock.zone
-utc_offset = from pylxpweb.clock.zone
 IssueSignal = class(StrEnum)
 IssueSignal.UNRECOGNISED_OFFSET = dst_clock_unrecognised_offset
 IssueSignal.CONFLICT = dst_clock_conflict
@@ -586,12 +481,6 @@ verify_readback = function (state: 'DeviceClockState', readback: 'ClockReading',
 evaluate = function (state: 'DeviceClockState', reading: 'ClockReading | None', ctx: 'EvalContext') -> 'Evaluation'
 
 [pylxpweb.clock.port]
-HOLD_CLOCK_COUNT = 3
-HOLD_CLOCK_START = 12
-TransportKind = from pylxpweb.clock.config
-ClockUnavailable = from pylxpweb.clock.errors
-ClockWriteNotPermitted = from pylxpweb.clock.errors
-RawClockRead = from pylxpweb.clock.model
 ClockPort = class(Protocol)
 ClockPort.transport_kind = property
 ClockPort.read_words = async method (self) -> 'RawClockRead'
@@ -617,8 +506,6 @@ ClockWriteCapability.evidence_ref = field str
 write_capability = function (family: 'str | None', firmware: 'str | None', scope: 'Mapping[tuple[str, str], ClockWriteCapability]' = mappingproxy({})) -> 'ClockWriteCapability | None'
 
 [pylxpweb.clock.state]
-ZoneEpoch = from pylxpweb.clock.zone
-require_utc = from pylxpweb.clock.zone
 STATE_VERSION = 1
 RECENT_READINGS_MAX = 3
 TRIM_HISTORY_MAX = 16
@@ -1935,7 +1822,6 @@ get_register_to_param_mapping = function (family: 'str | None' = None, *, device
 get_param_to_register_mapping = function (family: 'str | None' = None, *, device_type: 'str | None' = None) -> 'dict[str, int]'
 
 [pylxpweb.constants.scaling]
-Literal = instance of _TypedCacheSpecialForm
 ScaleFactor = class(int, Enum)
 ScaleFactor.SCALE_10 = 10
 ScaleFactor.SCALE_100 = 100
@@ -1977,13 +1863,6 @@ Station = from pylxpweb.devices.station
 __all__ = BaseDevice BaseInverter Battery BatteryBank DeviceClass DeviceInfo Entity EntityCategory GenericInverter HybridInverter Location MIDDevice ParallelGroup StateClass Station
 
 [pylxpweb.devices.base]
-Never = instance of _SpecialForm
-MAX_ELAPSED_HOURS = 24.0
-MAX_ENERGY_DELTA = 108.0
-validate_daily_energy_bounds = from pylxpweb.validation
-validate_energy_monotonicity = from pylxpweb.validation
-DeviceInfo = from pylxpweb.devices.models
-Entity = from pylxpweb.devices.models
 WARMUP_READS = 2
 TRANSPORT_LINK_DOWN_THRESHOLD = 3
 LINK_PROBE_MIN_INTERVAL_SECONDS = 4.0
@@ -2005,13 +1884,6 @@ BaseDevice.to_device_info = method (self) -> 'DeviceInfo'
 BaseDevice.to_entities = method (self) -> 'list[Entity]'
 
 [pylxpweb.devices.battery]
-get_battery_field_precision = from pylxpweb.constants.scaling
-scale_battery_value = from pylxpweb.constants.scaling
-BaseDevice = from pylxpweb.devices.base
-DeviceClass = from pylxpweb.devices.models
-DeviceInfo = from pylxpweb.devices.models
-Entity = from pylxpweb.devices.models
-StateClass = from pylxpweb.devices.models
 Battery = class(BaseDevice)
 Battery.__init__ = method (self, client: 'LuxpowerClient', battery_data: 'BatteryModule') -> 'None'
 Battery.from_transport_data = classmethod (cls, client: 'LuxpowerClient', battery_data: 'BatteryData', inverter_serial: 'str') -> 'Battery'
@@ -2065,11 +1937,6 @@ Battery.to_device_info = method (self) -> 'DeviceInfo'
 Battery.to_entities = method (self) -> 'list[Entity]'
 
 [pylxpweb.devices.battery_bank]
-ScaleFactor = from pylxpweb.constants.scaling
-apply_scale = from pylxpweb.constants.scaling
-BaseDevice = from pylxpweb.devices.base
-DeviceInfo = from pylxpweb.devices.models
-Entity = from pylxpweb.devices.models
 BatteryBank = class(BaseDevice)
 BatteryBank.__init__ = method (self, client: 'LuxpowerClient', inverter_serial: 'str', battery_info: 'BatteryInfo', bat_parallel_num: 'int | None' = None, inverter: 'BaseInverter | None' = None) -> 'None'
 BatteryBank.status = property
@@ -2167,35 +2034,6 @@ HybridInverter = from pylxpweb.devices.inverters.hybrid
 __all__ = BaseInverter DEVICE_TYPE_CODE_TO_FAMILY FAMILY_DEFAULT_FEATURES GenericInverter GridType HybridInverter InverterFamily InverterFeatures InverterModelInfo get_family_features get_inverter_family
 
 [pylxpweb.devices.inverters.base]
-DEVICE_TYPE_CODE_GRIDBOSS = 50
-DEVICE_TYPE_CODE_SNA_6000XP = 38
-DEVICE_TYPE_CODE_SNA_PRO_EU = 16390
-MAX_REGISTERS_PER_READ = 127
-ONGRID_DISCHARGE_CUTOFF_SOC_MAX = 100
-ONGRID_DISCHARGE_CUTOFF_SOC_MIN = 0
-SOC_MAX_PERCENT = 100
-SOC_MIN_PERCENT = 0
-LuxpowerAPIError = from pylxpweb.exceptions
-LuxpowerConnectionError = from pylxpweb.exceptions
-LuxpowerDeviceError = from pylxpweb.exceptions
-OperatingMode = from pylxpweb.models
-ParameterFreshness = from pylxpweb.parameter_freshness
-ParameterSource = instance of _LiteralGenericAlias
-EnergyProvenance = from pylxpweb.provenance
-unknown_provenance = from pylxpweb.provenance
-BatteryBankData = from pylxpweb.transports.data
-InverterEnergyData = from pylxpweb.transports.data
-InverterRuntimeData = from pylxpweb.transports.data
-FirmwareUpdateMixin = from pylxpweb.devices._firmware_update_mixin
-BaseDevice = from pylxpweb.devices.base
-DeviceInfo = from pylxpweb.devices.models
-Entity = from pylxpweb.devices.models
-DEVICE_TYPE_CODE_TO_FAMILY = same table as pylxpweb.devices.inverters.DEVICE_TYPE_CODE_TO_FAMILY
-GridType = from pylxpweb.devices.inverters._features
-InverterFamily = from pylxpweb.devices.inverters._features
-InverterFeatures = from pylxpweb.devices.inverters._features
-InverterModelInfo = from pylxpweb.devices.inverters._features
-InverterRuntimePropertiesMixin = from pylxpweb.devices.inverters._runtime_properties
 BaseInverter = class(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevice)
 BaseInverter.__init__ = method (self, client: 'LuxpowerClient', serial_number: 'str', model: 'str', transport: 'InverterTransport | None' = None) -> 'None'
 BaseInverter.set_transport_cache_ttls = method (self) -> 'None'
@@ -2337,18 +2175,10 @@ BaseInverter.discharge_recovery_lag_volt = property
 BaseInverter.quick_charge_minute = property
 
 [pylxpweb.devices.inverters.generic]
-DeviceClass = from pylxpweb.devices.models
-Entity = from pylxpweb.devices.models
-StateClass = from pylxpweb.devices.models
-BaseInverter = from pylxpweb.devices.inverters.base
 GenericInverter = class(BaseInverter)
 GenericInverter.to_entities = method (self) -> 'list[Entity]'
 
 [pylxpweb.devices.inverters.hybrid]
-ScheduleType = from pylxpweb.constants.registers
-LuxpowerDeviceError = from pylxpweb.exceptions
-BatteryControlMode = from pylxpweb.models
-GenericInverter = from pylxpweb.devices.inverters.generic
 HybridInverter = class(GenericInverter)
 HybridInverter.get_ac_charge_settings = async method (self) -> 'dict[str, int | bool]'
 HybridInverter.set_ac_charge = async method (self, enabled: 'bool', power_percent: 'int | None' = None, soc_limit: 'int | None' = None) -> 'bool'
@@ -2417,15 +2247,6 @@ HybridInverter.get_start_discharge_power = async method (self) -> 'int'
 HybridInverter.set_start_discharge_power = async method (self, watts: 'int') -> 'bool'
 
 [pylxpweb.devices.mid_device]
-DEVICE_TYPE_CODE_GRIDBOSS = 50
-LuxpowerDeviceError = from pylxpweb.exceptions
-FirmwareUpdateMixin = from pylxpweb.devices._firmware_update_mixin
-MIDRuntimePropertiesMixin = from pylxpweb.devices._mid_runtime_properties
-BaseDevice = from pylxpweb.devices.base
-DeviceClass = from pylxpweb.devices.models
-DeviceInfo = from pylxpweb.devices.models
-Entity = from pylxpweb.devices.models
-StateClass = from pylxpweb.devices.models
 MIDDevice = class(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice)
 MIDDevice.__init__ = method (self, client: 'LuxpowerClient', serial_number: 'str', model: 'str' = 'GridBOSS') -> 'None'
 MIDDevice.transport_runtime = property
@@ -2490,9 +2311,6 @@ EntityCategory.CONFIG = 'config'
 EntityCategory.DIAGNOSTIC = 'diagnostic'
 
 [pylxpweb.devices.parallel_group]
-EnergyProvenance = from pylxpweb.provenance
-derived_provenance = from pylxpweb.provenance
-unknown_provenance = from pylxpweb.provenance
 ParallelGroup = class(object)
 ParallelGroup.__init__ = method (self, client: 'LuxpowerClient', station: 'Station', name: 'str', first_device_serial: 'str') -> 'None'
 ParallelGroup.refresh = async method (self) -> 'None'
@@ -2529,17 +2347,6 @@ ParallelGroup.battery_count = property
 ParallelGroup.from_api_data = classmethod (cls, client: 'LuxpowerClient', station: 'Station', group_data: 'dict[str, Any]') -> 'ParallelGroup'
 
 [pylxpweb.devices.station]
-DEVICE_TYPE_GRIDBOSS = 9
-parse_hhmm_timezone = from pylxpweb.constants.devices
-LuxpowerAPIError = from pylxpweb.exceptions
-LuxpowerConnectionError = from pylxpweb.exceptions
-LuxpowerDeviceError = from pylxpweb.exceptions
-InverterOverviewResponse = from pylxpweb.models
-ParallelGroupDetailsResponse = from pylxpweb.models
-ParallelGroupDeviceItem = from pylxpweb.models
-BaseDevice = from pylxpweb.devices.base
-DeviceInfo = from pylxpweb.devices.models
-Entity = from pylxpweb.devices.models
 Location = class(object)
 Location.__init__ = method (self, address: 'str', country: 'str') -> None
 Location.address = field str
@@ -2579,9 +2386,6 @@ PlantEndpoints = from pylxpweb.endpoints.plants
 __all__ = AnalyticsEndpoints BaseEndpoint ControlEndpoints DeviceEndpoints ExportDaySheet ExportEndpoints FirmwareEndpoints ForecastingEndpoints PlantEndpoints parse_export
 
 [pylxpweb.endpoints.analytics]
-BaseEndpoint = from pylxpweb.endpoints.base
-DailyEnergyHistoryEntry = from pylxpweb.models
-MonthlyEnergyHistory = from pylxpweb.models
 AnalyticsEndpoints = class(BaseEndpoint)
 AnalyticsEndpoints.__init__ = method (self, client: 'LuxpowerClient') -> 'None'
 AnalyticsEndpoints.get_chart_data = async method (self, serial_num: 'str', attribute: 'str', date: 'str') -> 'dict[str, Any]'
@@ -2599,13 +2403,6 @@ BaseEndpoint = class(object)
 BaseEndpoint.__init__ = method (self, client: 'LuxpowerClient') -> 'None'
 
 [pylxpweb.endpoints.control]
-SCHEDULE_CONFIGS = same table as pylxpweb.constants.SCHEDULE_CONFIGS
-ScheduleType = from pylxpweb.constants.registers
-BaseEndpoint = from pylxpweb.endpoints.base
-LuxpowerAPIError = from pylxpweb.exceptions
-ParameterReadResponse = from pylxpweb.models
-QuickChargeStatus = from pylxpweb.models
-SuccessResponse = from pylxpweb.models
 ControlEndpoints = class(BaseEndpoint)
 ControlEndpoints.read_parameters = async method (self, inverter_sn: 'str', start_register: 'int' = 0, point_number: 'int' = 127, auto_retry: 'bool' = True, use_cache: 'bool' = True) -> 'ParameterReadResponse'
 ControlEndpoints.write_parameter = async method (self, inverter_sn: 'str', hold_param: 'str', value_text: 'str', client_type: 'str' = 'WEB', remote_set_type: 'str' = 'NORMAL', *, single_attempt: 'bool' = False) -> 'SuccessResponse'
@@ -2706,18 +2503,6 @@ ControlEndpoints.disable_ac_couple = async method (self, midbox_sn: 'str', port:
 ControlEndpoints.set_smart_load_grid_on = async method (self, midbox_sn: 'str', port: 'int', enable: 'bool') -> 'SuccessResponse'
 
 [pylxpweb.endpoints.devices]
-BaseEndpoint = from pylxpweb.endpoints.base
-BatteryInfo = from pylxpweb.models
-BatteryListResponse = from pylxpweb.models
-DatalogListResponse = from pylxpweb.models
-DongleStatus = from pylxpweb.models
-EnergyInfo = from pylxpweb.models
-InverterInfo = from pylxpweb.models
-InverterOverviewResponse = from pylxpweb.models
-InverterRuntime = from pylxpweb.models
-MidboxData = from pylxpweb.models
-MidboxRuntime = from pylxpweb.models
-ParallelGroupDetailsResponse = from pylxpweb.models
 DeviceEndpoints = class(BaseEndpoint)
 DeviceEndpoints.__init__ = method (self, client: 'LuxpowerClient') -> 'None'
 DeviceEndpoints.get_parallel_group_details = async method (self, serial_num: 'str') -> 'ParallelGroupDetailsResponse'
@@ -2735,10 +2520,6 @@ DeviceEndpoints.get_datalog_list = async method (self, plant_id: 'int' = -1, pag
 DeviceEndpoints.get_all_device_data = async method (self, plant_id: 'int') -> 'dict[str, InverterOverviewResponse | dict[str, InverterRuntime] | dict[str, BatteryInfo]]'
 
 [pylxpweb.endpoints.export]
-BaseEndpoint = from pylxpweb.endpoints.base
-LuxpowerAPIError = from pylxpweb.exceptions
-LuxpowerConnectionError = from pylxpweb.exceptions
-LuxpowerSessionClosedError = from pylxpweb.exceptions
 ExportDaySheet = class(object)
 ExportDaySheet.__init__ = method (self, day: 'str', rows: 'list[dict[str, str]]' = <factory>) -> None
 ExportDaySheet.day = field str
@@ -2750,11 +2531,6 @@ ExportEndpoints.export_data = async method (self, serial_num: 'str', start_date:
 ExportEndpoints.export_and_parse = async method (self, serial_num: 'str', start_date: 'str', end_date: 'str | None' = None) -> 'list[ExportDaySheet]'
 
 [pylxpweb.endpoints.firmware]
-BaseEndpoint = from pylxpweb.endpoints.base
-LuxpowerAPIError = from pylxpweb.exceptions
-FirmwareUpdateCheck = from pylxpweb.models
-FirmwareUpdateStatus = from pylxpweb.models
-UpdateEligibilityStatus = from pylxpweb.models
 FIRMWARE_UP_TO_DATE_MESSAGES = ['already the latest version', 'firmware is already the latest', 'already up to date']
 FirmwareEndpoints = class(BaseEndpoint)
 FirmwareEndpoints.__init__ = method (self, client: 'LuxpowerClient') -> 'None'
@@ -2764,15 +2540,12 @@ FirmwareEndpoints.check_update_eligibility = async method (self, serial_num: 'st
 FirmwareEndpoints.start_firmware_update = async method (self, serial_num: 'str', *, try_fast_mode: 'bool' = False) -> 'bool'
 
 [pylxpweb.endpoints.forecasting]
-BaseEndpoint = from pylxpweb.endpoints.base
 ForecastingEndpoints = class(BaseEndpoint)
 ForecastingEndpoints.__init__ = method (self, client: 'LuxpowerClient') -> 'None'
 ForecastingEndpoints.get_solar_forecast = async method (self, serial_num: 'str') -> 'dict[str, Any]'
 ForecastingEndpoints.get_weather_forecast = async method (self, serial_num: 'str') -> 'dict[str, Any]'
 
 [pylxpweb.endpoints.plants]
-BaseEndpoint = from pylxpweb.endpoints.base
-PlantListResponse = from pylxpweb.models
 PlantEndpoints = class(BaseEndpoint)
 PlantEndpoints.__init__ = method (self, client: 'LuxpowerClient') -> 'None'
 PlantEndpoints.get_plants = async method (self, *, sort: 'str' = 'createDate', order: 'str' = 'desc', search_text: 'str' = '', page: 'int' = 1, rows: 'int' = 20) -> 'PlantListResponse'
@@ -2793,7 +2566,6 @@ LuxpowerDeviceOfflineError = class(LuxpowerDeviceError)
 LuxpowerSessionClosedError = class(LuxpowerConnectionError)
 
 [pylxpweb.models]
-EnergyProvenance = from pylxpweb.provenance
 OperatingMode = class(StrEnum)
 OperatingMode.NORMAL = normal
 OperatingMode.STANDBY = standby
@@ -3542,7 +3314,6 @@ MonthlyEnergyHistory.month = model field <class 'int'>
 MonthlyEnergyHistory.days = model field list[pylxpweb.models.DailyEnergyHistoryEntry]
 
 [pylxpweb.parameter_freshness]
-Literal = instance of _TypedCacheSpecialForm
 ParameterSource = instance of _LiteralGenericAlias
 parameter_register = function (key: 'str', source: 'ParameterSource') -> 'int | None'
 parameter_keys_for_register = function (register: 'int', source: 'ParameterSource') -> 'frozenset[str]'
@@ -3578,7 +3349,6 @@ ParameterFreshness.__init__ = method (self, last_read: 'ParameterReadResult', _d
 ParameterFreshness.last_read = field ParameterReadResult
 
 [pylxpweb.provenance]
-Literal = instance of _TypedCacheSpecialForm
 EnergyProvenance = class(object)
 EnergyProvenance.components = field tuple[EnergyProvenance, ...] = []
 EnergyProvenance.__init__ = method (self, source: "Literal['local', 'http', 'unknown', 'derived']", source_id: 'str', acquired_at: 'datetime | None' = None, measured_at: 'datetime | None' = None, counter_day: 'date | None' = None, reset_timezone: 'str | None' = None, components: 'tuple[EnergyProvenance, ...]' = (), field_name: 'str | None' = None) -> None
@@ -3735,10 +3505,6 @@ all_ha_sensor_keys = function () -> 'frozenset[str]'
 __all__ = BY_ADDRESS BY_CATEGORY BY_CLOUD_FIELD BY_NAME BY_SENSOR_KEY CLOUD_ONLY_SENSOR_KEYS COMPUTED_SENSOR_KEYS GRIDBOSS_REGISTERS GridBossCategory GridBossRegisterDefinition ScaleFactor all_ha_sensor_keys energy_registers runtime_registers
 
 [pylxpweb.registers.inverter_holding]
-ONGRID_DISCHARGE_CUTOFF_SOC_MAX = 100
-ONGRID_DISCHARGE_CUTOFF_SOC_MIN = 0
-ALL = {'EG4_HYBRID', 'EG4_OFFGRID', 'LXP'}
-ScaleFactor = from pylxpweb.registers.inverter_input
 HoldingCategory = class(StrEnum)
 HoldingCategory.SYSTEM = system
 HoldingCategory.FUNCTION = function
@@ -3826,9 +3592,6 @@ sensor_keys_for_model = function (family: 'str') -> 'frozenset[str]'
 pv_string_count_for_model = function (family: 'str') -> 'int'
 
 [pylxpweb.registers.scheduling]
-HoldingCategory = from pylxpweb.registers.inverter_holding
-HoldingRegisterDefinition = from pylxpweb.registers.inverter_holding
-ALL = {'EG4_HYBRID', 'EG4_OFFGRID', 'LXP'}
 ScheduleTypeConfig = class(object)
 ScheduleTypeConfig.__init__ = method (self, name: 'str', base_address: 'int', api_write_suffix: 'str', api_read_prefix: 'str') -> None
 ScheduleTypeConfig.name = field str
@@ -3914,13 +3677,6 @@ get_oui_vendor = function (mac: 'str') -> 'str | None'
 is_known_dongle_oui = function (mac: 'str') -> 'bool'
 
 [pylxpweb.scanner.scanner]
-get_oui_vendor = from pylxpweb.scanner.mac_lookup
-lookup_mac_address = from pylxpweb.scanner.mac_lookup
-DeviceType = from pylxpweb.scanner.types
-ScanConfig = from pylxpweb.scanner.types
-ScanProgress = from pylxpweb.scanner.types
-ScanResult = from pylxpweb.scanner.types
-parse_ip_range = from pylxpweb.scanner.utils
 PORT_MODBUS = 502
 PORT_DONGLE = 8000
 NetworkScanner = class(object)
@@ -4026,25 +3782,6 @@ TransportTiming = from pylxpweb.transports.timing
 __all__ = AttachResult BaseTransport BatteryBankData BatteryData BatteryModbusTransport BusMasterReconstruction ConnectionType DONGLE_CAPABILITIES DeviceDiscoveryInfo DongleChannelError DongleChannelLoopError DongleChannelMismatchError DongleTransport DurationStats ExclusiveTransport HOLD_DEVICE_TYPE_CODE HOLD_PARALLEL_NUMBER HOLD_PARALLEL_PHASE HTTPTransport HTTP_CAPABILITIES HybridTransport InverterEnergyData InverterRuntimeData InverterTransport MODBUS_CAPABILITIES ModbusSerialTransport ModbusTransport RegisterObservation RegisterObserver RegisterObserverControl RegisterSegment RegisterSpace TerminalInverterTransport TerminalTransport TransportCapabilities TransportConfig TransportConnectionError TransportError TransportFactory TransportReadError TransportResponseMismatchError TransportTimeoutError TransportTiming TransportType TransportWriteError UnsupportedOperationError create_dongle_transport create_http_transport create_modbus_transport create_serial_transport create_transport create_transport_from_config discover_device_info discover_multiple_devices get_model_family_name get_parallel_group_key group_by_parallel_config is_gridboss_device
 
 [pylxpweb.transports.battery_modbus]
-Literal = instance of _TypedCacheSpecialForm
-Self = instance of _SpecialForm
-BatteryProtocol = from pylxpweb.battery_protocols.base
-detect_protocol = from pylxpweb.battery_protocols.detection
-EG4MasterProtocol = from pylxpweb.battery_protocols.eg4_master
-MasterReconstruction = instance of TypeAliasType
-EG4SlaveProtocol = from pylxpweb.battery_protocols.eg4_slave
-ModbusBackend = instance of TypeAliasType
-ModbusConnectionUnit = from pylxpweb.transports._modbus_client
-ModbusUnitLike = from pylxpweb.transports._modbus_client
-PymodbusUnit = from pylxpweb.transports._modbus_client
-RegisterClient = from pylxpweb.transports._modbus_client
-RegisterExceptionResponse = from pylxpweb.transports._modbus_client
-normalize_backend = from pylxpweb.transports._modbus_client
-owned_modbus_connection = from pylxpweb.transports._modbus_client
-resolve_backend = from pylxpweb.transports._modbus_client
-BatteryData = from pylxpweb.transports.data
-InverterRuntimeData = from pylxpweb.transports.data
-TransportConnectionError = from pylxpweb.transports.exceptions
 BusMasterReconstruction = instance of TypeAliasType
 BatteryModbusTransport = class(object)
 BatteryModbusTransport.__init__ = method (self, host: 'str', port: 'int' = 502, unit_ids: 'list[int] | None' = None, max_units: 'int' = 8, protocol: 'str' = 'auto', inverter_serial: 'str' = '', timeout: 'float' = 3.0, *, backend: 'str' = 'auto', topology_complete: 'bool' = False, unit_factory: 'Callable[[int], ModbusUnitLike] | None' = None) -> 'None'
@@ -4115,273 +3852,6 @@ AttachResult.failed_serials = field list[str]
 __all__ = AttachResult TransportConfig TransportFactory TransportType
 
 [pylxpweb.transports.data]
-EnergyProvenance = from pylxpweb.provenance
-read_raw = from pylxpweb.transports._canonical_reader
-read_scaled = from pylxpweb.transports._canonical_reader
-unpack_parallel_config = from pylxpweb.transports._canonical_reader
-BATTERY_FIELD = dict of 21
-BATTERY_FIELD['battery_status_header'] = None
-BATTERY_FIELD['battery_full_capacity'] = 'max_capacity'
-BATTERY_FIELD['battery_charge_voltage_ref'] = 'charge_voltage_ref'
-BATTERY_FIELD['battery_charge_current_limit'] = 'charge_current_limit'
-BATTERY_FIELD['battery_discharge_current_limit'] = 'discharge_current_limit'
-BATTERY_FIELD['battery_discharge_voltage_cutoff'] = 'discharge_voltage_cutoff'
-BATTERY_FIELD['battery_voltage'] = 'voltage'
-BATTERY_FIELD['battery_current'] = 'current'
-BATTERY_FIELD['battery_soc'] = 'soc'
-BATTERY_FIELD['battery_soh'] = 'soh'
-BATTERY_FIELD['battery_cycle_count'] = 'cycle_count'
-BATTERY_FIELD['battery_max_cell_temp'] = 'max_cell_temperature'
-BATTERY_FIELD['battery_min_cell_temp'] = 'min_cell_temperature'
-BATTERY_FIELD['battery_max_cell_voltage'] = 'max_cell_voltage'
-BATTERY_FIELD['battery_min_cell_voltage'] = 'min_cell_voltage'
-BATTERY_FIELD['battery_max_cell_num_voltage'] = 'max_cell_num_voltage'
-BATTERY_FIELD['battery_min_cell_num_voltage'] = 'min_cell_num_voltage'
-BATTERY_FIELD['battery_max_cell_num_temp'] = 'max_cell_num_temp'
-BATTERY_FIELD['battery_min_cell_num_temp'] = 'min_cell_num_temp'
-BATTERY_FIELD['battery_firmware_version'] = None
-BATTERY_FIELD['battery_serial_number'] = None
-ENERGY_CATEGORIES = {'energy_daily', 'energy_lifetime'}
-ENERGY_FIELD = dict of 34
-ENERGY_FIELD['pv1_energy_today'] = 'pv1_energy_today'
-ENERGY_FIELD['pv2_energy_today'] = 'pv2_energy_today'
-ENERGY_FIELD['pv3_energy_today'] = 'pv3_energy_today'
-ENERGY_FIELD['epv4_day'] = 'pv4_energy_today'
-ENERGY_FIELD['epv5_day'] = 'pv5_energy_today'
-ENERGY_FIELD['epv6_day'] = 'pv6_energy_today'
-ENERGY_FIELD['inverter_energy_today'] = 'inverter_energy_today'
-ENERGY_FIELD['charge_energy_today'] = 'charge_energy_today'
-ENERGY_FIELD['discharge_energy_today'] = 'discharge_energy_today'
-ENERGY_FIELD['eps_energy_today'] = 'eps_energy_today'
-ENERGY_FIELD['grid_export_energy_today'] = 'grid_export_today'
-ENERGY_FIELD['grid_import_energy_today'] = 'grid_import_today'
-ENERGY_FIELD['ac_charge_energy_today'] = 'ac_charge_energy_today'
-ENERGY_FIELD['pv1_energy_total'] = 'pv1_energy_total'
-ENERGY_FIELD['pv2_energy_total'] = 'pv2_energy_total'
-ENERGY_FIELD['pv3_energy_total'] = 'pv3_energy_total'
-ENERGY_FIELD['epv4_all'] = 'pv4_energy_total'
-ENERGY_FIELD['epv5_all'] = 'pv5_energy_total'
-ENERGY_FIELD['epv6_all'] = 'pv6_energy_total'
-ENERGY_FIELD['inverter_energy_total'] = 'inverter_energy_total'
-ENERGY_FIELD['charge_energy_total'] = 'charge_energy_total'
-ENERGY_FIELD['discharge_energy_total'] = 'discharge_energy_total'
-ENERGY_FIELD['eps_energy_total'] = 'eps_energy_total'
-ENERGY_FIELD['grid_export_energy_total'] = 'grid_export_total'
-ENERGY_FIELD['grid_import_energy_total'] = 'grid_import_total'
-ENERGY_FIELD['ac_charge_energy_total'] = 'ac_charge_energy_total'
-ENERGY_FIELD['generator_energy_today'] = 'generator_energy_today'
-ENERGY_FIELD['generator_energy_total'] = 'generator_energy_total'
-ENERGY_FIELD['eps_l1_energy_today'] = 'eps_l1_energy_today'
-ENERGY_FIELD['eps_l2_energy_today'] = 'eps_l2_energy_today'
-ENERGY_FIELD['eps_l1_energy_total'] = 'eps_l1_energy_total'
-ENERGY_FIELD['eps_l2_energy_total'] = 'eps_l2_energy_total'
-ENERGY_FIELD['load_energy_today'] = 'load_energy_today'
-ENERGY_FIELD['load_energy_total'] = 'load_energy_total'
-GRIDBOSS_FIELD = dict of 92
-GRIDBOSS_FIELD['grid_voltage'] = 'grid_voltage'
-GRIDBOSS_FIELD['ups_voltage'] = 'ups_voltage'
-GRIDBOSS_FIELD['gen_voltage'] = 'gen_voltage'
-GRIDBOSS_FIELD['grid_l1_voltage'] = 'grid_l1_voltage'
-GRIDBOSS_FIELD['grid_l2_voltage'] = 'grid_l2_voltage'
-GRIDBOSS_FIELD['ups_l1_voltage'] = 'ups_l1_voltage'
-GRIDBOSS_FIELD['ups_l2_voltage'] = 'ups_l2_voltage'
-GRIDBOSS_FIELD['gen_l1_voltage'] = 'gen_l1_voltage'
-GRIDBOSS_FIELD['gen_l2_voltage'] = 'gen_l2_voltage'
-GRIDBOSS_FIELD['grid_l1_current'] = 'grid_l1_current'
-GRIDBOSS_FIELD['grid_l2_current'] = 'grid_l2_current'
-GRIDBOSS_FIELD['load_l1_current'] = 'load_l1_current'
-GRIDBOSS_FIELD['load_l2_current'] = 'load_l2_current'
-GRIDBOSS_FIELD['gen_l1_current'] = 'gen_l1_current'
-GRIDBOSS_FIELD['gen_l2_current'] = 'gen_l2_current'
-GRIDBOSS_FIELD['ups_l1_current'] = 'ups_l1_current'
-GRIDBOSS_FIELD['ups_l2_current'] = 'ups_l2_current'
-GRIDBOSS_FIELD['smart_port1_l1_current'] = 'smart_port_1_l1_current'
-GRIDBOSS_FIELD['smart_port1_l2_current'] = 'smart_port_1_l2_current'
-GRIDBOSS_FIELD['smart_port2_l1_current'] = 'smart_port_2_l1_current'
-GRIDBOSS_FIELD['smart_port2_l2_current'] = 'smart_port_2_l2_current'
-GRIDBOSS_FIELD['smart_port3_l1_current'] = 'smart_port_3_l1_current'
-GRIDBOSS_FIELD['smart_port3_l2_current'] = 'smart_port_3_l2_current'
-GRIDBOSS_FIELD['smart_port4_l1_current'] = 'smart_port_4_l1_current'
-GRIDBOSS_FIELD['smart_port4_l2_current'] = 'smart_port_4_l2_current'
-GRIDBOSS_FIELD['grid_l1_power'] = 'grid_l1_power'
-GRIDBOSS_FIELD['grid_l2_power'] = 'grid_l2_power'
-GRIDBOSS_FIELD['load_l1_power'] = 'load_l1_power'
-GRIDBOSS_FIELD['load_l2_power'] = 'load_l2_power'
-GRIDBOSS_FIELD['gen_l1_power'] = 'gen_l1_power'
-GRIDBOSS_FIELD['gen_l2_power'] = 'gen_l2_power'
-GRIDBOSS_FIELD['ups_l1_power'] = 'ups_l1_power'
-GRIDBOSS_FIELD['ups_l2_power'] = 'ups_l2_power'
-GRIDBOSS_FIELD['smart_load1_l1_power'] = 'smart_load_1_l1_power'
-GRIDBOSS_FIELD['smart_load1_l2_power'] = 'smart_load_1_l2_power'
-GRIDBOSS_FIELD['smart_load2_l1_power'] = 'smart_load_2_l1_power'
-GRIDBOSS_FIELD['smart_load2_l2_power'] = 'smart_load_2_l2_power'
-GRIDBOSS_FIELD['smart_load3_l1_power'] = 'smart_load_3_l1_power'
-GRIDBOSS_FIELD['smart_load3_l2_power'] = 'smart_load_3_l2_power'
-GRIDBOSS_FIELD['smart_load4_l1_power'] = 'smart_load_4_l1_power'
-GRIDBOSS_FIELD['smart_load4_l2_power'] = 'smart_load_4_l2_power'
-GRIDBOSS_FIELD['phase_lock_frequency'] = 'phase_lock_freq'
-GRIDBOSS_FIELD['grid_frequency'] = 'grid_frequency'
-GRIDBOSS_FIELD['gen_frequency'] = 'gen_frequency'
-GRIDBOSS_FIELD['load_energy_today_l1'] = 'load_energy_today_l1'
-GRIDBOSS_FIELD['load_energy_today_l2'] = 'load_energy_today_l2'
-GRIDBOSS_FIELD['ups_energy_today_l1'] = 'ups_energy_today_l1'
-GRIDBOSS_FIELD['ups_energy_today_l2'] = 'ups_energy_today_l2'
-GRIDBOSS_FIELD['grid_export_today_l1'] = 'to_grid_energy_today_l1'
-GRIDBOSS_FIELD['grid_export_today_l2'] = 'to_grid_energy_today_l2'
-GRIDBOSS_FIELD['grid_import_today_l1'] = 'to_user_energy_today_l1'
-GRIDBOSS_FIELD['grid_import_today_l2'] = 'to_user_energy_today_l2'
-GRIDBOSS_FIELD['smart_load1_energy_today_l1'] = 'smart_load_1_energy_today_l1'
-GRIDBOSS_FIELD['smart_load1_energy_today_l2'] = 'smart_load_1_energy_today_l2'
-GRIDBOSS_FIELD['smart_load2_energy_today_l1'] = 'smart_load_2_energy_today_l1'
-GRIDBOSS_FIELD['smart_load2_energy_today_l2'] = 'smart_load_2_energy_today_l2'
-GRIDBOSS_FIELD['smart_load3_energy_today_l1'] = 'smart_load_3_energy_today_l1'
-GRIDBOSS_FIELD['smart_load3_energy_today_l2'] = 'smart_load_3_energy_today_l2'
-GRIDBOSS_FIELD['smart_load4_energy_today_l1'] = 'smart_load_4_energy_today_l1'
-GRIDBOSS_FIELD['smart_load4_energy_today_l2'] = 'smart_load_4_energy_today_l2'
-GRIDBOSS_FIELD['ac_couple1_energy_today_l1'] = 'ac_couple_1_energy_today_l1'
-GRIDBOSS_FIELD['ac_couple1_energy_today_l2'] = 'ac_couple_1_energy_today_l2'
-GRIDBOSS_FIELD['ac_couple2_energy_today_l1'] = 'ac_couple_2_energy_today_l1'
-GRIDBOSS_FIELD['ac_couple2_energy_today_l2'] = 'ac_couple_2_energy_today_l2'
-GRIDBOSS_FIELD['ac_couple3_energy_today_l1'] = 'ac_couple_3_energy_today_l1'
-GRIDBOSS_FIELD['ac_couple3_energy_today_l2'] = 'ac_couple_3_energy_today_l2'
-GRIDBOSS_FIELD['ac_couple4_energy_today_l1'] = 'ac_couple_4_energy_today_l1'
-GRIDBOSS_FIELD['ac_couple4_energy_today_l2'] = 'ac_couple_4_energy_today_l2'
-GRIDBOSS_FIELD['load_energy_total_l1'] = 'load_energy_total_l1'
-GRIDBOSS_FIELD['load_energy_total_l2'] = 'load_energy_total_l2'
-GRIDBOSS_FIELD['ups_energy_total_l1'] = 'ups_energy_total_l1'
-GRIDBOSS_FIELD['ups_energy_total_l2'] = 'ups_energy_total_l2'
-GRIDBOSS_FIELD['grid_export_total_l1'] = 'to_grid_energy_total_l1'
-GRIDBOSS_FIELD['grid_export_total_l2'] = 'to_grid_energy_total_l2'
-GRIDBOSS_FIELD['grid_import_total_l1'] = 'to_user_energy_total_l1'
-GRIDBOSS_FIELD['grid_import_total_l2'] = 'to_user_energy_total_l2'
-GRIDBOSS_FIELD['smart_load1_energy_total_l1'] = 'smart_load_1_energy_total_l1'
-GRIDBOSS_FIELD['smart_load1_energy_total_l2'] = 'smart_load_1_energy_total_l2'
-GRIDBOSS_FIELD['smart_load2_energy_total_l1'] = 'smart_load_2_energy_total_l1'
-GRIDBOSS_FIELD['smart_load2_energy_total_l2'] = 'smart_load_2_energy_total_l2'
-GRIDBOSS_FIELD['smart_load3_energy_total_l1'] = 'smart_load_3_energy_total_l1'
-GRIDBOSS_FIELD['smart_load3_energy_total_l2'] = 'smart_load_3_energy_total_l2'
-GRIDBOSS_FIELD['smart_load4_energy_total_l1'] = 'smart_load_4_energy_total_l1'
-GRIDBOSS_FIELD['smart_load4_energy_total_l2'] = 'smart_load_4_energy_total_l2'
-GRIDBOSS_FIELD['ac_couple1_energy_total_l1'] = 'ac_couple_1_energy_total_l1'
-GRIDBOSS_FIELD['ac_couple1_energy_total_l2'] = 'ac_couple_1_energy_total_l2'
-GRIDBOSS_FIELD['ac_couple2_energy_total_l1'] = 'ac_couple_2_energy_total_l1'
-GRIDBOSS_FIELD['ac_couple2_energy_total_l2'] = 'ac_couple_2_energy_total_l2'
-GRIDBOSS_FIELD['ac_couple3_energy_total_l1'] = 'ac_couple_3_energy_total_l1'
-GRIDBOSS_FIELD['ac_couple3_energy_total_l2'] = 'ac_couple_3_energy_total_l2'
-GRIDBOSS_FIELD['ac_couple4_energy_total_l1'] = 'ac_couple_4_energy_total_l1'
-GRIDBOSS_FIELD['ac_couple4_energy_total_l2'] = 'ac_couple_4_energy_total_l2'
-RUNTIME_CATEGORIES = {'bms', 'fault', 'generator', 'parallel', 'runtime', 'status', 'temperature'}
-RUNTIME_FIELD = dict of 109
-RUNTIME_FIELD['device_status'] = 'device_status'
-RUNTIME_FIELD['pv1_voltage'] = 'pv1_voltage'
-RUNTIME_FIELD['pv2_voltage'] = 'pv2_voltage'
-RUNTIME_FIELD['pv3_voltage'] = 'pv3_voltage'
-RUNTIME_FIELD['pv1_power'] = 'pv1_power'
-RUNTIME_FIELD['pv2_power'] = 'pv2_power'
-RUNTIME_FIELD['pv3_power'] = 'pv3_power'
-RUNTIME_FIELD['pv1_current'] = None
-RUNTIME_FIELD['pv2_current'] = None
-RUNTIME_FIELD['pv3_current'] = None
-RUNTIME_FIELD['pv4_voltage'] = 'pv4_voltage'
-RUNTIME_FIELD['pv5_voltage'] = 'pv5_voltage'
-RUNTIME_FIELD['pv6_voltage'] = 'pv6_voltage'
-RUNTIME_FIELD['pv4_power'] = 'pv4_power'
-RUNTIME_FIELD['pv5_power'] = 'pv5_power'
-RUNTIME_FIELD['pv6_power'] = 'pv6_power'
-RUNTIME_FIELD['battery_voltage'] = 'battery_voltage'
-RUNTIME_FIELD['soc_soh_packed'] = None
-RUNTIME_FIELD['charge_power'] = 'battery_charge_power'
-RUNTIME_FIELD['discharge_power'] = 'battery_discharge_power'
-RUNTIME_FIELD['battery_current_bms'] = 'battery_current'
-RUNTIME_FIELD['grid_voltage_r'] = 'grid_voltage_r'
-RUNTIME_FIELD['grid_voltage_s'] = 'grid_voltage_s'
-RUNTIME_FIELD['grid_voltage_t'] = 'grid_voltage_t'
-RUNTIME_FIELD['grid_l1_voltage'] = 'grid_l1_voltage'
-RUNTIME_FIELD['grid_l2_voltage'] = 'grid_l2_voltage'
-RUNTIME_FIELD['grid_frequency'] = 'grid_frequency'
-RUNTIME_FIELD['inverter_power'] = 'inverter_power'
-RUNTIME_FIELD['rectifier_power'] = 'rectifier_power'
-RUNTIME_FIELD['power_factor'] = 'power_factor'
-RUNTIME_FIELD['eps_voltage_r'] = 'eps_voltage_r'
-RUNTIME_FIELD['eps_voltage_s'] = 'eps_voltage_s'
-RUNTIME_FIELD['eps_voltage_t'] = 'eps_voltage_t'
-RUNTIME_FIELD['eps_l1_voltage'] = 'eps_l1_voltage'
-RUNTIME_FIELD['eps_l2_voltage'] = 'eps_l2_voltage'
-RUNTIME_FIELD['eps_frequency'] = 'eps_frequency'
-RUNTIME_FIELD['eps_power'] = 'eps_power'
-RUNTIME_FIELD['eps_apparent_power'] = 'eps_apparent_power'
-RUNTIME_FIELD['power_to_grid'] = 'power_to_grid'
-RUNTIME_FIELD['power_to_user'] = 'power_from_grid'
-RUNTIME_FIELD['output_power'] = 'output_power'
-RUNTIME_FIELD['bus_voltage_1'] = 'bus_voltage_1'
-RUNTIME_FIELD['bus_voltage_2'] = 'bus_voltage_2'
-RUNTIME_FIELD['internal_temperature'] = 'internal_temperature'
-RUNTIME_FIELD['radiator_temperature_1'] = 'radiator_temperature_1'
-RUNTIME_FIELD['radiator_temperature_2'] = 'radiator_temperature_2'
-RUNTIME_FIELD['battery_temperature'] = 'battery_temperature'
-RUNTIME_FIELD['temperature_t1'] = 'temperature_t1'
-RUNTIME_FIELD['temperature_t2'] = 'temperature_t2'
-RUNTIME_FIELD['temperature_t3'] = 'temperature_t3'
-RUNTIME_FIELD['temperature_t4'] = 'temperature_t4'
-RUNTIME_FIELD['temperature_t5'] = 'temperature_t5'
-RUNTIME_FIELD['fault_code'] = None
-RUNTIME_FIELD['warning_code'] = None
-RUNTIME_FIELD['bms_fault_code'] = None
-RUNTIME_FIELD['bms_warning_code'] = None
-RUNTIME_FIELD['bms_charge_current_limit'] = 'bms_charge_current_limit'
-RUNTIME_FIELD['bms_discharge_current_limit'] = 'bms_discharge_current_limit'
-RUNTIME_FIELD['bms_charge_voltage_ref'] = 'bms_charge_voltage_ref'
-RUNTIME_FIELD['bms_discharge_cutoff'] = 'bms_discharge_cutoff'
-RUNTIME_FIELD['bms_max_cell_voltage'] = 'bms_max_cell_voltage'
-RUNTIME_FIELD['bms_min_cell_voltage'] = 'bms_min_cell_voltage'
-RUNTIME_FIELD['bms_max_cell_temperature'] = 'bms_max_cell_temperature'
-RUNTIME_FIELD['bms_min_cell_temperature'] = 'bms_min_cell_temperature'
-RUNTIME_FIELD['bms_cycle_count'] = 'bms_cycle_count'
-RUNTIME_FIELD['battery_parallel_count'] = 'battery_parallel_num'
-RUNTIME_FIELD['battery_capacity_ah'] = 'battery_capacity_ah'
-RUNTIME_FIELD['inverter_rms_current_r'] = 'inverter_rms_current_r'
-RUNTIME_FIELD['inverter_rms_current_s'] = 'inverter_rms_current_s'
-RUNTIME_FIELD['inverter_rms_current_t'] = 'inverter_rms_current_t'
-RUNTIME_FIELD['eps_l1_power'] = 'eps_l1_power'
-RUNTIME_FIELD['eps_l2_power'] = 'eps_l2_power'
-RUNTIME_FIELD['eps_l1_apparent_power'] = 'eps_l1_apparent_power'
-RUNTIME_FIELD['eps_l2_apparent_power'] = 'eps_l2_apparent_power'
-RUNTIME_FIELD['generator_voltage'] = 'generator_voltage'
-RUNTIME_FIELD['generator_frequency'] = 'generator_frequency'
-RUNTIME_FIELD['generator_power'] = 'generator_power'
-RUNTIME_FIELD['ac_couple_power'] = 'ac_couple_power'
-RUNTIME_FIELD['running_time'] = 'inverter_on_time'
-RUNTIME_FIELD['ac_input_type'] = 'ac_input_type'
-RUNTIME_FIELD['generator_l1_voltage'] = 'generator_l1_voltage'
-RUNTIME_FIELD['generator_l2_voltage'] = 'generator_l2_voltage'
-RUNTIME_FIELD['inverter_power_l1'] = 'inverter_power_l1'
-RUNTIME_FIELD['inverter_power_l2'] = 'inverter_power_l2'
-RUNTIME_FIELD['rectifier_power_l1'] = 'rectifier_power_l1'
-RUNTIME_FIELD['rectifier_power_l2'] = 'rectifier_power_l2'
-RUNTIME_FIELD['grid_export_power_l1'] = 'grid_export_power_l1'
-RUNTIME_FIELD['grid_export_power_l2'] = 'grid_export_power_l2'
-RUNTIME_FIELD['grid_import_power_l1'] = 'grid_import_power_l1'
-RUNTIME_FIELD['grid_import_power_l2'] = 'grid_import_power_l2'
-RUNTIME_FIELD['parallel_config'] = None
-RUNTIME_FIELD['battery_control_temperature'] = None
-RUNTIME_FIELD['battery_current_inv'] = None
-RUNTIME_FIELD['battery_voltage_inv_sample'] = None
-RUNTIME_FIELD['bms_battery_type'] = None
-RUNTIME_FIELD['bms_status_0'] = None
-RUNTIME_FIELD['bms_status_1'] = None
-RUNTIME_FIELD['bms_status_2'] = None
-RUNTIME_FIELD['bms_status_3'] = None
-RUNTIME_FIELD['bms_status_4'] = None
-RUNTIME_FIELD['bms_status_5'] = None
-RUNTIME_FIELD['bms_status_6'] = None
-RUNTIME_FIELD['bms_status_7'] = None
-RUNTIME_FIELD['bms_status_8'] = None
-RUNTIME_FIELD['bms_status_9'] = None
-RUNTIME_FIELD['bms_fw_update_state'] = None
-RUNTIME_FIELD['quick_charge_remaining_seconds'] = None
-RUNTIME_FIELD['smart_load_power'] = None
-RUNTIME_FIELD['battery_status_inv'] = None
-MAX_LIFETIME_KWH = 999999.0
 HTTP_ENERGY_FIELDS = dict of 12
 HTTP_ENERGY_FIELDS['pv_energy_today'] = 'todayYielding'
 HTTP_ENERGY_FIELDS['charge_energy_today'] = 'todayCharging'
@@ -4814,15 +4284,6 @@ MidboxRuntimeData.smart_load_4_energy_total_l1 = field float | None = None
 MidboxRuntimeData.smart_load_4_energy_total_l2 = field float | None = None
 
 [pylxpweb.transports.discovery]
-DEVICE_TYPE_CODE_FLEXBOSS = 10284
-DEVICE_TYPE_CODE_GRIDBOSS = 50
-DEVICE_TYPE_CODE_LXP_EU = 12
-DEVICE_TYPE_CODE_LXP_GEN2 = 20
-DEVICE_TYPE_CODE_LXP_LB = 44
-DEVICE_TYPE_CODE_PV_SERIES = 2092
-DEVICE_TYPE_CODE_SNA = 54
-DEVICE_TYPE_CODE_SNA_6000XP = 38
-DEVICE_TYPE_CODE_SNA_12000XP = 2102
 HOLD_DEVICE_TYPE_CODE = 19
 HOLD_PARALLEL_NUMBER = 107
 HOLD_PARALLEL_PHASE = 108
@@ -4845,23 +4306,6 @@ discover_multiple_devices = function (transports: 'list[InverterTransport]') -> 
 __all__ = DeviceDiscoveryInfo HOLD_DEVICE_TYPE_CODE HOLD_PARALLEL_NUMBER HOLD_PARALLEL_PHASE discover_device_info discover_multiple_devices get_model_family_name get_parallel_group_key group_by_parallel_config is_gridboss_device
 
 [pylxpweb.transports.dongle]
-NoReturn = instance of _SpecialForm
-DEFAULT_INPUT_BLOCK_SIZE = 40
-RegisterDataMixin = from pylxpweb.transports._register_data
-DONGLE_CAPABILITIES = instance of TransportCapabilities
-TransportCapabilities = from pylxpweb.transports.capabilities
-DongleChannel = from pylxpweb.transports.dongle_channel
-make_channel_key = from pylxpweb.transports.dongle_channel
-resolve_shared_channel = from pylxpweb.transports.dongle_channel
-TransportConnectionError = from pylxpweb.transports.exceptions
-TransportError = from pylxpweb.transports.exceptions
-TransportReadError = from pylxpweb.transports.exceptions
-TransportResponseMismatchError = from pylxpweb.transports.exceptions
-TransportTimeoutError = from pylxpweb.transports.exceptions
-TransportWriteError = from pylxpweb.transports.exceptions
-RegisterObserver = instance of TypeAliasType
-LINK_PROBE_TIMEOUT_SECONDS = 2.0
-BaseTransport = from pylxpweb.transports.protocol
 PACKET_PREFIX = b'\xa1\x1a'
 PROTOCOL_VERSION = 1
 TCP_FUNC_HEARTBEAT = 193
@@ -4912,8 +4356,6 @@ DongleTransport.read_parallel_config = async method (self) -> 'int'
 DongleTransport.write_named_parameters = async method (self, parameters: 'dict[str, Any]') -> 'bool'
 
 [pylxpweb.transports.dongle_channel]
-DongleChannelLoopError = from pylxpweb.transports.exceptions
-DongleChannelMismatchError = from pylxpweb.transports.exceptions
 DongleChannelKey = instance of GenericAlias
 make_channel_key = function (host: 'str', port: 'int', dongle_serial: 'str') -> 'DongleChannelKey'
 DongleChannel = class(object)
@@ -4935,7 +4377,6 @@ DongleChannel.retire_if_idle = method (self) -> 'None'
 resolve_shared_channel = function (key: 'DongleChannelKey', *, ssl_mode: 'bool | None') -> 'DongleChannel'
 
 [pylxpweb.transports.exceptions]
-LuxpowerError = from pylxpweb.exceptions
 TransportError = class(LuxpowerError)
 TransportConnectionError = class(TransportError)
 TransportTimeoutError = class(TransportError)
@@ -4949,18 +4390,9 @@ UnsupportedOperationError = class(TransportError)
 UnsupportedOperationError.__init__ = method (self, operation: 'str', transport_type: 'str') -> 'None'
 
 [pylxpweb.transports.factory]
-Literal = instance of _TypedCacheSpecialForm
-DEFAULT_INPUT_BLOCK_SIZE = 40
 TransportConfig = from pylxpweb.transports.config
 TransportType = from pylxpweb.transports.config
-DongleTransport = from pylxpweb.transports.dongle
-HTTPTransport = from pylxpweb.transports.http
-HybridTransport = from pylxpweb.transports.hybrid
-ModbusTransport = from pylxpweb.transports.modbus
 ModbusSerialTransport = from pylxpweb.transports.modbus_serial
-RegisterObserver = instance of TypeAliasType
-BaseTransport = from pylxpweb.transports.protocol
-InverterTransport = from pylxpweb.transports.protocol
 ConnectionType = instance of _LiteralGenericAlias
 create_transport = function (connection_type: 'ConnectionType', **config: 'Any') -> 'InverterTransport'
 create_http_transport = function (client: 'LuxpowerClient', serial: 'str') -> 'HTTPTransport'
@@ -4971,21 +4403,6 @@ create_transport_from_config = function (config: 'TransportConfig', *, register_
 __all__ = ConnectionType ModbusSerialTransport TransportConfig TransportType create_dongle_transport create_http_transport create_modbus_transport create_serial_transport create_transport create_transport_from_config
 
 [pylxpweb.transports.http]
-LuxpowerAPIError = from pylxpweb.exceptions
-LuxpowerAuthError = from pylxpweb.exceptions
-LuxpowerConnectionError = from pylxpweb.exceptions
-LuxpowerDeviceError = from pylxpweb.exceptions
-HTTP_CAPABILITIES = instance of TransportCapabilities
-TransportCapabilities = from pylxpweb.transports.capabilities
-BatteryBankData = from pylxpweb.transports.data
-BatteryData = from pylxpweb.transports.data
-InverterEnergyData = from pylxpweb.transports.data
-InverterRuntimeData = from pylxpweb.transports.data
-TransportConnectionError = from pylxpweb.transports.exceptions
-TransportReadError = from pylxpweb.transports.exceptions
-TransportTimeoutError = from pylxpweb.transports.exceptions
-TransportWriteError = from pylxpweb.transports.exceptions
-BaseTransport = from pylxpweb.transports.protocol
 HTTPTransport = class(BaseTransport)
 HTTPTransport.__init__ = method (self, client: 'LuxpowerClient', serial: 'str') -> 'None'
 HTTPTransport.capabilities = property
@@ -5000,16 +4417,6 @@ HTTPTransport.read_named_parameters = async method (self, start_address: 'int', 
 HTTPTransport.write_named_parameters = async method (self, parameters: 'dict[str, Any]') -> 'bool'
 
 [pylxpweb.transports.hybrid]
-TransportCapabilities = from pylxpweb.transports.capabilities
-BatteryBankData = from pylxpweb.transports.data
-InverterEnergyData = from pylxpweb.transports.data
-InverterRuntimeData = from pylxpweb.transports.data
-TransportConnectionError = from pylxpweb.transports.exceptions
-TransportReadError = from pylxpweb.transports.exceptions
-TransportTimeoutError = from pylxpweb.transports.exceptions
-TransportWriteError = from pylxpweb.transports.exceptions
-RegisterObserver = instance of TypeAliasType
-BaseTransport = from pylxpweb.transports.protocol
 T = instance of TypeVar
 HybridTransport = class(BaseTransport)
 HybridTransport.__init__ = method (self, local_transport: 'ModbusTransport | DongleTransport', http_transport: 'HTTPTransport', *, prefer_local: 'bool' = True, local_retry_interval: 'float' = 60.0) -> 'None'
@@ -5033,18 +4440,6 @@ HybridTransport.write_named_parameters = async method (self, parameters: 'dict[s
 
 [pylxpweb.transports.modbus]
 INPUT_REGISTER_GROUPS = dict of 8, sha256 4bc38a1b20bb
-BaseModbusTransport = from pylxpweb.transports._modbus_base
-ModbusConnectionUnit = from pylxpweb.transports._modbus_client
-ModbusUnitLike = from pylxpweb.transports._modbus_client
-PymodbusUnit = from pylxpweb.transports._modbus_client
-owned_modbus_connection = from pylxpweb.transports._modbus_client
-patch_pymodbus_tid_validation = from pylxpweb.transports._modbus_client
-select_backend = from pylxpweb.transports._modbus_client
-DEFAULT_INPUT_BLOCK_SIZE = 40
-MODBUS_CAPABILITIES = instance of TransportCapabilities
-TransportCapabilities = from pylxpweb.transports.capabilities
-TransportConnectionError = from pylxpweb.transports.exceptions
-RegisterObserver = instance of TypeAliasType
 ModbusTransport = class(BaseModbusTransport)
 ModbusTransport.transport_type = 'modbus_tcp'
 ModbusTransport.__init__ = method (self, host: 'str', port: 'int' = 502, unit_id: 'int' = 1, serial: 'str' = '', timeout: 'float' = 10.0, inverter_family: 'InverterFamily | None' = None, retries: 'int' = 2, retry_delay: 'float' = 0.5, inter_register_delay: 'float' = 0.05, pymodbus_retries: 'int' = 3, max_input_block_size: 'int' = 40, register_observer: 'RegisterObserver | None' = None, session_max_age: 'float | None' = 3600.0, backend: 'str' = 'auto', unit: 'ModbusUnitLike | None' = None) -> 'None'
@@ -5056,18 +4451,6 @@ ModbusTransport.async_shutdown = async method (self) -> 'None'
 __all__ = INPUT_REGISTER_GROUPS ModbusTransport
 
 [pylxpweb.transports.modbus_serial]
-Literal = instance of _TypedCacheSpecialForm
-BaseModbusTransport = from pylxpweb.transports._modbus_base
-ModbusConnectionUnit = from pylxpweb.transports._modbus_client
-ModbusUnitLike = from pylxpweb.transports._modbus_client
-PymodbusUnit = from pylxpweb.transports._modbus_client
-owned_modbus_connection = from pylxpweb.transports._modbus_client
-select_backend = from pylxpweb.transports._modbus_client
-DEFAULT_INPUT_BLOCK_SIZE = 40
-MODBUS_CAPABILITIES = instance of TransportCapabilities
-TransportCapabilities = from pylxpweb.transports.capabilities
-TransportConnectionError = from pylxpweb.transports.exceptions
-RegisterObserver = instance of TypeAliasType
 ModbusSerialTransport = class(BaseModbusTransport)
 ModbusSerialTransport.transport_type = 'modbus_serial'
 ModbusSerialTransport.__init__ = method (self, port: 'str', baudrate: 'int' = 19200, bytesize: 'int' = 8, parity: 'str' = 'N', stopbits: 'int' = 1, unit_id: 'int' = 1, serial: 'str' = '', timeout: 'float' = 10.0, inverter_family: 'InverterFamily | None' = None, retries: 'int' = 2, retry_delay: 'float' = 0.5, inter_register_delay: 'float' = 0.05, pymodbus_retries: 'int' = 3, max_input_block_size: 'int' = 40, register_observer: 'RegisterObserver | None' = None, backend: 'str' = 'auto', unit: 'ModbusUnitLike | None' = None) -> 'None'
@@ -5092,9 +4475,6 @@ RegisterObserver = instance of TypeAliasType
 __all__ = RegisterObservation RegisterObserver RegisterSegment RegisterSpace
 
 [pylxpweb.transports.protocol]
-Self = instance of _SpecialForm
-RegisterObservation = from pylxpweb.transports.observation
-RegisterObserver = instance of TypeAliasType
 LINK_PROBE_TIMEOUT_SECONDS = 2.0
 RegisterObserverControl = class(Protocol)
 RegisterObserverControl.set_register_observer = method (self, observer: 'RegisterObserver | None') -> 'None'
@@ -5152,7 +4532,6 @@ TransportTiming.frame_failure = field DurationStats = DurationStats(count=0, tot
 __all__ = DurationStats TransportTiming
 
 [pylxpweb.validation]
-Literal = instance of _TypedCacheSpecialForm
 MIN_LIFETIME_KWH = 1000.0
 MAX_ENERGY_DELTA = 108.0
 SELF_HEAL_THRESHOLD = 3
