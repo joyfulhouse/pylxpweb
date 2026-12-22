@@ -25,7 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   kinds use some of the same registers for different settings, so such a write
   changed the wrong setting:
   `HOLD_PV_INPUT_MODE` on a GridBOSS overwrote the smart port modes, and
-  `FUNC_BATTERY_BACKUP_CTRL` changed a smart load SOC limit. If the kind is
+  `FUNC_BATTERY_BACKUP_CTRL` changed a smart load SOC limit. Both the local and the
+  portal spelling of a name are refused. If the kind is
   unknown, nothing changes. This is not a check of every write: raw writes by
   address are not checked, and neither are direct calls to `client.api.control`,
   such as `write_parameter`, `control_function` and `control_bit_param`.

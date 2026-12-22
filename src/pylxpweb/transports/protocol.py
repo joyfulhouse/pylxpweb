@@ -344,6 +344,7 @@ class BaseTransport:
         self._serial = serial
         self._connected = False
         self._device_kind = DeviceKind.UNKNOWN
+        self._device_kind_contradicted = False  # the last clear reading did
         self._same_device: BaseTransport | None = None  # set by HybridTransport
         self._op_lock = _ReentrantAsyncLock()
         self._register_observer = register_observer
@@ -368,13 +369,19 @@ class BaseTransport:
         before it, until the next clear one, and while the two transports of a
         :class:`HybridTransport` contradict each other.
         """
-        if self._same_device is None:
+        other = self._same_device
+        if other is None:
             return self._device_kind
-        return combine_device_kinds(self._device_kind, self._same_device._device_kind)
+        if self._device_kind_contradicted or other._device_kind_contradicted:
+            # Not the same as "never read": the other side may be the wrong one.
+            return DeviceKind.UNKNOWN
+        return combine_device_kinds(self._device_kind, other._device_kind)
 
     def _note_device_kind(self, kind: DeviceKind) -> None:
         """Take in one reading. A single wrong one must not flip a known kind."""
         self._device_kind = combine_device_kinds(self._device_kind, kind)
+        if kind is not DeviceKind.UNKNOWN:
+            self._device_kind_contradicted = self._device_kind is DeviceKind.UNKNOWN
 
     @property
     def is_connected(self) -> bool:
@@ -660,9 +667,9 @@ class BaseTransport:
             format_deci_as_cloud_string,
         )
 
-        register_mapping, _ = self._resolve_register_mappings()
-
         raw_params = await self.read_parameters(start_address, count)
+        # After the read, which may be the one that tells the kind of device.
+        register_mapping, _ = self._resolve_register_mappings()
         result: dict[str, Any] = {}
 
         for addr, value in raw_params.items():

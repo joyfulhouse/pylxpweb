@@ -15,17 +15,17 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from enum import StrEnum
+from functools import cache
 from typing import Any
 
 from pylxpweb.constants import (
     DEVICE_TYPE_CODE_GRIDBOSS,
     DEVICE_TYPE_CODE_SNA_PRO_EU,
 )
-from pylxpweb.constants.registers import (
-    MIDBOX_BIT_FIELD_LAYOUT,
-    get_param_to_register_mapping,
-)
+from pylxpweb.constants.registers import MIDBOX_BIT_FIELD_LAYOUT
 from pylxpweb.exceptions import WrongDeviceKindError
+from pylxpweb.parameter_freshness import parameter_keys_for_register
+from pylxpweb.registers import HOLDING_BY_ADDRESS
 
 __all__ = [
     "GRIDBOSS_OWN_HOLDING_REGISTERS",
@@ -50,6 +50,20 @@ class DeviceKind(StrEnum):
 GRIDBOSS_OWN_HOLDING_REGISTERS: frozenset[int] = frozenset(
     {20, *range(224, 243), *range(244, 255), *range(256, 262), 264, *range(268, 281)}
 )
+
+
+@cache
+def _inverter_only_names() -> frozenset[str]:
+    """Every inverter name the library has at the GridBOSS's own registers.
+
+    The local and the portal spelling, and the names in the register definitions.
+    """
+    names: set[str] = set()
+    for register in GRIDBOSS_OWN_HOLDING_REGISTERS:
+        names |= parameter_keys_for_register(register, "local") - {str(register)}
+        names |= parameter_keys_for_register(register, "cloud")
+        names.update(entry.api_param_key for entry in HOLDING_BY_ADDRESS.get(register, ()))
+    return frozenset(names)
 
 
 def device_kind_from_type_code(device_type_code: int) -> DeviceKind:
@@ -89,8 +103,9 @@ def combine_device_kinds(first: DeviceKind, second: DeviceKind) -> DeviceKind:
     contradict each other: one was misread, and it is not known which.
 
     Combined with the kind known so far, one misread device type gives UNKNOWN
-    and the next clear one is taken. Two equal misreads in a row are therefore
-    believed, until the next clear reading.
+    and the next clear one is taken. Two limits remain, each until the next clear
+    reading: two equal misreads in a row are believed, and so is a misread when
+    nothing was known before.
     """
     if second is DeviceKind.UNKNOWN or first is second:
         return first
@@ -122,8 +137,7 @@ def check_parameters_fit(kind: DeviceKind, names: Iterable[str]) -> None:
         wrong = [name for name in names if name in MIDBOX_BIT_FIELD_LAYOUT]
     elif kind is DeviceKind.GRIDBOSS:
         this, other = "a GridBOSS", "an inverter"
-        registers = get_param_to_register_mapping()
-        wrong = [name for name in names if registers.get(name) in GRIDBOSS_OWN_HOLDING_REGISTERS]
+        wrong = [name for name in names if name in _inverter_only_names()]
     else:
         return
     if wrong:

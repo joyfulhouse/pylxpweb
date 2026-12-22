@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from pylxpweb import WrongDeviceKindError
-from pylxpweb.constants.registers import get_param_to_register_mapping
+from pylxpweb.constants.registers import MIDBOX_BIT_FIELD_LAYOUT, get_param_to_register_mapping
 from pylxpweb.device_kind import (
     GRIDBOSS_OWN_HOLDING_REGISTERS,
     DeviceKind,
@@ -19,6 +19,9 @@ from pylxpweb.device_kind import (
     device_kind_from_type_code,
 )
 from pylxpweb.devices.inverters._features import DEVICE_TYPE_CODE_TO_FAMILY
+from pylxpweb.devices.inverters.generic import GenericInverter
+from pylxpweb.parameter_freshness import parameter_keys_for_register
+from pylxpweb.registers import HOLDING_BY_API_KEY
 from pylxpweb.transports import DongleTransport, HTTPTransport, HybridTransport, ModbusTransport
 from pylxpweb.transports._register_readers import is_midbox_device
 from pylxpweb.transports.discovery import is_gridboss_device
@@ -203,17 +206,49 @@ async def test_other_names_stay_writable(code: int) -> None:
     assert await transport.write_named_parameters({"FUNC_BUZZER_EN": True})
 
 
-def test_which_inverter_names_a_gridboss_refuses() -> None:
-    refused = {}
-    for name, register in get_param_to_register_mapping().items():
+def refused_on_a_gridboss(names: Iterable[str]) -> set[str]:
+    refused = set()
+    for name in names:
         try:
             check_parameters_fit(DeviceKind.GRIDBOSS, [name])
         except WrongDeviceKindError:
-            refused[name] = register
-    assert len(GRIDBOSS_OWN_HOLDING_REGISTERS) == 51
-    own_and_named = {20, 227, 228, 232, 233, 234, *range(256, 260), *range(269, 275)}
-    assert set(refused.values()) == own_and_named
-    assert len(refused) == 31
+            refused.add(name)
+    return refused
+
+
+def test_which_inverter_names_a_gridboss_refuses() -> None:
+    """In every table of inverter names: local, portal and register definitions."""
+    own = GRIDBOSS_OWN_HOLDING_REGISTERS
+    assert len(own) == 51
+    local_names = get_param_to_register_mapping()
+    assert refused_on_a_gridboss(local_names) == {n for n, r in local_names.items() if r in own}
+    portal = {n: r for r in range(400) for n in parameter_keys_for_register(r, "cloud")}
+    assert refused_on_a_gridboss(portal) == {n for n, r in portal.items() if r in own}
+    defined = {n: entry.address for n, entry in HOLDING_BY_API_KEY.items()}
+    assert refused_on_a_gridboss(defined) == {n for n, r in defined.items() if r in own}
+
+    everything = local_names | portal | defined
+    refused = refused_on_a_gridboss(everything)
+    assert len(refused) == 54
+    registers = {everything[name] for name in refused}
+    assert registers == {20, 227, 228, 232, 233, 234, *range(256, 260), *range(269, 275)}
+    assert not refused_on_a_gridboss(MIDBOX_BIT_FIELD_LAYOUT)
+
+
+@pytest.mark.parametrize("name", ["FUNC_ENERTEK_WORKING_MODE", "HOLD_GEN_START_HOUR_1"])
+async def test_names_that_only_the_portal_knows(name: str) -> None:
+    http = cloud("50")
+    control = http._client.api.control
+    value = False if name.startswith("FUNC") else 1
+    await http.read_named_parameters(0, 127)
+    with pytest.raises(WrongDeviceKindError, match=name):
+        await http.write_named_parameters({name: value})
+    control.write_parameter.assert_not_awaited()
+    control.control_function.assert_not_awaited()
+
+    inverter = cloud("2092")
+    await inverter.read_named_parameters(0, 127)
+    assert await inverter.write_named_parameters({name: value})
 
 
 @pytest.mark.parametrize("name", ["FUNC_BATTERY_BACKUP_CTRL", "FUNC_SPORADIC_CHARGE"])
@@ -342,3 +377,40 @@ async def test_hybrid_never_retries_a_refused_name() -> None:
     assert issubclass(WrongDeviceKindError, ValueError)
     assert hybrid.is_using_local
     http._client.api.control.write_parameter.assert_not_awaited()
+
+
+async def test_hybrid_with_one_old_and_one_new_misread() -> None:
+    """The portal is rarely read, so its wrong reading can stay for long."""
+    modbus, http = local(ModbusTransport, {}), cloud("2092")  # really a GridBOSS
+    hybrid = HybridTransport(modbus, http)
+    hybrid._connected = True
+    await read_code(modbus, 50, "read_device_type")
+    await http.read_named_parameters(0, 127)
+    assert hybrid.device_kind is DeviceKind.UNKNOWN
+    await read_code(modbus, 2092, "read_device_type")
+    assert modbus.device_kind is http.device_kind is hybrid.device_kind is DeviceKind.UNKNOWN
+    assert await hybrid.write_named_parameters(SMART_PORT)
+
+    await read_code(modbus, 50, "read_device_type")
+    await read_code(http, 50, "read_parameters")
+    await read_code(http, 50, "read_parameters")
+    assert hybrid.device_kind is DeviceKind.GRIDBOSS
+
+
+async def test_the_read_that_tells_the_kind_uses_its_names() -> None:
+    transport = local(ModbusTransport, {19: 50, 20: 0b10_01})
+    first = await transport.read_named_parameters(0, 40)
+    assert first == await transport.read_named_parameters(0, 40)
+    assert first["BIT_MIDBOX_SP_MODE_1"] == 1
+    assert "HOLD_PV_INPUT_MODE" not in first
+
+
+async def test_quick_charge_does_not_go_to_the_cloud_after_a_refusal() -> None:
+    client = MagicMock()
+    client.api.control.start_quick_charge = AsyncMock(return_value=SimpleNamespace(success=True))
+    inverter = GenericInverter(client=client, serial_number="TEST000001", model="18KPV")
+    inverter._transport = local(ModbusTransport, {19: 50})
+    await inverter._transport.read_device_type()
+    with pytest.raises(WrongDeviceKindError):
+        await inverter.enable_quick_charge(minute=30)
+    client.api.control.start_quick_charge.assert_not_awaited()
