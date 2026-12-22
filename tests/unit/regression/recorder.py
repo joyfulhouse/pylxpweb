@@ -13,7 +13,12 @@ from enum import Enum
 from typing import Any
 
 from pylxpweb.client import LuxpowerClient
-from pylxpweb.constants.registers import LOCAL_PARAM_SCALE_DIV10, MIDBOX_BIT_FIELD_LAYOUT
+from pylxpweb.constants.registers import (
+    LOCAL_PARAM_SCALE_DIV10,
+    MIDBOX_BIT_FIELD_LAYOUT,
+    get_param_to_register_mapping,
+    get_register_to_param_mapping,
+)
 from pylxpweb.devices.base import BaseDevice
 from pylxpweb.devices.inverters.base import BaseInverter
 from pylxpweb.devices.inverters.generic import GenericInverter
@@ -450,12 +455,18 @@ async def named_write_section(
 ) -> Section:
     """Write every known parameter name once: which are accepted, and as what frame."""
     by_register, by_name = transport._resolve_register_mappings()
+    # A transport that knows its device is a GridBOSS leaves out inverter names.
     # Smart port names belong to a GridBOSS, the rest to an inverter. Both are
-    # tried on both kinds, because today either kind accepts either name.
+    # tried on both kinds, so that a refusal is in the snapshot.
+    inverter_names = get_register_to_param_mapping()
+    by_name = get_param_to_register_mapping() | by_name
     smart_port, smart_port_names = transport._resolve_register_mappings(["BIT_MIDBOX_SP_MODE_1"])
     out: Section = {}
     for name in sorted(by_name, key=lambda key: (by_name[key], key)):
-        is_bit = transport._is_bit_field_register(by_register.get(by_name[name], []))
+        together = by_register.get(by_name[name], [])
+        if name not in together:
+            together = inverter_names.get(by_name[name], [])
+        is_bit = transport._is_bit_field_register(together)
         tried: tuple[Any, ...] = (True, False) if is_bit else (7,)
         if name in LOCAL_PARAM_SCALE_DIV10:
             tried += (4.67,)  # sent in tenths, so rounding shows

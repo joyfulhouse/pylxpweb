@@ -653,6 +653,7 @@ H20 BIT_MIDBOX_SP_MODE_3=True = read H20 x1 | write H20=16 (FC06) [010600140010]
 H20 BIT_MIDBOX_SP_MODE_3=False = read H20 x1 | write H20=0 (FC06) [010600140000] -> True
 H20 BIT_MIDBOX_SP_MODE_4=True = read H20 x1 | write H20=64 (FC06) [010600140040] -> True
 H20 BIT_MIDBOX_SP_MODE_4=False = read H20 x1 | write H20=0 (FC06) [010600140000] -> True
+H20 HOLD_PV_INPUT_MODE=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_PV_INPUT_MODE: this belongs to an inverter, and the device is a Gri
 H21 FUNC_AC_CHARGE=True = read H21 x1 | write H21=62165 (FC06) [01060015f2d5] -> True
 H21 FUNC_AC_CHARGE=False = read H21 x1 | write H21=62037 (FC06) [01060015f255] -> True
 H21 FUNC_ANTI_ISLAND_EN=True = read H21 x1 | write H21=62037 (FC06) [01060015f255] -> True
@@ -846,6 +847,53 @@ H212 HOLD_PEAK_SHAVING_TIME_1_END=7 = write H212=7 (FC06) [010600d40007] -> True
 H218 _12K_HOLD_GRID_PEAK_SHAVING_SOC_2=7 = write H218=7 (FC06) [010600da0007] -> True
 H219 _12K_HOLD_GRID_PEAK_SHAVING_VOLT_2=7 = write H219=70 (FC06) [010600db0046] -> True
 H219 _12K_HOLD_GRID_PEAK_SHAVING_VOLT_2=4.67 = write H219=47 (FC06) [010600db002f] -> True
+H227 HOLD_SYSTEM_CHARGE_SOC_LIMIT=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_SYSTEM_CHARGE_SOC_LIMIT: this belongs to an inverter, and the devic
+H228 HOLD_SYSTEM_CHARGE_VOLT_LIMIT=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_SYSTEM_CHARGE_VOLT_LIMIT: this belongs to an inverter, and the devi
+H232 _12K_HOLD_GRID_PEAK_SHAVING_POWER_2=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write _12K_HOLD_GRID_PEAK_SHAVING_POWER_2: this belongs to an inverter, and th
+H232 _12K_HOLD_GRID_PEAK_SHAVING_POWER_2=4.67 = nothing sent -> refused, WrongDeviceKindError: Refusing to write _12K_HOLD_GRID_PEAK_SHAVING_POWER_2: this belongs to an inverter, and th
+H233 FUNC_233_BIT10=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT10: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT10=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT10: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT11=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT11: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT11=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT11: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT13=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT13: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT13=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT13: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT14=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT14: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT14=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT14: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT15=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT15: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT15=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT15: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT2=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT2: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT2=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT2: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT3=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT3: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT3=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT3: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT4=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT4: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT4=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT4: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT5=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT5: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT5=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT5: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT6=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT6: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT6=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT6: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT7=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT7: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT7=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT7: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT8=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT8: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT8=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT8: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT9=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT9: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT9=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT9: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_BATTERY_BACKUP_CTRL=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_BATTERY_BACKUP_CTRL: this belongs to an inverter, and the device is
+H233 FUNC_BATTERY_BACKUP_CTRL=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_BATTERY_BACKUP_CTRL: this belongs to an inverter, and the device is
+H233 FUNC_QUICK_CHG_START_EN=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_QUICK_CHG_START_EN: this belongs to an inverter, and the device is
+H233 FUNC_QUICK_CHG_START_EN=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_QUICK_CHG_START_EN: this belongs to an inverter, and the device is
+H233 FUNC_SPORADIC_CHARGE=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_SPORADIC_CHARGE: this belongs to an inverter, and the device is a G
+H233 FUNC_SPORADIC_CHARGE=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_SPORADIC_CHARGE: this belongs to an inverter, and the device is a G
+H234 SNA_HOLD_QUICK_CHARGE_MINUTE=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write SNA_HOLD_QUICK_CHARGE_MINUTE: this belongs to an inverter, and the devic
+H256 HOLD_GEN_TIME_0_START=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_GEN_TIME_0_START: this belongs to an inverter, and the device is a
+H257 HOLD_GEN_TIME_0_END=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_GEN_TIME_0_END: this belongs to an inverter, and the device is a Gr
+H258 HOLD_GEN_TIME_1_START=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_GEN_TIME_1_START: this belongs to an inverter, and the device is a
+H259 HOLD_GEN_TIME_1_END=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_GEN_TIME_1_END: this belongs to an inverter, and the device is a Gr
+H269 HOLD_OFF_GRID_TIME_0_START=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_OFF_GRID_TIME_0_START: this belongs to an inverter, and the device
+H270 HOLD_OFF_GRID_TIME_0_END=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_OFF_GRID_TIME_0_END: this belongs to an inverter, and the device is
+H271 HOLD_OFF_GRID_TIME_1_START=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_OFF_GRID_TIME_1_START: this belongs to an inverter, and the device
+H272 HOLD_OFF_GRID_TIME_1_END=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_OFF_GRID_TIME_1_END: this belongs to an inverter, and the device is
+H273 HOLD_OFF_GRID_TIME_2_START=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_OFF_GRID_TIME_2_START: this belongs to an inverter, and the device
+H274 HOLD_OFF_GRID_TIME_2_END=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_OFF_GRID_TIME_2_END: this belongs to an inverter, and the device is
 GridBOSS name H20 BIT_MIDBOX_SP_MODE_1=2 = read H20 x1 | write H20=2 (FC06) [010600140002] -> True
 GridBOSS name H20 BIT_MIDBOX_SP_MODE_2=2 = read H20 x1 | write H20=8 (FC06) [010600140008] -> True
 GridBOSS name H20 BIT_MIDBOX_SP_MODE_3=2 = read H20 x1 | write H20=32 (FC06) [010600140020] -> True
@@ -917,7 +965,7 @@ gridboss.set_smart_port_mode(port=1, mode=2) = nothing sent -> refused, Attribut
 same as modbus = 311 of 311 values
 
 [named writes/dongle]
-same as modbus = 34 of 209 values
+same as modbus = 82 of 257 values
 H15 HOLD_COM_ADDR=7 = write H15=7 (FC06) | read H15 x1 -> True
 H15 HOLD_MODBUS_ADDRESS=7 = write H15=7 (FC06) | read H15 x1 -> True
 H16 HOLD_LANGUAGE=7 = write H16=7 (FC06) | read H16 x1 -> True

@@ -418,8 +418,9 @@ class HybridTransport(BaseTransport):
         Raises:
             TransportWriteError: If both local and HTTP fail
             TransportTimeoutError: If request times out
-            ValueError: If a name belongs only to the other kind of device
-                (inverter or GridBOSS) and the kind of this one is known.
+            WrongDeviceKindError: If a name belongs only to the other kind of
+                device (inverter or GridBOSS) and the kind of this one is known.
+                It is never tried through HTTP then.
         """
         check_parameters_fit(self.device_kind, parameters)
         return await self._with_fallback(

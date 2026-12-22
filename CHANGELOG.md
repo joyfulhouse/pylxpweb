@@ -13,14 +13,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from holding register 19, locally or through the portal. Transports report it
   as `device_kind`. It is `UNKNOWN` until the register was read, for type codes the
   library does not know (including 0), and while two readings contradict each other.
+- `WrongDeviceKindError`, a `ValueError`, for the refused writes below.
 
 ### Changed
 
 - **Behaviour change for Python callers:** `write_named_parameters` now refuses a
-  parameter that belongs only to the other kind of device. It raises `ValueError`
-  before anything is sent, on local, cloud and hybrid transports. Both kinds use
-  some of the same registers for different settings, so such a write changed the
-  wrong setting:
+  parameter that belongs only to the other kind of device. It raises
+  `WrongDeviceKindError` before anything is sent, on local, cloud and hybrid
+  transports. If your code tries the cloud after a failed local write, it must not
+  do so after this error: the name is wrong for the device on every route. Both
+  kinds use some of the same registers for different settings, so such a write
+  changed the wrong setting:
   `HOLD_PV_INPUT_MODE` on a GridBOSS overwrote the smart port modes, and
   `FUNC_BATTERY_BACKUP_CTRL` changed a smart load SOC limit. If the kind is
   unknown, nothing changes. This is not a check of every write: raw writes by

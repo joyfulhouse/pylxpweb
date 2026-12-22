@@ -456,8 +456,8 @@ class HTTPTransport(BaseTransport):
         Raises:
             TransportWriteError: If the API rejects or fails a write.
             TransportTimeoutError: If a write times out.
-            ValueError: If a name belongs only to the other kind of device
-                (inverter or GridBOSS) and the kind of this one is known.
+            WrongDeviceKindError: If a name belongs only to the other kind of
+                device (inverter or GridBOSS) and the kind of this one is known.
                 Direct calls to ``client.api.control`` are not checked.
         """
         self._ensure_connected()

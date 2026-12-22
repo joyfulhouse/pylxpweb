@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
+from pylxpweb import WrongDeviceKindError
 from pylxpweb.constants.registers import get_param_to_register_mapping
 from pylxpweb.device_kind import (
     GRIDBOSS_OWN_HOLDING_REGISTERS,
@@ -154,7 +155,7 @@ async def test_one_misread_type_code(
     assert transport.device_kind is DeviceKind.UNKNOWN
     await read_code(transport, code, method)
     assert transport.device_kind is kind
-    with pytest.raises(ValueError, match="belongs to"):
+    with pytest.raises(WrongDeviceKindError, match="belongs to"):
         await transport.write_named_parameters(wrong)
 
 
@@ -168,10 +169,10 @@ async def test_local_write_for_the_other_kind(
     transport = local(kind, {19: code})
     await transport.read_parameters(19, 1)
 
-    with pytest.raises(ValueError, match="belongs to"):
+    with pytest.raises(WrongDeviceKindError, match="belongs to"):
         await transport.write_named_parameters(wrong)
     # One wrong name stops the right one too.
-    with pytest.raises(ValueError, match="belongs to"):
+    with pytest.raises(WrongDeviceKindError, match="belongs to"):
         await transport.write_named_parameters(right | wrong)
     transport._write_holding_registers.assert_not_awaited()
 
@@ -207,7 +208,7 @@ def test_which_inverter_names_a_gridboss_refuses() -> None:
     for name, register in get_param_to_register_mapping().items():
         try:
             check_parameters_fit(DeviceKind.GRIDBOSS, [name])
-        except ValueError:
+        except WrongDeviceKindError:
             refused[name] = register
     assert len(GRIDBOSS_OWN_HOLDING_REGISTERS) == 51
     own_and_named = {20, 227, 228, 232, 233, 234, *range(256, 260), *range(269, 275)}
@@ -226,13 +227,13 @@ async def test_inverter_bits_in_a_gridboss_soc_register(name: str) -> None:
     for word in (0x3C5A, 0x285A):
         transport = local(ModbusTransport, {19: 50, 233: word})
         await transport.read_device_type()
-        with pytest.raises(ValueError, match="belongs to an inverter"):
+        with pytest.raises(WrongDeviceKindError, match="belongs to an inverter"):
             await transport.write_named_parameters({name: False})
         transport._write_holding_registers.assert_not_awaited()
 
     http = cloud("50")
     await http.read_named_parameters(0, 127)
-    with pytest.raises(ValueError, match="belongs to an inverter"):
+    with pytest.raises(WrongDeviceKindError, match="belongs to an inverter"):
         await http.write_named_parameters({name: False})
     http._client.api.control.control_function.assert_not_awaited()
 
@@ -285,7 +286,7 @@ async def test_cloud_write_for_the_other_kind(
     control.write_parameter.reset_mock()
 
     await transport.read_named_parameters(0, 127)
-    with pytest.raises(ValueError, match="Nothing was sent"):
+    with pytest.raises(WrongDeviceKindError, match="Nothing was sent"):
         await transport.write_named_parameters(wrong)
     control.write_parameter.assert_not_awaited()
     assert await transport.write_named_parameters(right)
@@ -301,7 +302,7 @@ async def test_hybrid_does_not_fall_back_to_the_portal() -> None:
     await http.read_named_parameters(0, 127)
     assert hybrid.device_kind is DeviceKind.GRIDBOSS
 
-    with pytest.raises(ValueError, match="belongs to"):
+    with pytest.raises(WrongDeviceKindError, match="belongs to"):
         await hybrid.write_named_parameters(PV_INPUT)
     hybrid.local_transport._write_holding_registers.assert_not_awaited()
     http._client.api.control.write_parameter.assert_not_awaited()
@@ -327,3 +328,17 @@ async def test_hybrid_whose_transports_disagree(
     assert await hybrid.write_named_parameters(SMART_PORT)
     portal_writes = http._client.api.control.write_parameter.await_count
     assert portal_writes == (0 if local_works else 2)
+
+
+async def test_hybrid_never_retries_a_refused_name() -> None:
+    """Even if only the local side refuses it, the portal must not get it."""
+    http = cloud(None)
+    hybrid = HybridTransport(local(ModbusTransport, {}), http)
+    hybrid._connected = True
+    refusal = WrongDeviceKindError("Refusing to write HOLD_PV_INPUT_MODE")
+    hybrid.local_transport.write_named_parameters = AsyncMock(side_effect=refusal)
+    with pytest.raises(WrongDeviceKindError):
+        await hybrid.write_named_parameters(PV_INPUT)
+    assert issubclass(WrongDeviceKindError, ValueError)
+    assert hybrid.is_using_local
+    http._client.api.control.write_parameter.assert_not_awaited()

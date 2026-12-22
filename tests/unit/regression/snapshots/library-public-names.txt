@@ -29,6 +29,7 @@ LuxpowerDeviceError = from pylxpweb.exceptions
 LuxpowerDeviceOfflineError = from pylxpweb.exceptions
 LuxpowerError = from pylxpweb.exceptions
 LuxpowerSessionClosedError = from pylxpweb.exceptions
+WrongDeviceKindError = from pylxpweb.exceptions
 BatteryControlMode = from pylxpweb.models
 DailyEnergyHistoryEntry = from pylxpweb.models
 DatalogListItem = from pylxpweb.models
@@ -49,7 +50,7 @@ BatteryData = from pylxpweb.transports.data
 InverterEnergyData = from pylxpweb.transports.data
 InverterRuntimeData = from pylxpweb.transports.data
 MidboxRuntimeData = from pylxpweb.transports.data
-__all__ = AnalyticsEndpoints BaseInverter Battery BatteryBank BatteryBankData BatteryControlMode BatteryData ControlEndpoints DailyEnergyHistoryEntry DatalogListItem DatalogListResponse DeviceEndpoints DongleStatus ExportDaySheet ExportEndpoints FirmwareEndpoints FirmwareUpdateInfo FirmwareUpdateRunResult ForecastingEndpoints GridType InverterEnergyData InverterFamily InverterFeatures InverterModelInfo InverterRuntimeData LuxpowerAPIBlockedError LuxpowerAPIError LuxpowerAuthError LuxpowerClient LuxpowerConnectionError LuxpowerDeviceError LuxpowerDeviceOfflineError LuxpowerError LuxpowerSessionClosedError MIDDevice MidboxRuntimeData MonthlyEnergyHistory OperatingMode ParallelGroup ParameterFreshness ParameterKeyObservation ParameterReadResult ParameterSource PlantEndpoints Station parameter_keys_for_register parameter_register parse_export
+__all__ = AnalyticsEndpoints BaseInverter Battery BatteryBank BatteryBankData BatteryControlMode BatteryData ControlEndpoints DailyEnergyHistoryEntry DatalogListItem DatalogListResponse DeviceEndpoints DongleStatus ExportDaySheet ExportEndpoints FirmwareEndpoints FirmwareUpdateInfo FirmwareUpdateRunResult ForecastingEndpoints GridType InverterEnergyData InverterFamily InverterFeatures InverterModelInfo InverterRuntimeData LuxpowerAPIBlockedError LuxpowerAPIError LuxpowerAuthError LuxpowerClient LuxpowerConnectionError LuxpowerDeviceError LuxpowerDeviceOfflineError LuxpowerError LuxpowerSessionClosedError MIDDevice MidboxRuntimeData MonthlyEnergyHistory OperatingMode ParallelGroup ParameterFreshness ParameterKeyObservation ParameterReadResult ParameterSource PlantEndpoints Station WrongDeviceKindError parameter_keys_for_register parameter_register parse_export
 
 [pylxpweb.api_namespace]
 APINamespace = class(object)
@@ -2573,6 +2574,7 @@ LuxpowerAPIBlockedError = class(LuxpowerAPIError)
 LuxpowerDeviceError = class(LuxpowerError)
 LuxpowerDeviceOfflineError = class(LuxpowerDeviceError)
 LuxpowerSessionClosedError = class(LuxpowerConnectionError)
+WrongDeviceKindError = class(ValueError)
 
 [pylxpweb.models]
 OperatingMode = class(StrEnum)

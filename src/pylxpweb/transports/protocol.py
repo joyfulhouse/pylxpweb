@@ -722,10 +722,12 @@ class BaseTransport:
         Raises:
             TransportWriteError: If write operation fails
             TransportConnectionError: If not connected
-            ValueError: If parameter name is not recognized, or belongs only to
-                the other kind of device (inverter or GridBOSS) and the kind of
-                this one is known. Raw writes by address (``write_parameters``)
-                and direct calls to ``client.api.control`` are not checked.
+            ValueError: If parameter name is not recognized.
+            WrongDeviceKindError: A ``ValueError``, if a name belongs only to the
+                other kind of device (inverter or GridBOSS) and the kind of this
+                one is known. Do not try it on another route. Raw writes by
+                address (``write_parameters``) and direct calls to
+                ``client.api.control`` are not checked.
 
         Example:
             # Write a simple parameter

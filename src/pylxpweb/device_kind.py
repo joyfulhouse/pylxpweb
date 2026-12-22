@@ -25,6 +25,7 @@ from pylxpweb.constants.registers import (
     MIDBOX_BIT_FIELD_LAYOUT,
     get_param_to_register_mapping,
 )
+from pylxpweb.exceptions import WrongDeviceKindError
 
 __all__ = [
     "GRIDBOSS_OWN_HOLDING_REGISTERS",
@@ -86,6 +87,10 @@ def combine_device_kinds(first: DeviceKind, second: DeviceKind) -> DeviceKind:
 
     UNKNOWN says nothing, so the other one counts. An inverter and a GridBOSS
     contradict each other: one was misread, and it is not known which.
+
+    Combined with the kind known so far, one misread device type gives UNKNOWN
+    and the next clear one is taken. Two equal misreads in a row are therefore
+    believed, until the next clear reading.
     """
     if second is DeviceKind.UNKNOWN or first is second:
         return first
@@ -109,7 +114,8 @@ def check_parameters_fit(kind: DeviceKind, names: Iterable[str]) -> None:
     address and direct calls to ``client.api.control`` are not checked.
 
     Raises:
-        ValueError: If a name belongs only to the other kind.
+        WrongDeviceKindError: If a name belongs only to the other kind. Do not
+            try the same name on another route, such as the cloud.
     """
     if kind is DeviceKind.INVERTER:
         this, other = "an inverter", "a GridBOSS"
@@ -121,7 +127,7 @@ def check_parameters_fit(kind: DeviceKind, names: Iterable[str]) -> None:
     else:
         return
     if wrong:
-        raise ValueError(
+        raise WrongDeviceKindError(
             f"Refusing to write {', '.join(sorted(wrong))}: this belongs to {other}, "
             f"and the device is {this}. Nothing was sent."
         )
