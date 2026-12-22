@@ -22,20 +22,21 @@ Registers per space and family, each counted once at its best grade. Battery wor
 | inverter holding | EG4_OFFGRID | 1 | 0 | 204 | 267 | 472 |
 | inverter holding | LXP | 0 | 0 | 229 | 254 | 483 |
 | inverter input | EG4_HYBRID | 30 | 48 | 32 | 104 | 214 |
-| inverter input | EG4_OFFGRID | 0 | 0 | 167 | 47 | 214 |
+| inverter input | EG4_OFFGRID | 0 | 0 | 172 | 42 | 214 |
 | inverter input | LXP | 0 | 0 | 213 | 1 | 214 |
 | gridboss holding | GRIDBOSS | 11 | 105 | 0 | 237 | 353 |
 | gridboss input | GRIDBOSS | 12 | 48 | 0 | 176 | 236 |
 | battery input | EG4_HYBRID | 9 | 4 | 0 | 12 | 25 |
 | battery input | EG4_OFFGRID | 0 | 0 | 0 | 25 | 25 |
 | battery input | LXP | 0 | 0 | 0 | 25 | 25 |
-| **All** | | **96** | **424** | **1098** | **1162** | **2780** |
+| **All** | | **96** | **424** | **1103** | **1157** | **2780** |
 
 <!-- /coverage -->
 
 For hybrid holding registers, 221 of the vendor-documented words are the weekly schedules (H500-H723), known from one firmware image and read only as 0.
 
-The `unmapped` key in the YAML lists the address ranges that no source names.
+The `unmapped` key in the YAML lists the address ranges with no graded claim.
+GridBOSS inputs 50, 51 and 84-87 are among them: one source asserts that they hold generator energy, and nothing supports it.
 
 ## Grades
 
@@ -93,10 +94,10 @@ Only the cases that change a decode are listed. "Hybrid" means the 18KPV and Fle
 | H115, H134 | Vendor: 0.01 Hz. Hybrids read 60040 for 60.04 Hz. | 0.001 Hz on hybrids. |
 | H176, H177 | Vendor and library: W. Portal: 120 is 12 kW. | 0.1 kW on hybrids. H176 read only 65535, which may mean no limit. |
 | H179 bit 3 | Library and vendor: battery wakeup. Portal and recorded toggles: PV sell to grid. | PV sell to grid on hybrids. |
-| I21, I22 | Vendor and library: S and T phase voltage. Firmware traces and live values: something else. | Unresolved on hybrids and on the 12000XP image. |
+| I21, I22 | Vendor and library: S and T phase voltage. Firmware traces and live values: something else. | Unresolved on hybrids and on the 12000XP image. The table's names stay for the 6000XP. |
 | I72-I75 | Library: PV and battery current. Vendor: grid auto-test. | Vendor. No live read tells them apart. |
 | I81, I82, I98 | Vendor: 0.01 A. Live: 0.1 A. | 0.1 A on hybrids. The cloud field for I98 uses 0.01 A. |
-| I123 | Library and vendor: generator power. Firmware trace of the 12000XP: a seconds counter. | Counter on that image, generator power elsewhere. |
+| I123 | Library and vendor: generator power. Firmware trace of the 12000XP: a seconds counter. | Counter on that image, generator power elsewhere. The same applies to I124-I126: status words there, generator energy elsewhere. |
 | I131, I132 | Library and vendor: L1 and L2 apparent power. Firmware trace of the FlexBOSS: a directional quantity and an event counter. | The trace, unresolved, on hybrids. Apparent power elsewhere. |
 | H601, H603, H606 | Portal: three separate settings. FAAB-27 firmware: words of the weekly forced-charge schedule. | Both, unresolved. The portal's names may hold on another family. |
 

@@ -375,7 +375,7 @@ def build(src: Sources, space: str, address: int, family: str) -> dict[str, Any]
     elif any(c["name"] and c["source"] == "portal parameter read" for c in opus):
         grade, basis = "inferred", "Portal label on a dump of this family; no raw word was seen."
     elif other and family == "LXP":
-        grade, basis = "vendor-documented", "Listed in the newer Lux Power table (#449, key L)."
+        grade, basis = "vendor-documented", LATER_TABLE
     elif other:
         grade, basis = "inferred", "Listed in the Lux Power table only."
     elif library:
@@ -527,11 +527,16 @@ def build(src: Sources, space: str, address: int, family: str) -> dict[str, Any]
 # ------------------------------------------------------------- hand decisions
 
 ALL_INV = INVERTER
+LATER_TABLE = (
+    "Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added "
+    "in 2024-2025, so older firmware may not have them."
+)
 H20_NOTE = (
     "UNRESOLVED: nothing shows whether the mode is the whole word or only the low byte. An "
     "LXP-LB-BR reads 512 (0x0200) while its portal shows No PV, and still 512 after an "
     "acknowledged write of 0. The whole word, a mask of 0xFF and a mask of 7 all fit 0 and 4."
 )
+LAYOUT = "that the image fills this word from other data; not what it means"
 FLAT = "The library names this word {lib}; the portal, HA and both maps show a packed time."
 OVERRIDES: list[dict[str, Any]] = [
     {
@@ -712,32 +717,29 @@ OVERRIDES: list[dict[str, Any]] = [
         "set": {"name": "dsp_word_meaning_unknown", "status": "unresolved"},
         "remove": ["scale", "unit"],
     },
+    {"at": ("inverter_input", [125], ["EG4_OFFGRID"]), "set": {"words": 2}},
     {
-        "at": ("inverter_input", [21, 22], ["EG4_OFFGRID"]),
-        "set": {
-            "name": "composite_word_meaning_unknown",
-            "status": "unresolved",
-            "grade": "inferred",
-            "basis": "Static trace of the ceaa-0709 image; the physical meaning is open.",
-        },
-        "remove": ["scale", "unit"],
+        "at": ("inverter_input", [21, 22, 123, 124, 125], ["EG4_OFFGRID"]),
         "conflicts": [
-            "The vendor table and library call this an S or T phase voltage. #449's trace of the "
-            "ceaa-0709 image shows packed parts instead; #450 files the same trace under hybrids."
+            "A 12000XP firmware image uses this word for something else; see the entry with models."
         ],
     },
     {
-        "at": ("inverter_input", [124, 125], ["EG4_OFFGRID"]),
-        "set": {
-            "name": "status_word_meaning_unknown",
-            "status": "unresolved",
-            "grade": "inferred",
-            "basis": "Static trace of the ceaa-0709 image; the physical meaning is open.",
-        },
-        "remove": ["scale", "unit"],
-        "conflicts": ["The vendor table lists generator energy here; the trace shows status."],
+        "at": ("inverter_input", [188, 189], ["EG4_OFFGRID"]),
+        "conflicts": ["The decoded 12000XP image does not implement this register."],
     },
-    {"at": ("inverter_input", [125], ["EG4_OFFGRID"]), "set": {"words": 2}},
+    {
+        "at": ("inverter_input", [176, 177, 178], ["LXP"]),
+        "set": {"models": ["three-phase models"]},
+    },
+    {
+        "at": ("inverter_input", [208, 209], ["LXP"]),
+        "set": {"models": ["TriP 6-20k"]},
+    },
+    {
+        "at": ("inverter_input", [*range(176, 192), 206, 207, 208, 209], ALL_INV),
+        "notes": ["The Lux Power table describes this for three-phase models."],
+    },
     {"at": ("inverter_holding", [2], ["EG4_OFFGRID", "LXP"]), "set": {"words": 5}},
     {
         "at": ("inverter_input", [5], ["EG4_HYBRID"]),
@@ -769,15 +771,6 @@ OVERRIDES: list[dict[str, Any]] = [
     {
         "at": ("gridboss_holding", [318, 321], ["GRIDBOSS"]),
         "set": {"name": "unnamed", "status": "unresolved"},
-    },
-    {
-        "at": ("inverter_input", [123], ["EG4_OFFGRID"]),
-        "set": {
-            "name": "arm_seconds_counter",
-            "basis": "Static trace of the ceaa-0709 image, against the protocol table.",
-        },
-        "remove": ["unit", "signed"],
-        "conflicts": ["Vendor table and library call this generator power."],
     },
     {
         "at": ("inverter_input", [131, 132], ["EG4_OFFGRID"]),
@@ -1116,6 +1109,34 @@ def special(src: Sources) -> list[dict[str, Any]]:
         ],
         "sources": ["450 keeper L291", "449 #766 #769"],
     }
+    image = [
+        {
+            "space": "inverter_input",
+            "address": address,
+            **({"words": words} if words > 1 else {}),
+            "families": ["EG4_OFFGRID"],
+            "models": ["12000XP"],
+            "name": name,
+            "access": "R",
+            "grade": "vendor-documented",
+            "grade_covers": covers,
+            **({"status": "unresolved"} if name.endswith("unknown") else {}),
+            "basis": "Published static trace of one 12000XP firmware image.",
+            "scope": "firmware ceaa-0709",
+            "conflicts": [f"The 6000XP protocol table and the library call this {table}."],
+            "sources": sources,
+        }
+        for address, words, name, covers, table, sources in (
+            (21, 1, "composite_word_meaning_unknown", LAYOUT, "EPS S-phase voltage", ["449 FO"]),
+            (22, 1, "composite_word_meaning_unknown", LAYOUT, "EPS T-phase voltage", ["449 FO"]),
+            (123, 1, "arm_seconds_counter", "the counter and its nominal 1 Hz rate",
+             "generator power", ["449 FG", "450 keeper L240"]),
+            (124, 1, "status_word_meaning_unknown", LAYOUT, "generator energy today",
+             ["449 FG", "450 keeper L243"]),
+            (125, 2, "status_word_meaning_unknown", LAYOUT, "lifetime generator energy",
+             ["449 FG", "450 keeper L244"]),
+        )
+    ]  # fmt: skip
     bench = {
         "space": "inverter_holding",
         "address": 20,
@@ -1130,7 +1151,7 @@ def special(src: Sources) -> list[dict[str, Any]]:
         "conflicts": [H20_NOTE],
         "sources": ["450 #798 #799", "449 #798 #799", "452 README", "454 REPORT H20"],
     }
-    return [*out, tested, bench]
+    return [*out, tested, *image, bench]
 
 
 ORDER = [

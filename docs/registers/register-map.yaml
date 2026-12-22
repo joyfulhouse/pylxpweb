@@ -45,7 +45,7 @@ coverage:
   inverter_holding/EG4_OFFGRID: {live-confirmed: 1, cloud-correlated: 0, vendor-documented: 204, inferred: 267}
   inverter_holding/LXP: {live-confirmed: 0, cloud-correlated: 0, vendor-documented: 229, inferred: 254}
   inverter_input/EG4_HYBRID: {live-confirmed: 30, cloud-correlated: 48, vendor-documented: 32, inferred: 104}
-  inverter_input/EG4_OFFGRID: {live-confirmed: 0, cloud-correlated: 0, vendor-documented: 167, inferred: 47}
+  inverter_input/EG4_OFFGRID: {live-confirmed: 0, cloud-correlated: 0, vendor-documented: 172, inferred: 42}
   inverter_input/LXP: {live-confirmed: 0, cloud-correlated: 0, vendor-documented: 213, inferred: 1}
   gridboss_holding/GRIDBOSS: {live-confirmed: 11, cloud-correlated: 105, vendor-documented: 0, inferred: 237}
   gridboss_input/GRIDBOSS: {live-confirmed: 12, cloud-correlated: 48, vendor-documented: 0, inferred: 176}
@@ -7520,7 +7520,7 @@ registers:
   unit: V
   access: RW-documented
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   sources: [450 portal parameter read, '449 L:43']
 - space: inverter_holding
   address: 244
@@ -7547,7 +7547,7 @@ registers:
   name: bootloader
   access: RW-documented
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   sources: [450 portal parameter read, '449 L:43, D']
 - space: inverter_holding
   address: 245
@@ -7574,7 +7574,7 @@ registers:
   name: flash_size
   access: RW-documented
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   sources: [450 portal parameter read, '449 L:43, D']
 - space: inverter_holding
   address: 246
@@ -7651,7 +7651,7 @@ registers:
   unit: A
   access: RW-documented
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   sources: [450 portal parameter read, '449 L:43, D']
 - space: inverter_holding
   address: 249
@@ -7682,7 +7682,7 @@ registers:
   unit: A
   access: RW-documented
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   sources: [450 portal parameter read, '449 L:43, D']
 - space: inverter_holding
   address: 250
@@ -7713,7 +7713,7 @@ registers:
   unit: A
   access: RW-documented
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   sources: [450 portal parameter read, '449 L:43, D']
 - space: inverter_holding
   address: 251
@@ -7770,7 +7770,7 @@ registers:
   unit: A
   access: RW-documented
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   sources: [450 portal parameter read, '449 L:43, D']
 - space: inverter_holding
   address: 253
@@ -7802,7 +7802,7 @@ registers:
   unit: '%'
   access: RW-documented
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   sources: [450 portal parameter read, '449 L:43, D']
 - space: inverter_holding
   address: 254
@@ -7834,7 +7834,7 @@ registers:
   unit: V
   access: RW-documented
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   sources: [450 portal parameter read, '449 L:43, D']
 - space: inverter_holding
   address: 256
@@ -8026,7 +8026,7 @@ registers:
   name: discharge_recovery
   access: RW-documented
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   sources: [450 portal parameter read, '449 L:44, D']
 - space: inverter_holding
   address: 264
@@ -9355,6 +9355,20 @@ registers:
   sources: [450 luxpower-modbus-rtu-2024-04-26 p.9, '449 L:10, I']
 - space: inverter_input
   address: 21
+  families: [EG4_OFFGRID]
+  models: [12000XP]
+  name: composite_word_meaning_unknown
+  access: R
+  grade: vendor-documented
+  grade_covers: that the image fills this word from other data; not what it means
+  status: unresolved
+  basis: Published static trace of one 12000XP firmware image.
+  scope: firmware ceaa-0709
+  conflicts:
+  - The 6000XP protocol table and the library call this EPS S-phase voltage.
+  sources: [449 FO]
+- space: inverter_input
+  address: 21
   families: [EG4_HYBRID]
   name: dsp_word_meaning_unknown
   access: R
@@ -9373,16 +9387,17 @@ registers:
 - space: inverter_input
   address: 21
   families: [EG4_OFFGRID]
-  name: composite_word_meaning_unknown
+  name: eps_voltage_s
+  scale: 0.1
+  unit: V
   access: R
-  grade: inferred
-  status: unresolved
-  basis: Static trace of the ceaa-0709 image; the physical meaning is open.
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
   vendor_name: VepsS
   vendor_range: 0-65535
   library_name: eps_voltage_s
   conflicts:
-  - 'The vendor table and library call this an S or T phase voltage. #449''s trace of the ceaa-0709 image shows packed parts instead; #450 files the same trace under hybrids.'
+  - A 12000XP firmware image uses this word for something else; see the entry with models.
   sources: [450 6kxp-modbus-2023-10-28 p.9, '449 L:10, I, FO']
 - space: inverter_input
   address: 21
@@ -9397,6 +9412,20 @@ registers:
   vendor_range: 0-65535
   library_name: eps_voltage_s
   sources: [450 luxpower-modbus-rtu-2024-04-26 p.9, '449 L:10, I']
+- space: inverter_input
+  address: 22
+  families: [EG4_OFFGRID]
+  models: [12000XP]
+  name: composite_word_meaning_unknown
+  access: R
+  grade: vendor-documented
+  grade_covers: that the image fills this word from other data; not what it means
+  status: unresolved
+  basis: Published static trace of one 12000XP firmware image.
+  scope: firmware ceaa-0709
+  conflicts:
+  - The 6000XP protocol table and the library call this EPS T-phase voltage.
+  sources: [449 FO]
 - space: inverter_input
   address: 22
   families: [EG4_HYBRID]
@@ -9417,16 +9446,17 @@ registers:
 - space: inverter_input
   address: 22
   families: [EG4_OFFGRID]
-  name: composite_word_meaning_unknown
+  name: eps_voltage_t
+  scale: 0.1
+  unit: V
   access: R
-  grade: inferred
-  status: unresolved
-  basis: Static trace of the ceaa-0709 image; the physical meaning is open.
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
   vendor_name: VepsT
   vendor_range: 0-65535
   library_name: eps_voltage_t
   conflicts:
-  - 'The vendor table and library call this an S or T phase voltage. #449''s trace of the ceaa-0709 image shows packed parts instead; #450 files the same trace under hybrids.'
+  - A 12000XP firmware image uses this word for something else; see the entry with models.
   sources: [450 6kxp-modbus-2023-10-28 p.9, '449 L:10, I, FO']
 - space: inverter_input
   address: 22
@@ -11813,6 +11843,19 @@ registers:
   sources: ['450 luxpower-modbus-rtu-2024-04-26 p.14, keeper L239', '449 L:17, I']
 - space: inverter_input
   address: 123
+  families: [EG4_OFFGRID]
+  models: [12000XP]
+  name: arm_seconds_counter
+  access: R
+  grade: vendor-documented
+  grade_covers: the counter and its nominal 1 Hz rate
+  basis: Published static trace of one 12000XP firmware image.
+  scope: firmware ceaa-0709
+  conflicts:
+  - The 6000XP protocol table and the library call this generator power.
+  sources: [449 FG, 450 keeper L240]
+- space: inverter_input
+  address: 123
   families: [EG4_HYBRID]
   name: generator_power
   scale: 1
@@ -11829,16 +11872,17 @@ registers:
 - space: inverter_input
   address: 123
   families: [EG4_OFFGRID]
-  name: arm_seconds_counter
+  name: gen_power
   scale: 1
+  unit: W
   access: R
   grade: vendor-documented
-  basis: Static trace of the ceaa-0709 image, against the protocol table.
+  basis: The protocol table for this family lists it.
   vendor_name: GenPower
   notes:
   - 'Firmware trace (decoded 12000XP/off-grid image): ARM-initialization counter modulo 65,536, nominal ~1 Hz.'
   conflicts:
-  - Vendor table and library call this generator power.
+  - A 12000XP firmware image uses this word for something else; see the entry with models.
   sources: ['450 6kxp-modbus-2023-10-28 p.14, keeper L240, keeper L241', '449 L:17, FG']
 - space: inverter_input
   address: 123
@@ -11852,6 +11896,20 @@ registers:
   vendor_name: GenPower
   library_name: generator_power
   sources: [450 luxpower-modbus-rtu-2024-04-26 p.14, '449 L:17, I']
+- space: inverter_input
+  address: 124
+  families: [EG4_OFFGRID]
+  models: [12000XP]
+  name: status_word_meaning_unknown
+  access: R
+  grade: vendor-documented
+  grade_covers: that the image fills this word from other data; not what it means
+  status: unresolved
+  basis: Published static trace of one 12000XP firmware image.
+  scope: firmware ceaa-0709
+  conflicts:
+  - The 6000XP protocol table and the library call this generator energy today.
+  sources: [449 FG, 450 keeper L243]
 - space: inverter_input
   address: 124
   families: [EG4_HYBRID]
@@ -11869,16 +11927,17 @@ registers:
 - space: inverter_input
   address: 124
   families: [EG4_OFFGRID]
-  name: status_word_meaning_unknown
+  name: egen_day
+  scale: 0.1
+  unit: kWh
   access: R
-  grade: inferred
-  status: unresolved
-  basis: Static trace of the ceaa-0709 image; the physical meaning is open.
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
   vendor_name: Egen_day
   notes:
   - 'Firmware trace (decoded 12000XP/off-grid image): High DSP metadata byte plus low ARM status byte.'
   conflicts:
-  - The vendor table lists generator energy here; the trace shows status.
+  - A 12000XP firmware image uses this word for something else; see the entry with models.
   sources: ['450 6kxp-modbus-2023-10-28 p.14, keeper L243', '449 L:17, FG']
 - space: inverter_input
   address: 124
@@ -11892,6 +11951,21 @@ registers:
   vendor_name: Egen_day
   library_name: generator_energy_today
   sources: ['450 luxpower-modbus-rtu-2024-04-26 p.14, keeper L245', '449 L:17, I']
+- space: inverter_input
+  address: 125
+  words: 2
+  families: [EG4_OFFGRID]
+  models: [12000XP]
+  name: status_word_meaning_unknown
+  access: R
+  grade: vendor-documented
+  grade_covers: that the image fills this word from other data; not what it means
+  status: unresolved
+  basis: Published static trace of one 12000XP firmware image.
+  scope: firmware ceaa-0709
+  conflicts:
+  - The 6000XP protocol table and the library call this lifetime generator energy.
+  sources: [449 FG, 450 keeper L244]
 - space: inverter_input
   address: 125
   words: 2
@@ -11911,16 +11985,17 @@ registers:
   address: 125
   words: 2
   families: [EG4_OFFGRID]
-  name: status_word_meaning_unknown
+  name: egen_all_l
+  scale: 0.1
+  unit: kWh
   access: R
-  grade: inferred
-  status: unresolved
-  basis: Static trace of the ceaa-0709 image; the physical meaning is open.
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
   vendor_name: Egen_allL
   notes:
   - 'Firmware trace (decoded 12000XP/off-grid image): One ARM-maintained U32 status word.'
   conflicts:
-  - The vendor table lists generator energy here; the trace shows status.
+  - A 12000XP firmware image uses this word for something else; see the entry with models.
   sources: ['450 6kxp-modbus-2023-10-28 p.14, keeper L244', '449 L:17, FG']
 - space: inverter_input
   address: 125
@@ -12884,19 +12959,35 @@ registers:
   sources: [450 luxpower-modbus-rtu-2024-04-26 p.15, '449 L:18']
 - space: inverter_input
   address: 176
-  families: [EG4_HYBRID, EG4_OFFGRID]
+  families: [LXP]
+  models: [three-phase models]
   name: exception_reason1
   access: R
-  grade: inferred
-  basis: Listed in the Lux Power table only.
+  grade: vendor-documented
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: ['449 L:19']
 - space: inverter_input
   address: 176
-  families: [LXP]
+  families: [EG4_HYBRID, EG4_OFFGRID]
   name: exception_reason1
   access: R
+  grade: inferred
+  basis: Listed in the Lux Power table only.
+  notes:
+  - The Lux Power table describes this for three-phase models.
+  sources: ['449 L:19']
+- space: inverter_input
+  address: 177
+  families: [LXP]
+  models: [three-phase models]
+  name: exception_reason2
+  access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: ['449 L:19']
 - space: inverter_input
   address: 177
@@ -12905,14 +12996,19 @@ registers:
   access: R
   grade: inferred
   basis: Listed in the Lux Power table only.
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: ['449 L:19']
 - space: inverter_input
-  address: 177
+  address: 178
   families: [LXP]
-  name: exception_reason2
+  models: [three-phase models]
+  name: chg_dischg_disable_reason
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: ['449 L:19']
 - space: inverter_input
   address: 178
@@ -12921,14 +13017,8 @@ registers:
   access: R
   grade: inferred
   basis: Listed in the Lux Power table only.
-  sources: ['449 L:19']
-- space: inverter_input
-  address: 178
-  families: [LXP]
-  name: chg_dischg_disable_reason
-  access: R
-  grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: ['449 L:19']
 - space: inverter_input
   address: 180
@@ -12938,6 +13028,8 @@ registers:
   grade: inferred
   basis: Listed in the Lux Power table only, not in the EG4 18KPV-12LV table.
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
+  notes:
+  - The Lux Power table describes this for three-phase models.
   conflicts:
   - '#454 says vendor-documented; lowered here: other family''s table.'
   sources: [454 vendor-documented, '449 L:19']
@@ -12952,6 +13044,8 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: Pinv_S
   vendor_range: 0-65535
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: [450 6kxp-modbus-2023-10-28 p.15, '449 L:19', 450 luxpower-modbus-rtu-2024-04-26 p.15]
 - space: inverter_input
   address: 181
@@ -12961,6 +13055,8 @@ registers:
   grade: inferred
   basis: Listed in the Lux Power table only, not in the EG4 18KPV-12LV table.
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
+  notes:
+  - The Lux Power table describes this for three-phase models.
   conflicts:
   - '#454 says vendor-documented; lowered here: other family''s table.'
   sources: [454 vendor-documented, '449 L:20']
@@ -12974,6 +13070,8 @@ registers:
   grade: vendor-documented
   basis: The protocol table for this family lists it.
   vendor_name: Pinv_T
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: [450 6kxp-modbus-2023-10-28 p.16, '449 L:20']
 - space: inverter_input
   address: 181
@@ -12986,6 +13084,8 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: Pinv_T
   vendor_range: 0-65535
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: [450 luxpower-modbus-rtu-2024-04-26 p.16, '449 L:20']
 - space: inverter_input
   address: 182
@@ -12995,6 +13095,8 @@ registers:
   grade: inferred
   basis: Listed in the Lux Power table only, not in the EG4 18KPV-12LV table.
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
+  notes:
+  - The Lux Power table describes this for three-phase models.
   conflicts:
   - '#454 says vendor-documented; lowered here: other family''s table.'
   sources: [454 vendor-documented, '449 L:20']
@@ -13009,6 +13111,8 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: Prec_S
   vendor_range: 0-65535
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: [450 6kxp-modbus-2023-10-28 p.16, '449 L:20', 450 luxpower-modbus-rtu-2024-04-26 p.16]
 - space: inverter_input
   address: 183
@@ -13018,6 +13122,8 @@ registers:
   grade: inferred
   basis: Listed in the Lux Power table only, not in the EG4 18KPV-12LV table.
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
+  notes:
+  - The Lux Power table describes this for three-phase models.
   conflicts:
   - '#454 says vendor-documented; lowered here: other family''s table.'
   sources: [454 vendor-documented, '449 L:20']
@@ -13032,6 +13138,8 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: Prec_T
   vendor_range: 0-65535
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: [450 6kxp-modbus-2023-10-28 p.16, '449 L:20', 450 luxpower-modbus-rtu-2024-04-26 p.16]
 - space: inverter_input
   address: 184
@@ -13041,6 +13149,8 @@ registers:
   grade: inferred
   basis: Listed in the Lux Power table only, not in the EG4 18KPV-12LV table.
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
+  notes:
+  - The Lux Power table describes this for three-phase models.
   conflicts:
   - '#454 says vendor-documented; lowered here: other family''s table.'
   sources: [454 vendor-documented, '449 L:20']
@@ -13055,6 +13165,8 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: Ptogrid_S
   vendor_range: 0-65535
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: [450 6kxp-modbus-2023-10-28 p.16, '449 L:20', 450 luxpower-modbus-rtu-2024-04-26 p.16]
 - space: inverter_input
   address: 185
@@ -13064,6 +13176,8 @@ registers:
   grade: inferred
   basis: Listed in the Lux Power table only, not in the EG4 18KPV-12LV table.
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
+  notes:
+  - The Lux Power table describes this for three-phase models.
   conflicts:
   - '#454 says vendor-documented; lowered here: other family''s table.'
   sources: [454 vendor-documented, '449 L:20']
@@ -13078,6 +13192,8 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: Ptogrid_T
   vendor_range: 0-65535
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: [450 6kxp-modbus-2023-10-28 p.16, '449 L:20', 450 luxpower-modbus-rtu-2024-04-26 p.16]
 - space: inverter_input
   address: 186
@@ -13087,6 +13203,8 @@ registers:
   grade: inferred
   basis: Listed in the Lux Power table only, not in the EG4 18KPV-12LV table.
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
+  notes:
+  - The Lux Power table describes this for three-phase models.
   conflicts:
   - '#454 says vendor-documented; lowered here: other family''s table.'
   sources: [454 vendor-documented, '449 L:20']
@@ -13101,6 +13219,8 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: Ptouser_S
   vendor_range: 0-65535
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: [450 6kxp-modbus-2023-10-28 p.16, '449 L:20', 450 luxpower-modbus-rtu-2024-04-26 p.16]
 - space: inverter_input
   address: 187
@@ -13110,6 +13230,8 @@ registers:
   grade: inferred
   basis: Listed in the Lux Power table only, not in the EG4 18KPV-12LV table.
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
+  notes:
+  - The Lux Power table describes this for three-phase models.
   conflicts:
   - '#454 says vendor-documented; lowered here: other family''s table.'
   sources: [454 vendor-documented, '449 L:20']
@@ -13124,6 +13246,8 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: Ptouser_T
   vendor_range: 0-65535
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: [450 6kxp-modbus-2023-10-28 p.16, '449 L:20', 450 luxpower-modbus-rtu-2024-04-26 p.16]
 - space: inverter_input
   address: 188
@@ -13133,6 +13257,8 @@ registers:
   grade: inferred
   basis: Listed in the Lux Power table only, not in the EG4 18KPV-12LV table.
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
+  notes:
+  - The Lux Power table describes this for three-phase models.
   conflicts:
   - '#454 says vendor-documented; lowered here: other family''s table.'
   sources: [454 vendor-documented, '449 L:20']
@@ -13149,6 +13275,9 @@ registers:
   vendor_range: 0-65535
   notes:
   - 'Firmware trace (decoded 12000XP/off-grid image): Unimplemented/reserved dispatcher slots.'
+  - The Lux Power table describes this for three-phase models.
+  conflicts:
+  - The decoded 12000XP image does not implement this register.
   sources: ['450 6kxp-modbus-2023-10-28 p.16, keeper L261', '449 L:20']
 - space: inverter_input
   address: 188
@@ -13161,6 +13290,8 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: GenPower_S
   vendor_range: 0-65535
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: [450 luxpower-modbus-rtu-2024-04-26 p.16, '449 L:20']
 - space: inverter_input
   address: 189
@@ -13170,6 +13301,8 @@ registers:
   grade: inferred
   basis: Listed in the Lux Power table only, not in the EG4 18KPV-12LV table.
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
+  notes:
+  - The Lux Power table describes this for three-phase models.
   conflicts:
   - '#454 says vendor-documented; lowered here: other family''s table.'
   sources: [454 vendor-documented, '449 L:20']
@@ -13186,6 +13319,9 @@ registers:
   vendor_range: 0-65535
   notes:
   - 'Firmware trace (decoded 12000XP/off-grid image): Unimplemented/reserved dispatcher slots.'
+  - The Lux Power table describes this for three-phase models.
+  conflicts:
+  - The decoded 12000XP image does not implement this register.
   sources: ['450 6kxp-modbus-2023-10-28 p.16, keeper L261', '449 L:20']
 - space: inverter_input
   address: 189
@@ -13198,6 +13334,8 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: GenPower_T
   vendor_range: 0-65535
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: [450 luxpower-modbus-rtu-2024-04-26 p.16, '449 L:20']
 - space: inverter_input
   address: 190
@@ -13209,6 +13347,8 @@ registers:
   grade: inferred
   basis: Listed in the Lux Power table only, not in the EG4 18KPV-12LV table.
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
+  notes:
+  - The Lux Power table describes this for three-phase models.
   conflicts:
   - '#454 says vendor-documented; lowered here: other family''s table.'
   sources: [454 vendor-documented, '449 L:20']
@@ -13222,6 +13362,8 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: IinvRMS_S
   vendor_range: 0-65535
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: [450 6kxp-modbus-2023-10-28 p.16, '449 L:20']
 - space: inverter_input
   address: 190
@@ -13234,6 +13376,8 @@ registers:
   vendor_name: IinvRMS_S
   vendor_range: 0-65535
   library_name: inverter_rms_current_s
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: ['450 luxpower-modbus-rtu-2024-04-26 p.16, keeper L262', '449 L:20, I']
 - space: inverter_input
   address: 191
@@ -13245,6 +13389,8 @@ registers:
   grade: inferred
   basis: Listed in the Lux Power table only, not in the EG4 18KPV-12LV table.
   scope: 18KPV fAAB-2727, FlexBOSS21 FAAB-2727
+  notes:
+  - The Lux Power table describes this for three-phase models.
   conflicts:
   - '#454 says vendor-documented; lowered here: other family''s table.'
   sources: [454 vendor-documented, '449 L:20']
@@ -13258,6 +13404,8 @@ registers:
   basis: The protocol table for this family lists it.
   vendor_name: IinvRMS_T
   vendor_range: 0-65535
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: [450 6kxp-modbus-2023-10-28 p.16, '449 L:20']
 - space: inverter_input
   address: 191
@@ -13270,6 +13418,8 @@ registers:
   vendor_name: IinvRMS_T
   vendor_range: 0-65535
   library_name: inverter_rms_current_t
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: ['450 luxpower-modbus-rtu-2024-04-26 p.16, keeper L262', '449 L:20, I']
 - space: inverter_input
   address: 192
@@ -13806,6 +13956,8 @@ registers:
   access: R
   grade: inferred
   basis: Listed in the Lux Power table only.
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: ['449 L:21']
 - space: inverter_input
   address: 206
@@ -13815,7 +13967,9 @@ registers:
   unit: W
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: ['449 L:21']
 - space: inverter_input
   address: 207
@@ -13826,6 +13980,8 @@ registers:
   access: R
   grade: inferred
   basis: Listed in the Lux Power table only.
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: ['449 L:21']
 - space: inverter_input
   address: 207
@@ -13835,7 +13991,22 @@ registers:
   unit: W
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
+  notes:
+  - The Lux Power table describes this for three-phase models.
+  sources: ['449 L:21']
+- space: inverter_input
+  address: 208
+  families: [LXP]
+  models: [TriP 6-20k]
+  name: on_gridload_power_s
+  scale: 1
+  unit: W
+  access: R
+  grade: vendor-documented
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: ['449 L:21']
 - space: inverter_input
   address: 208
@@ -13846,16 +14017,21 @@ registers:
   access: R
   grade: inferred
   basis: Listed in the Lux Power table only.
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: ['449 L:21']
 - space: inverter_input
-  address: 208
+  address: 209
   families: [LXP]
-  name: on_gridload_power_s
+  models: [TriP 6-20k]
+  name: on_gridload_power_t
   scale: 1
   unit: W
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: ['449 L:21']
 - space: inverter_input
   address: 209
@@ -13866,16 +14042,8 @@ registers:
   access: R
   grade: inferred
   basis: Listed in the Lux Power table only.
-  sources: ['449 L:21']
-- space: inverter_input
-  address: 209
-  families: [LXP]
-  name: on_gridload_power_t
-  scale: 1
-  unit: W
-  access: R
-  grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  notes:
+  - The Lux Power table describes this for three-phase models.
   sources: ['449 L:21']
 - space: inverter_input
   address: 210
@@ -13909,7 +14077,7 @@ registers:
   unit: s
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   library_name: quick_charge_remaining_seconds
   sources: [450 keeper L267, '449 L:21, I']
 - space: inverter_input
@@ -13930,7 +14098,7 @@ registers:
   unit: degC
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   sources: ['449 L:21']
 - space: inverter_input
   address: 215
@@ -13950,7 +14118,7 @@ registers:
   unit: degC
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   sources: ['449 L:21']
 - space: inverter_input
   address: 216
@@ -13970,7 +14138,7 @@ registers:
   unit: degC
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   sources: ['449 L:21']
 - space: inverter_input
   address: 217
@@ -14004,7 +14172,7 @@ registers:
   unit: V
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   library_name: pv4_voltage
   sources: [450 keeper L268, '449 L:21, I']
 - space: inverter_input
@@ -14039,7 +14207,7 @@ registers:
   unit: V
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   library_name: pv5_voltage
   sources: [450 keeper L268, '449 L:21, I']
 - space: inverter_input
@@ -14074,7 +14242,7 @@ registers:
   unit: V
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   library_name: pv6_voltage
   sources: [450 keeper L268, '449 L:21, I']
 - space: inverter_input
@@ -14109,7 +14277,7 @@ registers:
   unit: W
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   library_name: pv4_power
   sources: [450 keeper L268, '449 L:21, I']
 - space: inverter_input
@@ -14144,7 +14312,7 @@ registers:
   unit: W
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   library_name: pv5_power
   sources: [450 keeper L268, '449 L:21, I']
 - space: inverter_input
@@ -14179,7 +14347,7 @@ registers:
   unit: W
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   library_name: pv6_power
   sources: [450 keeper L268, '449 L:21, I']
 - space: inverter_input
@@ -14213,7 +14381,7 @@ registers:
   unit: kWh
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   library_name: epv4_day
   sources: [450 keeper L269, '449 L:21, I']
 - space: inverter_input
@@ -14250,7 +14418,7 @@ registers:
   unit: kWh
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   library_name: epv4_all
   sources: [450 keeper L269, '449 L:21, I']
 - space: inverter_input
@@ -14284,7 +14452,7 @@ registers:
   unit: kWh
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   library_name: epv5_day
   sources: [450 keeper L269, '449 L:21, I']
 - space: inverter_input
@@ -14321,7 +14489,7 @@ registers:
   unit: kWh
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   library_name: epv5_all
   sources: [450 keeper L269, '449 L:21, I']
 - space: inverter_input
@@ -14355,7 +14523,7 @@ registers:
   unit: kWh
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   library_name: epv6_day
   sources: [450 keeper L269, '449 L:21, I']
 - space: inverter_input
@@ -14392,7 +14560,7 @@ registers:
   unit: kWh
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   library_name: epv6_all
   sources: [450 keeper L269, '449 L:21, I']
 - space: inverter_input
@@ -14427,7 +14595,7 @@ registers:
   unit: W
   access: R
   grade: vendor-documented
-  basis: Listed in the newer Lux Power table (#449, key L).
+  basis: Listed in the newer Lux Power table (#449, key L, revision V23). Many of its rows were added in 2024-2025, so older firmware may not have them.
   library_name: smart_load_power
   sources: [450 keeper L270, '449 L:21, I']
 - space: gridboss_holding
