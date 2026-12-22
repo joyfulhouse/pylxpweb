@@ -72,13 +72,13 @@ How the sources were merged:
 ## H20
 
 The PV input mode. The 18KPV reads 0 (no PV) and the FlexBOSS21 reads 4 (PV1 and PV2), both with a zero high byte. In a [write test through the portal](https://github.com/joyfulhouse/pylxpweb/blob/f634bdfde672148efedb9ddfd77592e66db04430/docs/registers/live/LIVE-WRITES.md) the 18KPV stored and read back every value from 1 to 7, also with a zero high byte. It has no PV connected, so what a mode does was not seen.
-On LXP-LB-BR units with firmware EAAB-2A2B, the owner set all eight modes in the portal and read 0x0200 to 0x0207 locally ([eg4_web_monitor #798](https://github.com/joyfulhouse/eg4_web_monitor/issues/798), 2026-12-22). So the low byte is the mode there and the high byte stays 0x02. This is owner-reported, not one of our own readings.
+On one LXP-LB-BR unit with firmware EAAB-2A2B, the owner set all eight modes in the portal and read 0x0200 to 0x0207 locally ([eg4_web_monitor #798](https://github.com/joyfulhouse/eg4_web_monitor/issues/798), 2026-12-22). So the low byte is the mode there and the high byte stays 0x02. A second unit at the site was only seen at 0x0200. This is owner-reported, not one of our own readings. On the older EAAB-2728 the same two units read 0 in the whole word ([#603](https://github.com/joyfulhouse/eg4_web_monitor/issues/603)), so the high byte is not fixed for the model.
 
 | Where | What is known |
 |---|---|
 | FAAB-27 firmware (one image) | The mode is the whole word, 0-7. A write of 8 or more is refused, and the high byte always reads 0. |
 | Other hybrid firmware | Not checked. |
-| LXP-LB-BR, EAAB-2A2B, one site | The low byte is the mode, 0-7. **Open:** what 0x02 in the high byte means. The owner suspects the wiring: inverters in parallel for three-phase 127/220 V. |
+| LXP-LB-BR, EAAB-2A2B, one site | The low byte is the mode, 0-7. **Open:** what 0x02 in the high byte means. The same units read 0 on EAAB-2728 with the same parallel settings (H112, H113), so the wiring alone is probably not the cause. The update may be. |
 | LXP-LB-BR, other firmware or wiring | **Open.** Two units wired two-phase show code 4 as PV1 and PV2, the hybrid label, but that is the portal's decoded value and does not show the high byte. The same goes for an older dump (EAAB-2626) that shows 0. |
 | 12000XP (CEAA-05) and 6000XP (CCAA-xx15), one image each | The mode is one byte, 0-4, and the high byte always reads 0. 5 and above are refused. 1 and 2 are accepted, but a settings check turns them into 4. **The values mean something else than on hybrids**; see below. One 12000XP reads raw 4. No mode change is on record. |
 

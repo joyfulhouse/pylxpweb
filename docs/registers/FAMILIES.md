@@ -8,7 +8,7 @@ The GridBOSS is separate, [below](#gridboss). One row per address is in [family-
 - **Meaning: not safe to assume.** Fourteen addresses behave differently off-grid, including PV input mode (H20), the charge stop and quick charge.
 - **GridBOSS: the rule does not hold.** Treat it as its own device.
 
-"Off-grid" is not one device either. The 12000XP (CEAA firmware), 6000XP (CCAA) and SNA PRO-EU (CHAA, a Luxpower model) differ from each other in H67, H176 and H233.
+"Off-grid" is not one device either. The 12000XP (CEAA firmware), 6000XP (CCAA) and SNA PRO-EU (CHAA, a Luxpower model) differ from each other in H67 and H233.
 
 Much of the other agreement rests on protocol tables. The EG4 and Lux Power tables share a template, so they can be wrong together: both call H74 a percent, and hybrids use 0.1 kW.
 
@@ -51,35 +51,41 @@ The grade is that of the off-grid claim. "Trace" is a published static trace of 
 | I131 | Directional power | L1 apparent power | All three | vendor-documented (trace, live reads agree) |
 | I132 | Event counter | L2 apparent power | All three | vendor-documented (trace, live reads agree) |
 | I25 | Calculated from volts and amps | Measured | Meaning | vendor-documented (trace) |
-| I171, I172-I173 | Load energy, today and lifetime | Not in the 12000XP image. A 12000XP reads 0 while its portal shows 5259.4 kWh of total usage, so a reader gets a zero and no error | Absent | vendor-documented |
+| I171, I172-I173 | Load energy, today and lifetime | Not in the 12000XP image. A 12000XP reads 0 while its portal shows 5259.4 kWh of total usage, so a reader gets a zero and no error ([#818](https://github.com/joyfulhouse/eg4_web_monitor/issues/818)) | Absent | vendor-documented |
 | H20 | PV input mode, 0-7 | Same address and one-byte format, but 0-4. On the 12000XP, 0 is "DC source input", 3 "Same for 2 MPPTs" and 4 "PV1,PV2,independent"; 1 and 2 are unused and become 4. The 6000XP has the same limits; its names are only suggested | Meaning | vendor-documented (trace) |
-| H66 | 0.1 kW steps | Raw 100 shows as 100 on an SNA PRO-EU; a 12000XP also reads raw 100. The XP images refuse more. Fits percent | Encoding | vendor-documented |
+| H66 | 0.1 kW steps | Raw 100 shows as 100 on an SNA PRO-EU. The portals of two 12000XPs show 100 as well, which cannot be kW on a 12 or 15 kW unit, and others read raw 100. The XP images refuse more. Fits percent, but no charge power was measured ([#817](https://github.com/joyfulhouse/eg4_web_monitor/issues/817)) | Encoding | vendor-documented |
 | H115, H134 | 0.001 Hz steps | 0.01 Hz steps on an SNA PRO-EU: raw 5020 and 4980 at 50 Hz. A 12000XP reads 0, and the CEAA-05 and CCAA-xx15 images have no write handler | Encoding | vendor-documented |
-| H177 | 0.1 kW steps | 1 W steps: raw 7370 shows as 7370 on an SNA PRO-EU; a 12000XP reads raw 15000 | Encoding | vendor-documented |
+| H177 | 0.1 kW steps | 1 W steps: raw 7370 shows as 7370 on an SNA PRO-EU; a 12000XP reads raw 15000, and two 12000XP portals show 5000 ([dump](../inverters/SNA12KUS_52XXXXXX68.md)) and 10000 ([#289](https://github.com/joyfulhouse/eg4_web_monitor/issues/289)) | Encoding | vendor-documented |
 | H0 bits 5-7 | Power rating code | Same bits, but code 6 is another rating | Meaning | inferred |
 | H21 bit 7 | Turns AC charging on, according to the portal; not traced | Stored, not used | Meaning | vendor-documented (trace) |
 | H67, H161 | H67 stops AC charging, H161 is inert | H161 stops it. H67 is 0 on the 12000XP and a copy of H161 on the SNA PRO-EU | Meaning | H161 vendor-documented (trace); H67 vendor-documented |
-| H233, H234 | H233 bit 0 starts quick charge and H234 sets its length, both tested on a FlexBOSS21 ([#229](https://github.com/joyfulhouse/pylxpweb/pull/229)) | H234 alone starts it on a 6000XP. The 12000XP image rejects H233 | Meaning; H233 absent | H234 owner-reported (6000XP) |
+| H233, H234 | H233 bit 0 starts quick charge and H234 sets its length, both tested on a FlexBOSS21 ([#229](https://github.com/joyfulhouse/pylxpweb/pull/229)); an 18KPV shows the same two registers at work ([#251](https://github.com/joyfulhouse/eg4_web_monitor/issues/251)) | H234 alone starts it on a 6000XP. The 12000XP image rejects H233 | Meaning; H233 absent | H234 owner-reported (6000XP) |
 
 Not settled:
 
-- **H11:** the tables put "inverter reboot" at bit 5 on the 6000XP and bit 7 on the 18KPV, where bit 5 is a BMS charge switch. Neither was tested.
+- **H11:** the tables put "inverter reboot" at bit 5 on the 6000XP and bit 7 on the 18KPV, where bit 5 is a BMS charge switch. Neither was tested. Do not offer a reboot bit on any model.
 - **H16, H22, H67, H115-H118, H134-H136:** the XP images have no write handler for these. H16 and H22 can still be read. An SNA PRO-EU reads 4990 in H135, which is 49.90 Hz at the hybrid scale, and 5 in H136, which nothing decodes. H116-H118 read 0 there and on a 12000XP.
 - **H22:** the scale agrees and an SNA PRO-EU has 80 V, but 12000XP units show 6.5 V where the table allows 90-500 V.
 - **H74, H82, H103:** off-grid units read 0. Their table says percent.
-- **H176:** 0.1 kW on the SNA PRO-EU, as on hybrids. A 12000XP reads raw 240 and another's portal shows 2400, which do not fit one unit.
+- **H176:** 0.1 kW on the SNA PRO-EU, as on hybrids. On 12000XPs, raw 240 and a portal value of 24 ([#289](https://github.com/joyfulhouse/eg4_web_monitor/issues/289)) fit that, but another portal shows 2400 ([dump](../inverters/SNA12KUS_52XXXXXX68.md)). That unit has older firmware (ceaa-0507, the others 0709), which may explain it.
 - **H120:** the fields match, but the SNA PRO-EU has AC charge type 5 and hybrids go to 3.
 - **H110, H179:** one bit of each was seen to agree on a 12000XP (15 and 11). Other bits have other names in the tables.
 - **H136, H193:** the hybrid portal shows 1 / raw, the tables say %Pm/Hz.
 - **H230-H232:** the 12000XP trace says they are not implemented; the portal has names for them.
 - **I193, I194:** grid leg voltages on a 12000XP. The tested hybrids read 0.
-- **I14:** 2355.3 on a 12000XP, twice, 65 days apart. Unknown on hybrids too.
+- **I14:** 2355.3 on a 12000XP, twice, 65 days apart. On two 15 kW units it reads 2355.3 and 614.5 ([#730](https://github.com/joyfulhouse/eg4_web_monitor/issues/730)). Unknown on hybrids too.
 - **I13:** 0 on a 12000XP, unknown on hybrids.
 - **H20:** what each mode does to the PV inputs is not known, and no XP was tested live.
 
 ## LXP
 
-LXP names and addresses agree with the hybrids wherever both have a table, and none of the three LXP portal dumps moves a key. Scales do not always agree. There is little live evidence, so nearly all of this is `documented` only. One conflict is known: H20 on an LXP-LB-BR has 0x02 in the high byte ([H20](REGISTERS.md#h20)). H66, H74, H82, H115, H134, H176, H177, I81, I82 and I98 have another scale in the LXP table than the hybrids use. Hybrids have the same wrong table text for several of these, so the LXP scale is open. On an LXP-LB, H233 bit 0 starts quick charge and H234 holds the minutes, as on hybrids. For H103 one LXP-LB reading fits the hybrid scale, not the percent in the LXP table.
+LXP names and addresses agree with the hybrids wherever both have a table, and none of the three LXP portal dumps moves a key. There is little live evidence, so nearly all of this is `documented` only.
+
+- **Scales that match the hybrids, not the LXP table:** H74, H103, H115, H134, H176 and H177. An LXP-EU 12K portal and raw words from the same model ([#668](https://github.com/joyfulhouse/eg4_web_monitor/issues/668)) agree: H177 shows 12 for raw 120, H176 6553.5 for raw 65535, and H115 50.25 for raw 50250. An LXP-LB 10K gives the same scale for H115, H134, H176 and H177 ([#603](https://github.com/joyfulhouse/eg4_web_monitor/issues/603)). The portal values and the raw words were not read at the same time.
+- **LXP is not uniform:** an LXP 3.6K reads 100 in H66, H74, H82 and H103 ([#767](https://github.com/joyfulhouse/eg4_web_monitor/issues/767)), which fits percent, as in the LXP table.
+- **Open:** H66 and H82. Two LXP-EU 12K portals show 5.5 for H66, which fits kW, but no raw word goes with that value. For H82 an LXP-LB 10K shows 10 in a dump and reads raw 100 later, but the same unit's H74 had changed in between, so the pair proves little. I81, I82 and I98 also have another scale in the LXP table than the hybrids use.
+- **H20:** on two LXP-LB-BR units with EAAB-2A2B the high byte is 0x02. On EAAB-2728 it was 0. The low byte is the mode ([H20](REGISTERS.md#h20)).
+- **Quick charge:** on an LXP-LB, H233 bit 0 starts it and H234 holds the minutes, as on hybrids.
 
 ## GridBOSS
 
@@ -133,8 +139,8 @@ Addresses are counted once, at the start of a multi-word value.
 
 | Space | Axis | supported | documented | family-inferred | open | differs | absent | Shared |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| inverter holding | location | 4 | 204 | 51 | 0 | 0 | 0 | 259 |
-| inverter holding | encoding | 2 | 196 | 39 | 21 | 1 | 0 | 259 |
+| inverter holding | location | 9 | 199 | 51 | 0 | 0 | 0 | 259 |
+| inverter holding | encoding | 7 | 196 | 44 | 11 | 1 | 0 | 259 |
 | inverter holding | meaning | 1 | 192 | 65 | 1 | 0 | 0 | 259 |
 | inverter input | location | 0 | 94 | 95 | 0 | 0 | 0 | 189 |
 | inverter input | encoding | 0 | 91 | 95 | 3 | 0 | 0 | 189 |
@@ -152,7 +158,7 @@ Entries graded below the hybrid one although nothing contradicts them:
 | EG4_OFFGRID | supported | 106 | H 15, 19, 23-36, 38, 40, 42-45, 55-58, 60, 63-65, 68-73, 75, 77, 83, 85, 90-91, 99-102, 105, 107, 109, 113, 119, 125, 135, 144, 146, 148-150, 152-153, 158-160, 162, 164, 168-169, 194-198, 201-202, 204, 213-217, 220-223, 227-229, 253-254; I 4, 11-12, 20, 24, 58, 69, 81-82, 98, 121-122, 129-130, 153, 170; B 5008 |
 | EG4_OFFGRID | documented | 110 | H 7-8, 12-14, 16, 37, 39, 41, 46-53, 59, 61-62, 76, 78-81, 84, 86-89, 96-97, 106, 108, 112, 124, 137, 145, 151, 154-157, 163, 165-167, 181-191, 203, 205-208, 218-219, 224, 226; I 0-3, 7-10, 15-17, 19, 23, 26-29, 33-34, 36-40, 42, 50, 52, 56, 60, 62, 64-67, 83, 95-97, 101-104, 106 |
 | EG4_OFFGRID | family-inferred | 38 | H 1-2, 54, 122, 178, 237, 244-252, 256-260, 500, 556, 612, 668; I 210, 232; B 5003-5005, 5009-5017 |
-| LXP | supported | 2 | H 103, 233 |
+| LXP | supported | 7 | H 74, 103, 115, 134, 176-177, 233 |
 | LXP | documented | 226 | H 7-8, 12-16, 19, 21-65, 67-73, 75-81, 83-91, 96-97, 99-102, 105-110, 112-113, 116, 118-120, 124-125, 135, 137, 144-146, 148-169, 181-191, 194-198, 201-208, 213-224, 227-228, 230, 232, 237; I 0-4, 7-12, 15-17, 19-20, 23-24, 26-30, 33-34, 36-40, 42, 44, 50, 52, 56, 58, 60, 62, 64-67, 69, 83, 95-97, 101-104, 106, 114, 121-123, 129-130, 153, 170-172 |
 | LXP | family-inferred | 53 | H 0-2, 121-122, 178, 226, 229, 238-240, 244-254, 256-260, 268-274, 500, 556, 612, 668; I 210, 232; B 5003-5005, 5008-5017 |
 
