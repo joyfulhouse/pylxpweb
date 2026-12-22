@@ -38,6 +38,7 @@ from .api_namespace import APINamespace
 from .constants import (
     BACKOFF_BASE_DELAY_SECONDS,
     BACKOFF_MAX_DELAY_SECONDS,
+    HTTP_OK,
     HTTP_UNAUTHORIZED,
     MAX_LOGIN_RETRIES,
     MAX_TRANSIENT_ERROR_RETRIES,
@@ -86,6 +87,10 @@ def _raise_if_session_closed(
     if _session_is_closed(session):
         raise LuxpowerSessionClosedError("HTTP session was closed during the request") from cause
 
+
+# aiohttp would send the same POST again for a 307 or 308 redirect, and so may
+# middleware of an injected session (its digest authentication does, on a 401).
+_REQUEST_ONCE: dict[str, Any] = {"allow_redirects": False, "middlewares": ()}
 
 # Portal refusal for an operation the account may not perform. Not transient:
 # replaying it immediately cannot succeed and still counts against the account.
@@ -595,6 +600,7 @@ class LuxpowerClient:
         data: dict[str, Any] | None = None,
         cache_key: str | None = None,
         cache_endpoint: str | None = None,
+        single_attempt: bool = False,
         _retry_count: int = 0,
     ) -> dict[str, Any]:
         """Make an HTTP request to the API.
@@ -612,6 +618,10 @@ class LuxpowerClient:
             data: Request data (will be form-encoded for POST)
             cache_key: Optional cache key for response caching
             cache_endpoint: Optional endpoint key for cache TTL lookup
+            single_attempt: Send this request at most once. Transient errors,
+                an expired session and redirects are raised instead of being
+                handled by another request. For a write, any error then means
+                the outcome is unknown.
             _retry_count: Internal retry counter (do not set manually)
 
         Returns:
@@ -668,8 +678,13 @@ class LuxpowerClient:
         authentication_generation = self._authentication_generation
 
         try:
-            async with session.request(method, url, data=data, headers=headers) as response:
+            async with session.request(
+                method, url, data=data, headers=headers, **_REQUEST_ONCE if single_attempt else {}
+            ) as response:
                 response.raise_for_status()
+                if single_attempt and response.status != HTTP_OK:
+                    # A redirect that was not followed, for example.
+                    raise LuxpowerAPIError(f"HTTP {response.status}: unexpected reply")
                 json_data: dict[str, Any] = await response.json()
                 # A reply decoded after the session closed (client shutting down)
                 # must not drive a retry, backoff, re-auth or a usable login
@@ -685,7 +700,7 @@ class LuxpowerClient:
 
                     # Check if this is a transient error that should be retried
                     is_transient = self._is_transient_error(error_msg)
-                    can_retry = _retry_count < MAX_TRANSIENT_ERROR_RETRIES
+                    can_retry = not single_attempt and _retry_count < MAX_TRANSIENT_ERROR_RETRIES
                     if is_transient and can_retry:
                         self._handle_request_error()
                         _LOGGER.warning(
@@ -717,6 +732,11 @@ class LuxpowerClient:
                     # Non-transient error or max retries exceeded
                     raise LuxpowerAPIError(f"API error (HTTP {response.status}): {error_msg}")
 
+                if single_attempt and not (
+                    isinstance(json_data, dict) and json_data.get("success") is True
+                ):
+                    raise LuxpowerAPIError("Reply does not say whether the request succeeded")
+
                 # Metadata travels with this payload, including cache hits and retries.
                 # Receipt of cloud JSON does not establish the device measurement day.
                 if isinstance(json_data, dict):
@@ -738,6 +758,8 @@ class LuxpowerClient:
             # Session expired and API returned HTML login page instead of JSON
             _raise_if_session_closed(session, err)
             self._handle_request_error(err)
+            if single_attempt:
+                raise LuxpowerAPIError(f"Reply is not JSON (HTTP {err.status})") from err
             _LOGGER.warning(
                 "Got HTML response instead of JSON (session expired), attempting to re-authenticate"
             )
@@ -772,7 +794,7 @@ class LuxpowerClient:
         except aiohttp.ClientResponseError as err:
             _raise_if_session_closed(session, err)
             self._handle_request_error(err)
-            if err.status == HTTP_UNAUTHORIZED:
+            if err.status == HTTP_UNAUTHORIZED and not single_attempt:
                 # Session expired - try to re-authenticate once
                 _LOGGER.warning("Got 401 Unauthorized, attempting to re-authenticate")
                 try:
