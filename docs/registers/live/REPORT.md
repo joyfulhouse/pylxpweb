@@ -1,11 +1,11 @@
 # Live register observations
 
-Read-only observations of one site on 2026-12-21, for comparison with the Codex map (#449) and the Opus map (#450).
+Observations of one site on 2026-12-21, read-only, for comparison with the Codex map (#449) and the Opus map (#450).
 The data is in [observations.yaml](observations.yaml): one entry per register with its observed values, cloud field and confidence.
 
 ## Main results
 
-- **H20 is still unresolved.** The two inverters read 0 and 4, both with a zero high byte. A mode in the low byte and a plain 0-7 word give the same result here, so these units cannot explain the 512 seen on an LXP-LB-BR.
+- **H20 is a plain number from 0 to 7 on the 18KPV.** A later write test stored and read back every value ([LIVE-WRITES.md](LIVE-WRITES.md)). The 512 seen on an LXP-LB-BR is still unexplained, and the off-grid XP models give the values other meanings ([FIRMWARE.md](FIRMWARE.md#other-families)).
 - **AC charge windows are packed times.** H68-H73 each hold the hour in the low byte and the minute in the high byte. The library's names for these six registers are wrong.
 - **H176 and H177 use steps of 0.1 kW.** The library and the vendor table both say 1 W. Several other vendor units also do not fit these devices; they are listed below.
 - **The portal returns names that do not apply to the device it is reading.** A name in a portal response is not proof that the register has that meaning on that model.
@@ -51,7 +51,7 @@ There is one of each model, on one firmware version each. Nothing here covers LX
 3. **Input registers.** The portal has no raw read for these. Cloud runtime, energy, battery and GridBOSS fields were compared with the values Home Assistant polls locally, at each cloud upload (up to 13 for the 18KPV, 12 for the FlexBOSS21 and 16 for the GridBOSS). A match counts as unique only if no other local series fits as well. Device clocks and polling put the two sources 12 to 15 seconds apart. That offset was fitted once per device from the power values and then used for every field, with a window of 25 seconds either side.
 4. **Vendor tables.** The EG4 18KPV-12LV and Lux Power protocol documents supply names and units where nothing live does. Page references are in the entries.
 
-No register or setting was written, no Home Assistant service was called, and no connection was opened to a dongle or gateway. Portal parameter reads do pass through the dongles. Entity availability in Home Assistant was the same before and after the first full read.
+During these observations, no register or setting was written, no Home Assistant service was called, and no connection was opened to a dongle or gateway. Portal parameter reads do pass through the dongles. Entity availability in Home Assistant was the same before and after the first full read.
 
 ## H20
 
@@ -60,7 +60,9 @@ No register or setting was written, no Home Assistant service was called, and no
 | 18KPV | 0 | 0 | NO PV |
 | FlexBOSS21 | 4 | 4 | PV1 & PV2 |
 
-This confirms the name and two values of the enum. It leaves open whether the mode is only the low byte, and what 512 (high byte 2) means. A device with a nonzero H20 high byte is needed to settle that.
+These reads alone confirm the name and two values of the enum. They leave open whether the mode is only the low byte, and what 512 (high byte 2) means. A device with a nonzero H20 high byte is needed to settle that.
+
+A write test the next day set the 18KPV to each value from 1 to 7 and back to 0. Every value read back exactly, with a zero high byte. See [LIVE-WRITES.md](LIVE-WRITES.md).
 
 [FIRMWARE.md](FIRMWARE.md) adds static analysis of one FAAB-27 image: it accepts only 0-7 as a whole word and always returns a zero high byte. The LXP-LB-BR firmware was not available, so 512 is still unexplained.
 

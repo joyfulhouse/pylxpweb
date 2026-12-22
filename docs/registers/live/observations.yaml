@@ -410,13 +410,13 @@ observations:
     cloud_key: HOLD_PV_INPUT_MODE
     scale: 1
     writable: true
-  note: Values 0 and 4 only, both with a zero high byte. Whole-word enum, low-byte enum and signed readings all give the same result, so these units cannot show which
-    is right.
+  note: Normal values are 0 and 4. In a write test on 2026-12-22 the 18KPV stored and read back every value from 1 to 7, always with a zero high byte, and was set
+    back to 0. See LIVE-WRITES.md.
   open_question:
     question: Is the mode only the low byte, with a separate high byte (raw 512 seen on another model)?
     status: unresolved
     reason: No readable device has a nonzero H20 high byte.
-  access: read; write per library, not tested
+  access: read; write tested through the cloud portal on the 18KPV (values 0-7)
 - register: 21
   space: inverter_holding
   name: function enable word 1
