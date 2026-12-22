@@ -28,6 +28,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   limits excluded values such as 14:30. The descriptions now name the window
   and edge. Names and parameter keys are unchanged, and nothing in the library
   enforced the old limits.
+- **Behaviour change for Python callers:** in cloud mode,
+  `max_charge_current` and `max_discharge_current` were 10 times too low. The
+  portal sends `maxChgCurr` and `maxDischgCurr` in 0.1 A steps, not 0.01 A:
+
+  | Portal sends | Before | Now |
+  |---:|---:|---:|
+  | 6000 | 60 A | 600 A |
+  | 5000 | 50 A | 500 A |
+  | 2500 | 25 A | 250 A |
+
+  `scale_runtime_value()` changes the same way, and now returns
+  `maxChgCurrValue` and `maxDischgCurrValue` unscaled, because they are already
+  in amps. Local mode was already right, and no Home Assistant entity shows
+  these two properties. Only EG4 hybrids were compared with a local reading, and
+  their discharge limit had a single value (600 A). For the LXP-EU 12K and
+  12000XP the change rests on portal captures alone.
 
 ## [0.10.0b24] - 2026-12-21
 
