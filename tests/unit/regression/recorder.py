@@ -70,7 +70,7 @@ ARGUMENTS: dict[str, list[Any]] = {
 VOLTAGE_METHODS = {"set_ac_charge_voltage_limits": {"start_voltage": [46], "end_voltage": [55]}}
 
 # Not controls: lifecycle, clock and firmware updates (listed in the README), and
-# register access by address or name, which register_access_section covers.
+# reads and writes by address or name, which register_access_section covers.
 SKIPPED = {
     "refresh", "detect_features", "attach_local_transport", "detach_local_transport",
     "read_clock", "read_parameters", "write_parameters", "write_transport_bit",
@@ -388,6 +388,7 @@ async def control_section(
                 out[f"{prefix}.{call_name(name, arguments)}"] = (
                     f"{sent or 'nothing sent'} -> {result}"
                 )
+    reset()  # the reads recorded next must see the words of the device
     return out
 
 
@@ -400,6 +401,7 @@ async def register_access_section(
     """Reads and writes by address or name, also when the device refuses the write."""
     on_device: list[tuple[str, tuple[Any, ...]]] = [
         ("read_transport_register", (66,)),
+        ("read_parameters", (66, 2)),
         ("write_parameters", ({66: 50},)),
         ("write_parameters", ({66: 50, 67: 90},)),
         ("write_parameters", ({21: 512},)),
@@ -411,6 +413,7 @@ async def register_access_section(
     ]
     on_client: list[tuple[str, tuple[Any, ...]]] = [
         ("read_parameters", (66, 2)),
+        ("read_device_parameters_ranges", ()),
         ("write_parameter", ("HOLD_AC_CHARGE_SOC_LIMIT", "90")),
         ("write_parameters", ({66: 50},)),
         ("write_parameters", ({21: 512},)),

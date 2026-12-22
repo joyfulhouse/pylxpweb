@@ -12,13 +12,15 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Protocol
 
+from pylxpweb.constants import DEVICE_TYPE_CODE_GRIDBOSS
+
 if TYPE_CHECKING:
     from collections.abc import Callable, Coroutine
 
 _LOGGER = logging.getLogger(__name__)
 
 # Device type code for MID/GridBOSS devices
-DEVICE_TYPE_MIDBOX = 50
+DEVICE_TYPE_MIDBOX = DEVICE_TYPE_CODE_GRIDBOSS
 DEVICE_TYPE_REGISTER = 19
 
 # Serial number is stored in input registers 115-119 (5 registers, 10 ASCII chars)
