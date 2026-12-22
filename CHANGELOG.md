@@ -7,44 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
+## [0.10.0b25] - 2026-12-21
 
-- `ParameterReadResponse.raw_registers` decodes a portal parameter read's
-  `valueFrame` into the register words the inverter returned. The named
-  parameters are the portal's own decoding and can hide bits it does not know.
-- `control.read_parameters(..., use_cache=False)` asks the portal again instead
-  of returning a response this client has cached, and raises
-  `LuxpowerAPIError` if the reply names another inverter or register range.
-- `control.write_parameter(..., single_attempt=True)` sends at most one write
-  POST to the portal (a login may precede it). By default a write is repeated
-  after a transient error such as `DATAFRAME_TIMEOUT`, although it is unknown
-  whether the inverter applied the first one. The default is unchanged (eg4_web_monitor#799).
+### Changed
 
-### Deprecated
-
-- `schedule1_enabled` and `schedule2_enabled` in the result of
-  `get_ac_charge_settings()`. They do not say whether a schedule is on. With a
-  local transport they are always `False`. In cloud mode each one is
-  `bool(value)` of the portal's `HOLD_AC_CHARGE_ENABLE_1` or `_2`, or `False` if
-  that key is missing; even the string `"0"` gives `True`. The registers behind
-  those keys, 72 and 73, hold the start and end time of AC charge window 3. The
-  returned values are unchanged for now.
-
-### Fixed
-
-- The GridBOSS definitions for smart port 1 current (input registers 18 and
-  19) now name their cloud fields, `smartLoad1L1RmsCurr` and
-  `smartLoad1L2RmsCurr`. The cloud path already read both, so no reported
-  value changes. Ports 2-4 stay without one until a live read ties them.
-- The definitions for holding registers 68-73 (AC charge schedule) no longer
-  bound each word as a separate hour, minute or enable flag. Each one is a
-  packed time (hour in the low byte, minute in the high byte), so the old
-  limits excluded values such as 14:30. The descriptions now name the window
-  and edge. Names and parameter keys are unchanged, and nothing in the library
-  enforced the old limits.
-- **Behaviour change for Python callers:** in cloud mode,
-  `max_charge_current` and `max_discharge_current` were 10 times too low. The
-  portal sends `maxChgCurr` and `maxDischgCurr` in 0.1 A steps, not 0.01 A:
+- **Breaking for code that imports them:** the legacy `INPUT_*` address
+  constants for input registers 6-59 were displaced (for example `INPUT_P_PV1`
+  was `(6, 7)`; PV1 power is register 7). They now match the typed table in
+  `pylxpweb.registers`. The library itself never read them. 36 constants change
+  value, and 24 of those change between an `int` and a pair. The scale comments
+  for registers 4, 81, 82 and 98 now say ÷10, and the one for holding register
+  103 says 100 W steps instead of percent.
+- **Breaking:** `INPUT_V_BAT_LIMIT` is removed. It pointed at the high word of
+  a lifetime energy counter, and no register in that block holds a battery
+  voltage limit.
+- **Behaviour change for Python callers:** in cloud mode, `max_charge_current`
+  and `max_discharge_current` were 10 times too low. The portal sends
+  `maxChgCurr` and `maxDischgCurr` in 0.1 A steps, not 0.01 A:
 
   | Portal sends | Before | Now |
   |---:|---:|---:|
@@ -52,35 +31,70 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   | 5000 | 50 A | 500 A |
   | 2500 | 25 A | 250 A |
 
-  `scale_runtime_value()` changes the same way, and now returns
-  `maxChgCurrValue` and `maxDischgCurrValue` unscaled, because they are already
-  in amps. Local mode was already right, and no Home Assistant entity shows
-  these two properties. Only EG4 hybrids were compared with a local reading, and
-  their discharge limit had a single value (600 A). For the LXP-EU 12K and
-  12000XP the change rests on portal captures alone.
-- The legacy `INPUT_*` address constants for input registers 6-59 were
-  displaced (for example `INPUT_P_PV1` was `(6, 7)`; PV1 power is register 7).
-  They now match the typed table in `pylxpweb.registers`. The library itself
-  never read them. **Breaking for code that imports them:** 36 constants change
-  value, and 24 of those change between an `int` and a pair. The scale comments
-  for registers 4, 81, 82 and 98 now say ÷10, and the one for holding register
-  103 says 100 W steps instead of percent.
+  `scale_runtime_value()` and the exported `INVERTER_RUNTIME_SCALING` table
+  change the same way. They now leave `maxChgCurrValue` and
+  `maxDischgCurrValue` unscaled, because those are already in amps. Local mode
+  was already right, and no Home Assistant entity shows these two properties.
+  Only EG4 hybrids were compared with a local reading, and their discharge
+  limit had a single value (600 A). For the LXP-EU 12K and 12000XP the change
+  rests on portal captures alone.
+- Development dependency locks were refreshed (#455). The declared runtime
+  requirements are unchanged.
 
+### Added
+
+- `ParameterReadResponse.raw_registers` decodes a portal parameter read's
+  `valueFrame` into the register words the inverter returned. The named
+  parameters are the portal's own decoding and can hide bits it does not know.
+- `control.read_parameters(..., use_cache=False)` asks the portal again instead
+  of returning a response this client has cached, and raises `LuxpowerAPIError`
+  if the reply names another inverter or register range. The cached copy of
+  that read is dropped, and the new reply is not cached.
+- `control.write_parameter(..., single_attempt=True)` sends at most one write
+  POST to the portal (a login may precede it). By default a write is repeated
+  after a transient error such as `DATAFRAME_TIMEOUT`, although it is unknown
+  whether the inverter applied the first one. That default is unchanged
+  (eg4_web_monitor#799). With the option, middleware of an injected aiohttp
+  session is bypassed, and a redirect or a session the portal rejects is raised
+  as an error.
+
+### Deprecated
+
+- `schedule1_enabled` and `schedule2_enabled` in the result of
+  `get_ac_charge_settings()`. They do not say whether a schedule is on. With a
+  local transport they are always `False`. In cloud mode each one is
+  `bool(value)` of the portal's `HOLD_AC_CHARGE_ENABLE_1` or `_2`, or `False`
+  if that key is missing; even the string `"0"` gives `True`. The registers
+  behind those keys, 72 and 73, hold the start and end time of AC charge window
+  3. The returned values are unchanged for now.
+
+### Fixed
+
+- The GridBOSS definitions for smart port 1 current (input registers 18 and 19)
+  now name their cloud fields, `smartLoad1L1RmsCurr` and `smartLoad1L2RmsCurr`,
+  so `BY_CLOUD_FIELD` gains those two keys. The cloud path already read both,
+  so no reported value changes. Ports 2-4 stay without one until a live read
+  ties them.
+- The definitions for holding registers 68-73 (AC charge schedule) no longer
+  bound each word as a separate hour, minute or enable flag. Each one is a
+  packed time (hour in the low byte, minute in the high byte), so the old
+  limits excluded values such as 14:30. The descriptions now name the window
+  and edge. `min_value` and `max_value` are now `None`, so check for that
+  before comparing with them. Names and parameter keys are unchanged, and
+  nothing in the library enforced the old limits.
 - WiFi dongle: a frame that isn't the answer to our request no longer leaves
   later replies one request behind. The request used to be resent on the same
   connection while the first was still unanswered, so a later read of the same
   register could return the old value, or appear to confirm a write. Now such
-  frames are skipped and the request is not resent. If our reply doesn't follow,
-  the connection is replaced, with at most one resend per call. A request that
-  was cancelled, or a write acknowledged with another value, also gets a new
-  connection before the next request. Reproduced offline only. A stray reply
-  with the same serial, function and register still can't be told apart
+  frames are skipped and the request is not resent. If a mismatched or damaged
+  frame arrives, we wait up to 3 s more for our reply; if it doesn't come, the
+  connection is replaced, and a read is resent at most once. `write_parameters`
+  still sends each write frame once, and `write_named_parameters` still repeats
+  its sequence as before. A request that was cancelled, or a write acknowledged
+  with another value, also gets a new connection before the next request.
+  Reproduced offline only. A stray reply with the same serial, function and
+  register still can't be told apart
   ([#464](https://github.com/joyfulhouse/pylxpweb/issues/464)).
-
-### Removed
-
-- `INPUT_V_BAT_LIMIT`. It pointed at the high word of a lifetime energy
-  counter, and no register in that block holds a battery voltage limit.
 
 ## [0.10.0b24] - 2026-12-21
 
