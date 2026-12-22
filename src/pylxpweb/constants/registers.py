@@ -323,7 +323,8 @@ HOLD_LEAD_ACID_DISCHARGE_RATE = 102  # Battery discharge current limit (A, confi
 # deprecated aliases — actually charge/discharge current, not voltage
 HOLD_BAT_VOLT_MAX_DISCHG = HOLD_LEAD_ACID_CHARGE_RATE
 HOLD_BAT_VOLT_MIN_DISCHG = HOLD_LEAD_ACID_DISCHARGE_RATE
-HOLD_MAX_CHG_CURR = 103  # Max charge current (A, /10)
+# Not a charge current: reg 103 is the export power limit (100 W steps).
+HOLD_MAX_CHG_CURR = 103
 HOLD_MAX_DISCHG_CURR = 104  # Max discharge current (A, /10)
 HOLD_DISCHG_CUT_OFF_SOC_EOD = 105  # On-grid discharge cutoff SOC (0-100%)
 HOLD_SOC_LOW_LIMIT_EPS_DISCHG = 125  # Off-grid SOC low limit (0-100%) - verified 2026-01-27
@@ -367,53 +368,52 @@ HOLD_BAUD_RATE = 10  # Baud rate index (0-6)
 # INPUT REGISTERS (Runtime Data - Read Only)
 # ============================================================================
 
-# Power & Energy (Addresses 0-31)
-# Source: EG4-18KPV-12LV Modbus Protocol + eg4-modbus-monitor project
+# Runtime block (Addresses 0-59)
+# Addresses, widths and scales follow ``pylxpweb.registers.inverter_input``, which
+# is what the library decodes with; tests/unit/test_legacy_input_constants.py keeps
+# them in step.  Energy counters are 0.1 kWh.  A pair is (low word, high word).
 INPUT_STATUS = 0  # Device status code
 INPUT_V_PV1 = 1  # PV1 voltage (V, /10)
 INPUT_V_PV2 = 2  # PV2 voltage (V, /10)
 INPUT_V_PV3 = 3  # PV3 voltage (V, /10)
-INPUT_V_BAT = 4  # Battery voltage (V, /100)
+INPUT_V_BAT = 4  # Battery voltage (V, /10)
 INPUT_SOC_SOH = 5  # Packed: SOC (low byte, %), SOH (high byte, %)
-INPUT_P_PV1 = (6, 7)  # PV1 power (W, 2 registers)
-INPUT_P_PV2 = (8, 9)  # PV2 power (W, 2 registers)
-INPUT_P_PV3 = (10, 11)  # PV3 power (W, 2 registers)
-INPUT_P_CHARGE = (12, 13)  # Battery charge power (W, 2 registers)
-INPUT_P_DISCHARGE = (14, 15)  # Battery discharge power (W, 2 registers)
-INPUT_V_AC_R = 16  # AC R-phase voltage (V, /10)
-INPUT_V_AC_S = 17  # AC S-phase voltage (V, /10)
-INPUT_V_AC_T = 18  # AC T-phase voltage (V, /10)
-INPUT_F_AC = 19  # AC frequency (Hz, /100)
-INPUT_P_INV = (20, 21)  # Inverter output power (W, 2 registers)
-INPUT_P_REC = (22, 23)  # Grid import power (W, 2 registers)
-INPUT_PF = (24, 25)  # Power factor (/1000, 2 registers)
-INPUT_V_EPS_R = 26  # EPS R-phase voltage (V, /10)
-INPUT_V_EPS_S = 27  # EPS S-phase voltage (V, /10)
-INPUT_V_EPS_T = 28  # EPS T-phase voltage (V, /10)
-INPUT_F_EPS = 29  # EPS frequency (Hz, /100)
-INPUT_P_EPS = (30, 31)  # EPS output power (W, 2 registers)
-
-# System Status (Addresses 32-59)
-INPUT_S_EPS = 32  # EPS status
-INPUT_P_TO_GRID = 33  # Export to grid power (W)
-INPUT_P_TO_USER = (34, 35)  # Load consumption power (W, 2 registers)
-INPUT_E_INV_ALL = 36  # Total inverter energy (Wh after /10, divide by 10 for Wh)
-INPUT_E_REC_ALL = 37  # Total grid import energy (Wh after /10, divide by 10 for Wh)
-INPUT_E_CHG_ALL = 38  # Total charge energy (Wh after /10, divide by 10 for Wh)
-INPUT_E_DISCHG_ALL = 39  # Total discharge energy (Wh after /10, divide by 10 for Wh)
-INPUT_E_EPS_ALL = 40  # Total EPS energy (Wh after /10, divide by 10 for Wh)
-INPUT_E_TO_GRID_ALL = 41  # Total export energy (Wh after /10, divide by 10 for Wh)
-INPUT_E_TO_USER_ALL = 42  # Total load energy (Wh after /10, divide by 10 for Wh)
-INPUT_V_BUS1 = 43  # Bus 1 voltage (V, /10)
-INPUT_V_BUS2 = 44  # Bus 2 voltage (V, /10)
-INPUT_E_INV_DAY = (45, 46)  # Daily inverter energy (Wh after /10, 2 registers)
-INPUT_E_REC_DAY = (47, 48)  # Daily grid import (Wh after /10, 2 registers)
-INPUT_E_CHG_DAY = (49, 50)  # Daily charge energy (Wh after /10, 2 registers)
-INPUT_E_DISCHG_DAY = (51, 52)  # Daily discharge energy (Wh after /10, 2 registers)
-INPUT_E_EPS_DAY = (53, 54)  # Daily EPS energy (Wh after /10, 2 registers)
-INPUT_E_TO_GRID_DAY = (55, 56)  # Daily export energy (Wh after /10, 2 registers)
-INPUT_E_TO_USER_DAY = (57, 58)  # Daily load energy (Wh after /10, 2 registers)
-INPUT_V_BAT_LIMIT = 59  # Max charge voltage (V, /100)
+INPUT_P_PV1 = 7  # PV1 power (W)
+INPUT_P_PV2 = 8  # PV2 power (W)
+INPUT_P_PV3 = 9  # PV3 power (W)
+INPUT_P_CHARGE = 10  # Battery charge power (W)
+INPUT_P_DISCHARGE = 11  # Battery discharge power (W)
+INPUT_V_AC_R = 12  # AC R-phase voltage (V, /10)
+INPUT_V_AC_S = 13  # AC S-phase voltage (V, /10); not a voltage on US split-phase models
+INPUT_V_AC_T = 14  # AC T-phase voltage (V, /10); not a voltage on US split-phase models
+INPUT_F_AC = 15  # AC frequency (Hz, /100)
+INPUT_P_INV = 16  # Inverter output power (W)
+INPUT_P_REC = 17  # Rectifier (AC charge) power (W)
+INPUT_PF = 19  # Power factor (/1000 up to 1000; above that (1000 - raw)/1000)
+INPUT_V_EPS_R = 20  # EPS R-phase voltage (V, /10)
+INPUT_V_EPS_S = 21  # EPS S-phase voltage (V, /10); not a voltage on US split-phase models
+INPUT_V_EPS_T = 22  # EPS T-phase voltage (V, /10); not a voltage on US split-phase models
+INPUT_F_EPS = 23  # EPS frequency (Hz, /100)
+INPUT_P_EPS = 24  # EPS output power (W)
+INPUT_S_EPS = 25  # EPS apparent power (VA)
+INPUT_P_TO_GRID = 26  # Export to grid power (W)
+INPUT_P_TO_USER = 27  # Import from grid power (W)
+INPUT_E_INV_DAY = 31  # Daily inverter energy
+INPUT_E_REC_DAY = 32  # Daily AC charge energy
+INPUT_E_CHG_DAY = 33  # Daily battery charge energy
+INPUT_E_DISCHG_DAY = 34  # Daily battery discharge energy
+INPUT_E_EPS_DAY = 35  # Daily EPS energy
+INPUT_E_TO_GRID_DAY = 36  # Daily export energy
+INPUT_E_TO_USER_DAY = 37  # Daily grid import energy
+INPUT_V_BUS1 = 38  # Bus 1 voltage (V, /10)
+INPUT_V_BUS2 = 39  # Bus 2 voltage (V, /10)
+INPUT_E_INV_ALL = (46, 47)  # Total inverter energy
+INPUT_E_REC_ALL = (48, 49)  # Total AC charge energy
+INPUT_E_CHG_ALL = (50, 51)  # Total battery charge energy
+INPUT_E_DISCHG_ALL = (52, 53)  # Total battery discharge energy
+INPUT_E_EPS_ALL = (54, 55)  # Total EPS energy
+INPUT_E_TO_GRID_ALL = (56, 57)  # Total export energy
+INPUT_E_TO_USER_ALL = (58, 59)  # Total grid import energy
 
 # Inverter Fault/Warning Codes (Addresses 60-63)
 # Source: eg4-modbus-monitor project
@@ -446,8 +446,8 @@ INPUT_FAULT_HISTORY_1 = (78, 79)  # Fault history 1 (2 registers)
 
 # BMS Configuration Limits (Addresses 80-84)
 INPUT_BMS_BAT_TYPE = 80  # Battery type/brand and communication type (CAN=0, 485=1)
-INPUT_BMS_MAX_CHG_CURR = 81  # BMS max charging current (A, /100)
-INPUT_BMS_MAX_DISCHG_CURR = 82  # BMS max discharging current (A, /100)
+INPUT_BMS_MAX_CHG_CURR = 81  # BMS max charging current (A, /10)
+INPUT_BMS_MAX_DISCHG_CURR = 82  # BMS max discharging current (A, /10)
 INPUT_BMS_CHARGE_VOLT_REF = 83  # BMS recommended charge voltage (V, /10)
 INPUT_BMS_DISCHG_CUT_VOLT = 84  # BMS discharge cutoff voltage (V, /10)
 
@@ -514,7 +514,7 @@ def decode_bms_permissions(raw: int) -> tuple[bool, bool, bool]:
 # BMS Battery Info (Addresses 96-100)
 INPUT_BMS_PARALLEL_NUM = 96  # Number of batteries in parallel
 INPUT_BMS_CAPACITY = 97  # Battery capacity (Ah)
-INPUT_BMS_CURRENT = 98  # BMS battery current (A, /100, signed)
+INPUT_BMS_CURRENT = 98  # BMS battery current (A, /10, signed)
 INPUT_BMS_FAULT_CODE = 99  # BMS fault code
 INPUT_BMS_WARNING_CODE = 100  # BMS warning code
 
@@ -768,15 +768,15 @@ REGISTER_TO_PARAM_KEYS: dict[int, list[str]] = {
     # Battery charge/discharge current limits (A, confirmed 2026-02-18)
     101: ["HOLD_LEAD_ACID_CHARGE_RATE"],
     102: ["HOLD_LEAD_ACID_DISCHARGE_RATE"],
-    # Max export (sell-back) power percent.  Cloud-pinned via single-register
+    # Max export (sell-back) power.  Cloud-pinned via single-register
     # named window reads 2026-06-12 (GH eg4_web_monitor#135): remoteRead of
     # (103, 1) returns exactly HOLD_FEED_IN_GRID_POWER_PERCENT on both an
     # 18kPV (value 16) and a FlexBOSS21 (value 14).  The protocol-spec name
     # for reg 103 is "MaxBackflowPower" but the cloud API key is the FEED_IN
     # one; HOLD_MAX_BACKFLOW_POWER_PERCENT is absent from every named window
-    # on this hardware.  Raw encoding is whole percent (0-100): the spec, the
-    # cloud value and the canonical bounds all agree, and unlike reg 202
-    # there is no plausible alternative scale for a 0-100 percent field.
+    # on this hardware.  Despite both names the raw value is in 100 W steps,
+    # not percent: a local read of 160 on the 18kPV is the 16 (kW) above.  See
+    # the reg-103 definition and CLOUD_WRITE_DIV10_REGISTERS.
     103: ["HOLD_FEED_IN_GRID_POWER_PERCENT"],
     # SOC limits
     105: ["HOLD_DISCHG_CUT_OFF_SOC_EOD"],  # On-grid discharge cutoff SOC (0-100%)
