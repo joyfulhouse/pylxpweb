@@ -298,10 +298,13 @@ GRIDBOSS_REGISTERS: tuple[GridBossRegisterDefinition, ...] = (
     # SMART PORT CURRENT (regs 18-25, ÷10 → A)
     # Per-port L1/L2 current for all 4 smart ports.
     # When port is in AC Couple mode (status=2), these show AC couple current.
+    # Only port 1 has a cloud_api_field: its local value was matched against the
+    # cloud field on a live GridBOSS.  Ports 2-4 were not tied to one.
     # =========================================================================
     GridBossRegisterDefinition(
         address=18,
         canonical_name="smart_port1_l1_current",
+        cloud_api_field="smartLoad1L1RmsCurr",
         ha_sensor_key="smart_port1_current_l1",
         scale=ScaleFactor.DIV_10,
         unit="A",
@@ -311,6 +314,7 @@ GRIDBOSS_REGISTERS: tuple[GridBossRegisterDefinition, ...] = (
     GridBossRegisterDefinition(
         address=19,
         canonical_name="smart_port1_l2_current",
+        cloud_api_field="smartLoad1L2RmsCurr",
         ha_sensor_key="smart_port1_current_l2",
         scale=ScaleFactor.DIV_10,
         unit="A",

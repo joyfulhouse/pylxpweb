@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The GridBOSS definitions for smart port 1 current (input registers 18 and
+  19) now name their cloud fields, `smartLoad1L1RmsCurr` and
+  `smartLoad1L2RmsCurr`. The cloud path already read both, so no reported
+  value changes. Ports 2-4 stay without one until a live read ties them.
+
 ## [0.10.0b24] - 2026-12-21
 
 ### Fixed
