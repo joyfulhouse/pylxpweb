@@ -246,7 +246,8 @@ JUDGED: dict[tuple[str, str, int], Verdict] = {
     ("EG4_OFFGRID", H, 176): verdict(
         "supported", "open", "documented",
         "0.1 kW on an SNA PRO-EU, as on hybrids: raw 90, portal 9. On 12000XPs, raw 240 and a "
-        "portal value of 24 (eg4 #289) fit that, but another portal shows 2400.", PRO_EU),
+        "portal value of 24 (eg4 #289) fit that, but a portal shows 2400 for a unit with older "
+        "firmware (ceaa-0507).", PRO_EU),
     ("EG4_OFFGRID", H, 177): verdict(
         "supported", "differs", "documented",
         "Raw 7370 with portal value 7370 on the same SNA PRO-EU, raw 15000 on a 12000XP, and "
@@ -353,6 +354,10 @@ JUDGED: dict[tuple[str, str, int], Verdict] = {
     ("LXP", H, 66): {
         "why": "Two LXP-EU 12K portals show 5.5, which fits 0.1 kW steps, and that model reads raw "
         "56 (eg4 #668), but no raw word goes with the 5.5. An LXP 3.6K reads 100, which fits "
+        "percent (eg4 #767)."},
+    ("LXP", H, 82): {
+        "why": "An LXP-LB 10K shows 10 in a portal dump and reads raw 100 later (eg4 #603), but "
+        "the same unit's holding 74 had changed in between. An LXP 3.6K reads 100, which fits "
         "percent (eg4 #767)."},
     ("LXP", H, 74): verdict(
         "supported", "supported", "documented",

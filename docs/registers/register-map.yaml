@@ -609,7 +609,7 @@ registers:
   families: [LXP]
   models: [LXP-LB-BR (H19 = 44)]
   name: pv_input_mode
-  encoding: low byte; the high byte read 0x02 every time
+  encoding: low byte; the high byte read 0x02 every time on EAAB-2A2B
   fields:
   - {bits: 0-7, name: pv_input_mode, grade: owner-reported}
   - {bits: 8-15, name: meaning_unknown, grade: inferred}
@@ -621,7 +621,7 @@ registers:
   basis: 'The owner set all eight modes in the portal and read 0x0200 to 0x0207 locally (eg4_web_monitor #798, 2026-12-22).'
   scope: one site, firmware EAAB-2A2B, inverters in parallel for three-phase 127/220 V
   notes:
-  - 'Still open: what the high byte means (the owner suspects the three-phase parallel wiring), other firmware versions, other wiring, and whether a local write must keep 0x02.'
+  - 'Still open: what the high byte means, other firmware versions, other wiring, and whether a local write must keep 0x02. The owner suspects the three-phase parallel wiring, but the same units read 0 on EAAB-2728 with the same holding 112 and 113 (#603), so the wiring alone is probably not the cause.'
   - Two other LXP-LB-BR units, wired two-phase, show portal code 4 as PV1 and PV2. Those are decoded values and say nothing about the high byte.
   - An earlier write of 0 over the dongle was acknowledged and the word still read 512 (#798).
   - The LXPUS810K dump (firmware EAAB-2626) shows 0, probably from the same owner's LXP-LB-BR 10kW. That is the portal's decoded value, not the raw word.
@@ -2099,7 +2099,8 @@ registers:
   notes:
   - 'Keeper, portal-correlated (all): AC charge power, raw ×100 W / UI kW.'
   conflicts:
-  - EG4 hybrids read this in 0.1 kW steps; not tested on this family.
+  - 'Not settled: two LXP-EU 12K portals show 5.5, which fits 0.1 kW (docs/inverters), but an LXP 3.6K reads 100, which fits percent (#767).'
+  - EG4 hybrids read this in 0.1 kW steps.
   sources: ['450 luxpower-modbus-rtu-2024-04-26 p.24, portal parameter read, keeper L288, lxp-bridge doc/LXP_REGISTERS.txt (MIT)', '449 L:29, H W, D']
 - space: inverter_holding
   address: 67
@@ -2831,7 +2832,7 @@ registers:
   sources: [454 live-confirmed, 452 A live-confirmed, 452 B live-confirmed, '450 eg4-18kpv-12lv-modbus p.19, portal parameter read, keeper L295', '449 L:31, H W, D']
 - space: inverter_holding
   address: 82
-  families: [EG4_OFFGRID, LXP]
+  families: [EG4_OFFGRID]
   name: forced_discharge_power_command
   scale: 1
   unit: '%'
@@ -2846,7 +2847,26 @@ registers:
   - 'Keeper, portal-correlated (grid-tied): Forced-discharge power, raw ×100 W / UI kW.'
   conflicts:
   - EG4 hybrids read this in 0.1 kW steps; not tested on this family.
-  sources: ['450 6kxp-modbus-2023-10-28 p.25, portal parameter read, keeper L295', '449 L:31, H W, D', '450 luxpower-modbus-rtu-2024-04-26 p.26, portal parameter read, keeper L295, lxp-bridge doc/LXP_REGISTERS.txt (MIT)']
+  sources: ['450 6kxp-modbus-2023-10-28 p.25, portal parameter read, keeper L295', '449 L:31, H W, D']
+- space: inverter_holding
+  address: 82
+  families: [LXP]
+  name: forced_discharge_power_command
+  scale: 1
+  unit: '%'
+  access: RW-documented
+  grade: vendor-documented
+  basis: The protocol table for this family lists it.
+  vendor_name: ForcedDischgPowerCMD
+  vendor_range: 0-100
+  portal_keys: [HOLD_FORCED_DISCHG_POWER_CMD]
+  library_name: forced_discharge_power_command
+  notes:
+  - 'Keeper, portal-correlated (grid-tied): Forced-discharge power, raw ×100 W / UI kW.'
+  conflicts:
+  - 'Not settled: an LXP-LB 10K shows 10 and later reads raw 100 (#603), but settings had changed in between. An LXP 3.6K reads 100, which fits percent (#767).'
+  - EG4 hybrids read this in 0.1 kW steps.
+  sources: ['450 luxpower-modbus-rtu-2024-04-26 p.26, portal parameter read, keeper L295, lxp-bridge doc/LXP_REGISTERS.txt (MIT)', '449 L:31, H W, D']
 - space: inverter_holding
   address: 83
   families: [EG4_HYBRID]
@@ -5797,7 +5817,7 @@ registers:
   portal_keys: [HOLD_MAX_AC_INPUT_POWER]
   library_name: max_grid_input_power
   conflicts:
-  - 'Models differ: an SNA PRO-EU reads raw 90 and its portal shows 9, so 0.1 kW (eg4 #760). On 12000XPs, raw 240 and a portal value of 24 (#289) fit that, but another portal shows 2400.'
+  - 'Models differ: an SNA PRO-EU reads raw 90 and its portal shows 9, so 0.1 kW (eg4 #760). On 12000XPs, raw 240 and a portal value of 24 (#289) fit that, but a portal shows 2400 for a unit with older firmware (ceaa-0507).'
   - EG4 hybrids read this in 0.1 kW steps.
   sources: ['450 6kxp-modbus-2023-10-28 p.32, portal parameter read', '449 L:39, H, D']
 - space: inverter_holding
@@ -5847,7 +5867,7 @@ registers:
   portal_keys: [HOLD_MAX_GENERATOR_INPUT_POWER]
   library_name: generator_rated_power
   conflicts:
-  - 'Watts are right here: an SNA PRO-EU reads raw 7370 and its portal shows 7370 (eg4 #760), a 12000XP reads raw 15000, and two 12000XP portals show 5000 and 10000 (#289).'
+  - 'Watts are right here: an SNA PRO-EU reads raw 7370 and its portal shows 7370 (eg4 #760), a 12000XP reads raw 15000, and two 12000XP portals show 5000 (docs/inverters) and 10000 (#289).'
   - EG4 hybrids read this in 0.1 kW steps.
   sources: ['450 6kxp-modbus-2023-10-28 p.32, portal parameter read', '449 L:39, H, D']
 - space: inverter_holding

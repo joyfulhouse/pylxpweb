@@ -475,7 +475,7 @@ registers:
   name: forced_discharge_power_command
   hybrid_grade: live-confirmed
   EG4_OFFGRID: {grade: vendor-documented, location: documented, encoding: open, meaning: documented, why: As holding 74.}
-  LXP: {grade: vendor-documented, location: documented, encoding: open, meaning: documented}
+  LXP: {grade: vendor-documented, location: documented, encoding: open, meaning: documented, why: 'An LXP-LB 10K shows 10 in a portal dump and reads raw 100 later (eg4 #603), but the same unit''s holding 74 had changed in between. An LXP 3.6K reads 100, which fits percent (eg4 #767).'}
 - space: inverter_holding
   address: 83
   name: forced_discharge_soc_limit
@@ -1007,7 +1007,7 @@ registers:
   address: 176
   name: max_grid_input_power
   hybrid_grade: cloud-correlated
-  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: open, meaning: documented, why: '0.1 kW on an SNA PRO-EU, as on hybrids: raw 90, portal 9. On 12000XPs, raw 240 and a portal value of 24 (eg4 #289) fit that, but another portal shows 2400.', seen_on: [SNA PRO-EU]}
+  EG4_OFFGRID: {grade: vendor-documented, location: supported, encoding: open, meaning: documented, why: '0.1 kW on an SNA PRO-EU, as on hybrids: raw 90, portal 9. On 12000XPs, raw 240 and a portal value of 24 (eg4 #289) fit that, but a portal shows 2400 for a unit with older firmware (ceaa-0507).', seen_on: [SNA PRO-EU]}
   LXP: {grade: vendor-documented, location: supported, encoding: supported, meaning: documented, why: 'Raw words (eg4 #668, #603) and portal dumps (docs/inverters) of the same models agree at the hybrid scale, though not read at the same time. Raw 65535 and 80, portal 6553.5 and 8.', seen_on: [LXP-EU 12K, LXP-LB 10K]}
 - space: inverter_holding
   address: 177

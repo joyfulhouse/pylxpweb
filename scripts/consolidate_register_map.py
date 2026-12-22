@@ -886,15 +886,16 @@ OVERRIDES: list[dict[str, Any]] = [
         "at": ("inverter_holding", [176], ["EG4_OFFGRID"]),
         "conflicts": [
             "Models differ: an SNA PRO-EU reads raw 90 and its portal shows 9, so 0.1 kW (eg4 "
-            "#760). On 12000XPs, raw 240 and a portal value of 24 (#289) fit that, but another "
-            "portal shows 2400."
+            "#760). On 12000XPs, raw 240 and a portal value of 24 (#289) fit that, but a "
+            "portal shows 2400 for a unit with older firmware (ceaa-0507)."
         ],
     },
     {
         "at": ("inverter_holding", [177], ["EG4_OFFGRID"]),
         "conflicts": [
             "Watts are right here: an SNA PRO-EU reads raw 7370 and its portal shows 7370 (eg4 "
-            "#760), a 12000XP reads raw 15000, and two 12000XP portals show 5000 and 10000 (#289)."
+            "#760), a 12000XP reads raw 15000, and two 12000XP portals show 5000 "
+            "(docs/inverters) and 10000 (#289)."
         ],
     },
     {
@@ -910,6 +911,20 @@ OVERRIDES: list[dict[str, Any]] = [
             "0.001 Hz, not the 0.01 Hz of the table, on an LXP-EU 12K and an LXP-LB 10K: raw 50250 "
             "and 49960, portal 50.25 and 49.96; raw 60240 and 59760, portal 60.24 and 59.76 (eg4 "
             "#668, #603, docs/inverters)."
+        ],
+    },
+    {
+        "at": ("inverter_holding", [66], ["LXP"]),
+        "conflicts": [
+            "Not settled: two LXP-EU 12K portals show 5.5, which fits 0.1 kW (docs/inverters), but "
+            "an LXP 3.6K reads 100, which fits percent (#767)."
+        ],
+    },
+    {
+        "at": ("inverter_holding", [82], ["LXP"]),
+        "conflicts": [
+            "Not settled: an LXP-LB 10K shows 10 and later reads raw 100 (#603), but settings had "
+            "changed in between. An LXP 3.6K reads 100, which fits percent (#767)."
         ],
     },
     {
@@ -1186,7 +1201,7 @@ def override(entry: dict[str, Any]) -> None:
 SCALE_SEEN = {
     ("inverter_holding", "EG4_OFFGRID"): {66, 115, 134, 176, 177},
     ("inverter_input", "EG4_OFFGRID"): {81, 82, 98},
-    ("inverter_holding", "LXP"): {74, 103, 115, 134, 176, 177},
+    ("inverter_holding", "LXP"): {66, 74, 82, 103, 115, 134, 176, 177},
 }
 
 
@@ -1410,7 +1425,7 @@ def special(src: Sources) -> list[dict[str, Any]]:
         "families": ["LXP"],
         "models": ["LXP-LB-BR (H19 = 44)"],
         "name": "pv_input_mode",
-        "encoding": "low byte; the high byte read 0x02 every time",
+        "encoding": "low byte; the high byte read 0x02 every time on EAAB-2A2B",
         "fields": [
             {"bits": "0-7", "name": "pv_input_mode", "grade": "owner-reported"},
             {"bits": "8-15", "name": "meaning_unknown", "grade": "inferred"},
@@ -1424,9 +1439,10 @@ def special(src: Sources) -> list[dict[str, Any]]:
         "(eg4_web_monitor #798, 2026-12-22).",
         "scope": "one site, firmware EAAB-2A2B, inverters in parallel for three-phase 127/220 V",
         "notes": [
-            "Still open: what the high byte means (the owner suspects the three-phase parallel "
-            "wiring), other firmware versions, other wiring, and whether a local write must keep "
-            "0x02.",
+            "Still open: what the high byte means, other firmware versions, other wiring, and "
+            "whether a local write must keep 0x02. The owner suspects the three-phase parallel "
+            "wiring, but the same units read 0 on EAAB-2728 with the same holding 112 and 113 "
+            "(#603), so the wiring alone is probably not the cause.",
             "Two other LXP-LB-BR units, wired two-phase, show portal code 4 as PV1 and PV2. Those "
             "are decoded values and say nothing about the high byte.",
             "An earlier write of 0 over the dongle was acknowledged and the word still read 512 "

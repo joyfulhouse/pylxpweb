@@ -207,7 +207,7 @@ class ControlEndpoints(BaseEndpoint):
         - HOLD_SYSTEM_CHARGE_SOC_LIMIT: Battery charge limit (%)
         - HOLD_SYSTEM_DISCHARGE_SOC_LIMIT: Battery discharge limit (%)
         - HOLD_AC_CHARGE_POWER_CMD: AC charge power limit (kW on EG4 hybrids)
-        - HOLD_AC_DISCHARGE_POWER: AC discharge power limit (W)
+        - HOLD_FORCED_DISCHG_POWER_CMD: Forced discharge power limit (kW on EG4 hybrids)
 
         Args:
             inverter_sn: Inverter serial number

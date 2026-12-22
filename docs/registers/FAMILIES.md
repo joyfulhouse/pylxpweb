@@ -55,7 +55,7 @@ The grade is that of the off-grid claim. "Trace" is a published static trace of 
 | H20 | PV input mode, 0-7 | Same address and one-byte format, but 0-4. On the 12000XP, 0 is "DC source input", 3 "Same for 2 MPPTs" and 4 "PV1,PV2,independent"; 1 and 2 are unused and become 4. The 6000XP has the same limits; its names are only suggested | Meaning | vendor-documented (trace) |
 | H66 | 0.1 kW steps | Raw 100 shows as 100 on an SNA PRO-EU. The portals of two 12000XPs show 100 as well, which cannot be kW on a 12 or 15 kW unit, and others read raw 100. The XP images refuse more. Fits percent, but no charge power was measured ([#817](https://github.com/joyfulhouse/eg4_web_monitor/issues/817)) | Encoding | vendor-documented |
 | H115, H134 | 0.001 Hz steps | 0.01 Hz steps on an SNA PRO-EU: raw 5020 and 4980 at 50 Hz. A 12000XP reads 0, and the CEAA-05 and CCAA-xx15 images have no write handler | Encoding | vendor-documented |
-| H177 | 0.1 kW steps | 1 W steps: raw 7370 shows as 7370 on an SNA PRO-EU; a 12000XP reads raw 15000, and two 12000XP portals show 5000 and 10000 ([#289](https://github.com/joyfulhouse/eg4_web_monitor/issues/289)) | Encoding | vendor-documented |
+| H177 | 0.1 kW steps | 1 W steps: raw 7370 shows as 7370 on an SNA PRO-EU; a 12000XP reads raw 15000, and two 12000XP portals show 5000 ([dump](../inverters/SNA12KUS_52XXXXXX68.md)) and 10000 ([#289](https://github.com/joyfulhouse/eg4_web_monitor/issues/289)) | Encoding | vendor-documented |
 | H0 bits 5-7 | Power rating code | Same bits, but code 6 is another rating | Meaning | inferred |
 | H21 bit 7 | Turns AC charging on, according to the portal; not traced | Stored, not used | Meaning | vendor-documented (trace) |
 | H67, H161 | H67 stops AC charging, H161 is inert | H161 stops it. H67 is 0 on the 12000XP and a copy of H161 on the SNA PRO-EU | Meaning | H161 vendor-documented (trace); H67 vendor-documented |
@@ -67,7 +67,7 @@ Not settled:
 - **H16, H22, H67, H115-H118, H134-H136:** the XP images have no write handler for these. H16 and H22 can still be read. An SNA PRO-EU reads 4990 in H135, which is 49.90 Hz at the hybrid scale, and 5 in H136, which nothing decodes. H116-H118 read 0 there and on a 12000XP.
 - **H22:** the scale agrees and an SNA PRO-EU has 80 V, but 12000XP units show 6.5 V where the table allows 90-500 V.
 - **H74, H82, H103:** off-grid units read 0. Their table says percent.
-- **H176:** 0.1 kW on the SNA PRO-EU, as on hybrids. On 12000XPs, raw 240 and a portal value of 24 ([#289](https://github.com/joyfulhouse/eg4_web_monitor/issues/289)) fit that, but another portal shows 2400.
+- **H176:** 0.1 kW on the SNA PRO-EU, as on hybrids. On 12000XPs, raw 240 and a portal value of 24 ([#289](https://github.com/joyfulhouse/eg4_web_monitor/issues/289)) fit that, but another portal shows 2400 ([dump](../inverters/SNA12KUS_52XXXXXX68.md)). That unit has older firmware (ceaa-0507, the others 0709), which may explain it.
 - **H120:** the fields match, but the SNA PRO-EU has AC charge type 5 and hybrids go to 3.
 - **H110, H179:** one bit of each was seen to agree on a 12000XP (15 and 11). Other bits have other names in the tables.
 - **H136, H193:** the hybrid portal shows 1 / raw, the tables say %Pm/Hz.
@@ -83,7 +83,7 @@ LXP names and addresses agree with the hybrids wherever both have a table, and n
 
 - **Scales that match the hybrids, not the LXP table:** H74, H103, H115, H134, H176 and H177. An LXP-EU 12K portal and raw words from the same model ([#668](https://github.com/joyfulhouse/eg4_web_monitor/issues/668)) agree: H177 shows 12 for raw 120, H176 6553.5 for raw 65535, and H115 50.25 for raw 50250. An LXP-LB 10K gives the same scale for H115, H134, H176 and H177 ([#603](https://github.com/joyfulhouse/eg4_web_monitor/issues/603)). The portal values and the raw words were not read at the same time.
 - **LXP is not uniform:** an LXP 3.6K reads 100 in H66, H74, H82 and H103 ([#767](https://github.com/joyfulhouse/eg4_web_monitor/issues/767)), which fits percent, as in the LXP table.
-- **Open:** H66 and H82. Two LXP-EU 12K portals show 5.5 for H66, which fits kW, but no raw word goes with that value. I81, I82 and I98 also have another scale in the LXP table than the hybrids use.
+- **Open:** H66 and H82. Two LXP-EU 12K portals show 5.5 for H66, which fits kW, but no raw word goes with that value. For H82 an LXP-LB 10K shows 10 in a dump and reads raw 100 later, but the same unit's H74 had changed in between, so the pair proves little. I81, I82 and I98 also have another scale in the LXP table than the hybrids use.
 - **H20:** on two LXP-LB-BR units with EAAB-2A2B the high byte is 0x02. On EAAB-2728 it was 0. The low byte is the mode ([H20](REGISTERS.md#h20)).
 - **Quick charge:** on an LXP-LB, H233 bit 0 starts it and H234 holds the minutes, as on hybrids.
 
