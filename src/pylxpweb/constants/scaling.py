@@ -295,14 +295,11 @@ PARAMETER_SCALING: dict[str, ScaleFactor] = {
     "HOLD_GRID_VOLT_HIGH_1": ScaleFactor.SCALE_10,
     "HOLD_GRID_VOLT_LOW_1": ScaleFactor.SCALE_10,
     "HOLD_LEAD_ACID_CHARGE_VOLT_REF": ScaleFactor.SCALE_100,
-    "HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT": ScaleFactor.SCALE_100,
-    "HOLD_EQUALIZATION_VOLTAGE": ScaleFactor.SCALE_100,
     "HOLD_FLOATING_VOLTAGE": ScaleFactor.SCALE_100,
     "HOLD_EPS_VOLT_SET": ScaleFactor.SCALE_10,
     # Current Parameters (÷10)
     "HOLD_MAX_CHG_CURR": ScaleFactor.SCALE_10,
     "HOLD_MAX_DISCHG_CURR": ScaleFactor.SCALE_10,
-    "HOLD_AC_CHARGE_BATTERY_CURRENT": ScaleFactor.SCALE_10,
     "OFF_GRID_HOLD_MAX_GEN_CHG_BAT_CURR": ScaleFactor.SCALE_10,
     # Frequency Parameters (÷100)
     "HOLD_GRID_FREQ_HIGH_1": ScaleFactor.SCALE_100,
