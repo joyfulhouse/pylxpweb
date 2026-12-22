@@ -1,0 +1,1128 @@
+# The same for every device
+
+[families by type code (others: UNKNOWN)]
+type code 0 = family UNKNOWN, name 'UNKNOWN', GridBOSS False/False, features InverterFeatures(device_type_code=0, model_family=UNKNOWN, model_info=InverterModelInfo(raw_value=0, battery_type=0, lead_acid_type=0, lithium_type=0, measurement=0, meter_brand=0, meter_type=0, power_rating=0, rule=0, rule_mask=0, us_version=False, wireless_meter=False), grid_type=unknown, pv_string_count=3, split_phase=False, three_phase_capable=False, off_grid_capable=True, parallel_support=False, discharge_recovery_hysteresis=False, quick_charge_minute=False, volt_watt_curve=False, grid_peak_shaving=False, drms_support=False, eu_grid_compliance=False, has_sna_registers=False, has_pv_series_registers=False)
+type code 1 = family UNKNOWN, name 'UNKNOWN', GridBOSS False/False, features InverterFeatures(device_type_code=1, model_family=UNKNOWN, model_info=InverterModelInfo(raw_value=0, battery_type=0, lead_acid_type=0, lithium_type=0, measurement=0, meter_brand=0, meter_type=0, power_rating=0, rule=0, rule_mask=0, us_version=False, wireless_meter=False), grid_type=unknown, pv_string_count=3, split_phase=False, three_phase_capable=False, off_grid_capable=True, parallel_support=False, discharge_recovery_hysteresis=False, quick_charge_minute=False, volt_watt_curve=False, grid_peak_shaving=False, drms_support=False, eu_grid_compliance=False, has_sna_registers=False, has_pv_series_registers=False)
+type code 12 = family LXP, name 'LXP', GridBOSS False/False, features InverterFeatures(device_type_code=12, model_family=LXP, model_info=InverterModelInfo(raw_value=0, battery_type=0, lead_acid_type=0, lithium_type=0, measurement=0, meter_brand=0, meter_type=0, power_rating=0, rule=0, rule_mask=0, us_version=False, wireless_meter=False), grid_type=single_phase, pv_string_count=3, split_phase=False, three_phase_capable=True, off_grid_capable=True, parallel_support=True, discharge_recovery_hysteresis=False, quick_charge_minute=False, volt_watt_curve=True, grid_peak_shaving=True, drms_support=True, eu_grid_compliance=True, has_sna_registers=False, has_pv_series_registers=False)
+type code 20 = family LXP, name 'LXP', GridBOSS False/False, features InverterFeatures(device_type_code=20, model_family=LXP, model_info=InverterModelInfo(raw_value=0, battery_type=0, lead_acid_type=0, lithium_type=0, measurement=0, meter_brand=0, meter_type=0, power_rating=0, rule=0, rule_mask=0, us_version=False, wireless_meter=False), grid_type=single_phase, pv_string_count=3, split_phase=False, three_phase_capable=True, off_grid_capable=True, parallel_support=True, discharge_recovery_hysteresis=False, quick_charge_minute=False, volt_watt_curve=True, grid_peak_shaving=True, drms_support=True, eu_grid_compliance=True, has_sna_registers=False, has_pv_series_registers=False)
+type code 38 = family EG4_OFFGRID, name 'EG4_OFFGRID', GridBOSS False/False, features InverterFeatures(device_type_code=38, model_family=EG4_OFFGRID, model_info=InverterModelInfo(raw_value=0, battery_type=0, lead_acid_type=0, lithium_type=0, measurement=0, meter_brand=0, meter_type=0, power_rating=0, rule=0, rule_mask=0, us_version=False, wireless_meter=False), grid_type=split_phase, pv_string_count=3, split_phase=True, three_phase_capable=False, off_grid_capable=True, parallel_support=False, discharge_recovery_hysteresis=True, quick_charge_minute=True, volt_watt_curve=False, grid_peak_shaving=False, drms_support=False, eu_grid_compliance=False, has_sna_registers=False, has_pv_series_registers=False)
+type code 44 = family LXP, name 'LXP', GridBOSS False/False, features InverterFeatures(device_type_code=44, model_family=LXP, model_info=InverterModelInfo(raw_value=0, battery_type=0, lead_acid_type=0, lithium_type=0, measurement=0, meter_brand=0, meter_type=0, power_rating=0, rule=0, rule_mask=0, us_version=False, wireless_meter=False), grid_type=split_phase, pv_string_count=3, split_phase=True, three_phase_capable=False, off_grid_capable=True, parallel_support=True, discharge_recovery_hysteresis=False, quick_charge_minute=False, volt_watt_curve=True, grid_peak_shaving=True, drms_support=True, eu_grid_compliance=True, has_sna_registers=False, has_pv_series_registers=False)
+type code 50 = family UNKNOWN, name 'GridBOSS', GridBOSS True/True, features InverterFeatures(device_type_code=50, model_family=UNKNOWN, model_info=InverterModelInfo(raw_value=0, battery_type=0, lead_acid_type=0, lithium_type=0, measurement=0, meter_brand=0, meter_type=0, power_rating=0, rule=0, rule_mask=0, us_version=False, wireless_meter=False), grid_type=unknown, pv_string_count=3, split_phase=False, three_phase_capable=False, off_grid_capable=True, parallel_support=False, discharge_recovery_hysteresis=False, quick_charge_minute=False, volt_watt_curve=False, grid_peak_shaving=False, drms_support=False, eu_grid_compliance=False, has_sna_registers=False, has_pv_series_registers=False)
+type code 54 = family EG4_OFFGRID, name 'EG4_OFFGRID', GridBOSS False/False, features InverterFeatures(device_type_code=54, model_family=EG4_OFFGRID, model_info=InverterModelInfo(raw_value=0, battery_type=0, lead_acid_type=0, lithium_type=0, measurement=0, meter_brand=0, meter_type=0, power_rating=0, rule=0, rule_mask=0, us_version=False, wireless_meter=False), grid_type=split_phase, pv_string_count=3, split_phase=True, three_phase_capable=False, off_grid_capable=True, parallel_support=False, discharge_recovery_hysteresis=True, quick_charge_minute=True, volt_watt_curve=False, grid_peak_shaving=False, drms_support=False, eu_grid_compliance=False, has_sna_registers=False, has_pv_series_registers=False)
+type code 2092 = family EG4_HYBRID, name 'EG4_HYBRID', GridBOSS False/False, features InverterFeatures(device_type_code=2092, model_family=EG4_HYBRID, model_info=InverterModelInfo(raw_value=0, battery_type=0, lead_acid_type=0, lithium_type=0, measurement=0, meter_brand=0, meter_type=0, power_rating=0, rule=0, rule_mask=0, us_version=False, wireless_meter=False), grid_type=split_phase, pv_string_count=3, split_phase=True, three_phase_capable=False, off_grid_capable=True, parallel_support=True, discharge_recovery_hysteresis=False, quick_charge_minute=False, volt_watt_curve=True, grid_peak_shaving=True, drms_support=True, eu_grid_compliance=False, has_sna_registers=False, has_pv_series_registers=False)
+type code 2102 = family EG4_OFFGRID, name 'EG4_OFFGRID', GridBOSS False/False, features InverterFeatures(device_type_code=2102, model_family=EG4_OFFGRID, model_info=InverterModelInfo(raw_value=0, battery_type=0, lead_acid_type=0, lithium_type=0, measurement=0, meter_brand=0, meter_type=0, power_rating=0, rule=0, rule_mask=0, us_version=False, wireless_meter=False), grid_type=split_phase, pv_string_count=3, split_phase=True, three_phase_capable=False, off_grid_capable=True, parallel_support=False, discharge_recovery_hysteresis=True, quick_charge_minute=True, volt_watt_curve=False, grid_peak_shaving=False, drms_support=False, eu_grid_compliance=False, has_sna_registers=False, has_pv_series_registers=False)
+type code 9999 = family UNKNOWN, name 'UNKNOWN', GridBOSS False/False, features InverterFeatures(device_type_code=9999, model_family=UNKNOWN, model_info=InverterModelInfo(raw_value=0, battery_type=0, lead_acid_type=0, lithium_type=0, measurement=0, meter_brand=0, meter_type=0, power_rating=0, rule=0, rule_mask=0, us_version=False, wireless_meter=False), grid_type=unknown, pv_string_count=3, split_phase=False, three_phase_capable=False, off_grid_capable=True, parallel_support=False, discharge_recovery_hysteresis=False, quick_charge_minute=False, volt_watt_curve=False, grid_peak_shaving=False, drms_support=False, eu_grid_compliance=False, has_sna_registers=False, has_pv_series_registers=False)
+type code 10284 = family EG4_HYBRID, name 'EG4_HYBRID', GridBOSS False/False, features InverterFeatures(device_type_code=10284, model_family=EG4_HYBRID, model_info=InverterModelInfo(raw_value=0, battery_type=0, lead_acid_type=0, lithium_type=0, measurement=0, meter_brand=0, meter_type=0, power_rating=0, rule=0, rule_mask=0, us_version=False, wireless_meter=False), grid_type=split_phase, pv_string_count=3, split_phase=True, three_phase_capable=False, off_grid_capable=True, parallel_support=True, discharge_recovery_hysteresis=False, quick_charge_minute=False, volt_watt_curve=True, grid_peak_shaving=True, drms_support=True, eu_grid_compliance=False, has_sna_registers=False, has_pv_series_registers=False)
+type code 16390 = family UNKNOWN, name 'UNKNOWN', GridBOSS False/False, features InverterFeatures(device_type_code=16390, model_family=UNKNOWN, model_info=InverterModelInfo(raw_value=0, battery_type=0, lead_acid_type=0, lithium_type=0, measurement=0, meter_brand=0, meter_type=0, power_rating=0, rule=0, rule_mask=0, us_version=False, wireless_meter=False), grid_type=single_phase, pv_string_count=3, split_phase=False, three_phase_capable=False, off_grid_capable=True, parallel_support=False, discharge_recovery_hysteresis=False, quick_charge_minute=False, volt_watt_curve=False, grid_peak_shaving=False, drms_support=False, eu_grid_compliance=False, has_sna_registers=False, has_pv_series_registers=False)
+
+[families by name]
+name 'EG4_OFFGRID' = EG4_OFFGRID, features InverterFeatures(device_type_code=54, model_family=EG4_OFFGRID, model_info=InverterModelInfo(raw_value=0, battery_type=0, lead_acid_type=0, lithium_type=0, measurement=0, meter_brand=0, meter_type=0, power_rating=0, rule=0, rule_mask=0, us_version=False, wireless_meter=False), grid_type=split_phase, pv_string_count=3, split_phase=True, three_phase_capable=False, off_grid_capable=True, parallel_support=False, discharge_recovery_hysteresis=True, quick_charge_minute=True, volt_watt_curve=False, grid_peak_shaving=False, drms_support=False, eu_grid_compliance=False, has_sna_registers=False, has_pv_series_registers=False)
+name 'EG4_HYBRID' = EG4_HYBRID, features InverterFeatures(device_type_code=2092, model_family=EG4_HYBRID, model_info=InverterModelInfo(raw_value=0, battery_type=0, lead_acid_type=0, lithium_type=0, measurement=0, meter_brand=0, meter_type=0, power_rating=0, rule=0, rule_mask=0, us_version=False, wireless_meter=False), grid_type=split_phase, pv_string_count=3, split_phase=True, three_phase_capable=False, off_grid_capable=True, parallel_support=True, discharge_recovery_hysteresis=False, quick_charge_minute=False, volt_watt_curve=True, grid_peak_shaving=True, drms_support=True, eu_grid_compliance=False, has_sna_registers=False, has_pv_series_registers=False)
+name 'LXP' = LXP, features None
+name 'UNKNOWN' = UNKNOWN, features None
+name 'SNA' = EG4_OFFGRID, features InverterFeatures(device_type_code=54, model_family=EG4_OFFGRID, model_info=InverterModelInfo(raw_value=0, battery_type=0, lead_acid_type=0, lithium_type=0, measurement=0, meter_brand=0, meter_type=0, power_rating=0, rule=0, rule_mask=0, us_version=False, wireless_meter=False), grid_type=split_phase, pv_string_count=3, split_phase=True, three_phase_capable=False, off_grid_capable=True, parallel_support=False, discharge_recovery_hysteresis=True, quick_charge_minute=True, volt_watt_curve=False, grid_peak_shaving=False, drms_support=False, eu_grid_compliance=False, has_sna_registers=False, has_pv_series_registers=False), with a warning
+name 'PV_SERIES' = EG4_HYBRID, features InverterFeatures(device_type_code=2092, model_family=EG4_HYBRID, model_info=InverterModelInfo(raw_value=0, battery_type=0, lead_acid_type=0, lithium_type=0, measurement=0, meter_brand=0, meter_type=0, power_rating=0, rule=0, rule_mask=0, us_version=False, wireless_meter=False), grid_type=split_phase, pv_string_count=3, split_phase=True, three_phase_capable=False, off_grid_capable=True, parallel_support=True, discharge_recovery_hysteresis=False, quick_charge_minute=False, volt_watt_curve=True, grid_peak_shaving=True, drms_support=True, eu_grid_compliance=False, has_sna_registers=False, has_pv_series_registers=False), with a warning
+name 'LXP_EU' = LXP, features None, with a warning
+name 'LXP_LV' = LXP, features None, with a warning
+name 'GridBOSS' = refused, Unknown inverter family: 'GridBOSS'. Valid families: ['EG4_OFFGRID', 'EG4_HYBRID', 'LXP', 'UNKNOWN']
+name '' = refused, Unknown inverter family: ''. Valid families: ['EG4_OFFGRID', 'EG4_HYBRID', 'LXP', 'UNKNOWN']
+
+[family defaults]
+EG4_OFFGRID = {split_phase: True, off_grid_capable: True, discharge_recovery_hysteresis: True, quick_charge_minute: True, three_phase_capable: False, parallel_support: False, volt_watt_curve: False, grid_peak_shaving: False, drms_support: False}
+EG4_HYBRID = {split_phase: True, off_grid_capable: True, discharge_recovery_hysteresis: False, quick_charge_minute: False, three_phase_capable: False, parallel_support: True, volt_watt_curve: True, grid_peak_shaving: True, drms_support: True}
+LXP = {split_phase: False, off_grid_capable: True, discharge_recovery_hysteresis: False, quick_charge_minute: False, three_phase_capable: True, parallel_support: True, volt_watt_curve: True, grid_peak_shaving: True, drms_support: True, eu_grid_compliance: True}
+UNKNOWN = {split_phase: False, off_grid_capable: True, discharge_recovery_hysteresis: False, quick_charge_minute: False, three_phase_capable: False, parallel_support: False, volt_watt_curve: False, grid_peak_shaving: False, drms_support: False}
+
+[inverter input]
+0 device_status = canonical_name='device_status' cloud_api_field='status' ha_sensor_key='status_code' category=status
+1 pv1_voltage = canonical_name='pv1_voltage' cloud_api_field='vpv1' ha_sensor_key='pv1_voltage' scale=10 unit='V'
+2 pv2_voltage = canonical_name='pv2_voltage' cloud_api_field='vpv2' ha_sensor_key='pv2_voltage' scale=10 unit='V'
+3 pv3_voltage = canonical_name='pv3_voltage' cloud_api_field='vpv3' ha_sensor_key='pv3_voltage' scale=10 unit='V'
+7 pv1_power = canonical_name='pv1_power' cloud_api_field='ppv1' ha_sensor_key='pv1_power' unit='W'
+8 pv2_power = canonical_name='pv2_power' cloud_api_field='ppv2' ha_sensor_key='pv2_power' unit='W'
+9 pv3_power = canonical_name='pv3_power' cloud_api_field='ppv3' ha_sensor_key='pv3_power' unit='W'
+4 battery_voltage = canonical_name='battery_voltage' cloud_api_field='vBat' ha_sensor_key='battery_voltage' scale=10 unit='V'
+5 soc_soh_packed = canonical_name='soc_soh_packed' category=bms packed='low=SOC,high=SOH'
+10 charge_power = canonical_name='charge_power' cloud_api_field='pCharge' ha_sensor_key='battery_charge_power' unit='W'
+11 discharge_power = canonical_name='discharge_power' cloud_api_field='pDisCharge' ha_sensor_key='battery_discharge_power' unit='W'
+12 grid_voltage_r = canonical_name='grid_voltage_r' cloud_api_field='vacr' ha_sensor_key='grid_voltage_r' scale=10 unit='V'
+13 grid_voltage_s = canonical_name='grid_voltage_s' cloud_api_field='vacs' ha_sensor_key='grid_voltage_s' scale=10 unit='V'
+14 grid_voltage_t = canonical_name='grid_voltage_t' cloud_api_field='vact' ha_sensor_key='grid_voltage_t' scale=10 unit='V'
+15 grid_frequency = canonical_name='grid_frequency' cloud_api_field='fac' ha_sensor_key='grid_frequency' scale=100 unit='Hz'
+16 inverter_power = canonical_name='inverter_power' cloud_api_field='pinv' ha_sensor_key='ac_power' unit='W'
+17 rectifier_power = canonical_name='rectifier_power' cloud_api_field='prec' ha_sensor_key='rectifier_power' unit='W'
+18 inverter_rms_current_r = canonical_name='inverter_rms_current_r' ha_sensor_key='grid_current_l1' scale=100 unit='A'
+19 power_factor = canonical_name='power_factor' scale=1000
+20 eps_voltage_r = canonical_name='eps_voltage_r' cloud_api_field='vepsr' ha_sensor_key='eps_voltage_r' scale=10 unit='V'
+21 eps_voltage_s = canonical_name='eps_voltage_s' cloud_api_field='vepss' ha_sensor_key='eps_voltage_s' scale=10 unit='V'
+22 eps_voltage_t = canonical_name='eps_voltage_t' cloud_api_field='vepst' ha_sensor_key='eps_voltage_t' scale=10 unit='V'
+23 eps_frequency = canonical_name='eps_frequency' cloud_api_field='feps' ha_sensor_key='eps_frequency' scale=100 unit='Hz'
+24 eps_power = canonical_name='eps_power' cloud_api_field='peps' ha_sensor_key='eps_power' unit='W'
+25 eps_apparent_power = canonical_name='eps_apparent_power' cloud_api_field='seps' unit='VA'
+26 power_to_grid = canonical_name='power_to_grid' cloud_api_field='pToGrid' ha_sensor_key='grid_export_power' unit='W'
+27 power_to_user = canonical_name='power_to_user' cloud_api_field='pToUser' ha_sensor_key='grid_import_power' unit='W'
+28 pv1_energy_today = canonical_name='pv1_energy_today' scale=10 unit='kWh' category=energy_daily
+29 pv2_energy_today = canonical_name='pv2_energy_today' scale=10 unit='kWh' category=energy_daily
+30 pv3_energy_today = canonical_name='pv3_energy_today' scale=10 unit='kWh' category=energy_daily
+31 inverter_energy_today = canonical_name='inverter_energy_today' ha_sensor_key='inverter_energy' scale=10 unit='kWh' category=energy_daily
+32 ac_charge_energy_today = canonical_name='ac_charge_energy_today' scale=10 unit='kWh' category=energy_daily
+33 charge_energy_today = canonical_name='charge_energy_today' cloud_api_field='todayCharging' ha_sensor_key='charging' scale=10 unit='kWh' category=energy_daily
+34 discharge_energy_today = canonical_name='discharge_energy_today' cloud_api_field='todayDischarging' ha_sensor_key='discharging' scale=10 unit='kWh' category=energy_daily
+35 eps_energy_today = canonical_name='eps_energy_today' scale=10 unit='kWh' category=energy_daily
+36 grid_export_energy_today = canonical_name='grid_export_energy_today' cloud_api_field='todayExport' ha_sensor_key='grid_export' scale=10 unit='kWh' category=energy_daily
+37 grid_import_energy_today = canonical_name='grid_import_energy_today' cloud_api_field='todayImport' ha_sensor_key='grid_import' scale=10 unit='kWh' category=energy_daily
+38 bus_voltage_1 = canonical_name='bus_voltage_1' cloud_api_field='vBus1' ha_sensor_key='bus1_voltage' scale=10 unit='V'
+39 bus_voltage_2 = canonical_name='bus_voltage_2' cloud_api_field='vBus2' ha_sensor_key='bus2_voltage' scale=10 unit='V'
+40 pv1_energy_total = canonical_name='pv1_energy_total' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+42 pv2_energy_total = canonical_name='pv2_energy_total' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+44 pv3_energy_total = canonical_name='pv3_energy_total' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+46 inverter_energy_total = canonical_name='inverter_energy_total' ha_sensor_key='inverter_energy_lifetime' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+48 ac_charge_energy_total = canonical_name='ac_charge_energy_total' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+50 charge_energy_total = canonical_name='charge_energy_total' cloud_api_field='totalCharging' ha_sensor_key='charging_lifetime' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+52 discharge_energy_total = canonical_name='discharge_energy_total' cloud_api_field='totalDischarging' ha_sensor_key='discharging_lifetime' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+54 eps_energy_total = canonical_name='eps_energy_total' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+56 grid_export_energy_total = canonical_name='grid_export_energy_total' cloud_api_field='totalExport' ha_sensor_key='grid_export_lifetime' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+58 grid_import_energy_total = canonical_name='grid_import_energy_total' cloud_api_field='totalImport' ha_sensor_key='grid_import_lifetime' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+60 fault_code = canonical_name='fault_code' ha_sensor_key='fault_code' bit_width=32 category=fault
+62 warning_code = canonical_name='warning_code' ha_sensor_key='warning_code' bit_width=32 category=fault
+64 internal_temperature = canonical_name='internal_temperature' cloud_api_field='tinner' ha_sensor_key='internal_temperature' signed=True unit='°C' category=temperature
+65 radiator_temperature_1 = canonical_name='radiator_temperature_1' cloud_api_field='tradiator1' ha_sensor_key='radiator1_temperature' unit='°C' category=temperature
+66 radiator_temperature_2 = canonical_name='radiator_temperature_2' cloud_api_field='tradiator2' ha_sensor_key='radiator2_temperature' unit='°C' category=temperature
+67 battery_temperature = canonical_name='battery_temperature' cloud_api_field='tBat' ha_sensor_key='battery_temperature' unit='°C' category=temperature
+68 battery_control_temperature = canonical_name='battery_control_temperature' unit='°C' category=temperature
+69 running_time = canonical_name='running_time' bit_width=32 unit='s'
+72 pv1_current = canonical_name='pv1_current' scale=100 unit='A'
+73 pv2_current = canonical_name='pv2_current' scale=100 unit='A'
+74 pv3_current = canonical_name='pv3_current' scale=100 unit='A'
+75 battery_current_inv = canonical_name='battery_current_inv' scale=100 unit='A'
+77 ac_input_type = canonical_name='ac_input_type' category=status
+80 bms_battery_type = canonical_name='bms_battery_type' category=bms
+81 bms_charge_current_limit = canonical_name='bms_charge_current_limit' cloud_api_field='maxChgCurr' scale=10 unit='A' category=bms
+82 bms_discharge_current_limit = canonical_name='bms_discharge_current_limit' cloud_api_field='maxDischgCurr' scale=10 unit='A' category=bms
+83 bms_charge_voltage_ref = canonical_name='bms_charge_voltage_ref' scale=10 unit='V' category=bms
+84 bms_discharge_cutoff = canonical_name='bms_discharge_cutoff' scale=10 unit='V' category=bms
+85 bms_status_0 = canonical_name='bms_status_0' category=bms
+86 bms_status_1 = canonical_name='bms_status_1' category=bms
+87 bms_status_2 = canonical_name='bms_status_2' category=bms
+88 bms_status_3 = canonical_name='bms_status_3' category=bms
+89 bms_status_4 = canonical_name='bms_status_4' category=bms
+90 bms_status_5 = canonical_name='bms_status_5' category=bms
+91 bms_status_6 = canonical_name='bms_status_6' category=bms
+92 bms_status_7 = canonical_name='bms_status_7' category=bms
+93 bms_status_8 = canonical_name='bms_status_8' category=bms
+94 bms_status_9 = canonical_name='bms_status_9' category=bms
+95 battery_status_inv = canonical_name='battery_status_inv' category=bms
+96 battery_parallel_count = canonical_name='battery_parallel_count' ha_sensor_key='battery_bank_count' category=bms
+97 battery_capacity_ah = canonical_name='battery_capacity_ah' unit='Ah' category=bms
+98 battery_current_bms = canonical_name='battery_current_bms' ha_sensor_key='battery_current' scale=10 signed=True unit='A' category=bms
+99 bms_fault_code = canonical_name='bms_fault_code' category=fault
+100 bms_warning_code = canonical_name='bms_warning_code' category=fault
+101 bms_max_cell_voltage = canonical_name='bms_max_cell_voltage' scale=1000 unit='V' category=bms
+102 bms_min_cell_voltage = canonical_name='bms_min_cell_voltage' scale=1000 unit='V' category=bms
+103 bms_max_cell_temperature = canonical_name='bms_max_cell_temperature' scale=10 signed=True unit='°C' category=bms
+104 bms_min_cell_temperature = canonical_name='bms_min_cell_temperature' scale=10 signed=True unit='°C' category=bms
+105 bms_fw_update_state = canonical_name='bms_fw_update_state' category=bms
+106 bms_cycle_count = canonical_name='bms_cycle_count' category=bms
+107 battery_voltage_inv_sample = canonical_name='battery_voltage_inv_sample' scale=10 unit='V' category=bms
+108 temperature_t1 = canonical_name='temperature_t1' ha_sensor_key='bt_temperature' scale=10 unit='°C' category=temperature
+109 temperature_t2 = canonical_name='temperature_t2' scale=10 unit='°C' category=temperature
+110 temperature_t3 = canonical_name='temperature_t3' scale=10 unit='°C' category=temperature
+111 temperature_t4 = canonical_name='temperature_t4' scale=10 unit='°C' category=temperature
+112 temperature_t5 = canonical_name='temperature_t5' scale=10 unit='°C' category=temperature
+113 parallel_config = canonical_name='parallel_config' category=parallel packed='b0-1=role,b2-3=phase,b8-15=parallel_num'
+121 generator_voltage = canonical_name='generator_voltage' cloud_api_field='genVolt' ha_sensor_key='generator_voltage' scale=10 unit='V' category=generator
+122 generator_frequency = canonical_name='generator_frequency' cloud_api_field='genFreq' ha_sensor_key='generator_frequency' scale=100 unit='Hz' category=generator
+123 generator_power = canonical_name='generator_power' cloud_api_field='genPower' ha_sensor_key='generator_power' unit='W' category=generator models='EG4_HYBRID+LXP'
+124 generator_energy_today = canonical_name='generator_energy_today' scale=10 unit='kWh' category=energy_daily models='EG4_HYBRID+LXP'
+125 generator_energy_total = canonical_name='generator_energy_total' bit_width=32 scale=10 unit='kWh' category=energy_lifetime models='EG4_HYBRID+LXP'
+127 eps_l1_voltage = canonical_name='eps_l1_voltage' ha_sensor_key='eps_voltage_l1' scale=10 unit='V'
+128 eps_l2_voltage = canonical_name='eps_l2_voltage' ha_sensor_key='eps_voltage_l2' scale=10 unit='V'
+129 eps_l1_power = canonical_name='eps_l1_power' cloud_api_field='pEpsL1N' unit='W'
+130 eps_l2_power = canonical_name='eps_l2_power' cloud_api_field='pEpsL2N' unit='W'
+131 eps_l1_apparent_power = canonical_name='eps_l1_apparent_power' unit='VA'
+132 eps_l2_apparent_power = canonical_name='eps_l2_apparent_power' unit='VA'
+133 eps_l1_energy_today = canonical_name='eps_l1_energy_today' scale=10 unit='kWh' category=energy_daily
+134 eps_l2_energy_today = canonical_name='eps_l2_energy_today' scale=10 unit='kWh' category=energy_daily
+135 eps_l1_energy_total = canonical_name='eps_l1_energy_total' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+137 eps_l2_energy_total = canonical_name='eps_l2_energy_total' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+153 ac_couple_power = canonical_name='ac_couple_power' cloud_api_field='acCouplePower' unit='W'
+170 output_power = canonical_name='output_power' cloud_api_field='pLoad170' ha_sensor_key='output_power' signed=True unit='W'
+171 load_energy_today = canonical_name='load_energy_today' scale=10 unit='kWh' category=energy_daily
+172 load_energy_total = canonical_name='load_energy_total' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+190 inverter_rms_current_s = canonical_name='inverter_rms_current_s' ha_sensor_key='grid_current_l2' scale=100 unit='A' models='LXP'
+191 inverter_rms_current_t = canonical_name='inverter_rms_current_t' ha_sensor_key='grid_current_l3' scale=100 unit='A' models='LXP'
+193 grid_l1_voltage = canonical_name='grid_l1_voltage' ha_sensor_key='grid_voltage_l1' scale=10 unit='V'
+194 grid_l2_voltage = canonical_name='grid_l2_voltage' ha_sensor_key='grid_voltage_l2' scale=10 unit='V'
+195 generator_l1_voltage = canonical_name='generator_l1_voltage' scale=10 unit='V'
+196 generator_l2_voltage = canonical_name='generator_l2_voltage' scale=10 unit='V'
+197 inverter_power_l1 = canonical_name='inverter_power_l1' unit='W'
+198 inverter_power_l2 = canonical_name='inverter_power_l2' unit='W'
+199 rectifier_power_l1 = canonical_name='rectifier_power_l1' unit='W'
+200 rectifier_power_l2 = canonical_name='rectifier_power_l2' unit='W'
+201 grid_export_power_l1 = canonical_name='grid_export_power_l1' unit='W'
+202 grid_export_power_l2 = canonical_name='grid_export_power_l2' unit='W'
+203 grid_import_power_l1 = canonical_name='grid_import_power_l1' unit='W'
+204 grid_import_power_l2 = canonical_name='grid_import_power_l2' unit='W'
+210 quick_charge_remaining_seconds = canonical_name='quick_charge_remaining_seconds' unit='s'
+217 pv4_voltage = canonical_name='pv4_voltage' cloud_api_field='vpv4' ha_sensor_key='pv4_voltage' scale=10 unit='V'
+218 pv5_voltage = canonical_name='pv5_voltage' cloud_api_field='vpv5' ha_sensor_key='pv5_voltage' scale=10 unit='V'
+219 pv6_voltage = canonical_name='pv6_voltage' cloud_api_field='vpv6' ha_sensor_key='pv6_voltage' scale=10 unit='V'
+220 pv4_power = canonical_name='pv4_power' cloud_api_field='ppv4' ha_sensor_key='pv4_power' unit='W'
+221 pv5_power = canonical_name='pv5_power' cloud_api_field='ppv5' ha_sensor_key='pv5_power' unit='W'
+222 pv6_power = canonical_name='pv6_power' cloud_api_field='ppv6' ha_sensor_key='pv6_power' unit='W'
+223 epv4_day = canonical_name='epv4_day' ha_sensor_key='pv4_yield' scale=10 unit='kWh' category=energy_daily
+224 epv4_all = canonical_name='epv4_all' ha_sensor_key='pv4_yield_lifetime' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+226 epv5_day = canonical_name='epv5_day' ha_sensor_key='pv5_yield' scale=10 unit='kWh' category=energy_daily
+227 epv5_all = canonical_name='epv5_all' ha_sensor_key='pv5_yield_lifetime' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+229 epv6_day = canonical_name='epv6_day' ha_sensor_key='pv6_yield' scale=10 unit='kWh' category=energy_daily
+230 epv6_all = canonical_name='epv6_all' ha_sensor_key='pv6_yield_lifetime' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+232 smart_load_power = canonical_name='smart_load_power' unit='W'
+
+[inverter holding]
+9 com_protocol_version = canonical_name='com_protocol_version' api_param_key='HOLD_COM_VERSION' writable=False category=system
+10 controller_version = canonical_name='controller_version' api_param_key='HOLD_CONTROLLER_VERSION' writable=False category=system
+15 modbus_address = canonical_name='modbus_address' api_param_key='HOLD_COM_ADDR' min_value=1 max_value=247 category=system
+16 language = canonical_name='language' api_param_key='HOLD_LANGUAGE' min_value=0 max_value=1 category=system
+19 device_type_code = canonical_name='device_type_code' api_param_key='HOLD_DEVICE_TYPE_CODE' writable=False category=system
+20 pv_input_mode = canonical_name='pv_input_mode' api_param_key='HOLD_PV_INPUT_MODE' min_value=0 max_value=7 category=output
+22 pv_start_voltage = canonical_name='pv_start_voltage' api_param_key='HOLD_START_PV_VOLT' scale=10 unit='V' min_value=90.0 max_value=500.0 category=output
+21 bit 0 eps_enable = canonical_name='eps_enable' api_param_key='FUNC_EPS_EN' ha_entity_key='battery_backup' bit_position=0 category=function
+21 bit 1 overload_derate_enable = canonical_name='overload_derate_enable' api_param_key='FUNC_OVF_LOAD_DERATE_EN' bit_position=1 category=function
+21 bit 2 drms_enable = canonical_name='drms_enable' api_param_key='FUNC_DRMS_EN' bit_position=2 category=function
+21 bit 3 lvrt_enable = canonical_name='lvrt_enable' api_param_key='FUNC_LVRT_EN' bit_position=3 category=function
+21 bit 4 anti_island_enable = canonical_name='anti_island_enable' api_param_key='FUNC_ANTI_ISLAND_EN' bit_position=4 category=function
+21 bit 5 neutral_detect_enable = canonical_name='neutral_detect_enable' api_param_key='FUNC_NEUTRAL_DETECT_EN' bit_position=5 category=function
+21 bit 6 grid_on_power_soft_start = canonical_name='grid_on_power_soft_start' api_param_key='FUNC_GRID_ON_POWER_SS_EN' bit_position=6 category=function
+21 bit 7 ac_charge_enable = canonical_name='ac_charge_enable' api_param_key='FUNC_AC_CHARGE' ha_entity_key='ac_charge' bit_position=7 category=function
+21 bit 8 seamless_switching_enable = canonical_name='seamless_switching_enable' api_param_key='FUNC_SW_SEAMLESSLY_EN' bit_position=8 category=function
+21 bit 9 power_on = canonical_name='power_on' api_param_key='FUNC_SET_TO_STANDBY' bit_position=9 category=function
+21 bit 10 forced_discharge_enable = canonical_name='forced_discharge_enable' api_param_key='FUNC_FORCED_DISCHG_EN' ha_entity_key='forced_discharge' bit_position=10 category=function
+21 bit 11 forced_charge_enable = canonical_name='forced_charge_enable' api_param_key='FUNC_FORCED_CHG_EN' ha_entity_key='pv_charge_priority' bit_position=11 category=function
+21 bit 12 isolation_detect_enable = canonical_name='isolation_detect_enable' api_param_key='FUNC_ISO_EN' bit_position=12 category=function
+21 bit 13 gfci_enable = canonical_name='gfci_enable' api_param_key='FUNC_GFCI_EN' bit_position=13 category=function
+21 bit 14 dci_enable = canonical_name='dci_enable' api_param_key='FUNC_DCI_EN' bit_position=14 category=function
+21 bit 15 feed_in_grid_enable = canonical_name='feed_in_grid_enable' api_param_key='FUNC_FEED_IN_GRID_EN' bit_position=15 category=function
+23 grid_connection_wait_time = canonical_name='grid_connection_wait_time' api_param_key='HOLD_CONNECT_TIME' unit='s' min_value=30 max_value=600 category=grid
+24 grid_reconnection_wait_time = canonical_name='grid_reconnection_wait_time' api_param_key='HOLD_RECONNECT_TIME' unit='s' min_value=0 max_value=900 category=grid
+25 grid_voltage_connection_low = canonical_name='grid_voltage_connection_low' api_param_key='HOLD_GRID_VOLT_CONN_LOW' scale=10 unit='V' category=grid
+27 grid_frequency_connection_low = canonical_name='grid_frequency_connection_low' api_param_key='HOLD_GRID_FREQ_CONN_LOW' scale=100 unit='Hz' category=grid
+28 grid_frequency_connection_high = canonical_name='grid_frequency_connection_high' api_param_key='HOLD_GRID_FREQ_CONN_HIGH' scale=100 unit='Hz' category=grid
+26 bit 0 lsp_whole_bypass_1_enable = canonical_name='lsp_whole_bypass_1_enable' api_param_key='FUNC_LSP_WHOLE_BYPASS_1_EN' bit_position=0 category=function
+26 bit 1 lsp_whole_bypass_2_enable = canonical_name='lsp_whole_bypass_2_enable' api_param_key='FUNC_LSP_WHOLE_BYPASS_2_EN' bit_position=1 category=function
+26 bit 2 lsp_whole_bypass_3_enable = canonical_name='lsp_whole_bypass_3_enable' api_param_key='FUNC_LSP_WHOLE_BYPASS_3_EN' bit_position=2 category=function
+26 bit 3 lsp_whole_battery_first_1_enable = canonical_name='lsp_whole_battery_first_1_enable' api_param_key='FUNC_LSP_WHOLE_BAT_FIRST_1_EN' bit_position=3 category=function
+26 bit 4 lsp_whole_battery_first_2_enable = canonical_name='lsp_whole_battery_first_2_enable' api_param_key='FUNC_LSP_WHOLE_BAT_FIRST_2_EN' bit_position=4 category=function
+26 bit 5 lsp_whole_battery_first_3_enable = canonical_name='lsp_whole_battery_first_3_enable' api_param_key='FUNC_LSP_WHOLE_BAT_FIRST_3_EN' bit_position=5 category=function
+26 bit 6 lsp_whole_self_consumption_1_enable = canonical_name='lsp_whole_self_consumption_1_enable' api_param_key='FUNC_LSP_WHOLE_SELF_CONSUMPTION_1_EN' bit_position=6 category=function
+26 bit 7 lsp_whole_self_consumption_2_enable = canonical_name='lsp_whole_self_consumption_2_enable' api_param_key='FUNC_LSP_WHOLE_SELF_CONSUMPTION_2_EN' bit_position=7 category=function
+26 bit 8 lsp_whole_self_consumption_3_enable = canonical_name='lsp_whole_self_consumption_3_enable' api_param_key='FUNC_LSP_WHOLE_SELF_CONSUMPTION_3_EN' bit_position=8 category=function
+26 bit 9 lsp_battery_volt_or_soc = canonical_name='lsp_battery_volt_or_soc' api_param_key='FUNC_LSP_BATT_VOLT_OR_SOC' bit_position=9 category=function
+59 reactive_power_mode = canonical_name='reactive_power_mode' api_param_key='HOLD_Q_MODE' min_value=0 max_value=4 category=reactive
+60 reactive_power_pv_mode = canonical_name='reactive_power_pv_mode' api_param_key='HOLD_Q_PV_MODE' min_value=0 max_value=4 category=reactive
+61 reactive_power_setting = canonical_name='reactive_power_setting' api_param_key='HOLD_Q_POWER' signed=True unit='%' min_value=-100 max_value=100 category=reactive
+62 reactive_power_pv_setting = canonical_name='reactive_power_pv_setting' api_param_key='HOLD_Q_PV_POWER' signed=True unit='%' min_value=-100 max_value=100 category=reactive
+64 charge_power_percent = canonical_name='charge_power_percent' api_param_key='HOLD_CHG_POWER_PERCENT_CMD' ha_entity_key='pv_charge_power' unit='%' min_value=0 max_value=100
+65 discharge_power_percent = canonical_name='discharge_power_percent' api_param_key='HOLD_DISCHG_POWER_PERCENT_CMD' unit='%' min_value=0 max_value=100
+66 ac_charge_power = canonical_name='ac_charge_power' api_param_key='HOLD_AC_CHARGE_POWER_CMD' ha_entity_key='ac_charge_power' unit='W' min_value=0 max_value=10000
+67 ac_charge_soc_limit = canonical_name='ac_charge_soc_limit' api_param_key='HOLD_AC_CHARGE_SOC_LIMIT' ha_entity_key='ac_charge_soc_limit' unit='%' min_value=0 max_value=101
+68 ac_charge_start_hour_1 = canonical_name='ac_charge_start_hour_1' api_param_key='HOLD_AC_CHARGE_START_HOUR_1' category=schedule
+69 ac_charge_start_minute_1 = canonical_name='ac_charge_start_minute_1' api_param_key='HOLD_AC_CHARGE_START_MINUTE_1' category=schedule
+70 ac_charge_end_hour_1 = canonical_name='ac_charge_end_hour_1' api_param_key='HOLD_AC_CHARGE_END_HOUR_1' category=schedule
+71 ac_charge_end_minute_1 = canonical_name='ac_charge_end_minute_1' api_param_key='HOLD_AC_CHARGE_END_MINUTE_1' category=schedule
+72 ac_charge_enable_period_1 = canonical_name='ac_charge_enable_period_1' api_param_key='HOLD_AC_CHARGE_ENABLE_1' category=schedule
+73 ac_charge_enable_period_2 = canonical_name='ac_charge_enable_period_2' api_param_key='HOLD_AC_CHARGE_ENABLE_2' category=schedule
+74 forced_charge_power_command = canonical_name='forced_charge_power_command' api_param_key='HOLD_FORCED_CHG_POWER_CMD' unit='W' min_value=0 max_value=15000 category=schedule
+75 forced_charge_soc_limit = canonical_name='forced_charge_soc_limit' api_param_key='HOLD_FORCED_CHG_SOC_LIMIT' unit='%' min_value=0 max_value=100 category=schedule
+76 forced_charge_time_0_start = canonical_name='forced_charge_time_0_start' api_param_key='HOLD_FORCED_CHARGE_TIME_0_START' category=schedule
+77 forced_charge_time_0_end = canonical_name='forced_charge_time_0_end' api_param_key='HOLD_FORCED_CHARGE_TIME_0_END' category=schedule
+78 forced_charge_time_1_start = canonical_name='forced_charge_time_1_start' api_param_key='HOLD_FORCED_CHARGE_TIME_1_START' category=schedule
+79 forced_charge_time_1_end = canonical_name='forced_charge_time_1_end' api_param_key='HOLD_FORCED_CHARGE_TIME_1_END' category=schedule
+80 forced_charge_time_2_start = canonical_name='forced_charge_time_2_start' api_param_key='HOLD_FORCED_CHARGE_TIME_2_START' category=schedule
+81 forced_charge_time_2_end = canonical_name='forced_charge_time_2_end' api_param_key='HOLD_FORCED_CHARGE_TIME_2_END' category=schedule
+82 forced_discharge_power_command = canonical_name='forced_discharge_power_command' api_param_key='HOLD_FORCED_DISCHG_POWER_CMD' unit='W' min_value=0 max_value=25500 category=schedule
+83 forced_discharge_soc_limit = canonical_name='forced_discharge_soc_limit' api_param_key='HOLD_FORCED_DISCHG_SOC_LIMIT' unit='%' min_value=0 max_value=100 category=schedule
+84 forced_discharge_time_0_start = canonical_name='forced_discharge_time_0_start' api_param_key='HOLD_FORCED_DISCHARGE_TIME_0_START' category=schedule
+85 forced_discharge_time_0_end = canonical_name='forced_discharge_time_0_end' api_param_key='HOLD_FORCED_DISCHARGE_TIME_0_END' category=schedule
+86 forced_discharge_time_1_start = canonical_name='forced_discharge_time_1_start' api_param_key='HOLD_FORCED_DISCHARGE_TIME_1_START' category=schedule
+87 forced_discharge_time_1_end = canonical_name='forced_discharge_time_1_end' api_param_key='HOLD_FORCED_DISCHARGE_TIME_1_END' category=schedule
+88 forced_discharge_time_2_start = canonical_name='forced_discharge_time_2_start' api_param_key='HOLD_FORCED_DISCHARGE_TIME_2_START' category=schedule
+89 forced_discharge_time_2_end = canonical_name='forced_discharge_time_2_end' api_param_key='HOLD_FORCED_DISCHARGE_TIME_2_END' category=schedule
+90 output_voltage_select = canonical_name='output_voltage_select' api_param_key='HOLD_INVERTER_OUTPUT_VOLTAGE' min_value=0 max_value=3 category=output
+91 output_frequency_select = canonical_name='output_frequency_select' api_param_key='HOLD_INVERTER_OUTPUT_FREQUENCY' min_value=0 max_value=1 category=output
+99 charge_voltage_ref = canonical_name='charge_voltage_ref' api_param_key='HOLD_LEAD_ACID_CHARGE_VOLTAGE_REF' scale=10 unit='V' min_value=50.0 max_value=59.0 category=battery
+100 discharge_cutoff_voltage = canonical_name='discharge_cutoff_voltage' api_param_key='HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT' scale=10 unit='V' min_value=40.0 max_value=50.0 category=battery
+101 charge_current_limit = canonical_name='charge_current_limit' api_param_key='HOLD_LEAD_ACID_CHARGE_RATE' ha_entity_key='charge_current' unit='A' min_value=0 max_value=140 category=battery
+102 discharge_current_limit = canonical_name='discharge_current_limit' api_param_key='HOLD_LEAD_ACID_DISCHARGE_RATE' ha_entity_key='discharge_current' unit='A' min_value=0 max_value=140 category=battery
+103 max_backflow_power_percent = canonical_name='max_backflow_power_percent' api_param_key='HOLD_FEED_IN_GRID_POWER_PERCENT' unit='W' min_value=0 max_value=25500
+116 ptouser_start_discharge = canonical_name='ptouser_start_discharge' api_param_key='HOLD_PTOUSER_START_DISCHARGE' unit='W' min_value=50 max_value=10000
+118 voltage_start_derating = canonical_name='voltage_start_derating' api_param_key='HOLD_VOLTAGE_START_DERATING' scale=10 unit='V'
+119 power_offset_wct = canonical_name='power_offset_wct' api_param_key='HOLD_POWER_OFFSET_WCT' signed=True unit='W' min_value=-1000 max_value=1000
+105 ongrid_discharge_cutoff_soc = canonical_name='ongrid_discharge_cutoff_soc' api_param_key='HOLD_DISCHG_CUT_OFF_SOC_EOD' ha_entity_key='ongrid_discharge_soc' unit='%' min_value=0 max_value=100 category=battery
+125 offgrid_discharge_cutoff_soc = canonical_name='offgrid_discharge_cutoff_soc' api_param_key='HOLD_SOC_LOW_LIMIT_EPS_DISCHG' ha_entity_key='offgrid_discharge_soc' unit='%' min_value=0 max_value=100 category=battery
+110 bit 0 pv_grid_off_enable = canonical_name='pv_grid_off_enable' api_param_key='FUNC_PV_GRID_OFF_EN' bit_position=0 category=function
+110 bit 1 run_without_grid = canonical_name='run_without_grid' api_param_key='FUNC_RUN_WITHOUT_GRID' bit_position=1 category=function
+110 bit 2 micro_grid_enable = canonical_name='micro_grid_enable' api_param_key='FUNC_MICRO_GRID_EN' bit_position=2 category=function
+110 bit 3 battery_shared = canonical_name='battery_shared' api_param_key='FUNC_BAT_SHARED' bit_position=3 category=function
+110 bit 4 charge_last = canonical_name='charge_last' api_param_key='FUNC_CHARGE_LAST' bit_position=4 category=function
+110 bit 7 buzzer_enable = canonical_name='buzzer_enable' api_param_key='FUNC_BUZZER_EN' bit_position=7 category=function
+110 bit 10 take_load_together = canonical_name='take_load_together' api_param_key='FUNC_TAKE_LOAD_TOGETHER' bit_position=10 category=function
+110 bit 14 green_mode_enable = canonical_name='green_mode_enable' api_param_key='FUNC_GREEN_EN' ha_entity_key='green_mode' bit_position=14 category=function
+110 bit 15 battery_eco_enable = canonical_name='battery_eco_enable' api_param_key='FUNC_BATTERY_ECO_EN' bit_position=15 category=function
+112 system_type = canonical_name='system_type' api_param_key='HOLD_SYSTEM_TYPE' min_value=0 max_value=3 category=system
+120 bit 0 half_hour_ac_charge_start_enable = canonical_name='half_hour_ac_charge_start_enable' api_param_key='FUNC_HALF_HOUR_AC_CHG_START_EN' bit_position=0 category=function
+120 bit 1 ac_charge_type = canonical_name='ac_charge_type' api_param_key='BIT_AC_CHARGE_TYPE' bit_position=1 min_value=0 max_value=7 category=function field_width=3
+120 bit 4 discharge_control_type = canonical_name='discharge_control_type' api_param_key='BIT_DISCHG_CONTROL_TYPE' bit_position=4 min_value=0 max_value=3 category=function field_width=2
+120 bit 6 ongrid_eod_type = canonical_name='ongrid_eod_type' api_param_key='BIT_ON_GRID_EOD_TYPE' bit_position=6 category=function
+120 bit 7 generator_charge_type = canonical_name='generator_charge_type' api_param_key='BIT_GENERATOR_CHARGE_TYPE' bit_position=7 category=function
+144 float_charge_voltage = canonical_name='float_charge_voltage' api_param_key='HOLD_FLOAT_CHARGE_VOLTAGE' scale=10 unit='V' min_value=50.0 max_value=56.0 category=battery
+147 battery_capacity = canonical_name='battery_capacity' api_param_key='HOLD_BATTERY_CAPACITY' unit='Ah' min_value=0 max_value=10000 category=battery
+148 battery_nominal_voltage = canonical_name='battery_nominal_voltage' api_param_key='HOLD_BATTERY_NOMINAL_VOLTAGE' scale=10 unit='V' min_value=40.0 max_value=59.0 category=battery
+149 equalization_voltage = canonical_name='equalization_voltage' api_param_key='HOLD_EQUALIZATION_VOLTAGE' scale=10 unit='V' min_value=50.0 max_value=59.0 category=battery
+150 equalization_interval = canonical_name='equalization_interval' api_param_key='HOLD_EQUALIZATION_PERIOD' unit='days' min_value=0 max_value=365 category=battery
+151 equalization_time = canonical_name='equalization_time' api_param_key='HOLD_EQUALIZATION_TIME' unit='h' min_value=0 max_value=24 category=battery
+145 output_priority = canonical_name='output_priority' api_param_key='HOLD_OUTPUT_PRIORITY' min_value=0 max_value=2 category=output
+146 line_mode = canonical_name='line_mode' api_param_key='HOLD_LINE_MODE' min_value=0 max_value=2 category=output
+158 ac_charge_start_voltage = canonical_name='ac_charge_start_voltage' api_param_key='HOLD_AC_CHARGE_START_BATTERY_VOLTAGE' scale=10 unit='V' min_value=38.4 max_value=52.0 category=battery
+159 ac_charge_end_voltage = canonical_name='ac_charge_end_voltage' api_param_key='HOLD_AC_CHARGE_END_BATTERY_VOLTAGE' scale=10 unit='V' min_value=48.0 max_value=59.0 category=battery
+160 ac_charge_start_soc = canonical_name='ac_charge_start_soc' api_param_key='HOLD_AC_CHARGE_START_BATTERY_SOC' unit='%' min_value=1 max_value=90 category=battery
+161 ac_charge_end_soc = canonical_name='ac_charge_end_soc' api_param_key='HOLD_AC_CHARGE_END_BATTERY_SOC' unit='%' min_value=20 max_value=100 category=battery
+162 battery_low_voltage = canonical_name='battery_low_voltage' api_param_key='HOLD_BATTERY_LOW_VOLTAGE' scale=10 unit='V' min_value=40.0 max_value=50.0 category=battery
+163 battery_low_back_voltage = canonical_name='battery_low_back_voltage' api_param_key='HOLD_BATTERY_LOW_BACK_VOLTAGE' scale=10 unit='V' min_value=42.0 max_value=52.0 category=battery
+164 battery_low_soc = canonical_name='battery_low_soc' api_param_key='HOLD_BATTERY_LOW_SOC' unit='%' min_value=0 max_value=90 category=battery
+165 battery_low_back_soc = canonical_name='battery_low_back_soc' api_param_key='HOLD_BATTERY_LOW_BACK_SOC' unit='%' min_value=20 max_value=100 category=battery
+167 battery_low_to_utility_soc = canonical_name='battery_low_to_utility_soc' api_param_key='HOLD_BATTERY_LOW_TO_UTILITY_SOC' unit='%' min_value=0 max_value=100 category=battery
+166 battery_low_to_utility_voltage = canonical_name='battery_low_to_utility_voltage' api_param_key='HOLD_BATTERY_LOW_TO_UTILITY_VOLTAGE' scale=10 unit='V' min_value=44.4 max_value=51.4 category=battery
+168 ac_charge_battery_current = canonical_name='ac_charge_battery_current' api_param_key='HOLD_AC_CHARGE_BATTERY_CURRENT' unit='A' min_value=0 max_value=140 category=battery
+169 ongrid_eod_voltage = canonical_name='ongrid_eod_voltage' api_param_key='HOLD_ON_GRID_EOD_VOLTAGE' scale=10 unit='V' min_value=40.0 max_value=56.0 category=battery
+176 max_grid_input_power = canonical_name='max_grid_input_power' api_param_key='HOLD_MAX_GRID_INPUT_POWER' unit='W' category=grid
+177 generator_rated_power = canonical_name='generator_rated_power' api_param_key='HOLD_GEN_RATED_POWER' unit='W' category=generator
+190 hold_p2 = canonical_name='hold_p2' api_param_key='HOLD_P2' category=system
+194 gen_charge_start_voltage = canonical_name='gen_charge_start_voltage' api_param_key='HOLD_GEN_CHARGE_START_VOLTAGE' scale=10 unit='V' min_value=38.4 max_value=52.0 category=generator
+195 gen_charge_end_voltage = canonical_name='gen_charge_end_voltage' api_param_key='HOLD_GEN_CHARGE_END_VOLTAGE' scale=10 unit='V' min_value=48.0 max_value=59.0 category=generator
+196 gen_charge_start_soc = canonical_name='gen_charge_start_soc' api_param_key='HOLD_GEN_CHARGE_START_SOC' unit='%' min_value=0 max_value=90 category=generator
+197 gen_charge_end_soc = canonical_name='gen_charge_end_soc' api_param_key='HOLD_GEN_CHARGE_END_SOC' unit='%' min_value=20 max_value=100 category=generator
+198 max_gen_charge_battery_current = canonical_name='max_gen_charge_battery_current' api_param_key='HOLD_MAX_GEN_CHARGE_BATTERY_CURRENT' unit='A' min_value=0 max_value=60 category=generator
+202 stop_discharge_voltage = canonical_name='stop_discharge_voltage' api_param_key='_12K_HOLD_STOP_DISCHG_VOLT' unit='V' min_value=40 max_value=56 category=battery
+227 system_charge_soc_limit = canonical_name='system_charge_soc_limit' api_param_key='HOLD_SYSTEM_CHARGE_SOC_LIMIT' ha_entity_key='system_charge_soc_limit' unit='%' min_value=0 max_value=101 category=battery
+228 system_charge_volt_limit = canonical_name='system_charge_volt_limit' api_param_key='HOLD_SYSTEM_CHARGE_VOLT_LIMIT' ha_entity_key='system_charge_volt_limit' scale=10 unit='V' min_value=48.0 max_value=60.0 category=battery
+206 grid_peak_shaving_power = canonical_name='grid_peak_shaving_power' api_param_key='_12K_HOLD_GRID_PEAK_SHAVING_POWER' ha_entity_key='grid_peak_shaving_power' unit='kW' min_value=0 max_value=25.5 category=grid
+207 grid_peak_shaving_soc = canonical_name='grid_peak_shaving_soc' api_param_key='_12K_HOLD_GRID_PEAK_SHAVING_SOC' ha_entity_key='grid_peak_shaving_soc' unit='%' min_value=0 max_value=100 category=grid
+208 grid_peak_shaving_volt = canonical_name='grid_peak_shaving_volt' api_param_key='_12K_HOLD_GRID_PEAK_SHAVING_VOLT' ha_entity_key='grid_peak_shaving_volt' scale=10 unit='V' min_value=40.0 max_value=64.0 category=grid
+218 grid_peak_shaving_soc_2 = canonical_name='grid_peak_shaving_soc_2' api_param_key='_12K_HOLD_GRID_PEAK_SHAVING_SOC_2' ha_entity_key='grid_peak_shaving_soc_2' unit='%' min_value=0 max_value=100 category=grid
+219 grid_peak_shaving_volt_2 = canonical_name='grid_peak_shaving_volt_2' api_param_key='_12K_HOLD_GRID_PEAK_SHAVING_VOLT_2' ha_entity_key='grid_peak_shaving_volt_2' scale=10 unit='V' min_value=40.0 max_value=64.0 category=grid
+232 grid_peak_shaving_power_2 = canonical_name='grid_peak_shaving_power_2' api_param_key='_12K_HOLD_GRID_PEAK_SHAVING_POWER_2' ha_entity_key='grid_peak_shaving_power_2' unit='kW' min_value=0 max_value=25.5 category=grid
+179 bit 0 ac_ct_direction = canonical_name='ac_ct_direction' api_param_key='FUNC_AC_CT_DIRECTION' bit_position=0 category=function
+179 bit 1 pv_ct_direction = canonical_name='pv_ct_direction' api_param_key='FUNC_PV_CT_DIRECTION' bit_position=1 category=function
+179 bit 2 afci_alarm_clear = canonical_name='afci_alarm_clear' api_param_key='FUNC_AFCI_ALARM_CLR' bit_position=2 category=function
+179 bit 3 battery_wakeup_enable = canonical_name='battery_wakeup_enable' api_param_key='FUNC_BAT_WAKEUP_EN' bit_position=3 category=function
+179 bit 4 volt_watt_enable = canonical_name='volt_watt_enable' api_param_key='FUNC_VOLT_WATT_EN' bit_position=4 category=function
+179 bit 5 trip_time_unit = canonical_name='trip_time_unit' api_param_key='FUNC_TRIP_TIME_UNIT' bit_position=5 category=function
+179 bit 6 active_power_cmd_enable = canonical_name='active_power_cmd_enable' api_param_key='FUNC_ACT_POWER_CMD_EN' bit_position=6 category=function
+179 bit 7 grid_peak_shaving_enable = canonical_name='grid_peak_shaving_enable' api_param_key='FUNC_GRID_PEAK_SHAVING' bit_position=7 category=function
+179 bit 8 gen_peak_shaving_enable = canonical_name='gen_peak_shaving_enable' api_param_key='FUNC_GEN_PEAK_SHAVING' bit_position=8 category=function
+179 bit 9 battery_charge_control = canonical_name='battery_charge_control' api_param_key='FUNC_BAT_CHARGE_CONTROL' ha_entity_key='battery_charge_control' bit_position=9 category=function
+179 bit 10 battery_discharge_control = canonical_name='battery_discharge_control' api_param_key='FUNC_BAT_DISCHARGE_CONTROL' ha_entity_key='battery_discharge_control' bit_position=10 category=function
+179 bit 11 ac_coupling_enable = canonical_name='ac_coupling_enable' api_param_key='FUNC_AC_COUPLING' ha_entity_key='ac_coupling' bit_position=11 category=function
+179 bit 12 pv_arc_enable = canonical_name='pv_arc_enable' api_param_key='FUNC_PV_ARC_EN' bit_position=12 category=function
+179 bit 13 smart_load_enable = canonical_name='smart_load_enable' api_param_key='FUNC_SMART_LOAD_EN' ha_entity_key='smart_load' bit_position=13 category=function
+179 bit 14 rsd_disable = canonical_name='rsd_disable' api_param_key='FUNC_RSD_DISABLE' bit_position=14 category=function
+179 bit 15 ongrid_always_on = canonical_name='ongrid_always_on' api_param_key='FUNC_ONGRID_ALWAYS_ON' bit_position=15 category=function
+233 bit 0 quick_charge_start_enable = canonical_name='quick_charge_start_enable' api_param_key='FUNC_QUICK_CHG_START_EN' bit_position=0 category=function
+233 bit 1 battery_backup_enable = canonical_name='battery_backup_enable' api_param_key='FUNC_BATTERY_BACKUP_CTRL' bit_position=1 category=function
+233 bit 2 maintenance_enable = canonical_name='maintenance_enable' api_param_key='FUNC_MAINTENANCE_EN' bit_position=2 category=function
+233 bit 3 weekly_schedule_enable = canonical_name='weekly_schedule_enable' api_param_key='FUNC_ENERTEK_WORKING_MODE' ha_entity_key='weekly_schedule' bit_position=3 category=function
+233 bit 10 over_freq_fast_stop = canonical_name='over_freq_fast_stop' api_param_key='FUNC_OVER_FREQ_FSTOP' bit_position=10 category=function
+233 bit 12 sporadic_charge_enable = canonical_name='sporadic_charge_enable' api_param_key='FUNC_SPORADIC_CHARGE' ha_entity_key='sporadic_charge' bit_position=12 category=function
+234 quick_charge_minute = canonical_name='quick_charge_minute' api_param_key='SNA_HOLD_QUICK_CHARGE_MINUTE' unit='min' min_value=0 max_value=1440 category=battery
+
+[gridboss input]
+1 grid_voltage = canonical_name='grid_voltage' cloud_api_field='gridRmsVolt' ha_sensor_key='grid_voltage' scale=10 unit='V' category=voltage
+2 ups_voltage = canonical_name='ups_voltage' cloud_api_field='upsRmsVolt' ha_sensor_key='ups_voltage' scale=10 unit='V' category=voltage
+3 gen_voltage = canonical_name='gen_voltage' cloud_api_field='genRmsVolt' ha_sensor_key='generator_voltage' scale=10 unit='V' category=voltage
+4 grid_l1_voltage = canonical_name='grid_l1_voltage' cloud_api_field='gridL1RmsVolt' ha_sensor_key='grid_voltage_l1' scale=10 unit='V' category=voltage
+5 grid_l2_voltage = canonical_name='grid_l2_voltage' cloud_api_field='gridL2RmsVolt' ha_sensor_key='grid_voltage_l2' scale=10 unit='V' category=voltage
+6 ups_l1_voltage = canonical_name='ups_l1_voltage' cloud_api_field='upsL1RmsVolt' ha_sensor_key='load_voltage_l1' scale=10 unit='V' category=voltage
+7 ups_l2_voltage = canonical_name='ups_l2_voltage' cloud_api_field='upsL2RmsVolt' ha_sensor_key='load_voltage_l2' scale=10 unit='V' category=voltage
+8 gen_l1_voltage = canonical_name='gen_l1_voltage' cloud_api_field='genL1RmsVolt' ha_sensor_key='generator_voltage_l1' scale=10 unit='V' category=voltage
+9 gen_l2_voltage = canonical_name='gen_l2_voltage' cloud_api_field='genL2RmsVolt' ha_sensor_key='generator_voltage_l2' scale=10 unit='V' category=voltage
+10 grid_l1_current = canonical_name='grid_l1_current' cloud_api_field='gridL1RmsCurr' ha_sensor_key='grid_current_l1' scale=10 unit='A' category=current
+11 grid_l2_current = canonical_name='grid_l2_current' cloud_api_field='gridL2RmsCurr' ha_sensor_key='grid_current_l2' scale=10 unit='A' category=current
+12 load_l1_current = canonical_name='load_l1_current' cloud_api_field='loadL1RmsCurr' ha_sensor_key='load_current_l1' scale=10 unit='A' category=current
+13 load_l2_current = canonical_name='load_l2_current' cloud_api_field='loadL2RmsCurr' ha_sensor_key='load_current_l2' scale=10 unit='A' category=current
+14 gen_l1_current = canonical_name='gen_l1_current' cloud_api_field='genL1RmsCurr' ha_sensor_key='generator_current_l1' scale=10 unit='A' category=current
+15 gen_l2_current = canonical_name='gen_l2_current' cloud_api_field='genL2RmsCurr' ha_sensor_key='generator_current_l2' scale=10 unit='A' category=current
+16 ups_l1_current = canonical_name='ups_l1_current' cloud_api_field='upsL1RmsCurr' ha_sensor_key='ups_current_l1' scale=10 unit='A' category=current
+17 ups_l2_current = canonical_name='ups_l2_current' cloud_api_field='upsL2RmsCurr' ha_sensor_key='ups_current_l2' scale=10 unit='A' category=current
+18 smart_port1_l1_current = canonical_name='smart_port1_l1_current' cloud_api_field='smartLoad1L1RmsCurr' ha_sensor_key='smart_port1_current_l1' scale=10 unit='A' category=current
+19 smart_port1_l2_current = canonical_name='smart_port1_l2_current' cloud_api_field='smartLoad1L2RmsCurr' ha_sensor_key='smart_port1_current_l2' scale=10 unit='A' category=current
+20 smart_port2_l1_current = canonical_name='smart_port2_l1_current' ha_sensor_key='smart_port2_current_l1' scale=10 unit='A' category=current
+21 smart_port2_l2_current = canonical_name='smart_port2_l2_current' ha_sensor_key='smart_port2_current_l2' scale=10 unit='A' category=current
+22 smart_port3_l1_current = canonical_name='smart_port3_l1_current' ha_sensor_key='smart_port3_current_l1' scale=10 unit='A' category=current
+23 smart_port3_l2_current = canonical_name='smart_port3_l2_current' ha_sensor_key='smart_port3_current_l2' scale=10 unit='A' category=current
+24 smart_port4_l1_current = canonical_name='smart_port4_l1_current' ha_sensor_key='smart_port4_current_l1' scale=10 unit='A' category=current
+25 smart_port4_l2_current = canonical_name='smart_port4_l2_current' ha_sensor_key='smart_port4_current_l2' scale=10 unit='A' category=current
+26 grid_l1_power = canonical_name='grid_l1_power' cloud_api_field='gridL1ActivePower' ha_sensor_key='grid_power_l1' signed=True unit='W'
+27 grid_l2_power = canonical_name='grid_l2_power' cloud_api_field='gridL2ActivePower' ha_sensor_key='grid_power_l2' signed=True unit='W'
+28 load_l1_power = canonical_name='load_l1_power' cloud_api_field='loadL1ActivePower' ha_sensor_key='load_power_l1' signed=True unit='W'
+29 load_l2_power = canonical_name='load_l2_power' cloud_api_field='loadL2ActivePower' ha_sensor_key='load_power_l2' signed=True unit='W'
+30 gen_l1_power = canonical_name='gen_l1_power' cloud_api_field='genL1ActivePower' ha_sensor_key='generator_power_l1' signed=True unit='W'
+31 gen_l2_power = canonical_name='gen_l2_power' cloud_api_field='genL2ActivePower' ha_sensor_key='generator_power_l2' signed=True unit='W'
+32 ups_l1_power = canonical_name='ups_l1_power' cloud_api_field='upsL1ActivePower' ha_sensor_key='ups_power_l1' signed=True unit='W'
+33 ups_l2_power = canonical_name='ups_l2_power' cloud_api_field='upsL2ActivePower' ha_sensor_key='ups_power_l2' signed=True unit='W'
+34 smart_load1_l1_power = canonical_name='smart_load1_l1_power' cloud_api_field='smartLoad1L1ActivePower' ha_sensor_key='smart_load1_power_l1' signed=True unit='W' category=smart_load
+35 smart_load1_l2_power = canonical_name='smart_load1_l2_power' cloud_api_field='smartLoad1L2ActivePower' ha_sensor_key='smart_load1_power_l2' signed=True unit='W' category=smart_load
+36 smart_load2_l1_power = canonical_name='smart_load2_l1_power' cloud_api_field='smartLoad2L1ActivePower' ha_sensor_key='smart_load2_power_l1' signed=True unit='W' category=smart_load
+37 smart_load2_l2_power = canonical_name='smart_load2_l2_power' cloud_api_field='smartLoad2L2ActivePower' ha_sensor_key='smart_load2_power_l2' signed=True unit='W' category=smart_load
+38 smart_load3_l1_power = canonical_name='smart_load3_l1_power' cloud_api_field='smartLoad3L1ActivePower' ha_sensor_key='smart_load3_power_l1' signed=True unit='W' category=smart_load
+39 smart_load3_l2_power = canonical_name='smart_load3_l2_power' cloud_api_field='smartLoad3L2ActivePower' ha_sensor_key='smart_load3_power_l2' signed=True unit='W' category=smart_load
+40 smart_load4_l1_power = canonical_name='smart_load4_l1_power' cloud_api_field='smartLoad4L1ActivePower' ha_sensor_key='smart_load4_power_l1' signed=True unit='W' category=smart_load
+41 smart_load4_l2_power = canonical_name='smart_load4_l2_power' cloud_api_field='smartLoad4L2ActivePower' ha_sensor_key='smart_load4_power_l2' signed=True unit='W' category=smart_load
+42 load_energy_today_l1 = canonical_name='load_energy_today_l1' cloud_api_field='eLoadTodayL1' ha_sensor_key='load_l1' scale=10 unit='kWh' category=energy_daily
+43 load_energy_today_l2 = canonical_name='load_energy_today_l2' cloud_api_field='eLoadTodayL2' ha_sensor_key='load_l2' scale=10 unit='kWh' category=energy_daily
+44 ups_energy_today_l1 = canonical_name='ups_energy_today_l1' cloud_api_field='eUpsTodayL1' ha_sensor_key='ups_l1' scale=10 unit='kWh' category=energy_daily
+45 ups_energy_today_l2 = canonical_name='ups_energy_today_l2' cloud_api_field='eUpsTodayL2' ha_sensor_key='ups_l2' scale=10 unit='kWh' category=energy_daily
+46 grid_export_today_l1 = canonical_name='grid_export_today_l1' cloud_api_field='eToGridTodayL1' ha_sensor_key='grid_export_l1' scale=10 unit='kWh' category=energy_daily
+47 grid_export_today_l2 = canonical_name='grid_export_today_l2' cloud_api_field='eToGridTodayL2' ha_sensor_key='grid_export_l2' scale=10 unit='kWh' category=energy_daily
+48 grid_import_today_l1 = canonical_name='grid_import_today_l1' cloud_api_field='eToUserTodayL1' ha_sensor_key='grid_import_l1' scale=10 unit='kWh' category=energy_daily
+49 grid_import_today_l2 = canonical_name='grid_import_today_l2' cloud_api_field='eToUserTodayL2' ha_sensor_key='grid_import_l2' scale=10 unit='kWh' category=energy_daily
+52 smart_load1_energy_today_l1 = canonical_name='smart_load1_energy_today_l1' cloud_api_field='eSmartLoad1TodayL1' ha_sensor_key='smart_load1_l1' scale=10 unit='kWh' category=energy_daily
+53 smart_load1_energy_today_l2 = canonical_name='smart_load1_energy_today_l2' cloud_api_field='eSmartLoad1TodayL2' ha_sensor_key='smart_load1_l2' scale=10 unit='kWh' category=energy_daily
+54 smart_load2_energy_today_l1 = canonical_name='smart_load2_energy_today_l1' cloud_api_field='eSmartLoad2TodayL1' ha_sensor_key='smart_load2_l1' scale=10 unit='kWh' category=energy_daily
+55 smart_load2_energy_today_l2 = canonical_name='smart_load2_energy_today_l2' cloud_api_field='eSmartLoad2TodayL2' ha_sensor_key='smart_load2_l2' scale=10 unit='kWh' category=energy_daily
+56 smart_load3_energy_today_l1 = canonical_name='smart_load3_energy_today_l1' cloud_api_field='eSmartLoad3TodayL1' ha_sensor_key='smart_load3_l1' scale=10 unit='kWh' category=energy_daily
+57 smart_load3_energy_today_l2 = canonical_name='smart_load3_energy_today_l2' cloud_api_field='eSmartLoad3TodayL2' ha_sensor_key='smart_load3_l2' scale=10 unit='kWh' category=energy_daily
+58 smart_load4_energy_today_l1 = canonical_name='smart_load4_energy_today_l1' cloud_api_field='eSmartLoad4TodayL1' ha_sensor_key='smart_load4_l1' scale=10 unit='kWh' category=energy_daily
+59 smart_load4_energy_today_l2 = canonical_name='smart_load4_energy_today_l2' cloud_api_field='eSmartLoad4TodayL2' ha_sensor_key='smart_load4_l2' scale=10 unit='kWh' category=energy_daily
+60 ac_couple1_energy_today_l1 = canonical_name='ac_couple1_energy_today_l1' cloud_api_field='eACcouple1TodayL1' ha_sensor_key='ac_couple1_l1' scale=10 unit='kWh' category=energy_daily
+61 ac_couple1_energy_today_l2 = canonical_name='ac_couple1_energy_today_l2' cloud_api_field='eACcouple1TodayL2' ha_sensor_key='ac_couple1_l2' scale=10 unit='kWh' category=energy_daily
+62 ac_couple2_energy_today_l1 = canonical_name='ac_couple2_energy_today_l1' cloud_api_field='eACcouple2TodayL1' ha_sensor_key='ac_couple2_l1' scale=10 unit='kWh' category=energy_daily
+63 ac_couple2_energy_today_l2 = canonical_name='ac_couple2_energy_today_l2' cloud_api_field='eACcouple2TodayL2' ha_sensor_key='ac_couple2_l2' scale=10 unit='kWh' category=energy_daily
+64 ac_couple3_energy_today_l1 = canonical_name='ac_couple3_energy_today_l1' cloud_api_field='eACcouple3TodayL1' ha_sensor_key='ac_couple3_l1' scale=10 unit='kWh' category=energy_daily
+65 ac_couple3_energy_today_l2 = canonical_name='ac_couple3_energy_today_l2' cloud_api_field='eACcouple3TodayL2' ha_sensor_key='ac_couple3_l2' scale=10 unit='kWh' category=energy_daily
+66 ac_couple4_energy_today_l1 = canonical_name='ac_couple4_energy_today_l1' cloud_api_field='eACcouple4TodayL1' ha_sensor_key='ac_couple4_l1' scale=10 unit='kWh' category=energy_daily
+67 ac_couple4_energy_today_l2 = canonical_name='ac_couple4_energy_today_l2' cloud_api_field='eACcouple4TodayL2' ha_sensor_key='ac_couple4_l2' scale=10 unit='kWh' category=energy_daily
+68 load_energy_total_l1 = canonical_name='load_energy_total_l1' cloud_api_field='eLoadTotalL1' ha_sensor_key='load_lifetime_l1' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+70 load_energy_total_l2 = canonical_name='load_energy_total_l2' cloud_api_field='eLoadTotalL2' ha_sensor_key='load_lifetime_l2' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+72 ups_energy_total_l1 = canonical_name='ups_energy_total_l1' cloud_api_field='eUpsTotalL1' ha_sensor_key='ups_lifetime_l1' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+74 ups_energy_total_l2 = canonical_name='ups_energy_total_l2' cloud_api_field='eUpsTotalL2' ha_sensor_key='ups_lifetime_l2' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+76 grid_export_total_l1 = canonical_name='grid_export_total_l1' cloud_api_field='eToGridTotalL1' ha_sensor_key='grid_export_lifetime_l1' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+78 grid_export_total_l2 = canonical_name='grid_export_total_l2' cloud_api_field='eToGridTotalL2' ha_sensor_key='grid_export_lifetime_l2' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+80 grid_import_total_l1 = canonical_name='grid_import_total_l1' cloud_api_field='eToUserTotalL1' ha_sensor_key='grid_import_lifetime_l1' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+82 grid_import_total_l2 = canonical_name='grid_import_total_l2' cloud_api_field='eToUserTotalL2' ha_sensor_key='grid_import_lifetime_l2' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+88 smart_load1_energy_total_l1 = canonical_name='smart_load1_energy_total_l1' cloud_api_field='eSmartLoad1TotalL1' ha_sensor_key='smart_load1_lifetime_l1' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+90 smart_load1_energy_total_l2 = canonical_name='smart_load1_energy_total_l2' cloud_api_field='eSmartLoad1TotalL2' ha_sensor_key='smart_load1_lifetime_l2' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+92 smart_load2_energy_total_l1 = canonical_name='smart_load2_energy_total_l1' cloud_api_field='eSmartLoad2TotalL1' ha_sensor_key='smart_load2_lifetime_l1' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+94 smart_load2_energy_total_l2 = canonical_name='smart_load2_energy_total_l2' cloud_api_field='eSmartLoad2TotalL2' ha_sensor_key='smart_load2_lifetime_l2' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+96 smart_load3_energy_total_l1 = canonical_name='smart_load3_energy_total_l1' cloud_api_field='eSmartLoad3TotalL1' ha_sensor_key='smart_load3_lifetime_l1' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+98 smart_load3_energy_total_l2 = canonical_name='smart_load3_energy_total_l2' cloud_api_field='eSmartLoad3TotalL2' ha_sensor_key='smart_load3_lifetime_l2' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+100 smart_load4_energy_total_l1 = canonical_name='smart_load4_energy_total_l1' cloud_api_field='eSmartLoad4TotalL1' ha_sensor_key='smart_load4_lifetime_l1' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+102 smart_load4_energy_total_l2 = canonical_name='smart_load4_energy_total_l2' cloud_api_field='eSmartLoad4TotalL2' ha_sensor_key='smart_load4_lifetime_l2' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+104 ac_couple1_energy_total_l1 = canonical_name='ac_couple1_energy_total_l1' cloud_api_field='eACcouple1TotalL1' ha_sensor_key='ac_couple1_lifetime_l1' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+106 ac_couple1_energy_total_l2 = canonical_name='ac_couple1_energy_total_l2' cloud_api_field='eACcouple1TotalL2' ha_sensor_key='ac_couple1_lifetime_l2' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+108 ac_couple2_energy_total_l1 = canonical_name='ac_couple2_energy_total_l1' cloud_api_field='eACcouple2TotalL1' ha_sensor_key='ac_couple2_lifetime_l1' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+110 ac_couple2_energy_total_l2 = canonical_name='ac_couple2_energy_total_l2' cloud_api_field='eACcouple2TotalL2' ha_sensor_key='ac_couple2_lifetime_l2' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+112 ac_couple3_energy_total_l1 = canonical_name='ac_couple3_energy_total_l1' cloud_api_field='eACcouple3TotalL1' ha_sensor_key='ac_couple3_lifetime_l1' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+114 ac_couple3_energy_total_l2 = canonical_name='ac_couple3_energy_total_l2' cloud_api_field='eACcouple3TotalL2' ha_sensor_key='ac_couple3_lifetime_l2' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+116 ac_couple4_energy_total_l1 = canonical_name='ac_couple4_energy_total_l1' cloud_api_field='eACcouple4TotalL1' ha_sensor_key='ac_couple4_lifetime_l1' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+118 ac_couple4_energy_total_l2 = canonical_name='ac_couple4_energy_total_l2' cloud_api_field='eACcouple4TotalL2' ha_sensor_key='ac_couple4_lifetime_l2' bit_width=32 scale=10 unit='kWh' category=energy_lifetime
+128 phase_lock_frequency = canonical_name='phase_lock_frequency' cloud_api_field='phaseLockFreq' ha_sensor_key='phase_lock_frequency' scale=100 unit='Hz' category=frequency
+129 grid_frequency = canonical_name='grid_frequency' cloud_api_field='gridFreq' ha_sensor_key='frequency' scale=100 unit='Hz' category=frequency
+130 gen_frequency = canonical_name='gen_frequency' cloud_api_field='genFreq' ha_sensor_key='generator_frequency' scale=100 unit='Hz' category=frequency
+
+[battery input, by offset]
+0 battery_status_header = canonical_name='battery_status_header' category=identity
+1 battery_full_capacity = canonical_name='battery_full_capacity' cloud_api_field='currentFullCapacity' ha_sensor_key='battery_full_capacity' unit='Ah' category=capacity
+2 battery_charge_voltage_ref = canonical_name='battery_charge_voltage_ref' cloud_api_field='batChargeVoltRef' ha_sensor_key='battery_charge_voltage_ref' scale=10 unit='V' category=limits
+3 battery_charge_current_limit = canonical_name='battery_charge_current_limit' cloud_api_field='batChargeMaxCur' ha_sensor_key='battery_max_charge_current' scale=10 unit='A' category=limits
+4 battery_discharge_current_limit = canonical_name='battery_discharge_current_limit' scale=10 unit='A' category=limits
+5 battery_discharge_voltage_cutoff = canonical_name='battery_discharge_voltage_cutoff' scale=10 unit='V' category=limits
+6 battery_voltage = canonical_name='battery_voltage' cloud_api_field='totalVoltage' ha_sensor_key='battery_real_voltage' scale=100 unit='V'
+7 battery_current = canonical_name='battery_current' cloud_api_field='current' ha_sensor_key='battery_real_current' scale=10 signed=True unit='A'
+8 battery_soc = canonical_name='battery_soc' cloud_api_field='soc' ha_sensor_key='battery_rsoc' unit='%' packed='low_byte'
+8 battery_soh = canonical_name='battery_soh' cloud_api_field='soh' ha_sensor_key='state_of_health' unit='%' packed='high_byte'
+9 battery_cycle_count = canonical_name='battery_cycle_count' cloud_api_field='cycleCnt' ha_sensor_key='cycle_count'
+10 battery_max_cell_temp = canonical_name='battery_max_cell_temp' cloud_api_field='batMaxCellTemp' ha_sensor_key='battery_max_cell_temp' scale=10 signed=True unit='°C' category=cell
+11 battery_min_cell_temp = canonical_name='battery_min_cell_temp' cloud_api_field='batMinCellTemp' ha_sensor_key='battery_min_cell_temp' scale=10 signed=True unit='°C' category=cell
+12 battery_max_cell_voltage = canonical_name='battery_max_cell_voltage' cloud_api_field='batMaxCellVoltage' ha_sensor_key='battery_max_cell_voltage' scale=1000 unit='V' category=cell
+13 battery_min_cell_voltage = canonical_name='battery_min_cell_voltage' cloud_api_field='batMinCellVoltage' ha_sensor_key='battery_min_cell_voltage' scale=1000 unit='V' category=cell
+14 battery_max_cell_num_temp = canonical_name='battery_max_cell_num_temp' cloud_api_field='batMaxCellNumTemp' ha_sensor_key='battery_max_cell_temp_num' category=cell packed='low_byte'
+14 battery_min_cell_num_temp = canonical_name='battery_min_cell_num_temp' cloud_api_field='batMinCellNumTemp' ha_sensor_key='battery_min_cell_temp_num' category=cell packed='high_byte'
+15 battery_max_cell_num_voltage = canonical_name='battery_max_cell_num_voltage' cloud_api_field='batMaxCellNumVolt' ha_sensor_key='battery_max_cell_voltage_num' category=cell packed='low_byte'
+15 battery_min_cell_num_voltage = canonical_name='battery_min_cell_num_voltage' cloud_api_field='batMinCellNumVolt' ha_sensor_key='battery_min_cell_voltage_num' category=cell packed='high_byte'
+16 battery_firmware_version = canonical_name='battery_firmware_version' cloud_api_field='fwVersionText' ha_sensor_key='battery_firmware_version' category=identity packed='high_byte=major,low_byte=minor'
+17 battery_serial_number = canonical_name='battery_serial_number' cloud_api_field='batterySn' ha_sensor_key='battery_serial_number' category=identity packed='ascii_8reg'
+
+[weekly schedule holding]
+500 ac_charge_power_cmd_1_mon = canonical_name='ac_charge_power_cmd_1_mon' api_param_key='ubACChgPowerCMD1_Day_1' category=schedule
+501 ac_charge_volt_limit_1_mon = canonical_name='ac_charge_volt_limit_1_mon' api_param_key='ubACChgVoltLimit1_Day_1' category=schedule
+502 ac_charge_time_start_1_mon = canonical_name='ac_charge_time_start_1_mon' api_param_key='ubACChgStartHour1_Day_1' category=schedule
+503 ac_charge_time_end_1_mon = canonical_name='ac_charge_time_end_1_mon' api_param_key='ubACChgEndHour1_Day_1' category=schedule
+504 ac_charge_power_cmd_2_mon = canonical_name='ac_charge_power_cmd_2_mon' api_param_key='ubACChgPowerCMD2_Day_1' category=schedule
+505 ac_charge_volt_limit_2_mon = canonical_name='ac_charge_volt_limit_2_mon' api_param_key='ubACChgVoltLimit2_Day_1' category=schedule
+506 ac_charge_time_start_2_mon = canonical_name='ac_charge_time_start_2_mon' api_param_key='ubACChgStartHour2_Day_1' category=schedule
+507 ac_charge_time_end_2_mon = canonical_name='ac_charge_time_end_2_mon' api_param_key='ubACChgEndHour2_Day_1' category=schedule
+508 ac_charge_power_cmd_1_tue = canonical_name='ac_charge_power_cmd_1_tue' api_param_key='ubACChgPowerCMD1_Day_2' category=schedule
+509 ac_charge_volt_limit_1_tue = canonical_name='ac_charge_volt_limit_1_tue' api_param_key='ubACChgVoltLimit1_Day_2' category=schedule
+510 ac_charge_time_start_1_tue = canonical_name='ac_charge_time_start_1_tue' api_param_key='ubACChgStartHour1_Day_2' category=schedule
+511 ac_charge_time_end_1_tue = canonical_name='ac_charge_time_end_1_tue' api_param_key='ubACChgEndHour1_Day_2' category=schedule
+512 ac_charge_power_cmd_2_tue = canonical_name='ac_charge_power_cmd_2_tue' api_param_key='ubACChgPowerCMD2_Day_2' category=schedule
+513 ac_charge_volt_limit_2_tue = canonical_name='ac_charge_volt_limit_2_tue' api_param_key='ubACChgVoltLimit2_Day_2' category=schedule
+514 ac_charge_time_start_2_tue = canonical_name='ac_charge_time_start_2_tue' api_param_key='ubACChgStartHour2_Day_2' category=schedule
+515 ac_charge_time_end_2_tue = canonical_name='ac_charge_time_end_2_tue' api_param_key='ubACChgEndHour2_Day_2' category=schedule
+516 ac_charge_power_cmd_1_wed = canonical_name='ac_charge_power_cmd_1_wed' api_param_key='ubACChgPowerCMD1_Day_3' category=schedule
+517 ac_charge_volt_limit_1_wed = canonical_name='ac_charge_volt_limit_1_wed' api_param_key='ubACChgVoltLimit1_Day_3' category=schedule
+518 ac_charge_time_start_1_wed = canonical_name='ac_charge_time_start_1_wed' api_param_key='ubACChgStartHour1_Day_3' category=schedule
+519 ac_charge_time_end_1_wed = canonical_name='ac_charge_time_end_1_wed' api_param_key='ubACChgEndHour1_Day_3' category=schedule
+520 ac_charge_power_cmd_2_wed = canonical_name='ac_charge_power_cmd_2_wed' api_param_key='ubACChgPowerCMD2_Day_3' category=schedule
+521 ac_charge_volt_limit_2_wed = canonical_name='ac_charge_volt_limit_2_wed' api_param_key='ubACChgVoltLimit2_Day_3' category=schedule
+522 ac_charge_time_start_2_wed = canonical_name='ac_charge_time_start_2_wed' api_param_key='ubACChgStartHour2_Day_3' category=schedule
+523 ac_charge_time_end_2_wed = canonical_name='ac_charge_time_end_2_wed' api_param_key='ubACChgEndHour2_Day_3' category=schedule
+524 ac_charge_power_cmd_1_thu = canonical_name='ac_charge_power_cmd_1_thu' api_param_key='ubACChgPowerCMD1_Day_4' category=schedule
+525 ac_charge_volt_limit_1_thu = canonical_name='ac_charge_volt_limit_1_thu' api_param_key='ubACChgVoltLimit1_Day_4' category=schedule
+526 ac_charge_time_start_1_thu = canonical_name='ac_charge_time_start_1_thu' api_param_key='ubACChgStartHour1_Day_4' category=schedule
+527 ac_charge_time_end_1_thu = canonical_name='ac_charge_time_end_1_thu' api_param_key='ubACChgEndHour1_Day_4' category=schedule
+528 ac_charge_power_cmd_2_thu = canonical_name='ac_charge_power_cmd_2_thu' api_param_key='ubACChgPowerCMD2_Day_4' category=schedule
+529 ac_charge_volt_limit_2_thu = canonical_name='ac_charge_volt_limit_2_thu' api_param_key='ubACChgVoltLimit2_Day_4' category=schedule
+530 ac_charge_time_start_2_thu = canonical_name='ac_charge_time_start_2_thu' api_param_key='ubACChgStartHour2_Day_4' category=schedule
+531 ac_charge_time_end_2_thu = canonical_name='ac_charge_time_end_2_thu' api_param_key='ubACChgEndHour2_Day_4' category=schedule
+532 ac_charge_power_cmd_1_fri = canonical_name='ac_charge_power_cmd_1_fri' api_param_key='ubACChgPowerCMD1_Day_5' category=schedule
+533 ac_charge_volt_limit_1_fri = canonical_name='ac_charge_volt_limit_1_fri' api_param_key='ubACChgVoltLimit1_Day_5' category=schedule
+534 ac_charge_time_start_1_fri = canonical_name='ac_charge_time_start_1_fri' api_param_key='ubACChgStartHour1_Day_5' category=schedule
+535 ac_charge_time_end_1_fri = canonical_name='ac_charge_time_end_1_fri' api_param_key='ubACChgEndHour1_Day_5' category=schedule
+536 ac_charge_power_cmd_2_fri = canonical_name='ac_charge_power_cmd_2_fri' api_param_key='ubACChgPowerCMD2_Day_5' category=schedule
+537 ac_charge_volt_limit_2_fri = canonical_name='ac_charge_volt_limit_2_fri' api_param_key='ubACChgVoltLimit2_Day_5' category=schedule
+538 ac_charge_time_start_2_fri = canonical_name='ac_charge_time_start_2_fri' api_param_key='ubACChgStartHour2_Day_5' category=schedule
+539 ac_charge_time_end_2_fri = canonical_name='ac_charge_time_end_2_fri' api_param_key='ubACChgEndHour2_Day_5' category=schedule
+540 ac_charge_power_cmd_1_sat = canonical_name='ac_charge_power_cmd_1_sat' api_param_key='ubACChgPowerCMD1_Day_6' category=schedule
+541 ac_charge_volt_limit_1_sat = canonical_name='ac_charge_volt_limit_1_sat' api_param_key='ubACChgVoltLimit1_Day_6' category=schedule
+542 ac_charge_time_start_1_sat = canonical_name='ac_charge_time_start_1_sat' api_param_key='ubACChgStartHour1_Day_6' category=schedule
+543 ac_charge_time_end_1_sat = canonical_name='ac_charge_time_end_1_sat' api_param_key='ubACChgEndHour1_Day_6' category=schedule
+544 ac_charge_power_cmd_2_sat = canonical_name='ac_charge_power_cmd_2_sat' api_param_key='ubACChgPowerCMD2_Day_6' category=schedule
+545 ac_charge_volt_limit_2_sat = canonical_name='ac_charge_volt_limit_2_sat' api_param_key='ubACChgVoltLimit2_Day_6' category=schedule
+546 ac_charge_time_start_2_sat = canonical_name='ac_charge_time_start_2_sat' api_param_key='ubACChgStartHour2_Day_6' category=schedule
+547 ac_charge_time_end_2_sat = canonical_name='ac_charge_time_end_2_sat' api_param_key='ubACChgEndHour2_Day_6' category=schedule
+548 ac_charge_power_cmd_1_sun = canonical_name='ac_charge_power_cmd_1_sun' api_param_key='ubACChgPowerCMD1_Day_7' category=schedule
+549 ac_charge_volt_limit_1_sun = canonical_name='ac_charge_volt_limit_1_sun' api_param_key='ubACChgVoltLimit1_Day_7' category=schedule
+550 ac_charge_time_start_1_sun = canonical_name='ac_charge_time_start_1_sun' api_param_key='ubACChgStartHour1_Day_7' category=schedule
+551 ac_charge_time_end_1_sun = canonical_name='ac_charge_time_end_1_sun' api_param_key='ubACChgEndHour1_Day_7' category=schedule
+552 ac_charge_power_cmd_2_sun = canonical_name='ac_charge_power_cmd_2_sun' api_param_key='ubACChgPowerCMD2_Day_7' category=schedule
+553 ac_charge_volt_limit_2_sun = canonical_name='ac_charge_volt_limit_2_sun' api_param_key='ubACChgVoltLimit2_Day_7' category=schedule
+554 ac_charge_time_start_2_sun = canonical_name='ac_charge_time_start_2_sun' api_param_key='ubACChgStartHour2_Day_7' category=schedule
+555 ac_charge_time_end_2_sun = canonical_name='ac_charge_time_end_2_sun' api_param_key='ubACChgEndHour2_Day_7' category=schedule
+556 forced_charge_power_cmd_1_mon = canonical_name='forced_charge_power_cmd_1_mon' api_param_key='ubForcedChgPowerCMD1_Day_1' category=schedule
+557 forced_charge_volt_limit_1_mon = canonical_name='forced_charge_volt_limit_1_mon' api_param_key='ubForcedChgVoltLimit1_Day_1' category=schedule
+558 forced_charge_time_start_1_mon = canonical_name='forced_charge_time_start_1_mon' api_param_key='ubForcedChgStartHour1_Day_1' category=schedule
+559 forced_charge_time_end_1_mon = canonical_name='forced_charge_time_end_1_mon' api_param_key='ubForcedChgEndHour1_Day_1' category=schedule
+560 forced_charge_power_cmd_2_mon = canonical_name='forced_charge_power_cmd_2_mon' api_param_key='ubForcedChgPowerCMD2_Day_1' category=schedule
+561 forced_charge_volt_limit_2_mon = canonical_name='forced_charge_volt_limit_2_mon' api_param_key='ubForcedChgVoltLimit2_Day_1' category=schedule
+562 forced_charge_time_start_2_mon = canonical_name='forced_charge_time_start_2_mon' api_param_key='ubForcedChgStartHour2_Day_1' category=schedule
+563 forced_charge_time_end_2_mon = canonical_name='forced_charge_time_end_2_mon' api_param_key='ubForcedChgEndHour2_Day_1' category=schedule
+564 forced_charge_power_cmd_1_tue = canonical_name='forced_charge_power_cmd_1_tue' api_param_key='ubForcedChgPowerCMD1_Day_2' category=schedule
+565 forced_charge_volt_limit_1_tue = canonical_name='forced_charge_volt_limit_1_tue' api_param_key='ubForcedChgVoltLimit1_Day_2' category=schedule
+566 forced_charge_time_start_1_tue = canonical_name='forced_charge_time_start_1_tue' api_param_key='ubForcedChgStartHour1_Day_2' category=schedule
+567 forced_charge_time_end_1_tue = canonical_name='forced_charge_time_end_1_tue' api_param_key='ubForcedChgEndHour1_Day_2' category=schedule
+568 forced_charge_power_cmd_2_tue = canonical_name='forced_charge_power_cmd_2_tue' api_param_key='ubForcedChgPowerCMD2_Day_2' category=schedule
+569 forced_charge_volt_limit_2_tue = canonical_name='forced_charge_volt_limit_2_tue' api_param_key='ubForcedChgVoltLimit2_Day_2' category=schedule
+570 forced_charge_time_start_2_tue = canonical_name='forced_charge_time_start_2_tue' api_param_key='ubForcedChgStartHour2_Day_2' category=schedule
+571 forced_charge_time_end_2_tue = canonical_name='forced_charge_time_end_2_tue' api_param_key='ubForcedChgEndHour2_Day_2' category=schedule
+572 forced_charge_power_cmd_1_wed = canonical_name='forced_charge_power_cmd_1_wed' api_param_key='ubForcedChgPowerCMD1_Day_3' category=schedule
+573 forced_charge_volt_limit_1_wed = canonical_name='forced_charge_volt_limit_1_wed' api_param_key='ubForcedChgVoltLimit1_Day_3' category=schedule
+574 forced_charge_time_start_1_wed = canonical_name='forced_charge_time_start_1_wed' api_param_key='ubForcedChgStartHour1_Day_3' category=schedule
+575 forced_charge_time_end_1_wed = canonical_name='forced_charge_time_end_1_wed' api_param_key='ubForcedChgEndHour1_Day_3' category=schedule
+576 forced_charge_power_cmd_2_wed = canonical_name='forced_charge_power_cmd_2_wed' api_param_key='ubForcedChgPowerCMD2_Day_3' category=schedule
+577 forced_charge_volt_limit_2_wed = canonical_name='forced_charge_volt_limit_2_wed' api_param_key='ubForcedChgVoltLimit2_Day_3' category=schedule
+578 forced_charge_time_start_2_wed = canonical_name='forced_charge_time_start_2_wed' api_param_key='ubForcedChgStartHour2_Day_3' category=schedule
+579 forced_charge_time_end_2_wed = canonical_name='forced_charge_time_end_2_wed' api_param_key='ubForcedChgEndHour2_Day_3' category=schedule
+580 forced_charge_power_cmd_1_thu = canonical_name='forced_charge_power_cmd_1_thu' api_param_key='ubForcedChgPowerCMD1_Day_4' category=schedule
+581 forced_charge_volt_limit_1_thu = canonical_name='forced_charge_volt_limit_1_thu' api_param_key='ubForcedChgVoltLimit1_Day_4' category=schedule
+582 forced_charge_time_start_1_thu = canonical_name='forced_charge_time_start_1_thu' api_param_key='ubForcedChgStartHour1_Day_4' category=schedule
+583 forced_charge_time_end_1_thu = canonical_name='forced_charge_time_end_1_thu' api_param_key='ubForcedChgEndHour1_Day_4' category=schedule
+584 forced_charge_power_cmd_2_thu = canonical_name='forced_charge_power_cmd_2_thu' api_param_key='ubForcedChgPowerCMD2_Day_4' category=schedule
+585 forced_charge_volt_limit_2_thu = canonical_name='forced_charge_volt_limit_2_thu' api_param_key='ubForcedChgVoltLimit2_Day_4' category=schedule
+586 forced_charge_time_start_2_thu = canonical_name='forced_charge_time_start_2_thu' api_param_key='ubForcedChgStartHour2_Day_4' category=schedule
+587 forced_charge_time_end_2_thu = canonical_name='forced_charge_time_end_2_thu' api_param_key='ubForcedChgEndHour2_Day_4' category=schedule
+588 forced_charge_power_cmd_1_fri = canonical_name='forced_charge_power_cmd_1_fri' api_param_key='ubForcedChgPowerCMD1_Day_5' category=schedule
+589 forced_charge_volt_limit_1_fri = canonical_name='forced_charge_volt_limit_1_fri' api_param_key='ubForcedChgVoltLimit1_Day_5' category=schedule
+590 forced_charge_time_start_1_fri = canonical_name='forced_charge_time_start_1_fri' api_param_key='ubForcedChgStartHour1_Day_5' category=schedule
+591 forced_charge_time_end_1_fri = canonical_name='forced_charge_time_end_1_fri' api_param_key='ubForcedChgEndHour1_Day_5' category=schedule
+592 forced_charge_power_cmd_2_fri = canonical_name='forced_charge_power_cmd_2_fri' api_param_key='ubForcedChgPowerCMD2_Day_5' category=schedule
+593 forced_charge_volt_limit_2_fri = canonical_name='forced_charge_volt_limit_2_fri' api_param_key='ubForcedChgVoltLimit2_Day_5' category=schedule
+594 forced_charge_time_start_2_fri = canonical_name='forced_charge_time_start_2_fri' api_param_key='ubForcedChgStartHour2_Day_5' category=schedule
+595 forced_charge_time_end_2_fri = canonical_name='forced_charge_time_end_2_fri' api_param_key='ubForcedChgEndHour2_Day_5' category=schedule
+596 forced_charge_power_cmd_1_sat = canonical_name='forced_charge_power_cmd_1_sat' api_param_key='ubForcedChgPowerCMD1_Day_6' category=schedule
+597 forced_charge_volt_limit_1_sat = canonical_name='forced_charge_volt_limit_1_sat' api_param_key='ubForcedChgVoltLimit1_Day_6' category=schedule
+598 forced_charge_time_start_1_sat = canonical_name='forced_charge_time_start_1_sat' api_param_key='ubForcedChgStartHour1_Day_6' category=schedule
+599 forced_charge_time_end_1_sat = canonical_name='forced_charge_time_end_1_sat' api_param_key='ubForcedChgEndHour1_Day_6' category=schedule
+600 forced_charge_power_cmd_2_sat = canonical_name='forced_charge_power_cmd_2_sat' api_param_key='ubForcedChgPowerCMD2_Day_6' category=schedule
+601 forced_charge_volt_limit_2_sat = canonical_name='forced_charge_volt_limit_2_sat' api_param_key='ubForcedChgVoltLimit2_Day_6' category=schedule
+602 forced_charge_time_start_2_sat = canonical_name='forced_charge_time_start_2_sat' api_param_key='ubForcedChgStartHour2_Day_6' category=schedule
+603 forced_charge_time_end_2_sat = canonical_name='forced_charge_time_end_2_sat' api_param_key='ubForcedChgEndHour2_Day_6' category=schedule
+604 forced_charge_power_cmd_1_sun = canonical_name='forced_charge_power_cmd_1_sun' api_param_key='ubForcedChgPowerCMD1_Day_7' category=schedule
+605 forced_charge_volt_limit_1_sun = canonical_name='forced_charge_volt_limit_1_sun' api_param_key='ubForcedChgVoltLimit1_Day_7' category=schedule
+606 forced_charge_time_start_1_sun = canonical_name='forced_charge_time_start_1_sun' api_param_key='ubForcedChgStartHour1_Day_7' category=schedule
+607 forced_charge_time_end_1_sun = canonical_name='forced_charge_time_end_1_sun' api_param_key='ubForcedChgEndHour1_Day_7' category=schedule
+608 forced_charge_power_cmd_2_sun = canonical_name='forced_charge_power_cmd_2_sun' api_param_key='ubForcedChgPowerCMD2_Day_7' category=schedule
+609 forced_charge_volt_limit_2_sun = canonical_name='forced_charge_volt_limit_2_sun' api_param_key='ubForcedChgVoltLimit2_Day_7' category=schedule
+610 forced_charge_time_start_2_sun = canonical_name='forced_charge_time_start_2_sun' api_param_key='ubForcedChgStartHour2_Day_7' category=schedule
+611 forced_charge_time_end_2_sun = canonical_name='forced_charge_time_end_2_sun' api_param_key='ubForcedChgEndHour2_Day_7' category=schedule
+612 forced_discharge_power_cmd_1_mon = canonical_name='forced_discharge_power_cmd_1_mon' api_param_key='ubForcedDischgPowerCMD1_Day_1' category=schedule
+613 forced_discharge_volt_limit_1_mon = canonical_name='forced_discharge_volt_limit_1_mon' api_param_key='ubForcedDischgVoltLimit1_Day_1' category=schedule
+614 forced_discharge_time_start_1_mon = canonical_name='forced_discharge_time_start_1_mon' api_param_key='ubForcedDischgStartHour1_Day_1' category=schedule
+615 forced_discharge_time_end_1_mon = canonical_name='forced_discharge_time_end_1_mon' api_param_key='ubForcedDischgEndHour1_Day_1' category=schedule
+616 forced_discharge_power_cmd_2_mon = canonical_name='forced_discharge_power_cmd_2_mon' api_param_key='ubForcedDischgPowerCMD2_Day_1' category=schedule
+617 forced_discharge_volt_limit_2_mon = canonical_name='forced_discharge_volt_limit_2_mon' api_param_key='ubForcedDischgVoltLimit2_Day_1' category=schedule
+618 forced_discharge_time_start_2_mon = canonical_name='forced_discharge_time_start_2_mon' api_param_key='ubForcedDischgStartHour2_Day_1' category=schedule
+619 forced_discharge_time_end_2_mon = canonical_name='forced_discharge_time_end_2_mon' api_param_key='ubForcedDischgEndHour2_Day_1' category=schedule
+620 forced_discharge_power_cmd_1_tue = canonical_name='forced_discharge_power_cmd_1_tue' api_param_key='ubForcedDischgPowerCMD1_Day_2' category=schedule
+621 forced_discharge_volt_limit_1_tue = canonical_name='forced_discharge_volt_limit_1_tue' api_param_key='ubForcedDischgVoltLimit1_Day_2' category=schedule
+622 forced_discharge_time_start_1_tue = canonical_name='forced_discharge_time_start_1_tue' api_param_key='ubForcedDischgStartHour1_Day_2' category=schedule
+623 forced_discharge_time_end_1_tue = canonical_name='forced_discharge_time_end_1_tue' api_param_key='ubForcedDischgEndHour1_Day_2' category=schedule
+624 forced_discharge_power_cmd_2_tue = canonical_name='forced_discharge_power_cmd_2_tue' api_param_key='ubForcedDischgPowerCMD2_Day_2' category=schedule
+625 forced_discharge_volt_limit_2_tue = canonical_name='forced_discharge_volt_limit_2_tue' api_param_key='ubForcedDischgVoltLimit2_Day_2' category=schedule
+626 forced_discharge_time_start_2_tue = canonical_name='forced_discharge_time_start_2_tue' api_param_key='ubForcedDischgStartHour2_Day_2' category=schedule
+627 forced_discharge_time_end_2_tue = canonical_name='forced_discharge_time_end_2_tue' api_param_key='ubForcedDischgEndHour2_Day_2' category=schedule
+628 forced_discharge_power_cmd_1_wed = canonical_name='forced_discharge_power_cmd_1_wed' api_param_key='ubForcedDischgPowerCMD1_Day_3' category=schedule
+629 forced_discharge_volt_limit_1_wed = canonical_name='forced_discharge_volt_limit_1_wed' api_param_key='ubForcedDischgVoltLimit1_Day_3' category=schedule
+630 forced_discharge_time_start_1_wed = canonical_name='forced_discharge_time_start_1_wed' api_param_key='ubForcedDischgStartHour1_Day_3' category=schedule
+631 forced_discharge_time_end_1_wed = canonical_name='forced_discharge_time_end_1_wed' api_param_key='ubForcedDischgEndHour1_Day_3' category=schedule
+632 forced_discharge_power_cmd_2_wed = canonical_name='forced_discharge_power_cmd_2_wed' api_param_key='ubForcedDischgPowerCMD2_Day_3' category=schedule
+633 forced_discharge_volt_limit_2_wed = canonical_name='forced_discharge_volt_limit_2_wed' api_param_key='ubForcedDischgVoltLimit2_Day_3' category=schedule
+634 forced_discharge_time_start_2_wed = canonical_name='forced_discharge_time_start_2_wed' api_param_key='ubForcedDischgStartHour2_Day_3' category=schedule
+635 forced_discharge_time_end_2_wed = canonical_name='forced_discharge_time_end_2_wed' api_param_key='ubForcedDischgEndHour2_Day_3' category=schedule
+636 forced_discharge_power_cmd_1_thu = canonical_name='forced_discharge_power_cmd_1_thu' api_param_key='ubForcedDischgPowerCMD1_Day_4' category=schedule
+637 forced_discharge_volt_limit_1_thu = canonical_name='forced_discharge_volt_limit_1_thu' api_param_key='ubForcedDischgVoltLimit1_Day_4' category=schedule
+638 forced_discharge_time_start_1_thu = canonical_name='forced_discharge_time_start_1_thu' api_param_key='ubForcedDischgStartHour1_Day_4' category=schedule
+639 forced_discharge_time_end_1_thu = canonical_name='forced_discharge_time_end_1_thu' api_param_key='ubForcedDischgEndHour1_Day_4' category=schedule
+640 forced_discharge_power_cmd_2_thu = canonical_name='forced_discharge_power_cmd_2_thu' api_param_key='ubForcedDischgPowerCMD2_Day_4' category=schedule
+641 forced_discharge_volt_limit_2_thu = canonical_name='forced_discharge_volt_limit_2_thu' api_param_key='ubForcedDischgVoltLimit2_Day_4' category=schedule
+642 forced_discharge_time_start_2_thu = canonical_name='forced_discharge_time_start_2_thu' api_param_key='ubForcedDischgStartHour2_Day_4' category=schedule
+643 forced_discharge_time_end_2_thu = canonical_name='forced_discharge_time_end_2_thu' api_param_key='ubForcedDischgEndHour2_Day_4' category=schedule
+644 forced_discharge_power_cmd_1_fri = canonical_name='forced_discharge_power_cmd_1_fri' api_param_key='ubForcedDischgPowerCMD1_Day_5' category=schedule
+645 forced_discharge_volt_limit_1_fri = canonical_name='forced_discharge_volt_limit_1_fri' api_param_key='ubForcedDischgVoltLimit1_Day_5' category=schedule
+646 forced_discharge_time_start_1_fri = canonical_name='forced_discharge_time_start_1_fri' api_param_key='ubForcedDischgStartHour1_Day_5' category=schedule
+647 forced_discharge_time_end_1_fri = canonical_name='forced_discharge_time_end_1_fri' api_param_key='ubForcedDischgEndHour1_Day_5' category=schedule
+648 forced_discharge_power_cmd_2_fri = canonical_name='forced_discharge_power_cmd_2_fri' api_param_key='ubForcedDischgPowerCMD2_Day_5' category=schedule
+649 forced_discharge_volt_limit_2_fri = canonical_name='forced_discharge_volt_limit_2_fri' api_param_key='ubForcedDischgVoltLimit2_Day_5' category=schedule
+650 forced_discharge_time_start_2_fri = canonical_name='forced_discharge_time_start_2_fri' api_param_key='ubForcedDischgStartHour2_Day_5' category=schedule
+651 forced_discharge_time_end_2_fri = canonical_name='forced_discharge_time_end_2_fri' api_param_key='ubForcedDischgEndHour2_Day_5' category=schedule
+652 forced_discharge_power_cmd_1_sat = canonical_name='forced_discharge_power_cmd_1_sat' api_param_key='ubForcedDischgPowerCMD1_Day_6' category=schedule
+653 forced_discharge_volt_limit_1_sat = canonical_name='forced_discharge_volt_limit_1_sat' api_param_key='ubForcedDischgVoltLimit1_Day_6' category=schedule
+654 forced_discharge_time_start_1_sat = canonical_name='forced_discharge_time_start_1_sat' api_param_key='ubForcedDischgStartHour1_Day_6' category=schedule
+655 forced_discharge_time_end_1_sat = canonical_name='forced_discharge_time_end_1_sat' api_param_key='ubForcedDischgEndHour1_Day_6' category=schedule
+656 forced_discharge_power_cmd_2_sat = canonical_name='forced_discharge_power_cmd_2_sat' api_param_key='ubForcedDischgPowerCMD2_Day_6' category=schedule
+657 forced_discharge_volt_limit_2_sat = canonical_name='forced_discharge_volt_limit_2_sat' api_param_key='ubForcedDischgVoltLimit2_Day_6' category=schedule
+658 forced_discharge_time_start_2_sat = canonical_name='forced_discharge_time_start_2_sat' api_param_key='ubForcedDischgStartHour2_Day_6' category=schedule
+659 forced_discharge_time_end_2_sat = canonical_name='forced_discharge_time_end_2_sat' api_param_key='ubForcedDischgEndHour2_Day_6' category=schedule
+660 forced_discharge_power_cmd_1_sun = canonical_name='forced_discharge_power_cmd_1_sun' api_param_key='ubForcedDischgPowerCMD1_Day_7' category=schedule
+661 forced_discharge_volt_limit_1_sun = canonical_name='forced_discharge_volt_limit_1_sun' api_param_key='ubForcedDischgVoltLimit1_Day_7' category=schedule
+662 forced_discharge_time_start_1_sun = canonical_name='forced_discharge_time_start_1_sun' api_param_key='ubForcedDischgStartHour1_Day_7' category=schedule
+663 forced_discharge_time_end_1_sun = canonical_name='forced_discharge_time_end_1_sun' api_param_key='ubForcedDischgEndHour1_Day_7' category=schedule
+664 forced_discharge_power_cmd_2_sun = canonical_name='forced_discharge_power_cmd_2_sun' api_param_key='ubForcedDischgPowerCMD2_Day_7' category=schedule
+665 forced_discharge_volt_limit_2_sun = canonical_name='forced_discharge_volt_limit_2_sun' api_param_key='ubForcedDischgVoltLimit2_Day_7' category=schedule
+666 forced_discharge_time_start_2_sun = canonical_name='forced_discharge_time_start_2_sun' api_param_key='ubForcedDischgStartHour2_Day_7' category=schedule
+667 forced_discharge_time_end_2_sun = canonical_name='forced_discharge_time_end_2_sun' api_param_key='ubForcedDischgEndHour2_Day_7' category=schedule
+668 peak_shaving_power_cmd_1_mon = canonical_name='peak_shaving_power_cmd_1_mon' api_param_key='ubGridPeakShavPowerCMD1_Day_1' category=schedule
+669 peak_shaving_volt_limit_1_mon = canonical_name='peak_shaving_volt_limit_1_mon' api_param_key='ubGridPeakShavVoltLimit1_Day_1' category=schedule
+670 peak_shaving_time_start_1_mon = canonical_name='peak_shaving_time_start_1_mon' api_param_key='ubGridPeakShavStartHour1_Day_1' category=schedule
+671 peak_shaving_time_end_1_mon = canonical_name='peak_shaving_time_end_1_mon' api_param_key='ubGridPeakShavEndHour1_Day_1' category=schedule
+672 peak_shaving_power_cmd_2_mon = canonical_name='peak_shaving_power_cmd_2_mon' api_param_key='ubGridPeakShavPowerCMD2_Day_1' category=schedule
+673 peak_shaving_volt_limit_2_mon = canonical_name='peak_shaving_volt_limit_2_mon' api_param_key='ubGridPeakShavVoltLimit2_Day_1' category=schedule
+674 peak_shaving_time_start_2_mon = canonical_name='peak_shaving_time_start_2_mon' api_param_key='ubGridPeakShavStartHour2_Day_1' category=schedule
+675 peak_shaving_time_end_2_mon = canonical_name='peak_shaving_time_end_2_mon' api_param_key='ubGridPeakShavEndHour2_Day_1' category=schedule
+676 peak_shaving_power_cmd_1_tue = canonical_name='peak_shaving_power_cmd_1_tue' api_param_key='ubGridPeakShavPowerCMD1_Day_2' category=schedule
+677 peak_shaving_volt_limit_1_tue = canonical_name='peak_shaving_volt_limit_1_tue' api_param_key='ubGridPeakShavVoltLimit1_Day_2' category=schedule
+678 peak_shaving_time_start_1_tue = canonical_name='peak_shaving_time_start_1_tue' api_param_key='ubGridPeakShavStartHour1_Day_2' category=schedule
+679 peak_shaving_time_end_1_tue = canonical_name='peak_shaving_time_end_1_tue' api_param_key='ubGridPeakShavEndHour1_Day_2' category=schedule
+680 peak_shaving_power_cmd_2_tue = canonical_name='peak_shaving_power_cmd_2_tue' api_param_key='ubGridPeakShavPowerCMD2_Day_2' category=schedule
+681 peak_shaving_volt_limit_2_tue = canonical_name='peak_shaving_volt_limit_2_tue' api_param_key='ubGridPeakShavVoltLimit2_Day_2' category=schedule
+682 peak_shaving_time_start_2_tue = canonical_name='peak_shaving_time_start_2_tue' api_param_key='ubGridPeakShavStartHour2_Day_2' category=schedule
+683 peak_shaving_time_end_2_tue = canonical_name='peak_shaving_time_end_2_tue' api_param_key='ubGridPeakShavEndHour2_Day_2' category=schedule
+684 peak_shaving_power_cmd_1_wed = canonical_name='peak_shaving_power_cmd_1_wed' api_param_key='ubGridPeakShavPowerCMD1_Day_3' category=schedule
+685 peak_shaving_volt_limit_1_wed = canonical_name='peak_shaving_volt_limit_1_wed' api_param_key='ubGridPeakShavVoltLimit1_Day_3' category=schedule
+686 peak_shaving_time_start_1_wed = canonical_name='peak_shaving_time_start_1_wed' api_param_key='ubGridPeakShavStartHour1_Day_3' category=schedule
+687 peak_shaving_time_end_1_wed = canonical_name='peak_shaving_time_end_1_wed' api_param_key='ubGridPeakShavEndHour1_Day_3' category=schedule
+688 peak_shaving_power_cmd_2_wed = canonical_name='peak_shaving_power_cmd_2_wed' api_param_key='ubGridPeakShavPowerCMD2_Day_3' category=schedule
+689 peak_shaving_volt_limit_2_wed = canonical_name='peak_shaving_volt_limit_2_wed' api_param_key='ubGridPeakShavVoltLimit2_Day_3' category=schedule
+690 peak_shaving_time_start_2_wed = canonical_name='peak_shaving_time_start_2_wed' api_param_key='ubGridPeakShavStartHour2_Day_3' category=schedule
+691 peak_shaving_time_end_2_wed = canonical_name='peak_shaving_time_end_2_wed' api_param_key='ubGridPeakShavEndHour2_Day_3' category=schedule
+692 peak_shaving_power_cmd_1_thu = canonical_name='peak_shaving_power_cmd_1_thu' api_param_key='ubGridPeakShavPowerCMD1_Day_4' category=schedule
+693 peak_shaving_volt_limit_1_thu = canonical_name='peak_shaving_volt_limit_1_thu' api_param_key='ubGridPeakShavVoltLimit1_Day_4' category=schedule
+694 peak_shaving_time_start_1_thu = canonical_name='peak_shaving_time_start_1_thu' api_param_key='ubGridPeakShavStartHour1_Day_4' category=schedule
+695 peak_shaving_time_end_1_thu = canonical_name='peak_shaving_time_end_1_thu' api_param_key='ubGridPeakShavEndHour1_Day_4' category=schedule
+696 peak_shaving_power_cmd_2_thu = canonical_name='peak_shaving_power_cmd_2_thu' api_param_key='ubGridPeakShavPowerCMD2_Day_4' category=schedule
+697 peak_shaving_volt_limit_2_thu = canonical_name='peak_shaving_volt_limit_2_thu' api_param_key='ubGridPeakShavVoltLimit2_Day_4' category=schedule
+698 peak_shaving_time_start_2_thu = canonical_name='peak_shaving_time_start_2_thu' api_param_key='ubGridPeakShavStartHour2_Day_4' category=schedule
+699 peak_shaving_time_end_2_thu = canonical_name='peak_shaving_time_end_2_thu' api_param_key='ubGridPeakShavEndHour2_Day_4' category=schedule
+700 peak_shaving_power_cmd_1_fri = canonical_name='peak_shaving_power_cmd_1_fri' api_param_key='ubGridPeakShavPowerCMD1_Day_5' category=schedule
+701 peak_shaving_volt_limit_1_fri = canonical_name='peak_shaving_volt_limit_1_fri' api_param_key='ubGridPeakShavVoltLimit1_Day_5' category=schedule
+702 peak_shaving_time_start_1_fri = canonical_name='peak_shaving_time_start_1_fri' api_param_key='ubGridPeakShavStartHour1_Day_5' category=schedule
+703 peak_shaving_time_end_1_fri = canonical_name='peak_shaving_time_end_1_fri' api_param_key='ubGridPeakShavEndHour1_Day_5' category=schedule
+704 peak_shaving_power_cmd_2_fri = canonical_name='peak_shaving_power_cmd_2_fri' api_param_key='ubGridPeakShavPowerCMD2_Day_5' category=schedule
+705 peak_shaving_volt_limit_2_fri = canonical_name='peak_shaving_volt_limit_2_fri' api_param_key='ubGridPeakShavVoltLimit2_Day_5' category=schedule
+706 peak_shaving_time_start_2_fri = canonical_name='peak_shaving_time_start_2_fri' api_param_key='ubGridPeakShavStartHour2_Day_5' category=schedule
+707 peak_shaving_time_end_2_fri = canonical_name='peak_shaving_time_end_2_fri' api_param_key='ubGridPeakShavEndHour2_Day_5' category=schedule
+708 peak_shaving_power_cmd_1_sat = canonical_name='peak_shaving_power_cmd_1_sat' api_param_key='ubGridPeakShavPowerCMD1_Day_6' category=schedule
+709 peak_shaving_volt_limit_1_sat = canonical_name='peak_shaving_volt_limit_1_sat' api_param_key='ubGridPeakShavVoltLimit1_Day_6' category=schedule
+710 peak_shaving_time_start_1_sat = canonical_name='peak_shaving_time_start_1_sat' api_param_key='ubGridPeakShavStartHour1_Day_6' category=schedule
+711 peak_shaving_time_end_1_sat = canonical_name='peak_shaving_time_end_1_sat' api_param_key='ubGridPeakShavEndHour1_Day_6' category=schedule
+712 peak_shaving_power_cmd_2_sat = canonical_name='peak_shaving_power_cmd_2_sat' api_param_key='ubGridPeakShavPowerCMD2_Day_6' category=schedule
+713 peak_shaving_volt_limit_2_sat = canonical_name='peak_shaving_volt_limit_2_sat' api_param_key='ubGridPeakShavVoltLimit2_Day_6' category=schedule
+714 peak_shaving_time_start_2_sat = canonical_name='peak_shaving_time_start_2_sat' api_param_key='ubGridPeakShavStartHour2_Day_6' category=schedule
+715 peak_shaving_time_end_2_sat = canonical_name='peak_shaving_time_end_2_sat' api_param_key='ubGridPeakShavEndHour2_Day_6' category=schedule
+716 peak_shaving_power_cmd_1_sun = canonical_name='peak_shaving_power_cmd_1_sun' api_param_key='ubGridPeakShavPowerCMD1_Day_7' category=schedule
+717 peak_shaving_volt_limit_1_sun = canonical_name='peak_shaving_volt_limit_1_sun' api_param_key='ubGridPeakShavVoltLimit1_Day_7' category=schedule
+718 peak_shaving_time_start_1_sun = canonical_name='peak_shaving_time_start_1_sun' api_param_key='ubGridPeakShavStartHour1_Day_7' category=schedule
+719 peak_shaving_time_end_1_sun = canonical_name='peak_shaving_time_end_1_sun' api_param_key='ubGridPeakShavEndHour1_Day_7' category=schedule
+720 peak_shaving_power_cmd_2_sun = canonical_name='peak_shaving_power_cmd_2_sun' api_param_key='ubGridPeakShavPowerCMD2_Day_7' category=schedule
+721 peak_shaving_volt_limit_2_sun = canonical_name='peak_shaving_volt_limit_2_sun' api_param_key='ubGridPeakShavVoltLimit2_Day_7' category=schedule
+722 peak_shaving_time_start_2_sun = canonical_name='peak_shaving_time_start_2_sun' api_param_key='ubGridPeakShavStartHour2_Day_7' category=schedule
+723 peak_shaving_time_end_2_sun = canonical_name='peak_shaving_time_end_2_sun' api_param_key='ubGridPeakShavEndHour2_Day_7' category=schedule
+
+[parameter names, inverter]
+H15 = HOLD_COM_ADDR
+H16 = HOLD_LANGUAGE
+H19 = HOLD_DEVICE_TYPE_CODE
+H20 = HOLD_PV_INPUT_MODE
+H21 = FUNC_EPS_EN FUNC_OVF_LOAD_DERATE_EN FUNC_DRMS_EN FUNC_LVRT_EN FUNC_ANTI_ISLAND_EN FUNC_NEUTRAL_DETECT_EN FUNC_GRID_ON_POWER_SS_EN FUNC_AC_CHARGE FUNC_SW_SEAMLESSLY_EN FUNC_SET_TO_STANDBY FUNC_FORCED_DISCHG_EN FUNC_FORCED_CHG_EN FUNC_ISO_EN FUNC_GFCI_EN FUNC_DCI_EN FUNC_FEED_IN_GRID_EN
+H22 = HOLD_START_PV_VOLT
+H23 = HOLD_CONNECT_TIME
+H24 = HOLD_RECONNECT_TIME
+H25 = HOLD_GRID_VOLT_CONN_LOW
+H26 = FUNC_LSP_WHOLE_BYPASS_1_EN FUNC_LSP_WHOLE_BYPASS_2_EN FUNC_LSP_WHOLE_BYPASS_3_EN FUNC_LSP_WHOLE_BAT_FIRST_1_EN FUNC_LSP_WHOLE_BAT_FIRST_2_EN FUNC_LSP_WHOLE_BAT_FIRST_3_EN FUNC_LSP_WHOLE_SELF_CONSUMPTION_1_EN FUNC_LSP_WHOLE_SELF_CONSUMPTION_2_EN FUNC_LSP_WHOLE_SELF_CONSUMPTION_3_EN FUNC_LSP_BATT_VOLT_OR_SOC
+H27 = HOLD_GRID_FREQ_CONN_LOW
+H28 = HOLD_GRID_FREQ_CONN_HIGH
+H64 = HOLD_CHG_POWER_PERCENT_CMD
+H65 = HOLD_DISCHG_POWER_PERCENT_CMD
+H66 = HOLD_AC_CHARGE_POWER_CMD
+H67 = HOLD_AC_CHARGE_SOC_LIMIT
+H68 = HOLD_AC_CHARGE_START_HOUR_1
+H69 = HOLD_AC_CHARGE_START_MINUTE_1
+H70 = HOLD_AC_CHARGE_END_HOUR_1
+H71 = HOLD_AC_CHARGE_END_MINUTE_1
+H72 = HOLD_AC_CHARGE_ENABLE_1
+H73 = HOLD_AC_CHARGE_ENABLE_2
+H74 = HOLD_FORCED_CHG_POWER_CMD
+H75 = HOLD_FORCED_CHG_SOC_LIMIT
+H76 = HOLD_FORCED_CHARGE_TIME_0_START
+H77 = HOLD_FORCED_CHARGE_TIME_0_END
+H78 = HOLD_FORCED_CHARGE_TIME_1_START
+H79 = HOLD_FORCED_CHARGE_TIME_1_END
+H80 = HOLD_FORCED_CHARGE_TIME_2_START
+H81 = HOLD_FORCED_CHARGE_TIME_2_END
+H82 = HOLD_FORCED_DISCHG_POWER_CMD
+H83 = HOLD_FORCED_DISCHG_SOC_LIMIT
+H84 = HOLD_FORCED_DISCHARGE_TIME_0_START
+H85 = HOLD_FORCED_DISCHARGE_TIME_0_END
+H86 = HOLD_FORCED_DISCHARGE_TIME_1_START
+H87 = HOLD_FORCED_DISCHARGE_TIME_1_END
+H88 = HOLD_FORCED_DISCHARGE_TIME_2_START
+H89 = HOLD_FORCED_DISCHARGE_TIME_2_END
+H100 = HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT
+H101 = HOLD_LEAD_ACID_CHARGE_RATE
+H102 = HOLD_LEAD_ACID_DISCHARGE_RATE
+H103 = HOLD_FEED_IN_GRID_POWER_PERCENT
+H105 = HOLD_DISCHG_CUT_OFF_SOC_EOD
+H110 = FUNC_PV_GRID_OFF_EN FUNC_RUN_WITHOUT_GRID FUNC_MICRO_GRID_EN FUNC_BAT_SHARED FUNC_CHARGE_LAST FUNC_110_BIT5 FUNC_110_BIT6 FUNC_BUZZER_EN FUNC_110_BIT8 FUNC_110_BIT9 FUNC_TAKE_LOAD_TOGETHER FUNC_110_BIT11 FUNC_110_BIT12 FUNC_110_BIT13 FUNC_GREEN_EN FUNC_BATTERY_ECO_EN
+H116 = HOLD_PTOUSER_START_DISCHARGE
+H120 = FUNC_HALF_HOUR_AC_CHG_START_EN BIT_AC_CHARGE_TYPE BIT_DISCHG_CONTROL_TYPE BIT_ON_GRID_EOD_TYPE BIT_GENERATOR_CHARGE_TYPE
+H125 = HOLD_SOC_LOW_LIMIT_EPS_DISCHG
+H150 = HOLD_EQUALIZATION_PERIOD
+H152 = HOLD_AC_FIRST_TIME_0_START
+H153 = HOLD_AC_FIRST_TIME_0_END
+H154 = HOLD_AC_FIRST_TIME_1_START
+H155 = HOLD_AC_FIRST_TIME_1_END
+H156 = HOLD_AC_FIRST_TIME_2_START
+H157 = HOLD_AC_FIRST_TIME_2_END
+H158 = HOLD_AC_CHARGE_START_BATTERY_VOLTAGE
+H159 = HOLD_AC_CHARGE_END_BATTERY_VOLTAGE
+H160 = HOLD_AC_CHARGE_START_BATTERY_SOC
+H161 = HOLD_AC_CHARGE_END_BATTERY_SOC
+H169 = HOLD_ON_GRID_EOD_VOLTAGE
+H179 = FUNC_179_BIT0 FUNC_179_BIT1 FUNC_179_BIT2 FUNC_PV_SELL_TO_GRID_EN FUNC_179_BIT4 FUNC_179_BIT5 FUNC_179_BIT6 FUNC_GRID_PEAK_SHAVING FUNC_179_BIT8 FUNC_BAT_CHARGE_CONTROL FUNC_BAT_DISCHARGE_CONTROL FUNC_AC_COUPLING_FUNCTION FUNC_179_BIT12 FUNC_179_BIT13 FUNC_179_BIT14 FUNC_ON_GRID_ALWAYS_ON
+H190 = HOLD_P2
+H202 = _12K_HOLD_STOP_DISCHG_VOLT
+H206 = _12K_HOLD_GRID_PEAK_SHAVING_POWER
+H207 = _12K_HOLD_GRID_PEAK_SHAVING_SOC
+H208 = _12K_HOLD_GRID_PEAK_SHAVING_VOLT
+H209 = HOLD_PEAK_SHAVING_TIME_0_START
+H210 = HOLD_PEAK_SHAVING_TIME_0_END
+H211 = HOLD_PEAK_SHAVING_TIME_1_START
+H212 = HOLD_PEAK_SHAVING_TIME_1_END
+H218 = _12K_HOLD_GRID_PEAK_SHAVING_SOC_2
+H219 = _12K_HOLD_GRID_PEAK_SHAVING_VOLT_2
+H227 = HOLD_SYSTEM_CHARGE_SOC_LIMIT
+H228 = HOLD_SYSTEM_CHARGE_VOLT_LIMIT
+H232 = _12K_HOLD_GRID_PEAK_SHAVING_POWER_2
+H233 = FUNC_QUICK_CHG_START_EN FUNC_BATTERY_BACKUP_CTRL FUNC_233_BIT2 FUNC_233_BIT3 FUNC_233_BIT4 FUNC_233_BIT5 FUNC_233_BIT6 FUNC_233_BIT7 FUNC_233_BIT8 FUNC_233_BIT9 FUNC_233_BIT10 FUNC_233_BIT11 FUNC_SPORADIC_CHARGE FUNC_233_BIT13 FUNC_233_BIT14 FUNC_233_BIT15
+H234 = SNA_HOLD_QUICK_CHARGE_MINUTE
+H256 = HOLD_GEN_TIME_0_START
+H257 = HOLD_GEN_TIME_0_END
+H258 = HOLD_GEN_TIME_1_START
+H259 = HOLD_GEN_TIME_1_END
+H269 = HOLD_OFF_GRID_TIME_0_START
+H270 = HOLD_OFF_GRID_TIME_0_END
+H271 = HOLD_OFF_GRID_TIME_1_START
+H272 = HOLD_OFF_GRID_TIME_1_END
+H273 = HOLD_OFF_GRID_TIME_2_START
+H274 = HOLD_OFF_GRID_TIME_2_END
+
+[parameter names, GridBOSS]
+H20 = BIT_MIDBOX_SP_MODE_1 BIT_MIDBOX_SP_MODE_2 BIT_MIDBOX_SP_MODE_3 BIT_MIDBOX_SP_MODE_4
+
+[parameter names, families that differ]
+EG4_OFFGRID = []
+EG4_HYBRID = []
+LXP = []
+UNKNOWN = []
+
+[cloud write by register (others: not mapped)]
+H15=123 = HOLD_COM_ADDR = '123'
+H16=123 = HOLD_LANGUAGE = '123'
+H19=123 = HOLD_DEVICE_TYPE_CODE = '123'
+H20=123 = HOLD_PV_INPUT_MODE = '123'
+H21=123 = refused: Register 21 is a bitfield (16 named params share it); write its indivi
+H22=123 = HOLD_START_PV_VOLT = '12.3'
+H23=123 = HOLD_CONNECT_TIME = '123'
+H24=123 = HOLD_RECONNECT_TIME = '123'
+H25=123 = HOLD_GRID_VOLT_CONN_LOW = '12.3'
+H26=123 = refused: Register 26 is a bitfield (10 named params share it); write its indivi
+H27=123 = HOLD_GRID_FREQ_CONN_LOW = '1.23'
+H28=123 = HOLD_GRID_FREQ_CONN_HIGH = '1.23'
+H64=123 = HOLD_CHG_POWER_PERCENT_CMD = '123'
+H65=123 = HOLD_DISCHG_POWER_PERCENT_CMD = '123'
+H66=123 = HOLD_AC_CHARGE_POWER_CMD = '12.3'
+H67=123 = HOLD_AC_CHARGE_SOC_LIMIT = '123'
+H68=123 = refused: Register 68 is a packed-time schedule register; write schedules via _s
+H69=123 = refused: Register 69 is a packed-time schedule register; write schedules via _s
+H70=123 = refused: Register 70 is a packed-time schedule register; write schedules via _s
+H71=123 = refused: Register 71 is a packed-time schedule register; write schedules via _s
+H72=123 = refused: Register 72 is a packed-time schedule register; write schedules via _s
+H73=123 = refused: Register 73 is a packed-time schedule register; write schedules via _s
+H74=123 = HOLD_FORCED_CHG_POWER_CMD = '12.3'
+H75=123 = HOLD_FORCED_CHG_SOC_LIMIT = '123'
+H76=123 = refused: Register 76 is a packed-time schedule register; write schedules via _s
+H77=123 = refused: Register 77 is a packed-time schedule register; write schedules via _s
+H78=123 = refused: Register 78 is a packed-time schedule register; write schedules via _s
+H79=123 = refused: Register 79 is a packed-time schedule register; write schedules via _s
+H80=123 = refused: Register 80 is a packed-time schedule register; write schedules via _s
+H81=123 = refused: Register 81 is a packed-time schedule register; write schedules via _s
+H82=123 = HOLD_FORCED_DISCHG_POWER_CMD = '12.3'
+H83=123 = HOLD_FORCED_DISCHG_SOC_LIMIT = '123'
+H84=123 = refused: Register 84 is a packed-time schedule register; write schedules via _s
+H85=123 = refused: Register 85 is a packed-time schedule register; write schedules via _s
+H86=123 = refused: Register 86 is a packed-time schedule register; write schedules via _s
+H87=123 = refused: Register 87 is a packed-time schedule register; write schedules via _s
+H88=123 = refused: Register 88 is a packed-time schedule register; write schedules via _s
+H89=123 = refused: Register 89 is a packed-time schedule register; write schedules via _s
+H100=123 = HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT = '12.3'
+H101=123 = HOLD_LEAD_ACID_CHARGE_RATE = '123'
+H102=123 = HOLD_LEAD_ACID_DISCHARGE_RATE = '123'
+H103=123 = HOLD_FEED_IN_GRID_POWER_PERCENT = '12.3'
+H105=123 = HOLD_DISCHG_CUT_OFF_SOC_EOD = '123'
+H110=123 = refused: Register 110 is a bitfield (16 named params share it); write its indiv
+H116=123 = HOLD_PTOUSER_START_DISCHARGE = '123'
+H120=123 = refused: Register 120 is a bitfield (5 named params share it); write its indivi
+H125=123 = HOLD_SOC_LOW_LIMIT_EPS_DISCHG = '123'
+H150=123 = HOLD_EQUALIZATION_PERIOD = '123'
+H152=123 = refused: Register 152 is a packed-time schedule register; write schedules via _
+H153=123 = refused: Register 153 is a packed-time schedule register; write schedules via _
+H154=123 = refused: Register 154 is a packed-time schedule register; write schedules via _
+H155=123 = refused: Register 155 is a packed-time schedule register; write schedules via _
+H156=123 = refused: Register 156 is a packed-time schedule register; write schedules via _
+H157=123 = refused: Register 157 is a packed-time schedule register; write schedules via _
+H158=123 = HOLD_AC_CHARGE_START_BATTERY_VOLTAGE = '12.3'
+H159=123 = HOLD_AC_CHARGE_END_BATTERY_VOLTAGE = '12.3'
+H160=123 = HOLD_AC_CHARGE_START_BATTERY_SOC = '123'
+H161=123 = HOLD_AC_CHARGE_END_BATTERY_SOC = '123'
+H169=123 = HOLD_ON_GRID_EOD_VOLTAGE = '12.3'
+H179=123 = refused: Register 179 is a bitfield (16 named params share it); write its indiv
+H190=123 = HOLD_P2 = '123'
+H202=123 = _12K_HOLD_STOP_DISCHG_VOLT = '12.3'
+H206=123 = _12K_HOLD_GRID_PEAK_SHAVING_POWER = '12.3'
+H207=123 = _12K_HOLD_GRID_PEAK_SHAVING_SOC = '123'
+H208=123 = _12K_HOLD_GRID_PEAK_SHAVING_VOLT = '12.3'
+H209=123 = refused: Register 209 is a packed-time schedule register; write schedules via _
+H210=123 = refused: Register 210 is a packed-time schedule register; write schedules via _
+H211=123 = refused: Register 211 is a packed-time schedule register; write schedules via _
+H212=123 = refused: Register 212 is a packed-time schedule register; write schedules via _
+H218=123 = _12K_HOLD_GRID_PEAK_SHAVING_SOC_2 = '123'
+H219=123 = _12K_HOLD_GRID_PEAK_SHAVING_VOLT_2 = '12.3'
+H227=123 = HOLD_SYSTEM_CHARGE_SOC_LIMIT = '123'
+H228=123 = HOLD_SYSTEM_CHARGE_VOLT_LIMIT = '12.3'
+H232=123 = _12K_HOLD_GRID_PEAK_SHAVING_POWER_2 = '12.3'
+H233=123 = refused: Register 233 is a bitfield (16 named params share it); write its indiv
+H234=123 = SNA_HOLD_QUICK_CHARGE_MINUTE = '123'
+H256=123 = refused: Register 256 is a packed-time schedule register; write schedules via _
+H257=123 = refused: Register 257 is a packed-time schedule register; write schedules via _
+H258=123 = refused: Register 258 is a packed-time schedule register; write schedules via _
+H259=123 = refused: Register 259 is a packed-time schedule register; write schedules via _
+H269=123 = refused: Register 269 is a packed-time schedule register; write schedules via _
+H270=123 = refused: Register 270 is a packed-time schedule register; write schedules via _
+H271=123 = refused: Register 271 is a packed-time schedule register; write schedules via _
+H272=123 = refused: Register 272 is a packed-time schedule register; write schedules via _
+H273=123 = refused: Register 273 is a packed-time schedule register; write schedules via _
+H274=123 = refused: Register 274 is a packed-time schedule register; write schedules via _
+
+[field mapping RUNTIME_FIELD]
+device_status = 'device_status'
+pv1_voltage = 'pv1_voltage'
+pv2_voltage = 'pv2_voltage'
+pv3_voltage = 'pv3_voltage'
+pv1_power = 'pv1_power'
+pv2_power = 'pv2_power'
+pv3_power = 'pv3_power'
+pv1_current = None
+pv2_current = None
+pv3_current = None
+pv4_voltage = 'pv4_voltage'
+pv5_voltage = 'pv5_voltage'
+pv6_voltage = 'pv6_voltage'
+pv4_power = 'pv4_power'
+pv5_power = 'pv5_power'
+pv6_power = 'pv6_power'
+battery_voltage = 'battery_voltage'
+soc_soh_packed = None
+charge_power = 'battery_charge_power'
+discharge_power = 'battery_discharge_power'
+battery_current_bms = 'battery_current'
+grid_voltage_r = 'grid_voltage_r'
+grid_voltage_s = 'grid_voltage_s'
+grid_voltage_t = 'grid_voltage_t'
+grid_l1_voltage = 'grid_l1_voltage'
+grid_l2_voltage = 'grid_l2_voltage'
+grid_frequency = 'grid_frequency'
+inverter_power = 'inverter_power'
+rectifier_power = 'rectifier_power'
+power_factor = 'power_factor'
+eps_voltage_r = 'eps_voltage_r'
+eps_voltage_s = 'eps_voltage_s'
+eps_voltage_t = 'eps_voltage_t'
+eps_l1_voltage = 'eps_l1_voltage'
+eps_l2_voltage = 'eps_l2_voltage'
+eps_frequency = 'eps_frequency'
+eps_power = 'eps_power'
+eps_apparent_power = 'eps_apparent_power'
+power_to_grid = 'power_to_grid'
+power_to_user = 'power_from_grid'
+output_power = 'output_power'
+bus_voltage_1 = 'bus_voltage_1'
+bus_voltage_2 = 'bus_voltage_2'
+internal_temperature = 'internal_temperature'
+radiator_temperature_1 = 'radiator_temperature_1'
+radiator_temperature_2 = 'radiator_temperature_2'
+battery_temperature = 'battery_temperature'
+temperature_t1 = 'temperature_t1'
+temperature_t2 = 'temperature_t2'
+temperature_t3 = 'temperature_t3'
+temperature_t4 = 'temperature_t4'
+temperature_t5 = 'temperature_t5'
+fault_code = None
+warning_code = None
+bms_fault_code = None
+bms_warning_code = None
+bms_charge_current_limit = 'bms_charge_current_limit'
+bms_discharge_current_limit = 'bms_discharge_current_limit'
+bms_charge_voltage_ref = 'bms_charge_voltage_ref'
+bms_discharge_cutoff = 'bms_discharge_cutoff'
+bms_max_cell_voltage = 'bms_max_cell_voltage'
+bms_min_cell_voltage = 'bms_min_cell_voltage'
+bms_max_cell_temperature = 'bms_max_cell_temperature'
+bms_min_cell_temperature = 'bms_min_cell_temperature'
+bms_cycle_count = 'bms_cycle_count'
+battery_parallel_count = 'battery_parallel_num'
+battery_capacity_ah = 'battery_capacity_ah'
+inverter_rms_current_r = 'inverter_rms_current_r'
+inverter_rms_current_s = 'inverter_rms_current_s'
+inverter_rms_current_t = 'inverter_rms_current_t'
+eps_l1_power = 'eps_l1_power'
+eps_l2_power = 'eps_l2_power'
+eps_l1_apparent_power = 'eps_l1_apparent_power'
+eps_l2_apparent_power = 'eps_l2_apparent_power'
+generator_voltage = 'generator_voltage'
+generator_frequency = 'generator_frequency'
+generator_power = 'generator_power'
+ac_couple_power = 'ac_couple_power'
+running_time = 'inverter_on_time'
+ac_input_type = 'ac_input_type'
+generator_l1_voltage = 'generator_l1_voltage'
+generator_l2_voltage = 'generator_l2_voltage'
+inverter_power_l1 = 'inverter_power_l1'
+inverter_power_l2 = 'inverter_power_l2'
+rectifier_power_l1 = 'rectifier_power_l1'
+rectifier_power_l2 = 'rectifier_power_l2'
+grid_export_power_l1 = 'grid_export_power_l1'
+grid_export_power_l2 = 'grid_export_power_l2'
+grid_import_power_l1 = 'grid_import_power_l1'
+grid_import_power_l2 = 'grid_import_power_l2'
+parallel_config = None
+battery_control_temperature = None
+battery_current_inv = None
+battery_voltage_inv_sample = None
+bms_battery_type = None
+bms_status_0 = None
+bms_status_1 = None
+bms_status_2 = None
+bms_status_3 = None
+bms_status_4 = None
+bms_status_5 = None
+bms_status_6 = None
+bms_status_7 = None
+bms_status_8 = None
+bms_status_9 = None
+bms_fw_update_state = None
+quick_charge_remaining_seconds = None
+smart_load_power = None
+battery_status_inv = None
+
+[field mapping ENERGY_FIELD]
+pv1_energy_today = 'pv1_energy_today'
+pv2_energy_today = 'pv2_energy_today'
+pv3_energy_today = 'pv3_energy_today'
+epv4_day = 'pv4_energy_today'
+epv5_day = 'pv5_energy_today'
+epv6_day = 'pv6_energy_today'
+inverter_energy_today = 'inverter_energy_today'
+charge_energy_today = 'charge_energy_today'
+discharge_energy_today = 'discharge_energy_today'
+eps_energy_today = 'eps_energy_today'
+grid_export_energy_today = 'grid_export_today'
+grid_import_energy_today = 'grid_import_today'
+ac_charge_energy_today = 'ac_charge_energy_today'
+pv1_energy_total = 'pv1_energy_total'
+pv2_energy_total = 'pv2_energy_total'
+pv3_energy_total = 'pv3_energy_total'
+epv4_all = 'pv4_energy_total'
+epv5_all = 'pv5_energy_total'
+epv6_all = 'pv6_energy_total'
+inverter_energy_total = 'inverter_energy_total'
+charge_energy_total = 'charge_energy_total'
+discharge_energy_total = 'discharge_energy_total'
+eps_energy_total = 'eps_energy_total'
+grid_export_energy_total = 'grid_export_total'
+grid_import_energy_total = 'grid_import_total'
+ac_charge_energy_total = 'ac_charge_energy_total'
+generator_energy_today = 'generator_energy_today'
+generator_energy_total = 'generator_energy_total'
+eps_l1_energy_today = 'eps_l1_energy_today'
+eps_l2_energy_today = 'eps_l2_energy_today'
+eps_l1_energy_total = 'eps_l1_energy_total'
+eps_l2_energy_total = 'eps_l2_energy_total'
+load_energy_today = 'load_energy_today'
+load_energy_total = 'load_energy_total'
+
+[field mapping BATTERY_FIELD]
+battery_status_header = None
+battery_full_capacity = 'max_capacity'
+battery_charge_voltage_ref = 'charge_voltage_ref'
+battery_charge_current_limit = 'charge_current_limit'
+battery_discharge_current_limit = 'discharge_current_limit'
+battery_discharge_voltage_cutoff = 'discharge_voltage_cutoff'
+battery_voltage = 'voltage'
+battery_current = 'current'
+battery_soc = 'soc'
+battery_soh = 'soh'
+battery_cycle_count = 'cycle_count'
+battery_max_cell_temp = 'max_cell_temperature'
+battery_min_cell_temp = 'min_cell_temperature'
+battery_max_cell_voltage = 'max_cell_voltage'
+battery_min_cell_voltage = 'min_cell_voltage'
+battery_max_cell_num_voltage = 'max_cell_num_voltage'
+battery_min_cell_num_voltage = 'min_cell_num_voltage'
+battery_max_cell_num_temp = 'max_cell_num_temp'
+battery_min_cell_num_temp = 'min_cell_num_temp'
+battery_firmware_version = None
+battery_serial_number = None
+
+[field mapping GRIDBOSS_FIELD]
+grid_voltage = 'grid_voltage'
+ups_voltage = 'ups_voltage'
+gen_voltage = 'gen_voltage'
+grid_l1_voltage = 'grid_l1_voltage'
+grid_l2_voltage = 'grid_l2_voltage'
+ups_l1_voltage = 'ups_l1_voltage'
+ups_l2_voltage = 'ups_l2_voltage'
+gen_l1_voltage = 'gen_l1_voltage'
+gen_l2_voltage = 'gen_l2_voltage'
+grid_l1_current = 'grid_l1_current'
+grid_l2_current = 'grid_l2_current'
+load_l1_current = 'load_l1_current'
+load_l2_current = 'load_l2_current'
+gen_l1_current = 'gen_l1_current'
+gen_l2_current = 'gen_l2_current'
+ups_l1_current = 'ups_l1_current'
+ups_l2_current = 'ups_l2_current'
+smart_port1_l1_current = 'smart_port_1_l1_current'
+smart_port1_l2_current = 'smart_port_1_l2_current'
+smart_port2_l1_current = 'smart_port_2_l1_current'
+smart_port2_l2_current = 'smart_port_2_l2_current'
+smart_port3_l1_current = 'smart_port_3_l1_current'
+smart_port3_l2_current = 'smart_port_3_l2_current'
+smart_port4_l1_current = 'smart_port_4_l1_current'
+smart_port4_l2_current = 'smart_port_4_l2_current'
+grid_l1_power = 'grid_l1_power'
+grid_l2_power = 'grid_l2_power'
+load_l1_power = 'load_l1_power'
+load_l2_power = 'load_l2_power'
+gen_l1_power = 'gen_l1_power'
+gen_l2_power = 'gen_l2_power'
+ups_l1_power = 'ups_l1_power'
+ups_l2_power = 'ups_l2_power'
+smart_load1_l1_power = 'smart_load_1_l1_power'
+smart_load1_l2_power = 'smart_load_1_l2_power'
+smart_load2_l1_power = 'smart_load_2_l1_power'
+smart_load2_l2_power = 'smart_load_2_l2_power'
+smart_load3_l1_power = 'smart_load_3_l1_power'
+smart_load3_l2_power = 'smart_load_3_l2_power'
+smart_load4_l1_power = 'smart_load_4_l1_power'
+smart_load4_l2_power = 'smart_load_4_l2_power'
+phase_lock_frequency = 'phase_lock_freq'
+grid_frequency = 'grid_frequency'
+gen_frequency = 'gen_frequency'
+load_energy_today_l1 = 'load_energy_today_l1'
+load_energy_today_l2 = 'load_energy_today_l2'
+ups_energy_today_l1 = 'ups_energy_today_l1'
+ups_energy_today_l2 = 'ups_energy_today_l2'
+grid_export_today_l1 = 'to_grid_energy_today_l1'
+grid_export_today_l2 = 'to_grid_energy_today_l2'
+grid_import_today_l1 = 'to_user_energy_today_l1'
+grid_import_today_l2 = 'to_user_energy_today_l2'
+smart_load1_energy_today_l1 = 'smart_load_1_energy_today_l1'
+smart_load1_energy_today_l2 = 'smart_load_1_energy_today_l2'
+smart_load2_energy_today_l1 = 'smart_load_2_energy_today_l1'
+smart_load2_energy_today_l2 = 'smart_load_2_energy_today_l2'
+smart_load3_energy_today_l1 = 'smart_load_3_energy_today_l1'
+smart_load3_energy_today_l2 = 'smart_load_3_energy_today_l2'
+smart_load4_energy_today_l1 = 'smart_load_4_energy_today_l1'
+smart_load4_energy_today_l2 = 'smart_load_4_energy_today_l2'
+ac_couple1_energy_today_l1 = 'ac_couple_1_energy_today_l1'
+ac_couple1_energy_today_l2 = 'ac_couple_1_energy_today_l2'
+ac_couple2_energy_today_l1 = 'ac_couple_2_energy_today_l1'
+ac_couple2_energy_today_l2 = 'ac_couple_2_energy_today_l2'
+ac_couple3_energy_today_l1 = 'ac_couple_3_energy_today_l1'
+ac_couple3_energy_today_l2 = 'ac_couple_3_energy_today_l2'
+ac_couple4_energy_today_l1 = 'ac_couple_4_energy_today_l1'
+ac_couple4_energy_today_l2 = 'ac_couple_4_energy_today_l2'
+load_energy_total_l1 = 'load_energy_total_l1'
+load_energy_total_l2 = 'load_energy_total_l2'
+ups_energy_total_l1 = 'ups_energy_total_l1'
+ups_energy_total_l2 = 'ups_energy_total_l2'
+grid_export_total_l1 = 'to_grid_energy_total_l1'
+grid_export_total_l2 = 'to_grid_energy_total_l2'
+grid_import_total_l1 = 'to_user_energy_total_l1'
+grid_import_total_l2 = 'to_user_energy_total_l2'
+smart_load1_energy_total_l1 = 'smart_load_1_energy_total_l1'
+smart_load1_energy_total_l2 = 'smart_load_1_energy_total_l2'
+smart_load2_energy_total_l1 = 'smart_load_2_energy_total_l1'
+smart_load2_energy_total_l2 = 'smart_load_2_energy_total_l2'
+smart_load3_energy_total_l1 = 'smart_load_3_energy_total_l1'
+smart_load3_energy_total_l2 = 'smart_load_3_energy_total_l2'
+smart_load4_energy_total_l1 = 'smart_load_4_energy_total_l1'
+smart_load4_energy_total_l2 = 'smart_load_4_energy_total_l2'
+ac_couple1_energy_total_l1 = 'ac_couple_1_energy_total_l1'
+ac_couple1_energy_total_l2 = 'ac_couple_1_energy_total_l2'
+ac_couple2_energy_total_l1 = 'ac_couple_2_energy_total_l1'
+ac_couple2_energy_total_l2 = 'ac_couple_2_energy_total_l2'
+ac_couple3_energy_total_l1 = 'ac_couple_3_energy_total_l1'
+ac_couple3_energy_total_l2 = 'ac_couple_3_energy_total_l2'
+ac_couple4_energy_total_l1 = 'ac_couple_4_energy_total_l1'
+ac_couple4_energy_total_l2 = 'ac_couple_4_energy_total_l2'
