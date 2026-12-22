@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The legacy `INPUT_*` address constants for input registers 6-59 were
+  displaced (for example `INPUT_P_PV1` was `(6, 7)`; PV1 power is register 7).
+  They now match the typed table in `pylxpweb.registers`. The library itself
+  never read them. Some change between an `int` and a pair. The scale comments
+  for registers 4, 81, 82 and 98 now say ÷10, and the one for holding register
+  103 says 100 W steps instead of percent.
+
+### Removed
+
+- `INPUT_V_BAT_LIMIT`. It pointed at the high word of a lifetime energy
+  counter, and no register in that block holds a battery voltage limit.
+
 ## [0.10.0b24] - 2026-12-21
 
 ### Fixed
