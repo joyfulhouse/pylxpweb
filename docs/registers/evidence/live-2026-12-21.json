@@ -13282,62 +13282,6 @@
   {
    "device": "inverter",
    "space": "holding",
-   "address": "500-555",
-   "families": [
-    "EG4_HYBRID"
-   ],
-   "grade": "inferred",
-   "source": "live observation 2026-12-21 (#454)",
-   "scope": "18KPV, FlexBOSS21",
-   "name": "weekly schedule block: ac_charge",
-   "live": "correlated",
-   "words": 56
-  },
-  {
-   "device": "inverter",
-   "space": "holding",
-   "address": "556-611",
-   "families": [
-    "EG4_HYBRID"
-   ],
-   "grade": "inferred",
-   "source": "live observation 2026-12-21 (#454)",
-   "scope": "18KPV, FlexBOSS21",
-   "name": "weekly schedule block: forced_charge",
-   "live": "correlated",
-   "words": 56
-  },
-  {
-   "device": "inverter",
-   "space": "holding",
-   "address": "612-667",
-   "families": [
-    "EG4_HYBRID"
-   ],
-   "grade": "inferred",
-   "source": "live observation 2026-12-21 (#454)",
-   "scope": "18KPV, FlexBOSS21",
-   "name": "weekly schedule block: forced_discharge",
-   "live": "correlated",
-   "words": 56
-  },
-  {
-   "device": "inverter",
-   "space": "holding",
-   "address": "668-723",
-   "families": [
-    "EG4_HYBRID"
-   ],
-   "grade": "inferred",
-   "source": "live observation 2026-12-21 (#454)",
-   "scope": "18KPV, FlexBOSS21",
-   "name": "weekly schedule block: peak_shaving",
-   "live": "correlated",
-   "words": 56
-  },
-  {
-   "device": "inverter",
-   "space": "holding",
    "address": 601,
    "families": [
     "EG4_HYBRID"
