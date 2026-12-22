@@ -31,10 +31,33 @@ def read(name: str) -> dict[str, Section]:
     return sections
 
 
-def changes(name: str, recorded: dict[str, Section], *, additions_ok: bool = False) -> list[str]:
-    """One line per value that moved: which device, which path, which value."""
+def path_of(title: str) -> str:
+    """The path that records a section of a device snapshot."""
+    first, _, last = title.partition("/")
+    if first == "limits":
+        return "limits"
+    return {"register set": "modbus", "HybridTransport": "hybrid"}.get(first, last)
+
+
+def changes(
+    name: str,
+    recorded: dict[str, Section],
+    *,
+    path: str | None = None,
+    additions_ok: bool = False,
+) -> list[str]:
+    """One line per value that moved: which device, which path, which value.
+
+    A device test records only its own *path*, so only the sections of that path
+    must be there. Without a path, all of them must.
+    """
     expected = read(name)
-    found = []
+    due = [title for title in expected if path is None or path_of(title) == path]
+    found = [
+        f"{name} [{title}]\n    was: {len(expected[title])} values\n    now: (section gone)"
+        for title in due
+        if title not in recorded
+    ]
     for title, section in recorded.items():
         before = expected.get(title, {})
         for key in [*before, *(key for key in section if key not in before)]:

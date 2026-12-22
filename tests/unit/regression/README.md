@@ -16,6 +16,7 @@ refactor must leave every snapshot unchanged.
 | `values` | Decoded values, with the register, raw word, scale and unit where they are known |
 | `named reads`, `named writes` | Parameters by name, including names that belong to the other kind of device (inverter or GridBOSS) |
 | `writes` | Each control method, with the frame or the HTTP request it sends |
+| `register access` | Reads and writes by address or name, also when the device refuses the write (Modbus and cloud) |
 | `limits` | The lowest and highest value each control accepts |
 
 The dongle and hybrid sections hold only what differs from Modbus.
@@ -25,11 +26,28 @@ tables, parameter names, read groups, transport timing and public names.
 
 A snapshot says what the code does today. It does not say that this is right.
 
+## What is not recorded
+
+A refactor in one of these areas needs its own tests. Most have some elsewhere in
+`tests/unit`.
+
+- `Station` and `ParallelGroup`: loading, refreshing all devices, group totals
+- When something is read again: cache times, parameter cache after a write
+- Fallback to the cloud when a link drops, except for the calls listed under
+  `HybridTransport`
+- Rejection of corrupt data (`validate_data` is off here, eg4_web_monitor turns it on)
+- The clock: reading, setting and keeping time
+- Firmware updates
+- The serial transport and the direct battery connection
+- Retries, waits and time-outs
+
 ## Where the input comes from
 
 `devices/*.json` holds words and cloud parameters recorded from real devices,
 with the source in `source`. Serial numbers are replaced. Registers that were
 not recorded get made-up values, so that every decoder has something to decode.
+For a device with few recorded words, a snapshot can prove "unchanged", not
+"correct". Only five devices have more than five recorded input registers.
 The first lines of each snapshot say how much was recorded and how much is
 SYNTHETIC. The UNKNOWN device is entirely synthetic.
 

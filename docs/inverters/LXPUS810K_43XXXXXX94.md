@@ -1,6 +1,8 @@
 # LXP-US 8-10K Register Map
 ## Serial Number: 43******94
 
+> **Note**: The portal calls this unit "LXP-US 8-10K", but it is probably an LXP-LB-BR 10K. See [README.md](README.md#lxpus810k).
+
 ## Metadata
 
 - **Timestamp**: 2026-02-04T17:23:36.923199-03:00

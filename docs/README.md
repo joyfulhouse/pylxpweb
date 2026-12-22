@@ -26,6 +26,8 @@ documentation for the Luxpower/EG4 inverter Python API client library.
 
 - **[API Reference](api/LUXPOWER_API.md)** — Complete endpoint catalog, authentication,
   session management, error codes, and data scaling reference.
+- **[Register Map](registers/REGISTERS.md)** — Holding and input registers with an evidence grade per entry
+- **[Registers by Family](registers/FAMILIES.md)** — What the inverter families share, what differs, and the GridBOSS
 - **[OpenAPI Specification](luxpower-api.yaml)** — OpenAPI 3.0 spec for the Luxpower
   web API.
 - **[GridBOSS Firmware Addendum](gridboss-firmware-addendum.yaml)** — Additional

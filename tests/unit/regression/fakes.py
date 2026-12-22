@@ -41,10 +41,12 @@ class RegisterDevice:
     def __init__(self, capture: Capture) -> None:
         self.capture = capture
         self.log = Log()
+        self.refuse_writes = False
         self.reset()
 
     def reset(self) -> None:
-        """Undo earlier writes."""
+        """Undo earlier writes and accept new ones."""
+        self.refuse_writes = False
         self.holding = dict(self.capture.holding)
         self.input = dict(self.capture.input)
 
@@ -54,9 +56,10 @@ class RegisterDevice:
             memory = self.holding if function == 3 else self.input
             self.log.entries.append((f"read {READS[function]}{address} x{body[0]}", raw.hex()))
             return [memory.get(address + i, 0) for i in range(body[0])]
-        self.holding |= {address + i: word for i, word in enumerate(body)}
         words = ",".join(map(str, body))
         self.log.entries.append((f"write H{address}={words} (FC{function:02d})", raw.hex()))
+        if not self.refuse_writes:
+            self.holding |= {address + i: word for i, word in enumerate(body)}
         return body
 
 
@@ -108,6 +111,8 @@ class ModbusTcpServer(_TcpServer):
         words = self.device.answer(function, address, body, frame)
         if function in READS:
             pdu = bytes([function, 2 * len(words)]) + struct.pack(f">{len(words)}H", *words)
+        elif self.device.refuse_writes:
+            pdu = bytes([function | 0x80, 4])  # exception: device failure
         else:
             pdu = frame[1:6]
         reply = struct.pack(">HHHB", transaction, 0, len(pdu) + 1, unit) + pdu
@@ -163,6 +168,7 @@ class CloudPortal:
     def __init__(self, capture: Capture) -> None:
         self.capture = capture
         self.log = Log()
+        self.refuse_writes = False
 
     async def __aenter__(self) -> Self:
         app = web.Application()
@@ -188,9 +194,12 @@ class CloudPortal:
         name = path.rsplit("/", 1)[-1]
         if name in self.REPLIES:
             return self.capture.cloud_reply(self.REPLIES[name])
+        if self.refuse_writes and "/remoteSet/" in path:
+            return {"success": False, "message": "DEVICE_REFUSED"}
         if path.endswith("remoteRead/read"):
             start, count = int(form["startRegister"]), int(form["pointNumber"])
-            meta = {"success": True, "inverterSn": form["inverterSn"], "deviceType": 6}
+            meta = {"success": True, "inverterSn": form["inverterSn"]}
+            meta["deviceType"] = 9 if self.capture.is_gridboss else 6
             meta |= {"startRegister": start, "pointNumber": count, "valueFrame": ""}
             return meta | self.capture.cloud_parameters(start, count)
         if name == "login":
