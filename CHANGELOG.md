@@ -22,6 +22,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The definitions for holding registers 68-73 (AC charge schedule) no longer
+  bound each word as a separate hour, minute or enable flag. Each one is a
+  packed time (hour in the low byte, minute in the high byte), so the old
+  limits excluded values such as 14:30. The descriptions now name the window
+  and edge. Names and parameter keys are unchanged, and nothing in the library
+  enforced the old limits.
+- **Behaviour change for Python callers:** in cloud mode,
+  `max_charge_current` and `max_discharge_current` were 10 times too low. The
+  portal sends `maxChgCurr` and `maxDischgCurr` in 0.1 A steps, not 0.01 A:
+
+  | Portal sends | Before | Now |
+  |---:|---:|---:|
+  | 6000 | 60 A | 600 A |
+  | 5000 | 50 A | 500 A |
+  | 2500 | 25 A | 250 A |
+
+  `scale_runtime_value()` changes the same way, and now returns
+  `maxChgCurrValue` and `maxDischgCurrValue` unscaled, because they are already
+  in amps. Local mode was already right, and no Home Assistant entity shows
+  these two properties. Only EG4 hybrids were compared with a local reading, and
+  their discharge limit had a single value (600 A). For the LXP-EU 12K and
+  12000XP the change rests on portal captures alone.
 - The legacy `INPUT_*` address constants for input registers 6-59 were
   displaced (for example `INPUT_P_PV1` was `(6, 7)`; PV1 power is register 7).
   They now match the typed table in `pylxpweb.registers`. The library itself
