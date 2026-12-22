@@ -12,8 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ParameterReadResponse.raw_registers` decodes a portal parameter read's
   `valueFrame` into the register words the inverter returned. The named
   parameters are the portal's own decoding and can hide bits it does not know.
-- `control.read_parameters(..., use_cache=False)` makes the portal read the
-  inverter instead of returning a response this client has cached.
+- `control.read_parameters(..., use_cache=False)` asks the portal again instead
+  of returning a response this client has cached, and raises
+  `LuxpowerAPIError` if the reply names another inverter or register range.
 - `control.write_parameter(..., single_attempt=True)` sends exactly one request
   to the portal. By default a write is repeated after a transient error such as
   `DATAFRAME_TIMEOUT`, although it is unknown whether the inverter applied the
