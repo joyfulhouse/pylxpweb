@@ -43,10 +43,17 @@ PINS = {
     "449": "b042842def1b79f45f86edc3f07e5fc0ec668fc6",
     "450": "7bf104c3e03eea44efaaaf0b3ac7f433476b0efc",
     "452": "bad771df981b565ef5feaca78823cc6d2728e00e",
-    "454": "763f33094534dca27394f53d3647b81e587fda7a",
+    "454": "f634bdfde672148efedb9ddfd77592e66db04430",
 }
 REPO = "https://github.com/joyfulhouse/pylxpweb"
-GRADES = ("live-confirmed", "cloud-correlated", "vendor-documented", "inferred")
+GRADES = (
+    "live-confirmed",
+    "owner-reported",
+    "cloud-correlated",
+    "vendor-documented",
+    "inferred",
+)
+LIVE = ("live-confirmed", "cloud-correlated")  # the grades our own readings can give
 INVERTER = ("EG4_HYBRID", "EG4_OFFGRID", "LXP")
 SPACES = {
     "inverter_holding": ("inverter", "holding", "H"),
@@ -457,7 +464,7 @@ def build(src: Sources, space: str, address: int, family: str) -> dict[str, Any]
     if v_unit and "/" in v_unit:  # a unit that depends on another register
         v_scale = v_unit = None
     l_scale = 1 / whole.scale.value if whole is not None else None
-    if row and (grade in GRADES[:2] or not (plain and plain.get("unit"))):
+    if row and (grade in LIVE or not (plain and plain.get("unit"))):
         text = row.get("encoding") or row.get("scale")
         scale = raw_scale(text)
         if scale is None and text:
@@ -471,7 +478,7 @@ def build(src: Sources, space: str, address: int, family: str) -> dict[str, Any]
         scale, unit = l_scale, whole.unit or None
     else:
         scale, unit = None, None
-    if plain and "/" in (plain.get("unit") or "") and not (row and grade in GRADES[:2]):
+    if plain and "/" in (plain.get("unit") or "") and not (row and grade in LIVE):
         scale = unit = None
         entry["encoding"] = f"unit per the vendor table: {plain['unit']}"
     if scale is not None:
@@ -488,7 +495,7 @@ def build(src: Sources, space: str, address: int, family: str) -> dict[str, Any]
             entry["vendor_range"] = text
     if plain and row and scale is not None and v_scale is not None and plain.get("unit"):
         same = abs(v_scale - scale) < 1e-9 and (v_unit or "").lower() == (unit or "").lower()
-        if not same and v_unit and unit and grade in GRADES[:2]:
+        if not same and v_unit and unit and grade in LIVE:
             conflicts.append(
                 f"Vendor table says {plain['unit']}; the live reads fit {scale:g} {unit}."
             )
@@ -557,11 +564,12 @@ LATER_TABLE = (
     "in 2024-2025, so older firmware may not have them."
 )
 H20_NOTE = (
-    "UNRESOLVED outside the FAAB-27 image: whether the mode is the whole word or only the low "
-    "byte. LXP-LB-BR units read 512 (0x0200) while the portal shows No PV (#799); one still read "
-    "512 after an acknowledged write of 0 (#798). The whole word, a mask of 0xFF and a mask of 7 "
-    "all fit the values 0 and 4. The meaning of 0-7 depends on the model: see enumerations."
+    "The FAAB-27, CEAA-05 and CCAA-xx15 images store one byte and always return a zero high byte. "
+    "UNRESOLVED on other firmware: on one LXP-LB-BR site (EAAB-2A2B) the low byte is the mode and "
+    "the high byte stays 0x02 (#798). What a value means depends on the model: see enumerations."
 )
+XP = "the CEAA-05 (12000XP) and CCAA-xx15 (6000XP) images"
+NO_WRITER = f"There is no write handler in {XP} (firmware-confirmed, #454 FIRMWARE)"
 LAYOUT = "that the image fills this word from other data; not what it means"
 FLAT = "The library names this word {lib}; the portal, HA and both maps show a packed time."
 OVERRIDES: list[dict[str, Any]] = [
@@ -570,19 +578,123 @@ OVERRIDES: list[dict[str, Any]] = [
         "set": {
             "status": "unresolved",
             "access": "refused",
-            "grade_covers": "the name and the word values 0 and 4; not the high byte",
+            "grade_covers": "the name and storing 0-7 with a zero high byte on an 18KPV; not what "
+            "a mode does",
             "observed_values": {0: "NO PV", 4: "PV1 & PV2"},
         },
         "conflicts": [H20_NOTE],
     },
     {
-        "at": ("inverter_holding", [20], ["EG4_OFFGRID", "LXP"]),
+        "at": ("inverter_holding", [20], ["LXP"]),
         "set": {
             "status": "unresolved",
             "access": "refused",
             "grade_covers": "the name and the documented enumerations; not the high byte",
         },
         "conflicts": [H20_NOTE],
+    },
+    {
+        "at": ("inverter_holding", [20], ["EG4_OFFGRID"]),
+        "set": {
+            "status": "unresolved",
+            "access": "refused",
+            "encoding": "one byte; the high byte always reads 0",
+            "grade_covers": "the name, the storage and the accepted values 0-4; not what a mode "
+            "does to the PV inputs",
+        },
+        "notes": [
+            f"Firmware: {XP} accept 0-4, refuse 5 and above, and default to 4. A settings check "
+            "keeps 0, 3 and 4 and turns 1 and 2 into 4 (firmware-confirmed); it probably runs at "
+            "start-up (firmware-suggested).",
+            "Firmware: the 12000XP menu names are under enumerations (firmware-confirmed). The "
+            "6000XP image has no menu text, so the names are only suggested there.",
+        ],
+        "conflicts": [
+            'The hybrid names do not fit: the 12000XP menu calls 0 "DC source input", not no PV, '
+            'and 3 "Same for 2 MPPTs", not PV3.',
+            H20_NOTE,
+        ],
+        "sources": ["454 FIRMWARE Other families"],
+    },
+    {
+        "at": ("inverter_holding", [234], ["EG4_HYBRID"]),
+        "notes": [
+            "Live write test on a FlexBOSS21 (2026-07-12): holding 233 bit 0 and this word in one "
+            "frame started a quick charge of the requested length. The record is a commit message "
+            "without raw values, so the grade stays."
+        ],
+        "sources": ["pylxpweb #229"],
+    },
+    {
+        "at": ("inverter_holding", [234], ["LXP"]),
+        "notes": [
+            "An owner's LXP-LB shows 60 here when quick charge starts and takes a higher value to "
+            "extend it. It refuses a write while quick charge is off."
+        ],
+        "sources": ["eg4 #251"],
+    },
+    {
+        "at": ("inverter_holding", [11], ["EG4_OFFGRID"]),
+        "conflicts": [
+            "The tables put the inverter reboot at different bits: bit 5 in the 6000XP table, bit "
+            "7 in the 18KPV and Lux Power tables. Bit 5 is a BMS charge switch in the 18KPV table. "
+            "Not tested."
+        ],
+    },
+    {
+        "at": ("inverter_holding", [136, 193], ["EG4_OFFGRID", "LXP"]),
+        "conflicts": [
+            "The hybrid portal decodes this as 1 / raw; the table says %Pm/Hz. Not tested on this "
+            "family."
+        ],
+    },
+    {
+        "at": ("inverter_holding", [16, 22], ["EG4_OFFGRID"]),
+        "conflicts": [f"{NO_WRITER}. It can still be read."],
+        "sources": ["454 FIRMWARE Other families"],
+    },
+    {
+        "at": ("inverter_holding", [67, 115, 116, 117, 118, 134, 135, 136], ["EG4_OFFGRID"]),
+        "conflicts": [f"{NO_WRITER}."],
+        "sources": ["454 FIRMWARE Other families"],
+    },
+    {
+        "at": ("inverter_holding", [15, 64, 65], ["EG4_OFFGRID"]),
+        "notes": [f"Firmware: same address in {XP} (firmware-confirmed)."],
+        "sources": ["454 FIRMWARE Other families"],
+    },
+    {
+        "at": ("inverter_holding", [*range(68, 74)], ["EG4_OFFGRID"]),
+        "notes": [
+            f"Firmware: same address in {XP}, hour in the low byte and minute in the high byte "
+            "(firmware-confirmed)."
+        ],
+        "sources": ["454 FIRMWARE Other families"],
+    },
+    {
+        "at": ("inverter_holding", [158], ["EG4_OFFGRID"]),
+        "notes": ["Firmware: the XP images accept 384-570, FAAB-27 accepts 400-570."],
+        "sources": ["454 FIRMWARE Other families"],
+    },
+    {
+        "at": ("inverter_input", [3], ["EG4_OFFGRID"]),
+        "notes": ["Firmware: a constant 0 in the CEAA-05 image (firmware-suggested)."],
+        "sources": ["454 FIRMWARE Other families"],
+    },
+    {
+        "at": ("inverter_input", [171, 172], ["EG4_OFFGRID"]),
+        "conflicts": [
+            "Not in the ceaa-0709 image. A 12000XP reads 0 here while the portal shows 5259.4 kWh "
+            "of total usage (eg4 #659)."
+        ],
+    },
+    {
+        "at": ("gridboss_holding", [20], ["GRIDBOSS"]),
+        "notes": [
+            "Firmware: the IAAB-16 image stores this as the smart port modes, two bits per port, "
+            "and accepts 0-255 (firmware-confirmed)."
+        ],
+        "sources": ["454 FIRMWARE Other families"],
     },
     {
         "at": ("inverter_holding", [26], ALL_INV),
@@ -743,6 +855,77 @@ OVERRIDES: list[dict[str, Any]] = [
         "at": ("inverter_input", [13, 14, 21, 22], ["EG4_HYBRID"]),
         "set": {"name": "dsp_word_meaning_unknown", "status": "unresolved"},
         "remove": ["scale", "unit"],
+    },
+    {
+        "at": ("inverter_holding", [21], ["EG4_OFFGRID"]),
+        "conflicts": [
+            "Bit 7 is stored but unused on the CEAA and CCAA images: it does not gate AC charging "
+            "there, as it does on hybrids."
+        ],
+    },
+    {
+        "at": ("inverter_holding", [22], ["EG4_OFFGRID"]),
+        "conflicts": [
+            "A 12000XP reads raw 65 and a 12000XP portal dump shows 6.5 V. That agrees on the "
+            "scale but is far below the documented 90-500 V. An SNA PRO-EU has 80 V (eg4 #760)."
+        ],
+    },
+    {
+        "at": ("inverter_holding", [66], ["EG4_OFFGRID"]),
+        "conflicts": [
+            "Not 0.1 kW steps here: an SNA PRO-EU reads raw 100 and its portal shows 100 (eg4 "
+            "#760), and a 12000XP also reads raw 100. The CEAA and CCAA images refuse more than "
+            "100. Percent fits, but no measured charge power confirms it."
+        ],
+    },
+    {
+        "at": ("inverter_holding", [176], ["EG4_OFFGRID"]),
+        "conflicts": [
+            "Models differ: an SNA PRO-EU reads raw 90 and its portal shows 9, so 0.1 kW (eg4 "
+            "#760). A 12000XP reads raw 240 and another 12000XP portal shows 2400."
+        ],
+    },
+    {
+        "at": ("inverter_holding", [177], ["EG4_OFFGRID"]),
+        "conflicts": [
+            "Watts are right here: an SNA PRO-EU reads raw 7370 and its portal shows 7370 (eg4 "
+            "#760), and a 12000XP reads raw 15000."
+        ],
+    },
+    {
+        "at": ("inverter_holding", [115, 134], ["EG4_OFFGRID"]),
+        "conflicts": [
+            "0.01 Hz is right on an SNA PRO-EU: at 50 Hz it reads raw 5020 and 4980 (eg4 #760). "
+            "12000XP units read 0."
+        ],
+    },
+    {
+        "at": ("inverter_holding", [67], ["EG4_OFFGRID"]),
+        "conflicts": [
+            "Not the active stop on the CEAA and CCAA images, which use holding 161. It reads 0 on "
+            "12000XP units and the same as holding 161 on an SNA PRO-EU (eg4 #760)."
+        ],
+    },
+    {
+        "at": ("inverter_input", [81, 82, 98], ["EG4_OFFGRID"]),
+        "conflicts": [
+            "0.1 A fits a 12000XP, not the 0.01 A in the table: limits of 140 A, and 17.1 A at "
+            "52.8 V for 903 W (eg4 #659)."
+        ],
+    },
+    {
+        "at": ("inverter_input", [14], ["EG4_OFFGRID"]),
+        "conflicts": [
+            "A 12000XP read 2355.3 V here in two captures about 65 days apart, so it is not a "
+            "voltage on that unit."
+        ],
+    },
+    {
+        "at": ("inverter_input", [193], ["EG4_OFFGRID"]),
+        "conflicts": [
+            "The 6000XP table calls this the T-phase power factor. A 12000XP reads 120.0 V here, "
+            "and with input 194 the two legs add up to input 12."
+        ],
     },
     {"at": ("inverter_input", [125], ["EG4_OFFGRID"]), "set": {"words": 2}},
     {
@@ -972,10 +1155,17 @@ def override(entry: dict[str, Any]) -> None:
             del entry["conflicts"]
 
 
+# Off-grid registers whose scale was seen on an off-grid unit; OVERRIDES says what was seen.
+OFFGRID_SCALE_SEEN = {
+    "inverter_holding": {66, 115, 134, 176, 177},
+    "inverter_input": {81, 82, 98},
+}
+
+
 def cross_family(entries: list[dict[str, Any]]) -> None:
     """Flag a family whose documented scale a hybrid reading contradicts."""
     hybrid = next((e for e in entries if e["families"] == ["EG4_HYBRID"]), None)
-    if not hybrid or hybrid["grade"] not in GRADES[:2] or "scale" not in hybrid:
+    if not hybrid or hybrid["grade"] not in LIVE or "scale" not in hybrid:
         return
     for entry in entries:
         if entry is hybrid or "scale" not in entry:
@@ -985,9 +1175,11 @@ def cross_family(entries: list[dict[str, Any]]) -> None:
             (hybrid["scale"], (hybrid.get("unit") or "").lower()),
         )
         if mine != theirs and mine[1] and theirs[1]:
+            seen = entry["address"] in OFFGRID_SCALE_SEEN.get(entry["space"], ())
+            seen = seen and entry["families"] == ["EG4_OFFGRID"]
             entry.setdefault("conflicts", []).append(
-                f"EG4 hybrids read this in {hybrid['scale']:g} {hybrid['unit']} steps; "
-                "not tested on this family."
+                f"EG4 hybrids read this in {hybrid['scale']:g} {hybrid['unit']} steps"
+                + ("." if seen else "; not tested on this family.")
             )
 
 
@@ -1143,11 +1335,11 @@ def special(src: Sources) -> list[dict[str, Any]]:
         "models": ["12000XP, 15 kW revision (H19 = 54)"],
         "name": "ac_charge_window_1_start",
         "fields": [
-            {"bits": "0-7", "name": "hour", "grade": "live-confirmed"},
-            {"bits": "8-15", "name": "minute", "grade": "live-confirmed"},
+            {"bits": "0-7", "name": "hour", "grade": "owner-reported"},
+            {"bits": "8-15", "name": "minute", "grade": "owner-reported"},
         ],
         "access": "RW-documented",
-        "grade": "live-confirmed",
+        "grade": "owner-reported",
         "basis": "The unit's own display was moved from 15:00 to 14:30 and back; the word read 15, "
         "7694 (0x1E0E) and 15.",
         "scope": "one unit, firmware ceaa-0709; H68 only",
@@ -1191,16 +1383,29 @@ def special(src: Sources) -> list[dict[str, Any]]:
         "families": ["LXP"],
         "models": ["LXP-LB-BR (H19 = 44)"],
         "name": "pv_input_mode",
+        "encoding": "low byte; the high byte read 0x02 every time",
+        "fields": [
+            {"bits": "0-7", "name": "pv_input_mode", "grade": "owner-reported"},
+            {"bits": "8-15", "name": "meaning_unknown", "grade": "inferred"},
+        ],
+        "observed_values": {f"0x{512 + mode:04X}": f"portal code {mode}" for mode in range(8)},
         "status": "unresolved",
         "access": "refused",
         "grade": "inferred",
-        "basis": "Two units, firmware EAAB-2A2B, read 512 with the portal at No PV.",
-        "observed_values": {512: "portal: No PV"},
+        "grade_covers": "the whole word; the low byte alone is owner-reported",
+        "basis": "The owner set all eight modes in the portal and read 0x0200 to 0x0207 locally "
+        "(eg4_web_monitor #798, 2026-12-22).",
+        "scope": "one site, firmware EAAB-2A2B, inverters in parallel for three-phase 127/220 V",
         "notes": [
-            "The LXPUS810K dump (firmware EAAB-2626) shows 0 and is probably from the same owner's "
-            "LXP-LB-BR 10kW. That 0 is the portal's decoded value, not the raw word. The portal "
-            "also shows No PV for a raw 512, so the dump does not show that the raw word was 0 or "
-            "that the layout changed with firmware."
+            "Still open: what the high byte means (the owner suspects the three-phase parallel "
+            "wiring), other firmware versions, other wiring, and whether a local write must keep "
+            "0x02.",
+            "Two other LXP-LB-BR units, wired two-phase, show portal code 4 as PV1 and PV2. Those "
+            "are decoded values and say nothing about the high byte.",
+            "An earlier write of 0 over the dongle was acknowledged and the word still read 512 "
+            "(#798).",
+            "The LXPUS810K dump (firmware EAAB-2626) shows 0, probably from the same owner's "
+            "LXP-LB-BR 10kW. That is the portal's decoded value, not the raw word.",
         ],
         "conflicts": [H20_NOTE],
         "sources": [
@@ -1212,7 +1417,67 @@ def special(src: Sources) -> list[dict[str, Any]]:
             "pylxpweb #121 #126",
         ],
     }
-    return [*out, tested, *image, bench]
+    return [*out, tested, *image, bench, *owner_reports()]
+
+
+def owner_reports() -> list[dict[str, Any]]:
+    """Off-grid registers that an owner checked on a named unit."""
+    sweep = {"scope": "one unit, firmware ceaa-0709, device type 54", "sources": ["eg4 #196"]}
+    pairs = {
+        11: ("discharge_power", "1415 W, portal 1401 W, 38 s apart."),
+        153: ("ac_couple_power", "1409 W, portal 1398 W; 0 W at night, portal 1 W."),
+        170: ("output_power", "1324 W, portal EPS load 1338 W, 38 s apart."),
+    }
+    common = {"families": ["EG4_OFFGRID"], "models": ["12000XP"]}
+    word = {"space": "inverter_holding", "address": 110, "name": "system_function_word"}
+    return [
+        *(
+            {
+                "space": "inverter_input",
+                "address": address,
+                **common,
+                "name": name,
+                "scale": 1,
+                "unit": "W",
+                "access": "R",
+                "grade": "owner-reported",
+                "basis": f"Local read {text}",
+                **sweep,
+            }
+            for address, (name, text) in pairs.items()
+        ),
+        {
+            **word,
+            **common,
+            "fields": [{"bits": "15", "name": "battery_eco_enable", "grade": "owner-reported"}],
+            "access": "RW-documented",
+            "grade": "owner-reported",
+            "grade_covers": "bit 15 only",
+            "basis": "Local writes of bit 15 switched ECO off and on; the word moved between "
+            "0x8080 and 0x0080.",
+            "scope": "one unit, 12000XP",
+            "sources": ["eg4 #196 #220"],
+        },
+        {
+            "space": "inverter_holding",
+            "address": 234,
+            **common,
+            "models": ["6000XP"],
+            "name": "quick_charge_minute",
+            "scale": 1,
+            "unit": "min",
+            "access": "RW-recorded",
+            "grade": "owner-reported",
+            "basis": "A portal quick-charge start moved only this word, 0 to 60. A local write of "
+            "60 started the countdown and 0 stopped it.",
+            "scope": "one unit, firmware ccaa-1E1515",
+            "notes": [
+                "Writing minutes here starts the charge. On hybrids holding 233 bit 0 starts it "
+                "and this word is only the duration, so an idle write is not harmless here."
+            ],
+            "sources": ["eg4 #745"],
+        },
+    ]
 
 
 ORDER = [
@@ -1390,15 +1655,19 @@ HEADER = {
     },
     "families": {
         "EG4_HYBRID": "12KPV, 18KPV, FlexBOSS. Live data: one 18KPV and one FlexBOSS21.",
-        "EG4_OFFGRID": "6000XP, 12000XP, SNA. No live data except where models says so.",
+        "EG4_OFFGRID": "6000XP, 12000XP, SNA. No live data of our own; entries with models rest on "
+        "owner reports or a firmware trace.",
         "LXP": "EU and US documents. Portal dumps from two LXP-EU 12K and from one unit filed as "
         "LXPUS810K, which is probably an LXP-LB-BR, so there is no dump from a confirmed US unit. "
-        "Nothing here is verified for LXP-LB-BR.",
+        "For LXP-LB-BR, only holding 20 has evidence of its own.",
         "GRIDBOSS": "Live data: one GridBOSS.",
     },
     "grades": {
         "live-confirmed": "A nonzero decode was seen live and checked a second way on the same "
         "family, or a recorded setting change moved it.",
+        "owner-reported": "The owner of a named unit published reads that match a second source, "
+        "or a setting change that moved the word. We did not read it ourselves, and it covers that "
+        "model and firmware only.",
         "cloud-correlated": "A cloud field is tied to the register, but one value, a zero or a "
         "look-alike leaves part of the decode open.",
         "vendor-documented": "The protocol table for that family lists it, or a published static "
@@ -1407,8 +1676,17 @@ HEADER = {
     },
     "enumerations": {
         "pv_input_mode": {
-            "note": "Three published, incompatible variants of inverter holding 20 (#449 REPORT). "
-            "Nothing ties one to BR, EU or US firmware, so do not pick one automatically.",
+            "note": "Three published, incompatible variants of inverter holding 20 (#449 REPORT), "
+            "and the 12000XP's own menu (#454 FIRMWARE). The portal of an LXP-LB-BR lists the "
+            "12KHybrid names (eg4 #798). The 6000XP behaves like the 12000XP but has no menu "
+            "text. Nothing ties a variant to EU or US firmware, so do not pick one automatically.",
+            "12000XP menu": {
+                0: "DC source input",
+                1: "NULL (unused)",
+                2: "NULL (unused)",
+                3: "Same for 2 MPPTs",
+                4: "PV1,PV2,independent",
+            },
             "two inputs": {0: "none", 1: "PV1", 2: "PV2", 3: "parallel", 4: "separate"},
             "12KHybrid": {
                 0: "none",
@@ -1464,9 +1742,9 @@ def render_yaml(entries: list[dict[str, Any]]) -> str:
 
 def coverage_table(entries: list[dict[str, Any]]) -> str:
     rows = [
-        "| Space | Family | Live-confirmed | Cloud-correlated | Vendor-documented | Inferred |"
-        " Total |",
-        "|---|---|---:|---:|---:|---:|---:|",
+        "| Space | Family | Live-confirmed | Owner-reported | Cloud-correlated |"
+        " Vendor-documented | Inferred | Total |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
     ]
     total: Counter[str] = Counter()
     for key, counts in coverage(entries).items():
