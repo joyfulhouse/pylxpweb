@@ -20,6 +20,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   after a transient error such as `DATAFRAME_TIMEOUT`, although it is unknown
   whether the inverter applied the first one. The default is unchanged (eg4_web_monitor#799).
 
+### Deprecated
+
+- `schedule1_enabled` and `schedule2_enabled` in the result of
+  `get_ac_charge_settings()`. They come from holding registers 72 and 73, which
+  hold the start and end time of AC charge window 3, so they never said whether
+  a schedule was on. The returned values are unchanged for now.
+
 ## [0.10.0b24] - 2026-12-21
 
 ### Fixed

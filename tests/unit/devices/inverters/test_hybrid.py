@@ -88,6 +88,24 @@ class TestACChargeOperations:
         }
 
     @pytest.mark.asyncio
+    async def test_deprecated_schedule_flags_keep_their_value(
+        self, mock_client: LuxpowerClient
+    ) -> None:
+        """The two flags only echo registers 72/73, a window start and end time."""
+        inverter = HybridInverter(
+            client=mock_client, serial_number="1234567890", model="FlexBOSS21"
+        )
+        params = {"HOLD_AC_CHARGE_ENABLE_1": 21, "HOLD_AC_CHARGE_ENABLE_2": 0}  # 21:00, 00:00
+        with (
+            patch.object(inverter, "_get_register_bit", AsyncMock(return_value=False)),
+            patch.object(inverter, "read_parameters", AsyncMock(return_value=params)),
+        ):
+            settings = await inverter.get_ac_charge_settings()
+
+        assert settings["schedule1_enabled"] is True
+        assert settings["schedule2_enabled"] is False
+
+    @pytest.mark.asyncio
     async def test_set_ac_charge_enable(self, mock_client: LuxpowerClient) -> None:
         """Enabling AC charge (cloud) → control_function(FUNC_AC_CHARGE, True)."""
         inverter = HybridInverter(
