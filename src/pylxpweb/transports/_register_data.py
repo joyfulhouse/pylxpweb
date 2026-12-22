@@ -49,6 +49,8 @@ from .data import (
     MidboxRuntimeData,
 )
 from .exceptions import (
+    TransportConnectionError,
+    TransportError,
     TransportReadError,
     TransportResponseMismatchError,
     TransportTimeoutError,
@@ -1817,6 +1819,22 @@ class RegisterDataMixin(_DataMixinBase):
 
         return True
 
+    async def _read_past_late_replies(self, address: int) -> None:
+        """Make sure no acknowledgement of an earlier write can still arrive.
+
+        A Modbus acknowledgement carries no request ID a serial bus preserves,
+        and an FC16 one does not even show the values. Devices answer in order,
+        though, so once a later read is answered, every earlier request has
+        been answered too or never will be.
+        """
+        try:
+            await self._read_holding_registers(address, 1)
+        except TransportError as err:
+            raise TransportConnectionError(
+                f"[{self._serial}] An earlier write is unanswered and the device does "
+                f"not answer reads; the new write was not sent: {err}"
+            ) from err
+
     async def write_registers_once(self, address: int, values: list[int]) -> bool:
         """Write consecutive holding registers with exactly one request frame.
 
@@ -1827,9 +1845,11 @@ class RegisterDataMixin(_DataMixinBase):
         one frame. :meth:`write_parameters` makes no such promise on Modbus
         TCP/serial, where an unanswered frame may be resent.
 
-        An error that says the write was sent but not acknowledged, a timeout
-        and a cancelled call all leave the outcome unknown: the device may have
-        applied it. Do not repeat the call without reading the registers again.
+        Only ``ValueError`` and ``SingleAttemptWriteUnsupportedError`` always
+        mean that nothing was sent. After any other error, or a cancelled call,
+        the device may have applied the write: read the registers again before
+        repeating the call. If an earlier write is still unanswered, the
+        register at ``address`` is read once before this one is sent.
 
         Args:
             address: First register address.
@@ -1844,7 +1864,7 @@ class RegisterDataMixin(_DataMixinBase):
             SingleAttemptWriteUnsupportedError: The Modbus backend or unit cannot
                 promise a single acknowledged frame. Nothing was sent.
             TransportTimeoutError: No acknowledgement in time.
-            TransportConnectionError: Not connected.
+            TransportConnectionError: Not connected, or disconnected meanwhile.
         """
         if (
             not 1 <= len(values) <= 123

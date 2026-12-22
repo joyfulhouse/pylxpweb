@@ -286,8 +286,6 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
         self._ssl_mode = use_ssl
         self._shared_channel = shared_channel
         self._channel: DongleChannel | None = None
-        # Channel generation on which a write acknowledgement may still arrive.
-        self._unanswered_write_generation: int | None = None
         super().__init__(inverter_serial, register_observer=register_observer)
         self._timeout = timeout
         self._inverter_family = inverter_family
@@ -1460,13 +1458,16 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
                     # If TLS-PSK is used, the dongle does not respond with the
                     # tcp_func header, so the expected tcp_func is only set if
                     # we are not using TLS-PSK.
-                    return self._parse_response(
+                    registers = self._parse_response(
                         response,
                         expected_func,
                         expected_register,
                         expected_count,
                         expected_tcp_func=None if self._ssl_active else packet[7],
                     )
+                    if expected_func in (MODBUS_READ_HOLDING, MODBUS_READ_INPUT):
+                        channel.unanswered_writes.discard(self._serial)
+                    return registers
 
                 except _DongleFrameError as err:
                     # EOF, invalid/oversized advertised lengths, or an
@@ -2084,9 +2085,9 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
             raise
 
     def _note_unanswered_write(self) -> None:
-        """Remember the stream on which a write acknowledgement may still arrive."""
-        channel = self._channel
-        self._unanswered_write_generation = None if channel is None else channel.generation
+        """Remember, for every transport on this dongle, that an ACK may still come."""
+        if self._channel is not None:
+            self._channel.unanswered_writes.add(self._serial)
 
     async def _exchange_write(
         self, packet: bytes, modbus_func: int, address: int, values: list[int]
@@ -2232,18 +2233,10 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
             return await super().write_parameters(parameters)
 
     async def write_registers_once(self, address: int, values: list[int]) -> bool:
-        """Serialised single-frame write (see the base class).
-
-        Replies carry no request ID. If an earlier write was cancelled or got
-        no matching acknowledgement, that acknowledgement could still arrive
-        and confirm this write, so the stream it would arrive on is dropped
-        first. The write then dials a new one.
-        """
+        """Serialised single-frame write (see the base class)."""
         async with self._operation():
-            generation = self._unanswered_write_generation
-            if generation is not None:
-                await self._force_reconnect(expected_generation=generation)
-                self._unanswered_write_generation = None
+            if self._channel is not None and self._serial in self._channel.unanswered_writes:
+                await self._read_past_late_replies(address)
             return await super().write_registers_once(address, values)
 
     # Remaining inherited multi-request reads (review): without these

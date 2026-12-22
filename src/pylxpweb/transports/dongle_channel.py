@@ -123,6 +123,10 @@ class DongleChannel:
         self.receive_buffer = bytearray()
         self.connected = False
         self.generation = 0
+        # Inverters whose latest write got no matching acknowledgement. It may
+        # still arrive, also on a later socket: the dongle forwards one serial
+        # bus. A read answered for that inverter clears it.
+        self.unanswered_writes: set[str] = set()
         # --- locks; order is always transaction_lock -> connect_lock ---
         self.transaction_lock = asyncio.Lock()
         self.connect_lock = asyncio.Lock()
