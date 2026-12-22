@@ -104,7 +104,7 @@ class ScaleFactor(int, Enum):
 #### Currents
 
 ```python
-# Inverter Currents (÷100)
+# Inverter BMS current limits (÷10)
 "maxChgCurr": ScaleFactor.SCALE_10,       # 6000 → 600.0A
 "maxDischgCurr": ScaleFactor.SCALE_10,
 ```
