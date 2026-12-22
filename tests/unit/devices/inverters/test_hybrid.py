@@ -88,6 +88,67 @@ class TestACChargeOperations:
         }
 
     @pytest.mark.asyncio
+    async def test_deprecated_schedule_flags_are_false_on_local_transport(
+        self, mock_client: LuxpowerClient
+    ) -> None:
+        """Local reads use "reg_N" keys, so set window 3 times leave both flags False."""
+        inverter = HybridInverter(
+            client=mock_client, serial_number="1234567890", model="FlexBOSS21"
+        )
+        words = {72: 0x1E15, 73: 0x0017}  # 21:30 to 23:00
+
+        async def read(start: int, count: int) -> dict[int, int]:
+            return {addr: words.get(addr, 0) for addr in range(start, start + count)}
+
+        inverter._transport = Mock()
+        inverter._transport.read_parameters = AsyncMock(side_effect=read)
+        inverter._transport.read_named_parameters = AsyncMock(return_value={"FUNC_AC_CHARGE": True})
+
+        settings = await inverter.get_ac_charge_settings()
+
+        inverter._transport.read_parameters.assert_any_await(66, 8)
+        assert settings["schedule1_enabled"] is False
+        assert settings["schedule2_enabled"] is False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("portal_reply", "expected"),
+        [
+            # The names the portal returned for registers 72 and 73 on real units
+            (
+                {
+                    "HOLD_AC_CHARGE_START_HOUR_2": "21",
+                    "HOLD_AC_CHARGE_START_MINUTE_2": "00",
+                    "HOLD_AC_CHARGE_END_HOUR_2": "23",
+                    "HOLD_AC_CHARGE_END_MINUTE_2": "00",
+                },
+                (False, False),
+            ),
+            ({"HOLD_AC_CHARGE_ENABLE_1": 21, "HOLD_AC_CHARGE_ENABLE_2": 0}, (True, False)),
+            ({"HOLD_AC_CHARGE_ENABLE_1": 0, "HOLD_AC_CHARGE_ENABLE_2": 23}, (False, True)),
+            # bool() of a string: "0" is True, unlike the number 0
+            ({"HOLD_AC_CHARGE_ENABLE_1": "0", "HOLD_AC_CHARGE_ENABLE_2": 0}, (True, False)),
+        ],
+    )
+    async def test_deprecated_schedule_flags_follow_the_named_portal_keys(
+        self,
+        mock_client: LuxpowerClient,
+        portal_reply: dict[str, int | str],
+        expected: tuple[bool, bool],
+    ) -> None:
+        """Without the two named keys both flags are False, whatever the window says."""
+        inverter = HybridInverter(
+            client=mock_client, serial_number="1234567890", model="FlexBOSS21"
+        )
+        mock_client.api.control.read_parameters = AsyncMock(
+            side_effect=[Mock(parameters={"FUNC_AC_CHARGE": True}), Mock(parameters=portal_reply)]
+        )
+
+        settings = await inverter.get_ac_charge_settings()
+
+        assert (settings["schedule1_enabled"], settings["schedule2_enabled"]) == expected
+
+    @pytest.mark.asyncio
     async def test_set_ac_charge_enable(self, mock_client: LuxpowerClient) -> None:
         """Enabling AC charge (cloud) → control_function(FUNC_AC_CHARGE, True)."""
         inverter = HybridInverter(
