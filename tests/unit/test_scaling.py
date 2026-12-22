@@ -108,71 +108,48 @@ class TestInverterRuntimeScaling:
         assert scale_runtime_value("feps", 6001) == 60.01
         assert scale_runtime_value("genFreq", 5995) == 59.95
 
-    def test_current_scaling(self) -> None:
-        """Test cloud BMS current-limit scaling using each field's REAL raw units.
+    @pytest.mark.parametrize(
+        ("raw", "portal_amps"),
+        [
+            (6000, 600),  # 18KPV and FlexBOSS21 samples in this repo
+            (5000, 500),  # 18KPV, 2026-12-21: local register 81 also read 500 A (#454)
+            (2500, 250),  # LXP-EU 12K (#112, eg4_web_monitor#120)
+            (1600, 160),  # 12000XP charge (eg4_web_monitor#76)
+            (1700, 170),  # 12000XP discharge (eg4_web_monitor#76)
+        ],
+    )
+    def test_bms_current_limit_matches_the_portal_amps(self, raw: int, portal_amps: int) -> None:
+        """Each capture holds the raw limit and, in ``*Value``, the portal's own amps."""
+        for name in ("maxChgCurr", "maxDischgCurr"):
+            assert scale_runtime_value(name, raw) == portal_amps
+            assert scale_runtime_value(f"{name}Value", portal_amps) == portal_amps
 
-        The cloud payload reports the same physical 60.0A limit twice, at two
-        different raw scales (validated against runtime_44300E0585.json and
-        docs/api/LUXPOWER_API.md, which show maxChgCurr=6000, maxChgCurrValue=600):
-          - maxChgCurr / maxDischgCurr           = 0.01A units → ÷100 (6000 → 60.0A)
-          - maxChgCurrValue / maxDischgCurrValue = 0.1A  units → ÷10  (600  → 60.0A)
+    @pytest.mark.parametrize(
+        ("field", "raw_limit", "watts", "raw_voltage"),
+        [
+            ("maxDischgCurr", 1700, 1967, 529),  # 12000XP, eg4_web_monitor#76
+            ("maxDischgCurr", 2500, 5574, 518),  # LXP-EU 12K, eg4_web_monitor#120
+            ("maxChgCurr", 2500, 5295, 537),  # LXP-EU 12K, #112
+        ],
+    )
+    def test_bms_current_limit_is_not_below_the_measured_current(
+        self, field: str, raw_limit: int, watts: int, raw_voltage: int
+    ) -> None:
+        """Battery power and voltage from the same payload; ÷100 fails all three."""
+        measured_amps = watts / scale_runtime_value("vBat", raw_voltage)
+        assert scale_runtime_value(field, raw_limit) > measured_amps
 
-        Using each field's realistic raw value makes this guard catch a wrong
-        scale on the ``*Value`` fields: if they were (incorrectly) ÷100, then
-        raw 600 would yield 6.0A and these assertions would fail.
-        """
-        # 0.01A-unit fields: raw 6000 → 60.0A.
-        assert scale_runtime_value("maxChgCurr", 6000) == 60.0
-        assert scale_runtime_value("maxDischgCurr", 6000) == 60.0
-        # 0.1A-unit companion fields: raw 600 → 60.0A (NOT 6000).
-        assert scale_runtime_value("maxChgCurrValue", 600) == 60.0
-        assert scale_runtime_value("maxDischgCurrValue", 600) == 60.0
-        # Guard: the *Value fields must NOT use the 0.01A scale (÷100). If they
-        # did, raw 600 would mis-scale to 6.0A.
-        assert scale_runtime_value("maxChgCurrValue", 600) != 6.0
-
-    def test_bms_current_limit_cloud_local_same_physical_amps(self) -> None:
-        """CLOUD and LOCAL must agree on PHYSICAL amps despite differing raw units.
-
-        Cloud/local divergence regression. The cloud ``maxChgCurr`` field and
-        modbus input register 81 (``bms_charge_current_limit``) report the SAME
-        physical BMS limit, but at DIFFERENT raw scales:
-
-          - CLOUD  ``maxChgCurr``   = 0.01A units -> SCALE_100 (raw 6000 -> 60.0A)
-          - LOCAL  reg 81           = 0.1A  units -> DIV_10    (raw 600  -> 60.0A)
-
-        Validated against the real cloud sample ``runtime_44300E0585.json``
-        (maxChgCurr=6000, maxChgCurrValue=600 — same 60.0A at two scales) and the
-        published API docs (÷100). A live LOCAL reg-81 value could not be observed
-        (inverter-level ``lxp_*_max_charge_current`` reads "unavailable" in
-        production), so the LOCAL raw here (600, 0.1A) is taken from the cloud
-        companion field ``maxChgCurrValue`` which mirrors the same units as reg 81.
-
-        Guards against re-applying the (reverted) assumption that the two paths
-        share one raw scale — that would 10x-inflate cloud amps (6000 -> 600.0A).
-        """
+    def test_bms_current_limit_cloud_and_local_share_one_raw_scale(self) -> None:
+        """Input registers 81/82 and the cloud fields carry the same raw word."""
         from pylxpweb.registers.inverter_input import BY_NAME
-
-        # Same physical limit, expressed in each path's native raw units.
-        physical_amps = 60.0
-        cloud_raw_001a = 6000  # cloud maxChgCurr: 0.01A units
-        local_raw_01a = 600  # modbus reg 81: 0.1A units (== cloud maxChgCurrValue)
 
         for reg_name, cloud_field in (
             ("bms_charge_current_limit", "maxChgCurr"),
             ("bms_discharge_current_limit", "maxDischgCurr"),
         ):
             reg = BY_NAME[reg_name]
-            local_divisor = int(reg.scale)  # DIV_10 == 10
-            local_value = local_raw_01a / local_divisor
-            cloud_value = scale_runtime_value(cloud_field, cloud_raw_001a)
-            assert local_value == physical_amps, (
-                f"{reg_name}: local {local_value} != {physical_amps}A"
-            )
-            assert cloud_value == physical_amps, (
-                f"{cloud_field}: cloud {cloud_value} != {physical_amps}A"
-            )
-            assert cloud_value == local_value
+            assert reg.cloud_api_field == cloud_field
+            assert reg.scale.value == INVERTER_RUNTIME_SCALING[cloud_field].value == 10
 
     def test_power_no_scaling(self) -> None:
         """Test power values have no scaling."""

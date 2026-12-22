@@ -477,7 +477,8 @@ serialNum={serialNum}
 | `batPower` | Net battery power (+ charge, - discharge) | none | W |
 | `soc` | State of charge | none | % |
 | `vBat` | Battery voltage | ÷100 | V |
-| `maxChgCurr`, `maxDischgCurr` | Max charge/discharge current | ÷100 | A |
+| `maxChgCurr`, `maxDischgCurr` | BMS charge/discharge current limit | ÷10 | A |
+| `maxChgCurrValue`, `maxDischgCurrValue` | The same limits | none | A |
 | `acCouplePower` | AC coupling power | none | W |
 | `genVolt` | Generator voltage | ÷100 | V |
 | `genFreq` | Generator frequency | ÷100 | Hz |

@@ -12,10 +12,10 @@ Three contracts are enforced:
    path is data-driven (inverter input + battery), the modbus scale equals the
    cloud scale, so identical raw units decode to the same physical value.  A
    small allow-list covers fields whose cloud/modbus *raw units legitimately
-   differ* (e.g. ``maxChgCurr``); each allow-list entry carries a concrete
-   numeric proof that both paths still recover the same physical value.  This
-   is the lesson of the ``maxChgCurr`` false positive: matching scale *symbols*
-   is necessary-not-sufficient — what matters is the decoded physical value.
+   differ*; each allow-list entry carries a concrete numeric proof that both
+   paths still recover the same physical value.  Take both raw values from
+   captures: ``maxChgCurr`` was once listed here with an assumed local value,
+   which hid a 10x error.
 
    GridBOSS scaling is asserted by *category consistency* instead, because its
    cloud path applies hard-coded divisors (the ``GRIDBOSS_RUNTIME_SCALING`` dict
@@ -78,14 +78,10 @@ _ENERGY_CATS = {RegisterCategory.ENERGY_DAILY, RegisterCategory.ENERGY_LIFETIME}
 # =========================================================================
 # Allow-list: cloud_api_fields whose cloud and modbus raw units legitimately
 # DIFFER.  Each entry MUST prove the two paths still decode to the same
-# physical value.  Validated against the real cloud sample
-# runtime_44300E0585.json and docs/api/LUXPOWER_API.md (see scaling.py).
+# physical value, with both raw values taken from captures.
 # =========================================================================
 KNOWN_RAW_UNIT_DIFFERENCES: dict[str, dict[str, float]] = {
-    # Cloud reports the BMS charge-current limit in 0.01A units (÷100), modbus
-    # input reg 81 reports it in 0.1A units (÷10).  6000/100 == 600/10 == 60.0A.
-    "maxChgCurr": {"cloud_raw": 6000.0, "modbus_raw": 600.0, "physical": 60.0},
-    "maxDischgCurr": {"cloud_raw": 6000.0, "modbus_raw": 600.0, "physical": 60.0},
+    # (empty) — no field is known to differ.
 }
 
 
@@ -226,9 +222,9 @@ def test_battery_cell_number_offsets_not_crossed() -> None:
 def test_known_raw_unit_differences_yield_same_physical_value() -> None:
     """Each allow-listed field proves cloud_raw and modbus_raw decode equal.
 
-    This is the maxChgCurr lesson made executable: the scales DIFFER on purpose,
-    but the decoded physical value MUST match.  If someone collapses the scales
-    so they agree, the difference-assertion below forces removal of the entry.
+    The scales DIFFER on purpose, but the decoded physical value MUST match.  If
+    someone collapses the scales so they agree, the difference-assertion below
+    forces removal of the entry.
     """
     # Resolve each allow-listed cloud field to its register + both scales.
     runtime_by_cloud = {r.cloud_api_field: r for r in INVERTER_INPUT_REGISTERS if r.cloud_api_field}
