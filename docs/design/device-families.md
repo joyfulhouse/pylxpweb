@@ -1,15 +1,15 @@
 # Device families: are HYBRID and OFF_GRID enough?
 
 Status: proposal, analysis only. No code changes here.
-Checked against pylxpweb `be02b99`, eg4_web_monitor `bd9b6f2`, the family comparison in #468 (`8321bb9`, still in review) and the firmware notes in #454 (`f634bdf`).
+Checked against pylxpweb `be02b99`, eg4_web_monitor `bd9b6f2`, the family comparison merged in #468 (`e27a880`) and the firmware notes in #454 (`f634bdf`).
 
 ## Answer
 
 - **Keep the families** `EG4_OFFGRID`, `EG4_HYBRID`, `LXP` and `UNKNOWN`, with their stored names and aliases.
-- **The inverters do share their register addresses.** They do not share all units, meanings, accepted values and labels.
-- **Off-grid against the rest is a real difference.** `EG4_HYBRID` against `LXP` is not a register difference: the same firmware runs on both sides of that line.
-- **GridBOSS is separate in practice, but nothing in the library enforces it.** Add a device kind (inverter or GridBOSS) above the family.
-- **Add one small thing below the family:** the firmware line (`FAAB-27`, `CEAA`, ...), as a derived value. Use it only where a real case needs it.
+- **The inverters share one register layout.** No setting is known to have moved. But some registers are missing or reused on off-grid models, and units, meanings and accepted values differ.
+- **Off-grid against the rest is a real difference.** No register difference is shown to follow the line between `EG4_HYBRID` and `LXP`: firmware FAAB-2525 runs on both sides of it.
+- **GridBOSS is separate as long as its type code can be read.** The library does not enforce it. Add a device kind (inverter or GridBOSS) above the family.
+- **Add one small thing below the family:** the firmware line (`FAAB-27`, `CEAA`, ...), as a derived value. Add it with the first new rule that needs it, not before.
 
 ## Evidence grades
 
@@ -34,16 +34,16 @@ Register 19 holds the type code. Firmware codes that differ only in letter case 
 | 16390 | SNA PRO-EU 6.5K | UNKNOWN, on purpose | CHAA-0606 | eg4 #760: raw H0-H255 and portal values of one unit | No image. Accepted write ranges. |
 | 2092 | 18KPV | EG4_HYBRID | FAAB-2525, FAAB-2727 | portal dump, #454 (live), image FAAB-27 | - |
 | 2092 | 12KPV | EG4_HYBRID | EAAB-2525 | one portal dump | No raw read. No EAAB image. |
-| 10284 | FlexBOSS18, FlexBOSS21 | EG4_HYBRID | FAAB-2525, FAAB-2727 (21 only) | portal dumps, #454 (live), image FAAB-27 | - |
-| 12 | LXP-EU 12K | LXP | FAAB-2525 | two portal dumps, eg4 #129 | Raw reads. Scales rest on vendor tables. |
+| 10284 | FlexBOSS18, FlexBOSS21 | EG4_HYBRID | FAAB-2525; FAAB-2725 and FAAB-2727 (21 only) | portal dumps, eg4 #593, #454 (live), image FAAB-27 | - |
+| 12 | LXP-EU 12K (portal: also "LXP-LB-EU 12K") | LXP | FAAB-2525 | two portal dumps, eg4 #129, #668 (raw settings of two units) | Raw inputs. Scales of several settings. |
 | 20 | GEN-LB-EU 3.6K | LXP | ACAB-0C0A | eg4 #612 | Nearly everything. The family was assigned by name. |
-| 44 | LXP-LB 8-10K, LXP-LB-BR | LXP | EAAB-2626, EAAB-2A2B | portal dump, eg4 #798 (live, H20 only) | No EAAB image. No confirmed US unit. |
+| 44 | LXP-LB 8-10K, LXP-LB-BR | LXP | EAAB-2626, EAAB-2728, EAAB-2A2B | portal dump, eg4 #603 and #798 (raw settings of the same two units) | No EAAB image. No confirmed US unit. |
 | 44 | 18kPV units | LXP | FAAB-2525, FAAB-2727 | eg4 #159, #728 | Raw reads, model words |
 | 50 | GridBOSS | none (own class) | IAAB-1300, IAAB-1600 | four portal dumps, #454 (live), image IAAB-16 | Most write effects |
 
 Outside the ten: an LXP 3.6K on AAAA-221D reads **0** in register 19 (eg4 #767), so its family is UNKNOWN.
 
-**Vendor tables only:** nearly every statement about `LXP` units with codes 12, 20 and 44. The exceptions are H20 on LXP-LB-BR, one H103 reading, and owner charts for I127-I128 and I131-I132.
+**Vendor tables only:** nearly every statement about `LXP` inputs, and most about its settings. Raw values exist for a few settings on codes 12 and 44 (eg4 #603, #668, #798). They fit the hybrid scales for H42, H43, H103, H115, H134 and H177.
 
 ### What the code is made of
 
@@ -55,14 +55,17 @@ Outside the ten: an LXP 3.6K on AAAA-221D reads **0** in register 19 (eg4 #767),
 | 12 | 0x000C | 0 | 0 | 0x0C |
 
 - FAAB-27 builds register 19 as `machine << 13 | ODM << 9 | base`, with base 0x2C or 0x0C depending on bit 3 of H1 (firmware).
-- That bit agrees with the portal's `usVersion` in all 13 dumps (portal). `docs/DEVICE_TYPES.md` says bit 0, which the LXP-EU dumps contradict.
-- So an 18KPV and an LXP-LB differ in the ODM field, and an LXP-LB and an LXP-EU in the market bit. None of these fields describes registers.
+- That bit agrees with the portal's `usVersion` in all 13 dumps (portal), and in the raw values of #603 and #668. Only LXP-EU 12K units show the value 0. `docs/DEVICE_TYPES.md` says bit 0, which is wrong.
+- The portal's machine and ODM fields fit this layout too, also for 16390 (#760).
+- So an 18KPV and an LXP-LB differ in the ODM field, and an LXP-LB and an LXP-EU in the market bit. None of these fields names a register layout, although FAAB-27 has one rule that depends on ODM (H226).
 - ODM is not a reliable brand mark either: a 12000XP reports 54 (ODM 0) or 2102 (ODM 4), and some 18kPVs report 44.
-- **Do not decode other codes this way.** The layout is confirmed for one image. Low bytes also collide: 2092 and 44.
+- **Do not decode other codes this way.** The layout is traced in one image only. Low bytes also collide: 2092 and 44.
 
 ## 1. One shared inverter table with exceptions
 
-**Yes, for addresses.** No setting is known to sit at another address on another inverter family. The strongest support is firmware (CEAA, CCAA, FAAB) and the raw dump of the SNA PRO-EU. For LXP it is almost only vendor tables, so "no exception known" is weaker there.
+**Yes, for the layout.** No holding register is known to have moved on another inverter family. The strongest support is firmware (CEAA, CCAA, FAAB) and the raw dump of the SNA PRO-EU. For LXP it is mostly vendor tables, so "no exception known" is weaker there.
+
+Two functions are reached through another register off-grid, although both registers exist in the table: the AC charge stop (H67 on hybrids, H161 off-grid) and the start of quick charge (H233 on hybrids, H234 on a 6000XP). Off-grid, 7 of the 194 shared inputs are reused and 51 are missing (#468).
 
 **No, for the rest.** Counterexamples to "the inverters should be the same":
 
@@ -76,18 +79,18 @@ Outside the ten: an LXP 3.6K on AAAA-221D reads **0** in register 19 (eg4 #767),
 | 51 inputs, including I171-I173 (load energy) | Present | Missing on the 12000XP | firmware line | firmware |
 | H0 bits 5-7 | Rating code 6 = 18 kW | 6 = 12 kW (54), 6 kW (38) | type code | portal, live |
 | H20 values | 0-7 | 0-4 on CEAA and CCAA, 1 and 2 become 4 | firmware line | firmware |
-| H20 high byte | Always 0 | 0x02 on one LXP-LB-BR site | unknown, see section 2 | live |
-| H21 bit 7 | AC charging on | Stored, unused on CEAA and CCAA | firmware line | firmware |
+| H20 high byte | Always 0 | 0x02 on EAAB-2A2B, 0 on EAAB-2728, same two units | firmware version, probably; see section 2 | live |
+| H21 bit 7 | AC charging on | Stored, unused on CEAA and CCAA | firmware line | firmware; hybrid side not traced |
 | H66 | 0.1 kW | Percent fits; more than 100 is refused | off-grid lines | portal, live, firmware (limit) |
-| H67, H161 | H67 stops AC charging | H161 does | off-grid lines | firmware |
-| H115, H134 | 0.001 Hz | 0.01 Hz on CHAA. No write handler on CEAA and CCAA. | firmware line | live, firmware |
+| H67, H161 | H67 stops AC charging | H161 does. H67 has no write handler on CEAA and CCAA, and is a copy of H161 on CHAA. | off-grid lines | firmware; hybrid side live |
+| H115, H134 | 0.001 Hz, also on EAAB-2728 and code 12 | 0.01 Hz on CHAA. No write handler on CEAA and CCAA. | firmware line | live, firmware |
 | H158 | 400-570 | 384-570 on CEAA and CCAA | firmware line | firmware |
-| H177 | 0.1 kW | 1 W | off-grid lines | portal, live |
-| H233 | Bit 0 starts quick charge | Rejected on CEAA; only bits 1-2 used on CCAA | firmware line | firmware |
+| H177 | 0.1 kW, also on EAAB-2728 and code 12 | 1 W | off-grid lines | portal, live |
+| H233 | Bit 0 starts quick charge, also on an LXP-LB (#251) | Rejected on CEAA; only bits 1-2 used on CCAA | firmware line | firmware |
 | H234 | Duration | Starts the charge on CCAA | firmware line | live |
 | H16, H22, H67, H115-H118, H134-H136 | Writable | No write handler on CEAA and CCAA | firmware line | firmware |
 
-Open, so not usable either way: H11, H22, H74, H82, H103, H110, H116-H118, H120, H135, H136, H176, H179, H193, H230-H232, I13, I14, I193, I194. For LXP, the scales of H66, H74, H82, H115, H134, H136, H176, H177, H193, I81, I82 and I98 are open too.
+Open, so not usable either way: H11, H22, H74, H82, H103, H110, H116-H118, H120, H136, H176, H179, H193, H230-H232, I13, I14, I193, I194. For LXP, the scales of H66, H74, H82, H136, H176, H193, I81, I82 and I98 are open too.
 
 **What the library has today:** one table, with exceptions for I123-I125 (not off-grid) and I190-I191 (LXP only), and none for holding registers. Off-grid scales and limits are handled in eg4_web_monitor or not at all.
 
@@ -113,7 +116,7 @@ Open, so not usable either way: H11, H22, H74, H82, H103, H110, H116-H118, H120,
 | SNA PRO-EU (16390) | Looks like off-grid (SNA portal page, H161, H66), but has one phase, other units and no traced write limits. Mapping it to `EG4_OFFGRID` would open controls nobody has tested. Keep UNKNOWN. |
 | 18kPV with code 44 | The family is wrong for its registers. See the proposal below. |
 | LXP-LB-US and LXP-LB-BR | Cannot be told apart: same code, and the portal calls a BR unit "LXP-LB-US 10K". |
-| H20 = 0x02nn on LXP-LB-BR | May not be a model difference. Two other units with the same EAAB-2A2B show plain modes in the portal. They are wired for two phases, the affected site for three. The portal hides the high byte, so this is open. |
+| H20 = 0x02nn on LXP-LB-BR | Not a model difference, and probably not the wiring. The same two units read 0 on EAAB-2728 (#603) and 0x02nn on EAAB-2A2B (#798), with the same parallel and phase settings (H112, H113). The firmware update is the likely cause. Two other settings changed as well, so it is not proven. The meaning of 0x02 is unknown. |
 | LXP-EU 12K | Runs FAAB-2525, like the hybrids. Only its family says LXP. |
 | GEN-LB-EU | A firmware line of its own. `LXP` is a guess that opens controls. |
 | FlexBOSS and 18KPV | Same image file, same family. Only power and name differ. This case supports the current split. |
@@ -122,9 +125,14 @@ Open, so not usable either way: H11, H22, H74, H82, H103, H110, H116-H118, H120,
 
 ## 3. GridBOSS
 
-**No shipped path was found that applies inverter tables, limits or families to a GridBOSS, or the reverse** (code). It has its own class, input table, cloud endpoint and entities. Two old mix-ups at shared input addresses were fixed one by one: the serial number at I115-I119 (#593) and the parallel settings at I113 (#596).
+**With a readable type code, no shipped path was found that mixes the two** (code). GridBOSS has its own class, input table, cloud endpoint and entities. Two old mix-ups at shared input addresses were fixed one by one: the serial number at I115-I119 (#593) and the parallel settings at I113 (#596).
 
-The library itself does not prevent new ones. Seen with a fake transport:
+**Without a readable type code, pylxpweb guesses.** Both were run with a fake transport:
+
+- `BaseInverter.from_modbus_transport` turns a GridBOSS into a generic inverter, decoded with the hybrid table.
+- `MIDDevice.from_transport` turns an inverter into a GridBOSS.
+
+The library does not stop a wrong call either. Seen with a fake transport:
 
 | Call | Result |
 |---|---|
@@ -140,12 +148,15 @@ A guard was planned (`_device_type = "MIDBOX"` in `transports/protocol.py`), but
 ### Device-kind guard (pylxpweb, separate PR)
 
 - `DeviceKind`: `INVERTER`, `GRIDBOSS`, `UNKNOWN`.
-- One function from the type code: 50 is a GridBOSS, 0 or unread is UNKNOWN, anything else is an inverter. Cloud devices use the API's `deviceType` (9 or 6).
+- One function from the type code: 50 is a GridBOSS, a code in the family table is an inverter, **anything else is UNKNOWN**. A new code could be a new GridBOSS. 16390 is a known inverter although its family is UNKNOWN. Cloud devices use the API's `deviceType` (9 or 6).
 - The other tests for 50 (`is_midbox_device`, `is_gridboss_device`, `DEVICE_TYPE_MIDBOX`) call it.
-- `MIDDevice` and the inverter classes set the kind on their transport when they are created or attached. eg4's bus wrapper has to pass it on.
+- **Set the kind from what was read, never from the class.** Both classes are also built when the type code could not be read. An inverter class that marks an unread GridBOSS as `INVERTER` would refuse its valid writes. eg4's bus wrapper has to pass the kind on.
 - **Refuse a named write only when the kind is known and does not match the name.** An UNKNOWN kind behaves as today. That matters because eg4 writes smart port modes through a transport that has no kind today, and an LXP 3.6K reads 0.
-- **Names shared by both devices stay allowed**, such as the serial number and clock.
+- **Names shared by both devices stay allowed**, such as the serial number and clock. The GridBOSS name map holds only H20, so this needs an explicit list.
+- `HTTPTransport` has its own `write_named_parameters`. It needs the same check, or the guard covers local connections only.
 - Named reads on a known GridBOSS return the smart port names for H20. This changes the output for library users, so it belongs in the changelog. eg4 does not make this call.
+
+**What it does not cover:** raw writes by address, which carry no name to check. eg4 uses them for GridBOSS options, PV input mode and quick charge, among others. Those callers must keep their own checks.
 
 ## 4. Where the mappings disagree today
 
@@ -164,33 +175,54 @@ A guard was planned (`_device_type = "MIDBOX"` in `transports/protocol.py`), but
 
 `LEGACY_FAMILY_MAP` and the library's deprecated names are identical.
 
-### Migration-key fix (eg4, separate PR)
+### Migration-key fix (eg4, separate PR, needs a decision)
 
 Affects only entries that were created as version 1 and migrated. They have no `device_type_code` and no usable family.
 
-- **Today:** the first refresh knows nothing about the family and creates nearly every sensor. The live type code corrects the running features later.
-- **Fix the writer and the stored entries.** Rename `family` to `inverter_family` when the latter is missing. Correcting only the writer leaves migrated entries broken.
-- **Do not let the stored family delete anything.** In version 1 the user chose it by hand. `_async_cleanup_family_excluded_entities` acts on any resolved family, so a wrong stored value could remove real sensors before the first live read. The cleanup should wait while `family_source` is set. `_resolved_family_signature` must then include that source, or the cleanup will not run again once the live read confirms the same family.
-- **Visible effect:** split-phase units with a stored EG4 family stop getting R/S/T sensors at setup. Existing registry entries stay, as unavailable. An `LXP` entry still gets everything, because LXP needs the type code to choose the phases.
+- **Today:** setup knows nothing about the family and creates a broad set of 152 sensors. The first live read corrects the features, and controls appear then. Nothing is deleted at setup.
+- **Do not simply rename the key.** In version 1 the user chose the family by hand, with a preselected default. Two cleanups act on any stored family: `_async_cleanup_family_excluded_entities` and `_async_cleanup_deprecated_battery_discharge_power_entities`. With a wrong stored value, the second deletes a real sensor (`battery_discharge_power`) on a 6000XP or 12000XP at every restart.
+- **Save the live type code instead.** After the first good read of register 19, store `device_type_code` and the family that belongs to it, once. Only for codes in the family table and 16390. From the next start the entry behaves like any other. eg4 already corrects stored families from the stored code in this way (#739).
+- **Saving must not reload the integration.** The update listener reloads on any data change, so this write needs an exception like the one for model labels.
+- Stop writing the unused `family` key.
+
+**Visible effect from the next start**, from eg4's own functions with the stored code:
+
+| Type code | Sensors no longer created | Created at setup, not later |
+|---|---|---|
+| 54, 2102, 38, 2092, 10284, 44 | 24: R/S/T voltages (6), `grid_current_l1-l3`, PV4-PV6 (15) | The family's own sensors |
+| 12, 20 | 37: L1/L2 sensors, `grid_voltage`, `eps_voltage`, PV4-PV6 | Same |
+| 16390 | 44: all split-phase and three-phase sensors, PV4-PV6 | Same |
+| 0 and unknown codes | None | None |
+
+Most of these have no useful value. Some do: `grid_voltage_r` and `eps_voltage_r` on split-phase units repeat `grid_voltage` and `eps_voltage`, and `grid_current_l1` is a real current. Registry entries and history stay, but the entities become unavailable. New installations never had them. **That is a change in entity presence, so it needs a yes.** Leaving the bug alone is safe in the meantime.
 
 ## 5. Where should capability live?
 
 | | A. Keep as is, patch exceptions | B. Keep families, add the firmware line as a layer |
 |---|---|---|
 | Code 44 18kPV | One more special case in eg4 | `FAAB-27` rule covers it |
-| 12KPV on EAAB | Stays wrong, or another special case | Same rule: the FAAB-27 evidence no longer applies to it |
-| H20, H233/H234 | Already patched, with separate prefix checks | Same checks, one parser |
+| 12KPV on EAAB | Needs its own evidence and rule | The same. A family rule still applies when no firmware rule matches. |
+| H20, quick charge | Already patched, with separate checks | Two of these checks can share a parser |
 | New work per firmware | Find every check | One place |
-| Risk | Low now, grows | Low if only existing checks move first |
+| Risk | Low now, grows | Low, if exact version checks stay as they are |
 
-**Recommendation: B, in its smallest form.** Not a table of capabilities per firmware. Four of the real cases already use the firmware prefix in eg4 (PV input mode, quick charge twice, the H68 write), each with its own parsing.
+**Recommendation: B, in its smallest form, and only when a new rule needs it.** The best rival is A plus the device kind, with no helper. Today that is enough. B wins once the FAAB-27 sensor rule below is approved, because three places then test the firmware line.
 
 **The smallest version:**
 
-1. `firmware_line(code)` in pylxpweb: `"fAAB-2727"` gives line `FAAB`, version `27`. Anything unreadable gives `None`. Derived when needed, never stored in a config entry.
-2. Existing eg4 checks call it. No behaviour change.
-3. A rule for a firmware line is added only with evidence from that line, and names it. Without a match, the family rule applies as today.
-4. A firmware rule may **narrow** a write on its own. It may **open** one only after a live check.
+1. `firmware_line(code)` in pylxpweb gives the line and the application version. It is derived when needed and never stored. Anything unreadable gives `None`.
+2. It must know both formats. A local read gives four digits, the portal may give six. The version is the first byte of the **last four** digits:
+
+   | Code | Line | Version |
+   |---|---|---|
+   | `fAAB-2727` | FAAB | 27 |
+   | `ccaa-1515` (local), `CCAA-1E1515` (portal) | CCAA | 15 |
+   | `CEAA-000507` | CEAA | 05 |
+
+3. It may serve the FAAB-27 sensor rule, the CCAA/CEAA exclusion in `uses_h233_quick_charge`, and the FAAB-27 test for local PV input mode. The last one must keep accepting only the four-digit code read from the device.
+4. **It must not replace the exact checks**: quick charge through H234 (`ccaa-1515`) and the H68 write (`ceaa-0709`, plus raw words). A test by line would open writes on firmware nobody has tried.
+5. A rule names its firmware line and needs evidence from that line. Without a match, the family rule applies as today.
+6. A firmware rule may **narrow** a write on its own. It may **open** one only after a live check.
 
 ### Rejected
 
@@ -207,13 +239,13 @@ The question: treat it like a hybrid? Computed by running eg4's own rules for co
 |---|---|
 | Disappear | `eps_apparent_power_l1`, `eps_apparent_power_l2`. On FAAB-27 they show a directional power and a counter, not apparent power (eg4 #548). |
 | Appear (15) | Times: Peak Shaving 2 windows, Generator charge 2, Off-Grid 3, each with start and end (14). Number: AC Charge Start Battery SOC. |
-| Change | Start Discharge Power minimum from 0 to 50 W. The Inverter Family sensor shows `EG4_HYBRID`. In local mode, H160-H161, H206-H212, H218-H219, H232, H256-H259 and H269-H274 are read as well, so the existing peak shaving numbers get values. |
+| Change | Start Discharge Power minimum from 0 to 50 W. The Inverter Family sensor shows `EG4_HYBRID`. In local mode, H160-H161, H206-H212, H218-H219, H232, H256-H259 and H269-H274 are read as well, so the existing peak shaving numbers get values. Hybrid mode reads them already. |
 | Also change, unwanted | Local PV Input Mode writes would no longer check the firmware. |
 | Stay | All other sensors, switches and controls |
 
 **How reliably can it be recognised?**
 
-- The *firmware image*: reliably, from code 44 and `FAAB-27`. The units labelled LXP-LB in our evidence run EAAB (a dump with 2626, a BR site with 2A2B), so they do not match.
+- The *firmware image*: reliably, from code 44 and `FAAB-27`. The LXP-LB units with code 44 in our evidence run EAAB (2626, 2728, 2A2B), so they do not match. The "LXP-LB-EU 12K" units on FAAB-2525 report code 12 (#668).
 - The *model*: not reliably. A real LXP-LB-US 12K could run FAAB too; the portal files the FAAB-27 image under `LXP_LB_8_12K`. The rating code may not separate them either, because an LXP-EU 12K has the same code 6 as an 18KPV.
 - That is acceptable for removing the two sensors, because their registers follow the image. It is not enough for new writes: the FAAB image has at least one rule that depends on ODM (H226), and ODM is what differs here.
 - The FAAB-2525 unit in #159 is not covered. The evidence is from FAAB-27.
@@ -226,32 +258,34 @@ The question: treat it like a hybrid? Computed by running eg4's own rules for co
 
 **Suggested decision: do not change the family. Do this instead, in two steps:**
 
-1. Stop creating the two sensors on FAAB-27, whatever the family. *Removes two wrong sensors from affected users.*
+1. Remove the two sensors on FAAB-27, whatever the family. *Removes two wrong sensors from affected users.* A creation rule alone is not enough:
+   - `_should_create_sensor` does not see the firmware today, and the registry cleanup looks only at the family. Both need the firmware line, and so does `_resolved_family_signature`, which decides when the cleanup runs again.
+   - Act only on firmware read live. The stored code can be missing or older than the last update.
+   - Units set to single-phase or three-phase do not have these sensors.
 2. Add the 15 entities for code 44 with FAAB-27 only after the owner in #728 has sent a read-only capture of those registers next to the portal's values. *Adds controls, so it needs a yes and this evidence.*
 
 ## Other proposals that change behaviour
 
 | Proposal | Effect | Evidence needed first |
 |---|---|---|
+| Migration-key fix (section 4) | Migrated entries stop creating sensors that do not fit the device | None |
 | 12KPV on EAAB: bring back `eps_apparent_power_l1/l2` | Two sensors return | Raw I131-I132 under load from a 12KPV |
 | Code 20: suggest single-phase, clear the three-phase flag | Default for new local entries; cloud entries lose R/S/T | Owner in #612 confirms the wiring |
-| Code 12: suggest single-phase | Default for new local entries only | Owner reports exist (#159) |
+| Code 12: suggest single-phase | Default for new local entries only | Owner reports exist (#159). In #668, S and T show 26 V, 0 V and 4372 V on two units. |
 | 12000XP: two PV strings | PV3 sensors go away | None for the 12000XP; 6000XP unknown |
 | Off-grid H66: show percent, not kW | Unit and value of AC Charge Power change | A charge power reading at two settings |
 
 ## Steps
 
 1. **Clean up, no behaviour change.** Build `get_model_family_name` from the one table, keeping its return strings. Remove `SUPPORTED_INVERTER_MODELS`.
-2. **pylxpweb: device-kind guard**, as in section 3.
-3. **eg4: migration-key fix**, as in section 4.
-4. **pylxpweb: `firmware_line()`; eg4: use it in the existing checks.** Tests show the same decisions as before.
-5. **Proposals**, one PR each, after the user's decision.
+2. **pylxpweb: device-kind guard**, as in section 3. Refuses wrong named writes; nothing changes for eg4 users.
+3. **Proposals**, one PR each, after the user's decision. The migration-key fix is one of them. `firmware_line()` comes with the FAAB-27 sensor rule.
 
-Steps 1 to 3 do not depend on each other. eg4 needs a pylxpweb release before it can use steps 2 and 4.
+Steps 1 and 2 do not depend on each other. eg4 needs a pylxpweb release before it can use step 2 or `firmware_line()`.
 
 **Compatibility**
 
-- Stored `inverter_family` values stay valid, including `MID_DEVICE` and the aliases `SNA`, `PV_SERIES`, `LXP_EU` and `LXP_LV`. Nothing new is stored.
+- Stored `inverter_family` values stay valid, including `MID_DEVICE` and the aliases `SNA`, `PV_SERIES`, `LXP_EU` and `LXP_LV`. The only new stored value would be the type code of migrated entries, if that proposal is approved.
 - Keep the aliases as long as version 1 to 3 entries can hold them.
 
 **Must not change without a separate decision**
@@ -264,5 +298,6 @@ Steps 1 to 3 do not depend on each other. eg4 needs a pylxpweb release before it
 ## Limits
 
 - One image per firmware line, no DSP code, no LXP-only image. No device was contacted for this analysis.
-- "No shipped path" in section 3 comes from reading the callers in both repositories, not from a test on a GridBOSS.
+- "No shipped path" in section 3 comes from reading the callers in both repositories, not from a test on a GridBOSS. Whether a version 1 entry could hold a GridBOSS was not established.
+- FAAB-2525 is known from version strings. The traced image is FAAB-27.
 - The entity comparison runs eg4's creation rules. It does not start Home Assistant.
