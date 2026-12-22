@@ -73,19 +73,18 @@ INVERTER_RUNTIME_SCALING: dict[str, ScaleFactor] = {
     "genFreq": ScaleFactor.SCALE_100,
     # Generator Voltage (÷10)
     "genVolt": ScaleFactor.SCALE_10,
-    # Cloud BMS current limits. The cloud payload reports the SAME physical
-    # limit twice, at two DIFFERENT raw scales (validated against the real
-    # sample runtime_44300E0585.json and docs/api/LUXPOWER_API.md):
-    #   - maxChgCurr / maxDischgCurr           = 0.01A units → ÷100 (6000 → 60.0A)
-    #   - maxChgCurrValue / maxDischgCurrValue = 0.1A  units → ÷10  (600  → 60.0A)
-    # The 0.1A `*Value` fields mirror modbus input reg 81/82 units (DIV_10).
-    # Do NOT collapse these to a single scale — that would 10x the `*Value`
-    # amps (600 → 6.0A) or the base amps (6000 → 600.0A). See #172 for the
-    # separate battery-module fix (do not conflate).
-    "maxChgCurr": ScaleFactor.SCALE_100,
-    "maxDischgCurr": ScaleFactor.SCALE_100,
-    "maxChgCurrValue": ScaleFactor.SCALE_10,
-    "maxDischgCurrValue": ScaleFactor.SCALE_10,
+    # Cloud BMS current limits. The payload carries each limit twice:
+    #   - maxChgCurr / maxDischgCurr           = 0.1 A units -> /10 (5000 -> 500 A),
+    #     the same raw word as modbus input registers 81/82
+    #   - maxChgCurrValue / maxDischgCurrValue = whole amps, no scaling (500 -> 500 A)
+    # The protocol PDFs say 0.01 A for the register. Captures rule that out: an
+    # LXP-EU 12K discharging at 108 A reports 2500, and a 12000XP at 37 A reports
+    # 1700. See tests/unit/test_scaling.py. See #172 for the separate
+    # battery-module fields (do not conflate).
+    "maxChgCurr": ScaleFactor.SCALE_10,
+    "maxDischgCurr": ScaleFactor.SCALE_10,
+    "maxChgCurrValue": ScaleFactor.SCALE_NONE,
+    "maxDischgCurrValue": ScaleFactor.SCALE_NONE,
     # Power values - NO SCALING (direct Watts)
     "ppv1": ScaleFactor.SCALE_NONE,
     "ppv2": ScaleFactor.SCALE_NONE,
