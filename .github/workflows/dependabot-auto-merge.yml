@@ -1,12 +1,13 @@
 # Dependabot Auto-Merge: approve and merge patch/minor Dependabot PRs.
 # Major version bumps require manual review.
 # Security note: `html_url` is used via env var (not interpolated in shell).
-# The `pull_request_target` trigger is safe here because we only run
-# `gh pr` commands against the PR URL — no checkout of untrusted code.
+# GitHub blocks `pull_request_target` on public repositories by default, so this
+# uses `pull_request`; `permissions` below grants the token what it needs. The
+# job only runs `gh pr` commands and never checks out the PR code.
 name: Dependabot Auto-Merge
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
