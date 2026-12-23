@@ -4637,8 +4637,10 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
 
         Raises:
             ValueError: If minute is provided and is not a positive integer.
-            WrongDeviceKindError: If the device is known to be a GridBOSS. It is
-                not tried through the cloud then.
+            WrongDeviceKindError: If ``minute`` is given and the device is known to
+                be a GridBOSS. It is not tried through the cloud then.
+            LuxpowerDeviceError: If ``minute`` is not given and the device is known
+                to be a GridBOSS.
 
         Example:
             >>> await inverter.enable_quick_charge()

@@ -145,3 +145,12 @@ async def test_station_and_parallel_group() -> None:
         await group.get_combined_energy()
     # It needs the client's time zone, so it stops before the portal.
     assert await station.sync_dst_setting() is False
+
+
+async def test_firmware_progress_comes_from_the_cache_first() -> None:
+    device = inverter()
+    device._firmware_update_info = known = Mock(in_progress=False)
+    device._firmware_update_cache_time = datetime.now()
+    assert await device.get_firmware_update_progress() is known
+    with pytest.raises(LuxpowerDeviceError, match="has no cloud connection"):
+        await device.get_firmware_update_progress(force=True)
