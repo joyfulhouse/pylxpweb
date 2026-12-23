@@ -11,7 +11,9 @@ from pylxpweb.constants import (
     DEVICE_TYPE_CODE_PV_SERIES,
     DEVICE_TYPE_CODE_SNA,
 )
+from pylxpweb.devices.inverters._features import InverterFeatures, InverterModelInfo
 from pylxpweb.devices.inverters.base import BaseInverter
+from pylxpweb.devices.inverters.generic import GenericInverter
 from pylxpweb.devices.mid_device import MIDDevice
 from pylxpweb.exceptions import LuxpowerDeviceError
 from pylxpweb.transports.data import InverterEnergyData, InverterRuntimeData
@@ -99,6 +101,29 @@ class TestBaseInverterFromModbusTransport:
         assert inverter.model == name
         assert inverter.power_rating_kw == kw
         assert inverter.features.model_info.get_power_rating_kw(code) == 0
+
+    @pytest.mark.parametrize(
+        ("code", "rating", "kw"),
+        [
+            (10284, 8, 21),  # FlexBOSS21
+            (10284, 9, 18),  # FlexBOSS18
+            (2092, 6, 18),  # 18kPV
+            (2092, 2, 12),  # 12kPV
+            (44, 4, 10),  # LXP-LB 10K
+            (20, 6, 0),  # GEN-LB-EU: no rating code is verified
+            (12, 6, 12),  # LXP-EU 12K
+            (54, 6, 12),  # 12000XP
+            (38, 6, 6),  # 6000XP
+            (2092, 0, 0),  # rating not read
+        ],
+    )
+    def test_power_rating_uses_the_type_code(self, code: int, rating: int, kw: int) -> None:
+        """The same rating code means another power in another family (#476)."""
+        inverter = GenericInverter(MagicMock(), "1234567890", "Test")
+        inverter._features = InverterFeatures.from_device_type_code(code)
+        inverter._features.model_info = InverterModelInfo(power_rating=rating)
+
+        assert inverter.power_rating_kw == kw
 
     @pytest.mark.asyncio
     async def test_discovery_does_not_publish_partial_system_rating(

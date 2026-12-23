@@ -39,6 +39,7 @@ Properties are organized by category:
 
 from __future__ import annotations
 
+import time
 from typing import TYPE_CHECKING
 
 from pylxpweb.constants import DEVICE_TYPE_CODE_SNA_PRO_EU, derive_pv_current, scale_runtime_value
@@ -47,10 +48,16 @@ from pylxpweb.transports.data import BATTERY_TEMPERATURE_SENTINEL_C
 from ._features import InverterFamily
 
 if TYPE_CHECKING:
+    from datetime import timedelta
+
     from pylxpweb.models import InverterRuntime
     from pylxpweb.transports.data import InverterRuntimeData
 
     from ._features import InverterFeatures
+
+# With a local connection, a cloud-only value older than this is not shown as
+# current: three times the slowest interval at which the cloud runtime is read.
+_CLOUD_ONLY_MAX_AGE_SECONDS = 900.0
 
 
 class InverterRuntimePropertiesMixin:
@@ -59,6 +66,13 @@ class InverterRuntimePropertiesMixin:
     _features: InverterFeatures
     _runtime: InverterRuntime | None
     _transport_runtime: InverterRuntimeData | None
+    _cloud_runtime_monotonic: float | None
+    _runtime_cache_ttl: timedelta
+
+    if TYPE_CHECKING:
+
+        @property
+        def has_transport(self) -> bool: ...
 
     # ===========================================
     # Data Access Helpers
@@ -601,10 +615,9 @@ class InverterRuntimePropertiesMixin:
         always present anyway since ``genVolt``/``genFreq`` are non-optional
         ints defaulting to 0).  A transport-backed device whose regs 121/122
         went missing on a partial read answers False rather than consulting it:
-        in HYBRID the cloud ``_runtime`` is refreshed only for EG4_OFFGRID
-        (see ``_wants_hybrid_supplemental_runtime``), so for other families it
-        is a setup-time snapshot and presenting it as current state would be
-        worse than reporting nothing.
+        in HYBRID the cloud ``_runtime`` can be minutes old, or a setup-time
+        snapshot for families that don't refresh it, and presenting it as
+        current state would be worse than reporting nothing.
 
         CAVEAT: regs 121/122 are established as genuine on EG4_HYBRID and read
         0 with nothing attached on EG4_OFFGRID, but no capture of an ACTIVE
@@ -801,6 +814,24 @@ class InverterRuntimePropertiesMixin:
     # _fetch_runtime_http() for EG4_OFFGRID devices with a healthy transport
     # (see _wants_hybrid_supplemental_runtime), so _runtime tracks the cloud
     # on the runtime TTL instead of freezing at its setup-time snapshot.
+    # EG4_HYBRID reads it every 5 minutes (see _start_hybrid_cloud_runtime_read,
+    # eg4_web_monitor#858).  With a transport attached, a value that is too old
+    # or was never read is None, never an old value that looks current.
+
+    @property
+    def _cloud_only_runtime(self) -> InverterRuntime | None:
+        """The cloud runtime for fields without a local register, or None if too old.
+
+        Without a transport the cloud runtime is the only source, and its age
+        is the caller's concern, as for every other value.
+        """
+        if not self.has_transport:
+            return self._runtime
+        read_at = self._cloud_runtime_monotonic
+        if read_at is None:
+            return None
+        max_age = max(_CLOUD_ONLY_MAX_AGE_SECONDS, 3 * self._runtime_cache_ttl.total_seconds())
+        return self._runtime if time.monotonic() - read_at <= max_age else None
 
     @property
     def smart_load_power(self) -> int | None:
@@ -812,11 +843,11 @@ class InverterRuntimePropertiesMixin:
 
         Returns:
             Smart load power in watts, or None when cloud runtime data is
-            unavailable (for example pure-LOCAL operation).
+            unavailable (for example pure-LOCAL operation) or, with a local
+            connection, more than 15 minutes old.
         """
-        if self._runtime is None:
-            return None
-        return self._runtime.smartLoadPower
+        runtime = self._cloud_only_runtime
+        return None if runtime is None else runtime.smartLoadPower
 
     @property
     def grid_load_power(self) -> int | None:
@@ -828,11 +859,11 @@ class InverterRuntimePropertiesMixin:
 
         Returns:
             Grid load power in watts, or None when cloud runtime data is
-            unavailable (for example pure-LOCAL operation).
+            unavailable (for example pure-LOCAL operation) or, with a local
+            connection, more than 15 minutes old.
         """
-        if self._runtime is None:
-            return None
-        return self._runtime.gridLoadPower
+        runtime = self._cloud_only_runtime
+        return None if runtime is None else runtime.gridLoadPower
 
     @property
     def eps_load_power(self) -> int | None:
@@ -853,11 +884,11 @@ class InverterRuntimePropertiesMixin:
 
         Returns:
             EPS load power in watts, or None when cloud runtime data is
-            unavailable (for example pure-LOCAL operation).
+            unavailable (for example pure-LOCAL operation) or, with a local
+            connection, more than 15 minutes old.
         """
-        if self._runtime is None:
-            return None
-        return self._runtime.epsLoadPower
+        runtime = self._cloud_only_runtime
+        return None if runtime is None else runtime.epsLoadPower
 
     # ===========================================
     # Status & Info Properties

@@ -509,16 +509,20 @@ class TestHybridSupplementalRuntime:
         assert inverter.transport_link_down is False
 
     @pytest.mark.asyncio
-    async def test_non_offgrid_family_stays_purely_local(self, mock_client: LuxpowerClient) -> None:
-        """EG4_HYBRID family has no cloud-only live fields → no cloud call."""
+    async def test_lxp_family_stays_purely_local(self, mock_client: LuxpowerClient) -> None:
+        """No cloud-only live field is known for the LXP family → no cloud call.
+
+        EG4_HYBRID has its own clock, see test_issue_858_hybrid_cloud_runtime.py.
+        """
         from pylxpweb.devices.inverters._features import InverterFeatures
 
         inverter = _make_inverter(client=mock_client)
-        inverter._features = InverterFeatures.from_device_type_code(2092)
+        inverter._features = InverterFeatures.from_device_type_code(44)
         self._healthy_transport(inverter)
         mock_client.api.devices.get_inverter_runtime = AsyncMock()
 
         await inverter.refresh(force=True)
+        await asyncio.sleep(0)
 
         mock_client.api.devices.get_inverter_runtime.assert_not_awaited()
 
