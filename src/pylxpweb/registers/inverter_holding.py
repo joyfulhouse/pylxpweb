@@ -35,7 +35,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
-from pylxpweb.constants.devices import (
+from pylxpweb._limits import (
     ONGRID_DISCHARGE_CUTOFF_SOC_MAX,
     ONGRID_DISCHARGE_CUTOFF_SOC_MIN,
 )
@@ -173,6 +173,10 @@ INVERTER_HOLDING_REGISTERS: tuple[HoldingRegisterDefinition, ...] = (
         category=HoldingCategory.OUTPUT,
         description="PV input connection model (0-7, model-dependent).",
     ),
+    # lxp_modbus has StartPVVolt in bits 0-14 and FeedInGridEn in bit 15, but on EG4
+    # hardware FeedInGridEn is register 21 bit 15 (live Modbus read). The portal also
+    # returns FUNC_LSP_* names for this register: it decodes the same bits again. They
+    # are not bit fields that a local write could use.
     HoldingRegisterDefinition(
         address=22,
         canonical_name="pv_start_voltage",
@@ -568,6 +572,7 @@ INVERTER_HOLDING_REGISTERS: tuple[HoldingRegisterDefinition, ...] = (
     # hour/minute/enable wording because consumers key on them; the names do
     # NOT describe the content (reg 72 is a start time, not an enable flag).
     # =========================================================================
+    # Registers 68-73 were checked against local Modbus entities.
     HoldingRegisterDefinition(
         address=68,
         canonical_name="ac_charge_start_hour_1",
@@ -614,6 +619,7 @@ INVERTER_HOLDING_REGISTERS: tuple[HoldingRegisterDefinition, ...] = (
     # FORCED CHARGE (ChgFirst / PV Charge Priority) (regs 74-81)
     # Per EG4-18KPV Modbus PDF, regs 74-81 are "Charging Priority" (ChgFirst).
     # =========================================================================
+    # Hardware-verified: FlexBOSS raw 20 -> 2.0 kW, 18kPV raw 120 -> 12.0 kW.
     HoldingRegisterDefinition(
         address=74,
         canonical_name="forced_charge_power_command",
@@ -700,6 +706,8 @@ INVERTER_HOLDING_REGISTERS: tuple[HoldingRegisterDefinition, ...] = (
             "PDF's percent claim is wrong for this register)."
         ),
     ),
+    # Hardware-verified on an EG4 hybrid in eg4_web_monitor PR #249: 18 % reads back raw
+    # 18. The portal takes a whole percentage from 0 to 100.
     HoldingRegisterDefinition(
         address=83,
         canonical_name="forced_discharge_soc_limit",
@@ -1036,6 +1044,14 @@ INVERTER_HOLDING_REGISTERS: tuple[HoldingRegisterDefinition, ...] = (
     # =========================================================================
     # SYSTEM ENABLE COMPOUND FIELD — Register 120 (bits 0-7)
     # =========================================================================
+    # System enable 2 is NOT seven consecutive booleans.  The documented
+    # LuxPower layout, independently corroborated by the dedicated AC charge
+    # type API's 0x0e mask, is bit 0; compound fields at bits 1-3 and 4-5;
+    # then bits 6 and 7.  constants.registers.BIT_FIELD_LAYOUT takes its offsets
+    # from these definitions.
+    # Do not restore FUNC_SNA_BAT_DISCHARGE_CONTROL or
+    # FUNC_PHASE_INDEPEND_COMPENSATE_EN here: those legacy names overlap the
+    # ACChargeType field and therefore cannot represent safe local controls.
     HoldingRegisterDefinition(
         address=120,
         bit_position=0,
@@ -1212,6 +1228,16 @@ INVERTER_HOLDING_REGISTERS: tuple[HoldingRegisterDefinition, ...] = (
         category=HoldingCategory.BATTERY,
         description="Battery SOC to start AC charging.",
     ),
+    # The portal value is raw 1:1, like register 160 (eg4_web_monitor#331/#332).
+    #
+    # Inverter AC-couple START/END SOC (_12K_HOLD_AC_COUPLE_{START,END}_SOC,
+    # eg4_web_monitor#352) are DELIBERATELY not defined: they are CLOUD-ONLY
+    # named params (ControlEndpoints.set_inverter_ac_couple_{start,end}_soc). The
+    # SNA12K-US probe co-locates both onto the FUNC_LSP_BYPASS bitfield block
+    # (regs 219-221 = the 48-bit LSP-bypass bitmap), a block-detection artifact
+    # that cannot pin their true register; the clean sibling *_VOLT params sit at
+    # regs 222/223. Add a row here only with a live LOCAL Modbus probe of the
+    # SOC addresses (SCALE_NONE %, raw 1:1) — hardware-evidence follow-up.
     HoldingRegisterDefinition(
         address=161,
         canonical_name="ac_charge_end_soc",
@@ -1760,7 +1786,7 @@ INVERTER_HOLDING_REGISTERS: tuple[HoldingRegisterDefinition, ...] = (
         address=233,
         bit_position=0,
         canonical_name="quick_charge_start_enable",
-        api_param_key="FUNC_QUICK_CHG_START_EN",
+        api_param_key="FUNC_QUICK_CHG_START_EN",  # confirmed
         category=HoldingCategory.FUNCTION,
         description="Quick charge start enable.",
     ),
@@ -1813,6 +1839,9 @@ INVERTER_HOLDING_REGISTERS: tuple[HoldingRegisterDefinition, ...] = (
     # =========================================================================
     # QUICK CHARGE DURATION (reg 234) — minutes setpoint + live countdown
     # =========================================================================
+    # Confirmed on an 18kPV (portal register dump) and an LXP-LB (eg4_web_monitor#251).
+    # The name makes local quick charge and the detection of quick_charge_minute in
+    # _probe_optional_features work.
     HoldingRegisterDefinition(
         address=234,
         canonical_name="quick_charge_minute",
