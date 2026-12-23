@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security: redirects to another address are not followed
+
+- **Behaviour change:** the cloud client follows a redirect only within the same scheme,
+  host and port. Any other redirect raises `LuxpowerAPIError`, and nothing is sent to
+  the new address. While an expired session is renewed, it is `LuxpowerConnectionError`.
+  The error names the new address, without path, query or credentials.
+  This covers every request to the portal: login, renewed login, data, settings,
+  firmware, exports and the command line tools.
+  - **Why:** aiohttp follows every redirect and repeats the request body on a 307 or
+    308. A login's user name and password would then go to whatever address the server
+    names. This is hardening: no EG4 or Luxpower portal is known to do that.
+  - **Who is affected:** you, if your base URL works only because the server redirects,
+    for example from `http://` to `https://` or from an old host name to a new one. If
+    you trust the address in the error, use it as the base URL.
+  - **Unchanged:** redirects within the same address. The portals use one to answer a
+    request after the session has expired, and the client then logs in again and
+    repeats the request once.
+  - **Exception:** if the portal names that login page with another address, the client
+    also logs in again and repeats the request once, which can be a write, but only at
+    the configured address. It no longer opens the other page. Before, it gave up if
+    that page could not be reached or answered with an error.
+- `yarl` is now a direct dependency. aiohttp already installs it.
+
 ## [0.10.0b26] - 2026-12-23
 
 **Nothing in this version was tested on a real inverter or GridBOSS.** It was checked
@@ -77,8 +100,10 @@ with recorded and simulated data for all product lines.
     `get_start_discharge_power`
 - **Behaviour change:** six inverter methods gave a false 0, "off" or "standby",
   because they looked for the setting under a name that the answer does not use. They
-  now give the same value locally and through the portal. A missing value is `None`,
-  or `LuxpowerDeviceError` where only one value is returned (#474):
+  now give the same value with a local connection and with only the cloud client. With
+  an attached `HTTPTransport`, or a `HybridTransport` whose local link is down, four of
+  them still miss values, see "Known problems" (#491). A missing value is `None`, or
+  `LuxpowerDeviceError` where only one value is returned (#474):
   - Always: `get_operating_mode`, which only said standby.
   - With a local transport: the values of `get_ac_charge_settings` and
     `get_charge_discharge_power`. The power values are `None` if the unit is not
@@ -166,6 +191,12 @@ with recorded and simulated data for all product lines.
 - In cloud mode, `write_parameters({66: raw})` (AC charge power) divides the value by 10
   for every model. Off-grid models probably need the raw number, so a tenth of the
   wanted value would be sent (#463).
+- With an attached `HTTPTransport`, or a `HybridTransport` whose local link is down,
+  the values of `get_ac_charge_soc_limits`, `get_ac_charge_voltage_limits` and
+  `get_charge_discharge_power`, and the power and stop limit of
+  `get_ac_charge_settings`, are `None`. The seven schedule getters raise
+  `LuxpowerDeviceError`. That transport drops the values that the portal returns by
+  name. Before, these getters reported 0 or 00:00 (#491).
 
 ## [0.10.0b25] - 2026-12-21
 

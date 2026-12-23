@@ -9,7 +9,7 @@ import asyncio
 import contextlib
 from datetime import datetime, timedelta
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, Literal
 
 import aiohttp
 import pytest
@@ -114,6 +114,7 @@ class _ConcurrentReactiveSession:
         *,
         data: dict[str, Any] | None,
         headers: dict[str, str],
+        allow_redirects: Literal[False],
     ) -> _ReactiveAuthResponse:
         self.request_count += 1
         stale = self.cookie_generation == 0 or self.persistent_rejection
@@ -211,6 +212,7 @@ class _AuthLifecycleSession:
         *,
         data: dict[str, Any] | None,
         headers: dict[str, str],
+        allow_redirects: Literal[False],
     ) -> _LoginResponseContext | _ProtectedResponseContext:
         if url.endswith("/WManage/api/login"):
             self.login_requests += 1
@@ -276,6 +278,7 @@ class _RejectedLoginSession:
         *,
         data: dict[str, Any] | None,
         headers: dict[str, str],
+        allow_redirects: Literal[False],
     ) -> _RejectedLoginResponse:
         self.request_count += 1
         return _RejectedLoginResponse(self.response_kind)
