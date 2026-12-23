@@ -2540,7 +2540,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
     def _get_parameter(
         self,
         key: str,
-        default: int | float | bool = 0,
+        default: int | float | bool | None = 0,
         cast: type[int] | type[float] | type[bool] = int,
     ) -> int | float | bool | None:
         """Get parameter value from cache with default and type casting.
@@ -2560,7 +2560,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
 
         Args:
             key: Parameter key name (e.g., "HOLD_AC_CHARGE_POWER_CMD")
-            default: Default value if parameter not found or cache is empty
+            default: Value to return if the parameter is not found. None keeps
+                a missing value apart from a real 0
             cast: Type to cast the value to (int, float, or bool)
 
         Returns:
@@ -2573,7 +2574,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
 
         Example:
             >>> # Cache hit (no API call)
-            >>> self._get_parameter("HOLD_AC_CHARGE_POWER_CMD", 0.0, float)
+            >>> self._get_parameter("HOLD_AC_CHARGE_POWER_CMD", None, float)
             5.0
             >>> self._get_parameter("FUNC_EPS_EN", False, bool)
             True
@@ -2587,7 +2588,9 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         if cast is bool and isinstance(value, bool):
             return value
 
-        return cast(value) if value is not None else cast(default)
+        if value is None:
+            value = default
+        return None if value is None else cast(value)
 
     def _param_float(self, key: str) -> float | None:
         """Return a cached parameter as float, or None on miss.
@@ -2700,29 +2703,29 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         return result
 
     @property
-    def battery_soc_limits(self) -> dict[str, int] | None:
+    def battery_soc_limits(self) -> dict[str, int | None] | None:
         """Get battery SOC discharge limits from cached parameters.
 
         Universal control: All inverters have SOC limits.
 
         Returns:
             Dictionary with on_grid_limit (0-100%) and off_grid_limit (0-100%),
-            or None if parameters haven't been loaded yet
+            or None if parameters haven't been loaded yet. A limit missing from
+            the loaded parameters is None.
 
         Example:
             >>> limits = inverter.battery_soc_limits
             >>> limits
             {'on_grid_limit': 10, 'off_grid_limit': 20}
         """
-        on_grid = self._get_parameter("HOLD_DISCHG_CUT_OFF_SOC_EOD", 10, int)
-        off_grid = self._get_parameter("HOLD_SOC_LOW_LIMIT_EPS_DISCHG", 10, int)
-
-        if on_grid is None or off_grid is None:
+        if self.parameters is None:
             return None
+        on_grid = self._get_parameter("HOLD_DISCHG_CUT_OFF_SOC_EOD", None, int)
+        off_grid = self._get_parameter("HOLD_SOC_LOW_LIMIT_EPS_DISCHG", None, int)
 
         return {
-            "on_grid_limit": int(on_grid),
-            "off_grid_limit": int(off_grid),
+            "on_grid_limit": None if on_grid is None else int(on_grid),
+            "off_grid_limit": None if off_grid is None else int(off_grid),
         }
 
     async def set_battery_soc_limits(
@@ -3190,14 +3193,14 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         another unit in register 66 (docs/registers/FAMILIES.md).
 
         Returns:
-            Current power limit in kilowatts, or None if parameters not loaded
+            Current power limit in kilowatts, or None if not loaded or missing
 
         Example:
             >>> power = inverter.ac_charge_power_limit
             >>> power
             5.0
         """
-        value = self._get_parameter("HOLD_AC_CHARGE_POWER_CMD", 0.0, float)
+        value = self._get_parameter("HOLD_AC_CHARGE_POWER_CMD", None, float)
         return float(value) if value is not None else None
 
     # ============================================================================
@@ -3237,14 +3240,14 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         register 74 is unknown off-grid (docs/registers/FAMILIES.md).
 
         Returns:
-            Current power limit in kilowatts (integer), or None if parameters not loaded
+            Current power limit in kilowatts (integer), or None if not loaded or missing
 
         Example:
             >>> power = inverter.pv_charge_power_limit
             >>> power
             10
         """
-        value = self._get_parameter("HOLD_FORCED_CHG_POWER_CMD", 0, int)
+        value = self._get_parameter("HOLD_FORCED_CHG_POWER_CMD", None, int)
         return int(value) if value is not None else None
 
     # ============================================================================
@@ -4436,14 +4439,14 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         Universal control: All inverters support charge current limits.
 
         Returns:
-            Current limit in amperes, or None if parameters not loaded
+            Current limit in amperes, or None if not loaded or missing
 
         Example:
             >>> current = inverter.battery_charge_current_limit
             >>> current
             100
         """
-        value = self._get_parameter("HOLD_LEAD_ACID_CHARGE_RATE", 0, int)
+        value = self._get_parameter("HOLD_LEAD_ACID_CHARGE_RATE", None, int)
         return int(value) if value is not None else None
 
     @property
@@ -4453,14 +4456,14 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         Universal control: All inverters support discharge current limits.
 
         Returns:
-            Current limit in amperes, or None if parameters not loaded
+            Current limit in amperes, or None if not loaded or missing
 
         Example:
             >>> current = inverter.battery_discharge_current_limit
             >>> current
             120
         """
-        value = self._get_parameter("HOLD_LEAD_ACID_DISCHARGE_RATE", 0, int)
+        value = self._get_parameter("HOLD_LEAD_ACID_DISCHARGE_RATE", None, int)
         return int(value) if value is not None else None
 
     # ============================================================================
@@ -5714,7 +5717,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         """
         if not self._features.discharge_recovery_hysteresis:
             return None
-        value = self._get_parameter("HOLD_DISCHG_RECOVERY_LAG_SOC", 0, int)
+        value = self._get_parameter("HOLD_DISCHG_RECOVERY_LAG_SOC", None, int)
         return int(value) if value is not None else None
 
     @property
@@ -5735,7 +5738,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         """
         if not self._features.discharge_recovery_hysteresis:
             return None
-        value = self._get_parameter("HOLD_DISCHG_RECOVERY_LAG_VOLT", 0, float)
+        value = self._get_parameter("HOLD_DISCHG_RECOVERY_LAG_VOLT", None, float)
         return float(value) / 10.0 if value is not None else None  # Scaled by 10
 
     @property
@@ -5754,5 +5757,5 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         """
         if not self._features.quick_charge_minute:
             return None
-        value = self._get_parameter("SNA_HOLD_QUICK_CHARGE_MINUTE", 0, int)
+        value = self._get_parameter("SNA_HOLD_QUICK_CHARGE_MINUTE", None, int)
         return int(value) if value is not None else None

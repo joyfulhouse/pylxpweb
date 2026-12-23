@@ -15,7 +15,7 @@ from typing import Any, cast
 
 from pylxpweb.constants import SCHEDULE_CONFIGS, ScheduleType
 from pylxpweb.endpoints.base import BaseEndpoint
-from pylxpweb.exceptions import LuxpowerAPIError
+from pylxpweb.exceptions import LuxpowerAPIError, LuxpowerDeviceError
 from pylxpweb.models import (
     ParameterReadResponse,
     QuickChargeStatus,
@@ -767,9 +767,20 @@ class ControlEndpoints(BaseEndpoint):
 
         Returns:
             True if the function is enabled, False otherwise
+
+        Raises:
+            LuxpowerDeviceError: If the portal's answer lacks the parameter
         """
         response = await self.read_parameters(inverter_sn, register, 1)
-        return bool(response.parameters.get(param_key, False))
+        return bool(self._require_parameter(response.parameters, param_key))
+
+    @staticmethod
+    def _require_parameter(parameters: dict[str, Any], param_key: str) -> Any:
+        """Return a parameter, or raise: a missing one must not pass for 0 or off."""
+        value = parameters.get(param_key)
+        if value in (None, ""):
+            raise LuxpowerDeviceError(f"Parameter {param_key} was missing from the cloud response")
+        return value
 
     # ============================================================================
     # Convenience Helper Methods
@@ -1722,6 +1733,8 @@ class ControlEndpoints(BaseEndpoint):
 
         Raises:
             ValueError: If period is out of range for the family
+            LuxpowerDeviceError: If a time is missing from the portal's answer
+                or is not a number
 
         Note:
             Peak Shaving reports its schedule under the interleaved
@@ -1738,20 +1751,17 @@ class ControlEndpoints(BaseEndpoint):
         def _clock_field(name: str, value: object, upper: int) -> int:
             """Coerce a cloud schedule field to an int in ``[0, upper]``.
 
-            The cloud API can return a key present-but-null (bare ``int(None)``
-            would raise) or, rarely, an out-of-range value; default null/garbage
-            to 0 and clamp so callers always get a valid clock component. Each
-            sanitization is debug-logged (canary-logging convention) — a schedule
-            field needing coercion is a signal, not silent noise.
+            The cloud API can leave a key out, return it as null or, rarely, send
+            an out-of-range value. The last is clamped and debug-logged. A missing
+            or unreadable time raises: 00:00 is a valid setting, so it must not
+            stand in for one that could not be read.
             """
-            if value is None:
-                _LOGGER.debug("Cloud schedule field %s absent/null; using 0", name)
-                return 0
             try:
                 parsed = int(str(value))
-            except (TypeError, ValueError):
-                _LOGGER.debug("Cloud schedule field %s unparseable (%r); using 0", name, value)
-                return 0
+            except ValueError as err:
+                raise LuxpowerDeviceError(
+                    f"Cloud schedule field {name} is missing or not a number: {value!r}"
+                ) from err
             if parsed < 0 or parsed > upper:
                 clamped = max(0, min(parsed, upper))
                 _LOGGER.debug(
@@ -2307,13 +2317,16 @@ class ControlEndpoints(BaseEndpoint):
         Returns:
             0 = Time, 1 = SOC/Volt, 2 = Time + SOC/Volt
 
+        Raises:
+            LuxpowerDeviceError: If the portal's answer lacks the charge type
+
         Example:
             >>> charge_type = await client.control.get_ac_charge_type("1234567890")
             >>> charge_type  # 0 = Time
             0
         """
         params = await self.read_device_parameters_ranges(inverter_sn)
-        return int(params.get("BIT_AC_CHARGE_TYPE", 0))
+        return int(self._require_parameter(params, "BIT_AC_CHARGE_TYPE"))
 
     # ============================================================================
     # AC Charge SOC/Voltage Threshold Controls (Cloud API)
@@ -2366,21 +2379,26 @@ class ControlEndpoints(BaseEndpoint):
             client_type=client_type,
         )
 
-    async def get_ac_charge_soc_limits(self, inverter_sn: str) -> dict[str, int]:
+    async def get_ac_charge_soc_limits(self, inverter_sn: str) -> dict[str, int | None]:
         """Get AC charge start/stop SOC thresholds via cloud API.
 
         Returns:
-            Dictionary with start_soc and end_soc
+            Dictionary with start_soc and end_soc. A value missing from the
+            portal's answer is None.
 
         Example:
             >>> limits = await client.control.get_ac_charge_soc_limits("1234567890")
             >>> limits
             {'start_soc': 20, 'end_soc': 100}
         """
-        params = await self.read_device_parameters_ranges(inverter_sn)
+        params: dict[str, Any] = await self.read_device_parameters_ranges(inverter_sn)
+        start, end = (
+            params.get(key)
+            for key in ("HOLD_AC_CHARGE_START_BATTERY_SOC", "HOLD_AC_CHARGE_SOC_LIMIT")
+        )
         return {
-            "start_soc": int(params.get("HOLD_AC_CHARGE_START_BATTERY_SOC", 0)),
-            "end_soc": int(params.get("HOLD_AC_CHARGE_SOC_LIMIT", 0)),
+            "start_soc": None if start in (None, "") else int(start),
+            "end_soc": None if end in (None, "") else int(end),
         }
 
     async def set_ac_charge_voltage_limits(
@@ -2437,11 +2455,12 @@ class ControlEndpoints(BaseEndpoint):
             client_type=client_type,
         )
 
-    async def get_ac_charge_voltage_limits(self, inverter_sn: str) -> dict[str, float]:
+    async def get_ac_charge_voltage_limits(self, inverter_sn: str) -> dict[str, float | None]:
         """Get AC charge start/stop voltage thresholds via cloud API.
 
         Returns:
-            Dictionary with start_voltage and end_voltage in VOLTS.
+            Dictionary with start_voltage and end_voltage in VOLTS. A value
+            missing from the portal's answer is None.
 
         Note:
             The cloud read returns volts (e.g. "40" or "40.5"), NOT decivolts —
@@ -2455,12 +2474,17 @@ class ControlEndpoints(BaseEndpoint):
             >>> limits
             {'start_voltage': 40.0, 'end_voltage': 58.0}
         """
-        params = await self.read_device_parameters_ranges(inverter_sn)
-        start_v = float(params.get("HOLD_AC_CHARGE_START_BATTERY_VOLTAGE", 0) or 0)
-        end_v = float(params.get("HOLD_AC_CHARGE_END_BATTERY_VOLTAGE", 0) or 0)
+        params: dict[str, Any] = await self.read_device_parameters_ranges(inverter_sn)
+        start, end = (
+            params.get(key)
+            for key in (
+                "HOLD_AC_CHARGE_START_BATTERY_VOLTAGE",
+                "HOLD_AC_CHARGE_END_BATTERY_VOLTAGE",
+            )
+        )
         return {
-            "start_voltage": start_v,
-            "end_voltage": end_v,
+            "start_voltage": None if start in (None, "") else float(start),
+            "end_voltage": None if end in (None, "") else float(end),
         }
 
     # ============================================================================
@@ -3215,13 +3239,16 @@ class ControlEndpoints(BaseEndpoint):
         Returns:
             int: Current charge current limit in Amperes (0-250 A)
 
+        Raises:
+            LuxpowerDeviceError: If the portal's answer lacks the setting
+
         Example:
             >>> current = await client.control.get_battery_charge_current("1234567890")
             >>> print(f"Charge limit: {current} A (~{current * 0.048:.1f} kW at 48V)")
             Charge limit: 200 A (~9.6 kW at 48V)
         """
         params = await self.read_device_parameters_ranges(inverter_sn)
-        return int(params.get("HOLD_LEAD_ACID_CHARGE_RATE", 200))
+        return int(self._require_parameter(params, "HOLD_LEAD_ACID_CHARGE_RATE"))
 
     async def get_battery_discharge_current(self, inverter_sn: str) -> int:
         """Get current battery discharge current limit.
@@ -3232,13 +3259,16 @@ class ControlEndpoints(BaseEndpoint):
         Returns:
             int: Current discharge current limit in Amperes (0-250 A)
 
+        Raises:
+            LuxpowerDeviceError: If the portal's answer lacks the setting
+
         Example:
             >>> current = await client.control.get_battery_discharge_current("1234567890")
             >>> print(f"Discharge limit: {current} A")
             Discharge limit: 200 A
         """
         params = await self.read_device_parameters_ranges(inverter_sn)
-        return int(params.get("HOLD_LEAD_ACID_DISCHARGE_RATE", 200))
+        return int(self._require_parameter(params, "HOLD_LEAD_ACID_DISCHARGE_RATE"))
 
     # ============================================================================
     # System SOC Limit Controls
@@ -3300,6 +3330,9 @@ class ControlEndpoints(BaseEndpoint):
                 - 0-100: Normal SOC limit
                 - 101: Top balancing mode enabled
 
+        Raises:
+            LuxpowerDeviceError: If the portal's answer lacks the setting
+
         Example:
             >>> limit = await client.control.get_system_charge_soc_limit("1234567890")
             >>> if limit == 101:
@@ -3308,7 +3341,7 @@ class ControlEndpoints(BaseEndpoint):
             >>>     print(f"Charge limit: {limit}%")
         """
         params = await self.read_device_parameters_ranges(inverter_sn)
-        return int(params.get("HOLD_SYSTEM_CHARGE_SOC_LIMIT", 100))
+        return int(self._require_parameter(params, "HOLD_SYSTEM_CHARGE_SOC_LIMIT"))
 
     # ============================================================================
     # GridBOSS/MID Smart Port Controls
