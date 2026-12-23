@@ -14,7 +14,8 @@ with recorded and simulated data for all product lines.
 
 **In short, for Python callers:**
 
-- A setting that belongs to the other kind of device is refused, and nothing is sent.
+- A write by name of a setting that belongs to the other kind of device is refused, and
+  nothing is sent. Other writes are not checked, see "Not covered" below.
 - A setting that could not be read is no longer reported as 0, "off" or a default.
   Expect `LuxpowerDeviceError` or `None`.
 - A local read of a GridBOSS no longer uses inverter names for its own settings.
@@ -36,10 +37,15 @@ with recorded and simulated data for all product lines.
   - **Not covered:** if the kind is unknown, nothing changes. Names that the library
     does not map to a register, raw writes by address, and direct calls to
     `client.api.control` (such as `write_parameter`, `control_function` and
-    `control_bit_param`) are not checked.
+    `control_bit_param`) are not checked. Neither are inverter methods that write by
+    address or through the cloud client. For example, `set_system_charge_soc_limit` on
+    a GridBOSS still writes register 227, which is a setting of its own there.
   - On a GridBOSS, `enable_quick_charge(minute=...)` raises the same error.
-    `enable_quick_charge()` without `minute`, `disable_quick_charge` and
-    `write_transport_bit` raise `LuxpowerDeviceError`. None of them tries the cloud.
+    `enable_quick_charge()` without `minute`, `disable_quick_charge`,
+    `set_sporadic_charge` and `write_transport_bit` raise `LuxpowerDeviceError`. None
+    of them tries the cloud. `enable_battery_backup_ctrl` and
+    `disable_battery_backup_ctrl` also raise it, but only without a cloud client. With
+    one, they send the setting to the portal without this check, as before.
 - A local write of a single bit raises `TransportReadError` if the register is
   missing from the answer it reads first. The built-in transports already refuse
   such a short answer. For other transports, the other bits would have been set to 0.
@@ -79,6 +85,8 @@ with recorded and simulated data for all product lines.
     known for the model.
   - In cloud mode: `get_ac_charge_soc_limits`, `get_ac_charge_voltage_limits` and
     `get_sporadic_charge`.
+  - In cloud mode, `get_ac_charge_settings` and `get_charge_discharge_power` returned
+    their values as text, such as `'12'`. They are numbers now.
   - `get_ac_charge_voltage_limits` keeps tenths of a volt.
   - With a local transport, a failed read in `get_operating_mode` and
     `get_sporadic_charge` raises `LuxpowerDeviceError`. Before, it raised the
