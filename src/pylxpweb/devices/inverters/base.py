@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
+from pylxpweb._portal_scale import portal_divisor
 from pylxpweb.constants import (
     DEVICE_TYPE_CODE_GRIDBOSS,
     DEVICE_TYPE_CODE_SNA_6000XP,
@@ -2365,23 +2366,6 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             )
         return keys[bit]
 
-    @staticmethod
-    def _register_scale_divisor(register: int) -> int:
-        """Return the raw→engineering divisor for a value register (default 1).
-
-        The cloud API returns parameter values already in engineering units
-        (e.g. ``59.5`` V for a DIV_10 register), whereas the local transport
-        returns the raw register integer (e.g. ``595``). This divisor lets the
-        cloud path reconstruct the raw value so both transports agree on what
-        :meth:`_read_modbus_register` returns.
-        """
-        from pylxpweb.registers.inverter_holding import BY_ADDRESS
-
-        defs = BY_ADDRESS.get(register)
-        if not defs:
-            return 1
-        return int(defs[0].scale.value)
-
     async def _read_modbus_register(self, register: int) -> int:
         """Read a single value register, via transport (raw) or cloud (named param).
 
@@ -2412,7 +2396,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                 f"Parameter {param_key} (register {register}) was missing from the cloud response"
             )
         raw = float(value)
-        return int(round(raw * self._register_scale_divisor(register)))
+        return int(round(raw * portal_divisor(register)))
 
     async def _write_modbus_register(self, register: int, value: int) -> bool:
         """Write a single raw register value, via transport or cloud.
