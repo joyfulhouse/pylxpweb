@@ -21,9 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     for example from `http://` to `https://` or from an old host name to a new one. If
     you trust the address in the error, use it as the base URL.
   - **Unchanged:** redirects within the same address. The portals use one to answer a
-    request after the session has expired, and the client then logs in again. It also
-    does so if that login page is named with another address, but logs in only at the
-    configured one.
+    request after the session has expired, and the client then logs in again and
+    repeats the request once.
+  - **Exception:** if the portal names that login page with another address, the client
+    also logs in again and repeats the request once, which can be a write, but only at
+    the configured address; it no longer opens the other page, and so no longer fails
+    if that page cannot be reached.
 - `yarl` is now a direct dependency. aiohttp already installs it.
 
 ## [0.10.0b26] - 2026-12-23
