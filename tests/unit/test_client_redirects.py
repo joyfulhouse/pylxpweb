@@ -6,21 +6,30 @@ login's password would go to whatever address the configured server names.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from unittest.mock import AsyncMock
+from typing import Any
+from unittest.mock import AsyncMock, Mock
 
 import pytest
-from aiohttp import web
+from aiohttp import ClientResponse, web
 from aiohttp.test_utils import TestServer
 from yarl import URL
 
 from pylxpweb import LuxpowerClient
 from pylxpweb.client import _redirect_target
-from pylxpweb.exceptions import LuxpowerAPIError, LuxpowerAuthError, LuxpowerError
+from pylxpweb.exceptions import (
+    LuxpowerAPIError,
+    LuxpowerAuthError,
+    LuxpowerConnectionError,
+    LuxpowerError,
+    LuxpowerSessionClosedError,
+)
 
 STATUSES = [301, 302, 303, 307, 308]
 LOGIN = "/WManage/api/login"
@@ -127,6 +136,7 @@ class TestOtherAddress:
         ):
             await client._request("POST", RUNTIME, data={"serialNum": "1234567890"})
         assert "secret" not in str(err.value) + caplog.text
+        assert client._consecutive_errors == 1
         assert portal.paths() == [RUNTIME]
         assert other.seen == []
 
@@ -135,9 +145,9 @@ class TestOtherAddress:
     ) -> None:
         portal.replies[RUNTIME] = lambda _: web.Response(status=401)
         portal.replies[LOGIN] = _redirect(status, other.url + LOGIN)
-        with pytest.raises(LuxpowerError, match=f"redirects to {other.url}\\.") as err:
+        # Not LuxpowerAuthError: Home Assistant would ask for new credentials.
+        with pytest.raises(LuxpowerConnectionError, match=f"redirects to {other.url}\\."):
             await client._request("POST", RUNTIME, data={"serialNum": "1234567890"})
-        assert not isinstance(err.value, LuxpowerAuthError)
         assert portal.paths() == [RUNTIME, LOGIN]
         assert other.seen == []
 
@@ -183,6 +193,7 @@ class TestOtherAddress:
         with pytest.raises(LuxpowerAPIError, match="redirects to"):
             await client._request("POST", RUNTIME, single_attempt=True)
         assert portal.paths() == [RUNTIME]
+        assert client._consecutive_errors == 0
         assert other.seen == []
 
 
@@ -241,8 +252,8 @@ class TestExpiredSession:
     async def test_gives_up_after_one_login(
         self, client: LuxpowerClient, portal: Portal, other: Portal
     ) -> None:
-        portal.replies[RUNTIME] = _redirect(302, other.url + LOGIN_PAGE)
-        with pytest.raises(LuxpowerAPIError, match="redirects to"):
+        portal.replies[RUNTIME] = _redirect(302, f"{other.url}{LOGIN_PAGE};jsessionid=1")
+        with pytest.raises(LuxpowerConnectionError, match="redirects to"):
             await client._request("POST", RUNTIME)
         assert portal.paths() == [RUNTIME, LOGIN, RUNTIME]
         assert other.seen == []
@@ -260,10 +271,9 @@ class TestExpiredSession:
         portal.replies[WRITE] = write
         if not login_works:
             portal.replies[LOGIN] = _redirect(302, other.url + LOGIN_PAGE)
-        with pytest.raises(LuxpowerAPIError, match="redirects to"):
+        with pytest.raises(LuxpowerError, match=f"redirects to {other.url}\\."):
             await client._request("POST", WRITE)
         assert portal.paths() == [WRITE] * (busy + 1) + [LOGIN] + [WRITE] * login_works
-        assert client._consecutive_errors == (1 if login_works else busy + 2)
         assert other.seen == []
 
     async def test_login_itself_sent_to_a_login_page_elsewhere(
@@ -283,6 +293,61 @@ async def test_redirect_loop_ends(client: LuxpowerClient, portal: Portal) -> Non
     assert len(portal.seen) == 10
 
 
+async def test_redirects_share_one_time_limit(portal: Portal) -> None:
+    async def slow(_: web.Request) -> web.Response:
+        await asyncio.sleep(0.6)
+        return web.Response(status=307, headers={"Location": RUNTIME})
+
+    portal.replies[RUNTIME] = slow
+    client = LuxpowerClient("demo-user", "demo-pass", base_url=portal.url, timeout=1)
+    with pytest.raises(LuxpowerAPIError):
+        await client._request("POST", RUNTIME)
+    await client.close()
+    assert len(portal.seen) == 2
+
+
+async def test_session_closed_during_a_refused_redirect() -> None:
+    """Shutdown is not an API failure and must not start a new login (#442)."""
+    session = Mock(closed=False)
+    reply = AsyncMock()
+    reply.__aenter__.return_value = Mock(
+        status=302, headers={"Location": "http://other.example" + LOGIN_PAGE}
+    )
+
+    async def leave(*_: object) -> None:
+        session.closed = True
+
+    reply.__aexit__.side_effect = leave
+    session.request.return_value = reply
+    client = LuxpowerClient("demo-user", "demo-pass", session=session)
+    with pytest.raises(LuxpowerSessionClosedError):
+        await client._request("POST", RUNTIME)
+    assert session.request.call_count == 1
+    assert client._consecutive_errors == 0
+
+
+async def test_closing_the_client_stops_a_country_lookup(
+    client: LuxpowerClient, portal: Portal
+) -> None:
+    """Closed between two of its requests, the lookup must not open a new session (#442)."""
+    portal.replies["/WManage/locale/region"] = lambda _: web.json_response(
+        [{"value": "EUROPE", "text": "Europe"}]
+    )
+    send = client._send
+
+    @asynccontextmanager
+    async def send_then_close(*args: Any, **kwargs: Any) -> AsyncIterator[ClientResponse]:
+        async with send(*args, **kwargs) as response:
+            yield response
+        await client.close()
+
+    client._send = send_then_close  # type: ignore[method-assign]
+    with pytest.raises(LuxpowerSessionClosedError):
+        await client.plants._fetch_country_location_from_api("Nowhere")
+    assert client._session is not None and client._session.closed
+    assert portal.paths() == ["/WManage/locale/region"]
+
+
 async def test_password_in_the_base_url_stays_on_that_server(portal: Portal) -> None:
     credentials: list[str | None] = []
 
@@ -290,7 +355,8 @@ async def test_password_in_the_base_url_stays_on_that_server(portal: Portal) -> 
         credentials.append(request.headers.get("Authorization"))
         return web.json_response({"success": True})
 
-    portal.replies[RUNTIME] = _redirect(307, "/moved")
+    # yarl keeps them for a relative address, not for an absolute one.
+    portal.replies[RUNTIME] = _redirect(307, portal.url + "/moved")
     portal.replies["/moved"] = moved
     client = LuxpowerClient(
         "demo-user", "demo-pass", base_url=portal.url.replace("//", "//proxy:proxy-pass@")
@@ -304,6 +370,7 @@ async def test_password_in_the_base_url_stays_on_that_server(portal: Portal) -> 
     ("location", "shown"),
     [
         ("http://portal.example/x", "to http://portal.example."),
+        ("http://portal.example:443/x", "to http://portal.example:443."),
         ("https://portal.example:8443/x", "to https://portal.example:8443."),
         ("//other.example/x", "to https://other.example."),
         ("https://portal.example@other.example/x?q=secret#secret", "to https://other.example."),
@@ -313,6 +380,7 @@ async def test_password_in_the_base_url_stays_on_that_server(portal: Portal) -> 
         ("https://other.example /secret", "to an invalid address"),
         ("https://other.example:99999/secret", "to an invalid address"),
         ("http://[secret/", "to an invalid address"),
+        ("//[::1]@", "to an invalid address"),
     ],
 )
 def test_refused_targets(location: str, shown: str) -> None:

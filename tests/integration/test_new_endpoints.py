@@ -127,6 +127,7 @@ async def test_inverter_overview_filter_by_plant(live_client: LuxpowerClient) ->
 async def test_locale_region_endpoint(live_client: LuxpowerClient) -> None:
     """Test locale region endpoint."""
     async with live_client._send(
+        await live_client._get_session(),
         "POST",
         f"{live_client.base_url}/WManage/locale/region",
         data="continent=NORTH_AMERICA",
@@ -152,6 +153,7 @@ async def test_locale_region_endpoint(live_client: LuxpowerClient) -> None:
 async def test_locale_country_endpoint(live_client: LuxpowerClient) -> None:
     """Test locale country endpoint."""
     async with live_client._send(
+        await live_client._get_session(),
         "POST",
         f"{live_client.base_url}/WManage/locale/country",
         data="region=NORTH_AMERICA",

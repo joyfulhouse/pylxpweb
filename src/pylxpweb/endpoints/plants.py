@@ -179,6 +179,7 @@ class PlantEndpoints(BaseEndpoint):
             for continent_enum in CONTINENT_MAP.values():
                 # Get regions for this continent
                 async with self.client._send(
+                    session,
                     "POST",
                     f"{self.client.base_url}/WManage/locale/region",
                     data=f"continent={continent_enum}",
@@ -194,6 +195,7 @@ class PlantEndpoints(BaseEndpoint):
                     region_value = region["value"]
 
                     async with self.client._send(
+                        session,
                         "POST",
                         f"{self.client.base_url}/WManage/locale/country",
                         data=f"region={region_value}",

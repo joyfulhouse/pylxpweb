@@ -96,9 +96,9 @@ with recorded and simulated data for all product lines.
     `get_start_discharge_power`
 - **Behaviour change:** six inverter methods gave a false 0, "off" or "standby",
   because they looked for the setting under a name that the answer does not use. They
-  now give the same value with a local connection and with only the cloud client. This
-  is not so for an attached `HTTPTransport`, or a `HybridTransport` whose local link is
-  down, see "Known problems" (#491). A missing value is `None`, or
+  now give the same value with a local connection and with only the cloud client. With
+  an attached `HTTPTransport`, or a `HybridTransport` whose local link is down, four of
+  them still miss values, see "Known problems" (#491). A missing value is `None`, or
   `LuxpowerDeviceError` where only one value is returned (#474):
   - Always: `get_operating_mode`, which only said standby.
   - With a local transport: the values of `get_ac_charge_settings` and
@@ -188,8 +188,9 @@ with recorded and simulated data for all product lines.
   for every model. Off-grid models probably need the raw number, so a tenth of the
   wanted value would be sent (#463).
 - With an attached `HTTPTransport`, or a `HybridTransport` whose local link is down,
-  `get_ac_charge_soc_limits`, `get_ac_charge_voltage_limits` and the stop limit of
-  `get_ac_charge_settings` are `None`, and the seven schedule getters raise
+  the values of `get_ac_charge_soc_limits`, `get_ac_charge_voltage_limits` and
+  `get_charge_discharge_power`, and the power and stop limit of
+  `get_ac_charge_settings`, are `None`. The seven schedule getters raise
   `LuxpowerDeviceError`. That transport drops the values that the portal returns by
   name. Before, these getters reported 0 or 00:00 (#491).
 

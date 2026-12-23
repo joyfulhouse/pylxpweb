@@ -199,7 +199,7 @@ class ExportEndpoints(BaseEndpoint):
         url = urljoin(self.client.base_url, url_path)
 
         try:
-            async with self.client._send("GET", url) as response:
+            async with self.client._send(session, "GET", url) as response:
                 response.raise_for_status()
                 return await response.read()
 

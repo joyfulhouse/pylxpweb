@@ -103,12 +103,24 @@ _LOGIN_PAGE_PATH = "/WManage/web/login"
 
 
 class _RedirectError(LuxpowerAPIError):
-    """A redirect was not followed. Nothing was sent to its target."""
+    """A redirect was not followed."""
 
     def __init__(self, message: str, *, to_login_page: bool = False) -> None:
         super().__init__(message)
         self.to_login_page = to_login_page
-        self.handled = False
+
+
+def _remaining(timeout: ClientTimeout, elapsed: float) -> ClientTimeout:
+    """Return ``timeout`` with its total reduced, so redirects share one time limit."""
+    if not timeout.total:
+        return timeout
+    return ClientTimeout(
+        total=max(timeout.total - elapsed, 0.001),
+        connect=timeout.connect,
+        sock_read=timeout.sock_read,
+        sock_connect=timeout.sock_connect,
+        ceil_threshold=timeout.ceil_threshold,
+    )
 
 
 def _origin(url: URL) -> tuple[str, str | None, int | None]:
@@ -127,7 +139,7 @@ def _redirect_target(url: URL, location: str) -> URL:
     try:
         target = url.join(URL(location))
         target_text = _origin_text(target)
-    except ValueError:
+    except (ValueError, IndexError):  # yarl raises both.
         raise _RedirectError(
             f"The server at {_origin_text(url)} redirects to an invalid address"
         ) from None
@@ -136,7 +148,8 @@ def _redirect_target(url: URL, location: str) -> URL:
             f"The server at {_origin_text(url)} redirects to {target_text}. "
             "Redirects to another address are not followed. If you trust that address, "
             "use it as the base URL",
-            to_login_page=target.path == _LOGIN_PAGE_PATH,
+            # Java servers may append ";jsessionid=...".
+            to_login_page=target.path.partition(";")[0] == _LOGIN_PAGE_PATH,
         )
     if url.user is not None and target.user is None:
         # A base URL with a user name and password for a proxy.
@@ -649,6 +662,7 @@ class LuxpowerClient:
     @asynccontextmanager
     async def _send(
         self,
+        session: aiohttp.ClientSession,
         method: str,
         url: str,
         *,
@@ -663,6 +677,8 @@ class LuxpowerClient:
         aiohttp follows any redirect, and repeats the body on a 307 or 308.
 
         Args:
+            session: From ``_get_session``. A caller that sends several requests
+                keeps one session, so that closing the client stops it (#442).
             method: HTTP method (GET, POST, etc.)
             url: Absolute URL
             data: Request data
@@ -674,9 +690,9 @@ class LuxpowerClient:
             LuxpowerAPIError: If the server redirects to another scheme, host or
                 port, or redirects too often.
         """
-        session = await self._get_session()
-        options = _REQUEST_ONCE if single_attempt else {}
+        options = dict(_REQUEST_ONCE) if single_attempt else {}
         target: str | URL = url
+        started = time.monotonic()
         for _ in range(_MAX_REDIRECTS):
             async with session.request(
                 method, target, data=data, headers=headers, allow_redirects=False, **options
@@ -692,6 +708,7 @@ class LuxpowerClient:
                 # The same method and body as aiohttp and browsers use.
                 if response.status == 303 or (response.status in (301, 302) and method == "POST"):
                     method, data = "GET", None
+                options["timeout"] = _remaining(session.timeout, time.monotonic() - started)
         raise _RedirectError(f"The server at {_origin_text(URL(url))} redirects too often")
 
     async def _request(
@@ -781,7 +798,7 @@ class LuxpowerClient:
 
         try:
             async with self._send(
-                method, url, data=data, headers=headers, single_attempt=single_attempt
+                session, method, url, data=data, headers=headers, single_attempt=single_attempt
             ) as response:
                 response.raise_for_status()
                 if single_attempt and response.status != HTTP_OK:
@@ -864,7 +881,22 @@ class LuxpowerClient:
             _LOGGER.warning(
                 "Got HTML response instead of JSON (session expired), attempting to re-authenticate"
             )
-            try:
+            return await self._retry_request_after_authentication(
+                authentication_generation,
+                method,
+                endpoint,
+                data=data,
+                cache_key=cache_key,
+                cache_endpoint=cache_endpoint,
+                retry_count=_retry_count,
+            )
+
+        except aiohttp.ClientResponseError as err:
+            _raise_if_session_closed(session, err)
+            self._handle_request_error(err)
+            if err.status == HTTP_UNAUTHORIZED and not single_attempt:
+                # Session expired - try to re-authenticate once
+                _LOGGER.warning("Got 401 Unauthorized, attempting to re-authenticate")
                 return await self._retry_request_after_authentication(
                     authentication_generation,
                     method,
@@ -874,73 +906,17 @@ class LuxpowerClient:
                     cache_endpoint=cache_endpoint,
                     retry_count=_retry_count,
                 )
-            except LuxpowerAuthError:
-                # True authentication failure (wrong credentials, account locked)
-                _LOGGER.error("Re-authentication failed: invalid credentials")
-                raise
-            except LuxpowerConnectionError as login_err:
-                # Transient connection issue during re-auth - don't treat as auth failure
-                # This allows Home Assistant to retry automatically instead of requiring
-                # manual re-authentication (fixes issue #70)
-                _LOGGER.warning("Re-authentication failed due to connection issue: %s", login_err)
-                raise
-            except Exception as login_err:
-                # Other unexpected errors during re-auth - treat as connection issue
-                # to allow automatic retry rather than requiring manual intervention
-                _LOGGER.error("Re-authentication failed unexpectedly: %s", login_err)
-                raise LuxpowerConnectionError(
-                    f"Re-authentication failed: {login_err}"
-                ) from login_err
-
-        except aiohttp.ClientResponseError as err:
-            _raise_if_session_closed(session, err)
-            self._handle_request_error(err)
-            if err.status == HTTP_UNAUTHORIZED and not single_attempt:
-                # Session expired - try to re-authenticate once
-                _LOGGER.warning("Got 401 Unauthorized, attempting to re-authenticate")
-                try:
-                    return await self._retry_request_after_authentication(
-                        authentication_generation,
-                        method,
-                        endpoint,
-                        data=data,
-                        cache_key=cache_key,
-                        cache_endpoint=cache_endpoint,
-                        retry_count=_retry_count,
-                    )
-                except LuxpowerAuthError:
-                    # True authentication failure (wrong credentials, account locked)
-                    _LOGGER.error("Re-authentication failed: invalid credentials")
-                    raise
-                except LuxpowerConnectionError as login_err:
-                    # Transient connection issue during re-auth - don't treat as auth failure
-                    # This allows Home Assistant to retry automatically instead of requiring
-                    # manual re-authentication (fixes issue #70)
-                    _LOGGER.warning(
-                        "Re-authentication failed due to connection issue: %s", login_err
-                    )
-                    raise
-                except Exception as login_err:
-                    # Other unexpected errors during re-auth - treat as connection issue
-                    # to allow automatic retry rather than requiring manual intervention
-                    _LOGGER.error("Re-authentication failed unexpectedly: %s", login_err)
-                    raise LuxpowerConnectionError(
-                        f"Re-authentication failed: {login_err}"
-                    ) from login_err
             raise LuxpowerAPIError(f"HTTP {err.status}: {err.message}") from err
 
         except _RedirectError as err:
-            if err.handled:
-                # From a nested request: a transient retry, a replay or a login.
+            if single_attempt:
                 raise
-            err.handled = True
             _raise_if_session_closed(session, err)
             self._handle_request_error(err)
             # A login page at another scheme or port still means an expired session.
             # Log in again at the configured address; nothing goes to the other one.
             if (
                 err.to_login_page
-                and not single_attempt
                 and not self._reactive_authentication_replay.get()
                 and self._authentication_task is not asyncio.current_task()
             ):
@@ -978,6 +954,44 @@ class LuxpowerClient:
             raise LuxpowerAPIError(f"Unexpected error: {err}") from err
 
     async def _retry_request_after_authentication(
+        self,
+        observed_generation: int,
+        method: str,
+        endpoint: str,
+        *,
+        data: dict[str, Any] | None,
+        cache_key: str | None,
+        cache_endpoint: str | None,
+        retry_count: int,
+    ) -> dict[str, Any]:
+        """Log in again and replay one request, once.
+
+        Raises:
+            LuxpowerAuthError: If the credentials or the new session are rejected
+            LuxpowerConnectionError: For any other failure, so that a caller such
+                as Home Assistant tries again and does not ask for credentials (#70)
+        """
+        try:
+            return await self._renew_authentication_and_replay(
+                observed_generation,
+                method,
+                endpoint,
+                data=data,
+                cache_key=cache_key,
+                cache_endpoint=cache_endpoint,
+                retry_count=retry_count,
+            )
+        except LuxpowerAuthError:
+            _LOGGER.error("Re-authentication failed: invalid credentials")
+            raise
+        except LuxpowerConnectionError as err:
+            _LOGGER.warning("Re-authentication failed due to connection issue: %s", err)
+            raise
+        except Exception as err:
+            _LOGGER.error("Re-authentication failed unexpectedly: %s", err)
+            raise LuxpowerConnectionError(f"Re-authentication failed: {err}") from err
+
+    async def _renew_authentication_and_replay(
         self,
         observed_generation: int,
         method: str,
