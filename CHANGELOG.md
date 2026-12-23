@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `pylxpweb-collect --sanitize` left some serial numbers readable: the inverter's own in
+  `batteryKey`, battery serials in `batterySn`, and the master inverter's in
+  `masterInverterSn` of a GridBOSS. All serials are now masked wherever they appear.
+
 ## [0.10.0b26] - 2026-12-23
 
 **Nothing in this version was tested on a real inverter or GridBOSS.** It was checked

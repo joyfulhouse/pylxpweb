@@ -140,6 +140,8 @@ pylxpweb-collect -u YOUR_EMAIL -p YOUR_PASSWORD -b https://us.luxpowertek.com
 
 ### Privacy Option: Sanitize Serial Numbers
 
+> **Use a version newer than 0.10.0b26.** Older ones, including 0.9.40, leave some serial numbers in the files even with `--sanitize`. The tool prints its version when it starts.
+
 If you want to mask your serial numbers and other sensitive data before sharing:
 ```
 pylxpweb-collect -u YOUR_EMAIL -p YOUR_PASSWORD --sanitize

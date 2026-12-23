@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import re
 import sys
 import zipfile
 from datetime import datetime
@@ -67,6 +68,61 @@ def sanitize_serial(serial: str) -> str:
     elif len(serial) > 2:
         return f"{serial[0]}{'*' * (len(serial) - 2)}{serial[-1]}"
     return "*" * len(serial)
+
+
+# Names of fields that hold a serial number: serialNum, batterySn, masterInverterSn, ...
+_SERIAL_KEY = re.compile(r"(?:^sn|_sn|Sn|SN)$|serial", re.IGNORECASE)
+
+# Values of such a field that only number the battery and identify nobody
+_BATTERY_POSITION = re.compile(r"Battery_ID_\d+")
+
+# Shorter values could match unrelated text when replaced everywhere
+_MIN_SERIAL_LENGTH = 6
+
+
+def mask_serials(obj: Any, serial_map: dict[str, str]) -> Any:
+    """Return a copy of ``obj`` with every serial number masked.
+
+    A serial also appears inside other values, for example in a battery key
+    ("4512670118_Battery_ID_01"), and a device can name one that isn't in the
+    account (``masterInverterSn``). So this first collects the values of all
+    serial fields and then replaces them, and those in ``serial_map``, everywhere.
+    """
+    masks = {k: v for k, v in serial_map.items() if len(k) >= _MIN_SERIAL_LENGTH}
+
+    def collect(value: Any) -> None:
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if (
+                    isinstance(item, str)
+                    and len(item) >= _MIN_SERIAL_LENGTH
+                    and "*" not in item
+                    and _SERIAL_KEY.search(str(key))
+                    and not _BATTERY_POSITION.fullmatch(item)
+                ):
+                    masks.setdefault(item, sanitize_serial(item))
+                else:
+                    collect(item)
+        elif isinstance(value, list):
+            for item in value:
+                collect(item)
+
+    collect(obj)
+    if not masks:
+        return obj
+    # Longest first, so that a serial inside a longer one can't leave a part of it
+    pattern = re.compile("|".join(re.escape(s) for s in sorted(masks, key=len, reverse=True)))
+
+    def replace(value: Any) -> Any:
+        if isinstance(value, str):
+            return pattern.sub(lambda match: masks[match.group()], value)
+        if isinstance(value, dict):
+            return {replace(key): replace(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [replace(item) for item in value]
+        return value
+
+    return replace(obj)
 
 
 def sanitize_plant_name(_name: str) -> str:
@@ -124,7 +180,8 @@ def sanitize_output(data: dict[str, Any], serial_map: dict[str, str]) -> dict[st
                             else:
                                 samples[key] = sanitize_serial(val)
 
-    return result
+    masked: dict[str, Any] = mask_serials(result, serial_map)
+    return masked
 
 
 async def _fetch_raw_endpoint(
@@ -202,7 +259,8 @@ def sanitize_api_responses(
 
     result = copy.deepcopy(data)
     _sanitize_recursive(result, serial_map)
-    return result
+    masked: dict[str, Any] = mask_serials(result, serial_map)
+    return masked
 
 
 # Keys in API responses that contain plant/station names
