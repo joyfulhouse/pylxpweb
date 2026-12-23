@@ -7,31 +7,63 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
+## [0.10.0b26] - 2026-12-23
 
-- `pylxpweb.device_kind`: whether a device is an inverter or a GridBOSS, as read
-  from holding register 19, locally or through the portal. Transports report it
-  as `device_kind`. It is `UNKNOWN` until the register was read, for type codes the
-  library does not know (including 0), and while two readings contradict each other.
-- `WrongDeviceKindError`, a `ValueError`, for the refused writes below.
+**Nothing in this version was tested on a real inverter or GridBOSS.** It was checked
+with recorded and simulated data for all product lines.
 
-### Changed
+**In short, for Python callers:**
 
-- **Behaviour change for Python callers:** on a device with only a local connection,
-  methods that need the portal raised `AttributeError: 'NoneType' object has no
-  attribute 'api'`. They now raise `LuxpowerDeviceError` with the reason. This covers
-  the inverter setters that go only through the portal, quick discharge, all
-  GridBOSS settings and firmware updates. For an inverter without any connection it
-  also covers quick charge, `read_parameters`, `write_parameters` and the methods
-  built on them, such as `get_ac_charge_soc_limits`. For a station
-  from `Station.from_local_discovery` it covers `set_daylight_saving_time`,
-  `get_daylight_saving_time_enabled` and `ParallelGroup.get_combined_energy`.
-- `is_local_only` raised the same `AttributeError` for such a device. It now returns
-  `True`.
-- **Behaviour change for Python callers:** in cloud mode, 19 methods of an
-  inverter reported "off" or 0 when the portal's answer did not contain the
-  setting. They now raise `LuxpowerDeviceError`, as they already did for an on/off
-  setting with a local transport.
+- A write by name of a setting that belongs to the other kind of device is refused, and
+  nothing is sent. Other writes are not checked, see "Not covered" below.
+- A setting that could not be read is no longer reported as 0, "off" or a default.
+  Expect `LuxpowerDeviceError` or `None`.
+- A local read of a GridBOSS no longer uses inverter names for its own settings.
+- Without a cloud connection, a method that needs one raises `LuxpowerDeviceError`,
+  not `AttributeError`.
+- Three wrong entries are gone from `PARAMETER_SCALING`.
+
+### Changed: writes to the wrong kind of device
+
+- **Behaviour change:** `write_named_parameters` refuses a parameter that belongs only
+  to the other kind of device (inverter or GridBOSS). It raises `WrongDeviceKindError`,
+  a `ValueError`, before anything is sent, on local, cloud and hybrid transports.
+  - **Why:** both kinds use some of the same registers for different settings, so such
+    a write changed the wrong setting. `HOLD_PV_INPUT_MODE` on a GridBOSS overwrote
+    the smart port modes, and `FUNC_BATTERY_BACKUP_CTRL` changed a smart load SOC
+    limit. Both the local and the portal spelling of a name are refused.
+  - **What to do:** if your code tries the cloud after a failed local write, it must
+    not do so after this error. The name is wrong for the device on every route.
+  - **Not covered:** if the kind is unknown, nothing changes. Names that the library
+    does not map to a register, raw writes by address, and direct calls to
+    `client.api.control` (such as `write_parameter`, `control_function` and
+    `control_bit_param`) are not checked. Neither are inverter methods that write by
+    address or through the cloud client. For example, `set_system_charge_soc_limit` on
+    a GridBOSS still writes register 227, which is a setting of its own there.
+  - On a GridBOSS, `enable_quick_charge(minute=...)` raises the same error.
+    `enable_quick_charge()` without `minute`, `disable_quick_charge`,
+    `set_sporadic_charge` and `write_transport_bit` raise `LuxpowerDeviceError`. None
+    of them tries the cloud. `enable_battery_backup_ctrl` and
+    `disable_battery_backup_ctrl` also raise it, but only without a cloud client. With
+    one, they send the setting to the portal without this check, as before.
+- A local write of a single bit raises `TransportReadError` if the register is
+  missing from the answer it reads first. The built-in transports already refuse
+  such a short answer. For other transports, the other bits would have been set to 0.
+
+### Changed: named reads on a GridBOSS
+
+- **Behaviour change:** on a device known to be a GridBOSS, a local
+  `read_named_parameters` returns `BIT_MIDBOX_SP_MODE_1` to `_4` for register 20, not
+  `HOLD_PV_INPUT_MODE`. For the other registers where a GridBOSS has a setting of its
+  own (for example 227 or 233), it returns the address as the key instead of an
+  inverter name.
+
+### Changed: settings that could not be read
+
+- **Behaviour change:** in cloud mode, 19 methods of an inverter reported "off" or 0
+  when the portal's answer did not contain the setting. They now raise
+  `LuxpowerDeviceError`, as they already did for an on/off setting with a local
+  transport.
   - On/off: `get_charge_last`, `get_battery_charge_control`,
     `get_battery_discharge_control`, `get_ac_couple_status`,
     `get_pv_sell_to_grid_status`, `get_ac_charge_settings`
@@ -43,51 +75,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `get_on_grid_cutoff_soc`, `get_off_grid_cutoff_soc`,
     `get_on_grid_cutoff_voltage`, `get_off_grid_cutoff_voltage`,
     `get_start_discharge_power`
-- In cloud mode, `get_start_discharge_power` always returned 0, because the portal
-  has another name for this setting. It now returns the value.
-- With a local transport, the schedule getters (`get_ac_charge_schedule` and the
-  other six) raise `LuxpowerDeviceError` if a time is missing from the answer.
-  Before, it read as 00:00.
-- A local write of a single bit raises `TransportReadError` if the register is
-  missing from the answer it reads first. The built-in transports already refuse
-  such a short answer. For other transports, the other bits would have been set to 0.
-- **Behaviour change for Python callers:** six inverter methods gave a false 0,
-  "off" or "standby", because they looked for the setting under a name that the
-  answer does not use. They now give the same value locally and through the portal.
-  A missing value is `None`, or `LuxpowerDeviceError` where only one value is
-  returned (#474):
+- **Behaviour change:** six inverter methods gave a false 0, "off" or "standby",
+  because they looked for the setting under a name that the answer does not use. They
+  now give the same value locally and through the portal. A missing value is `None`,
+  or `LuxpowerDeviceError` where only one value is returned (#474):
   - Always: `get_operating_mode`, which only said standby.
   - With a local transport: the values of `get_ac_charge_settings` and
     `get_charge_discharge_power`. The power values are `None` if the unit is not
     known for the model.
   - In cloud mode: `get_ac_charge_soc_limits`, `get_ac_charge_voltage_limits` and
     `get_sporadic_charge`.
+  - In cloud mode, `get_ac_charge_settings` and `get_charge_discharge_power` returned
+    their values as text, such as `'12'`. They are numbers now.
   - `get_ac_charge_voltage_limits` keeps tenths of a volt.
   - With a local transport, a failed read in `get_operating_mode` and
     `get_sporadic_charge` raises `LuxpowerDeviceError`. Before, it raised the
     transport's own error, such as `TransportReadError`.
-- **Behaviour change for Python callers:** `write_named_parameters` now refuses a
-  parameter that belongs only to the other kind of device. It raises
-  `WrongDeviceKindError` before anything is sent, on local, cloud and hybrid
-  transports. If your code tries the cloud after a failed local write, it must not
-  do so after this error: the name is wrong for the device on every route. Both
-  kinds use some of the same registers for different settings, so such a write
-  changed the wrong setting:
-  `HOLD_PV_INPUT_MODE` on a GridBOSS overwrote the smart port modes, and
-  `FUNC_BATTERY_BACKUP_CTRL` changed a smart load SOC limit. Both the local and the
-  portal spelling of a name are refused. If the kind is
-  unknown, nothing changes. This is not a check of every write: names that
-  the library does not map to a register are not checked, raw writes by address are
-  not checked, and neither are direct calls to `client.api.control`,
-  such as `write_parameter`, `control_function` and `control_bit_param`.
-- **Behaviour change for Python callers:** on a device known to be a GridBOSS,
-  a local `read_named_parameters` returns `BIT_MIDBOX_SP_MODE_1` to `_4` for
-  register 20, not `HOLD_PV_INPUT_MODE`. For the other registers where a GridBOSS
-  has a setting of its own (for example 227 or 233), it returns the address as
-  the key instead of an inverter name.
-- **Behaviour change for Python callers:** the getters of the cloud client
-  (`client.api.control`) invented a value when the portal's answer did not contain
-  the setting:
+- In cloud mode, `get_start_discharge_power` always returned 0, because the portal
+  has another name for this setting. It now returns the value.
+- With a local transport, the schedule getters (`get_ac_charge_schedule` and the
+  other six) raise `LuxpowerDeviceError` if a time is missing from the answer.
+  Before, it read as 00:00.
+- **Behaviour change:** the getters of the cloud client (`client.api.control`)
+  invented a value when the portal's answer did not contain the setting:
 
   | Getters | Before | Now |
   |---|---|---|
@@ -99,13 +109,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   | `get_ac_charge_soc_limits`, `get_ac_charge_voltage_limits` | 0 | `None` for the missing value |
 
   Inverter methods that ask the cloud client pass this on.
-- **Behaviour change for Python callers:** these cached inverter properties
-  returned 0 when the parameters were loaded but did not contain the setting. They
-  now return `None`, as they do before the first load: `ac_charge_power_limit`,
-  `pv_charge_power_limit`, `battery_charge_current_limit`,
-  `battery_discharge_current_limit`, `discharge_recovery_lag_soc`,
-  `discharge_recovery_lag_volt` and `quick_charge_minute`.
+- **Behaviour change:** these cached inverter properties returned 0 when the
+  parameters were loaded but did not contain the setting. They now return `None`, as
+  they do before the first load: `ac_charge_power_limit`, `pv_charge_power_limit`,
+  `battery_charge_current_limit`, `battery_discharge_current_limit`,
+  `discharge_recovery_lag_soc`, `discharge_recovery_lag_volt` and
+  `quick_charge_minute`.
 - `battery_soc_limits` reported 10 % for a missing limit. That entry is now `None`.
+
+### Changed: devices without a cloud connection
+
+- **Behaviour change:** on a device with only a local connection, methods that need the
+  portal raised `AttributeError: 'NoneType' object has no attribute 'api'`. They now
+  raise `LuxpowerDeviceError` with the reason.
+  - **Inverter and GridBOSS:** the inverter setters that go only through the portal,
+    quick discharge, all GridBOSS settings and firmware updates.
+  - **Inverter without any connection:** also quick charge, `read_parameters`,
+    `write_parameters` and the methods built on them, such as
+    `get_ac_charge_soc_limits`.
+  - **Station from `Station.from_local_discovery`:** `set_daylight_saving_time`,
+    `get_daylight_saving_time_enabled` and `ParallelGroup.get_combined_energy`.
+- `is_local_only` raised the same `AttributeError` for such a device. It now returns
+  `True`.
 
 ### Removed
 
@@ -122,6 +147,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
   `PARAMETER_SCALING[name]` now raises `KeyError` for these names. Use
   `HOLDING_BY_API_KEY[name].scale` from `pylxpweb.registers`.
+
+### Added
+
+- `pylxpweb.device_kind`: whether a device is an inverter or a GridBOSS, as read
+  from holding register 19, locally or through the portal. Transports report it
+  as `device_kind`. It is `UNKNOWN` until the register was read, for type codes the
+  library does not know (including 0), and while two readings contradict each other.
+- `WrongDeviceKindError`, for the refused writes described above.
+
+### Known problems
+
+- `get_quick_charge_status` and `get_quick_charge_detail` still report "off" when their
+  register is missing from the answer (#474).
+- `get_ac_charge_soc_limits` and `get_ac_charge_settings` return register 67 as the AC
+  charge stop limit. Off-grid models (12000XP, 6000XP) stop at register 161 instead
+  (#474). `set_ac_charge_soc_limits` writes register 67 on every model.
+- In cloud mode, `write_parameters({66: raw})` (AC charge power) divides the value by 10
+  for every model. Off-grid models probably need the raw number, so a tenth of the
+  wanted value would be sent (#463).
 
 ## [0.10.0b25] - 2026-12-21
 
