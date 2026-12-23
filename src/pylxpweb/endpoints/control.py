@@ -405,13 +405,9 @@ class ControlEndpoints(BaseEndpoint):
                 named params), is a packed-time schedule register, or is not
                 mapped to a cloud parameter name.
         """
-        from pylxpweb.constants.registers import (
-            CLOUD_WRITE_DIV10_REGISTERS,
-            LOCAL_PARAM_SCALE_DIV10,
-            REGISTER_TO_PARAM_KEYS,
-        )
+        from pylxpweb._portal_scale import portal_divisor
+        from pylxpweb.constants.registers import REGISTER_TO_PARAM_KEYS
         from pylxpweb.registers import HOLDING_BY_ADDRESS
-        from pylxpweb.registers.inverter_input import ScaleFactor
 
         # Packed-time schedule registers only exist for LOCAL packed reads; the
         # cloud schedule write path is per-field (_set_schedule) or the atomic
@@ -456,24 +452,7 @@ class ControlEndpoints(BaseEndpoint):
                 "setter instead of write_parameters"
             )
 
-        # Cloud write divisor: the canonical table's ScaleFactor wins when it is
-        # not NONE; otherwise fall back to the two known-DIV10 sources — the
-        # _12K_* peak-shaving names (keyed by param name) and the explicit
-        # cloud-write DIV10 register set (keyed by address). Both map raw
-        # register units to the engineering units the portal expects.
-        scale = ScaleFactor.NONE
-        for d in definitions:
-            if d.bit_position is None:
-                scale = d.scale
-                break
-
-        if scale != ScaleFactor.NONE:
-            divisor = scale.value
-        elif param_key in LOCAL_PARAM_SCALE_DIV10 or address in CLOUD_WRITE_DIV10_REGISTERS:
-            divisor = 10
-        else:
-            divisor = 1
-
+        divisor = portal_divisor(address)
         value_text = str(raw_value) if divisor == 1 else f"{raw_value / divisor:g}"
         return param_key, value_text
 
