@@ -10,6 +10,7 @@ import contextlib
 import logging
 from typing import TYPE_CHECKING, Any
 
+from pylxpweb.device_kind import check_parameters_fit, device_kind_from_portal_parameters
 from pylxpweb.exceptions import (
     LuxpowerAPIError,
     LuxpowerAuthError,
@@ -286,6 +287,7 @@ class HTTPTransport(BaseTransport):
             # ParameterReadResponse has a .parameters property that extracts
             # the register values as a dict (excluding metadata fields)
             params = response.parameters
+            self._note_device_kind(device_kind_from_portal_parameters(params))
 
             # Convert response to address -> value dict
             # The API returns parameter names, we need to map back to addresses
@@ -413,7 +415,9 @@ class HTTPTransport(BaseTransport):
 
             # Return the server's named parameters directly
             # The .parameters property excludes metadata fields
-            return dict(response.parameters)
+            params = dict(response.parameters)
+            self._note_device_kind(device_kind_from_portal_parameters(params))
+            return params
 
         except TimeoutError as err:
             _LOGGER.error("Timeout reading named parameters for %s", self._serial)
@@ -452,8 +456,12 @@ class HTTPTransport(BaseTransport):
         Raises:
             TransportWriteError: If the API rejects or fails a write.
             TransportTimeoutError: If a write times out.
+            WrongDeviceKindError: If a name belongs only to the other kind of
+                device (inverter or GridBOSS) and the kind of this one is known.
+                Direct calls to ``client.api.control`` are not checked.
         """
         self._ensure_connected()
+        check_parameters_fit(self.device_kind, parameters)
 
         for name, value in parameters.items():
             try:
