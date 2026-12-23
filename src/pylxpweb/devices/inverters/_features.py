@@ -253,7 +253,7 @@ FAMILY_DEFAULT_FEATURES: dict[InverterFamily, dict[str, bool]] = {
 # To support a new model's string count, add ONE line here.
 #
 # Values below are LIVE-CONFIRMED from production hardware:
-#   - 18kPV / 12kPV  (DEVICE_TYPE_CODE_PV_SERIES) -> 3 strings
+#   - 18kPV          (DEVICE_TYPE_CODE_PV_SERIES) -> 3 strings
 #   - FlexBOSS21/18  (DEVICE_TYPE_CODE_FLEXBOSS)   -> 3 strings
 #
 # Models WITHOUT an explicit entry here fall back to the count implied by their
@@ -263,11 +263,17 @@ FAMILY_DEFAULT_FEATURES: dict[InverterFamily, dict[str, bool]] = {
 # real string count is confirmed, add it here (see TODOs) — that is the
 # maintainable, no-guessing path.
 DEVICE_TYPE_CODE_PV_STRING_COUNT: dict[int, int] = {
-    DEVICE_TYPE_CODE_PV_SERIES: 3,  # 18kPV, 12kPV (live-confirmed)
+    DEVICE_TYPE_CODE_PV_SERIES: 3,  # 18kPV (live-confirmed); 12kPV: see below
     DEVICE_TYPE_CODE_FLEXBOSS: 3,  # FlexBOSS21, FlexBOSS18 (live-confirmed)
     # TODO(confirm): DEVICE_TYPE_CODE_SNA pv_string_count (EG4 12000XP/6000XP).
     # TODO(confirm): DEVICE_TYPE_CODE_LXP_EU / DEVICE_TYPE_CODE_LXP_LB counts.
     # Until confirmed, these use the register-derived fallback (currently 3).
+}
+
+# Models whose count differs from others with the same device type code, by
+# device type code and power rating (HOLD_MODEL).
+POWER_RATING_PV_STRING_COUNT: dict[tuple[int, int], int] = {
+    (DEVICE_TYPE_CODE_PV_SERIES, 2): 2,  # 12kPV (EG4 spec sheet: 2 MPPTs, 2 inputs each)
 }
 
 
@@ -654,6 +660,16 @@ class InverterFeatures:
                 features.grid_type = GridType.SINGLE_PHASE
 
         return features
+
+    def apply_power_rating(self, model_info: InverterModelInfo) -> None:
+        """Correct the PV string count of a model that only its rating identifies.
+
+        Args:
+            model_info: Decoded HOLD_MODEL. A rating that was not read (0)
+                changes nothing.
+        """
+        key = (self.device_type_code, model_info.power_rating)
+        self.pv_string_count = POWER_RATING_PV_STRING_COUNT.get(key, self.pv_string_count)
 
     @classmethod
     def from_family(
