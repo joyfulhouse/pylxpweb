@@ -2412,7 +2412,7 @@ class ControlEndpoints(BaseEndpoint):
             >>> limits
             {'start_soc': 20, 'end_soc': 100}
         """
-        params = await self.read_device_parameters_ranges(inverter_sn)
+        params: dict[str, Any] = await self.read_device_parameters_ranges(inverter_sn)
         start, end = (
             params.get(key)
             for key in ("HOLD_AC_CHARGE_START_BATTERY_SOC", "HOLD_AC_CHARGE_SOC_LIMIT")
