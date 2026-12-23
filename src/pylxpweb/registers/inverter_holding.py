@@ -572,6 +572,7 @@ INVERTER_HOLDING_REGISTERS: tuple[HoldingRegisterDefinition, ...] = (
     # hour/minute/enable wording because consumers key on them; the names do
     # NOT describe the content (reg 72 is a start time, not an enable flag).
     # =========================================================================
+    # Registers 68-73 were checked against local Modbus entities.
     HoldingRegisterDefinition(
         address=68,
         canonical_name="ac_charge_start_hour_1",
@@ -1785,7 +1786,7 @@ INVERTER_HOLDING_REGISTERS: tuple[HoldingRegisterDefinition, ...] = (
         address=233,
         bit_position=0,
         canonical_name="quick_charge_start_enable",
-        api_param_key="FUNC_QUICK_CHG_START_EN",
+        api_param_key="FUNC_QUICK_CHG_START_EN",  # confirmed
         category=HoldingCategory.FUNCTION,
         description="Quick charge start enable.",
     ),
