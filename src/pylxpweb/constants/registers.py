@@ -12,8 +12,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
-from pylxpweb.registers.inverter_holding import BY_ADDRESS as HOLDING_BY_ADDRESS
-from pylxpweb.registers.inverter_holding import HoldingRegisterDefinition
+from pylxpweb.registers.inverter_holding import BY_ADDRESS as _HOLDING_BY_ADDRESS
+from pylxpweb.registers.inverter_holding import (
+    HoldingRegisterDefinition as _HoldingRegisterDefinition,
+)
 
 # ============================================================================
 # SCHEDULE TYPE INFRASTRUCTURE
@@ -700,6 +702,7 @@ _OTHER_BIT_NAMES: dict[int, dict[int, str | None]] = {
     # No SNA evidence contradicts the shared layout, and consumers suppress
     # sell-back controls on that no-sellback family.
     179: {
+        # Unknown bits. Bit 6 is set on a FlexBOSS21.
         **dict.fromkeys((0, 1, 2, 4, 5, 6, 8, 12, 13, 14)),
         3: "FUNC_PV_SELL_TO_GRID_EN",
         11: "FUNC_AC_COUPLING_FUNCTION",
@@ -723,7 +726,7 @@ _OTHER_BIT_NAMES: dict[int, dict[int, str | None]] = {
 }
 
 
-def _bit_names(register: int, fields: dict[int, HoldingRegisterDefinition]) -> list[str]:
+def _bit_names(register: int, fields: dict[int, _HoldingRegisterDefinition]) -> list[str]:
     """Return the names of a bit register, in bit order."""
     if any(field.field_width > 1 for field in fields.values()):
         # Not one name per bit. BIT_FIELD_LAYOUT has the offsets.
@@ -740,7 +743,7 @@ def _bit_names(register: int, fields: dict[int, HoldingRegisterDefinition]) -> l
 
 def _register_to_param_keys() -> dict[int, list[str]]:
     table = {register: [name] for register, name in _NAMES_WITHOUT_DEFINITION.items()}
-    for register, entries in HOLDING_BY_ADDRESS.items():
+    for register, entries in _HOLDING_BY_ADDRESS.items():
         if register in _DEFINED_WITHOUT_NAME:
             continue
         fields = {e.bit_position: e for e in entries if e.bit_position is not None}
@@ -922,7 +925,9 @@ MIDBOX_BIT_FIELD_LAYOUT: dict[str, tuple[int, int]] = {
 BIT_FIELD_LAYOUT: dict[str, tuple[int, int]] = {
     **{
         entry.api_param_key: (entry.bit_position, entry.field_width)
-        for entry in HOLDING_BY_ADDRESS[120]
+        for entries in _HOLDING_BY_ADDRESS.values()
+        if any(entry.field_width > 1 for entry in entries)
+        for entry in entries
         if entry.bit_position is not None
     },
     **MIDBOX_BIT_FIELD_LAYOUT,

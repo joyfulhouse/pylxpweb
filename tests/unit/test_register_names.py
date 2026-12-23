@@ -108,6 +108,35 @@ BIT_ORDER = {
 }
 
 
+# The two lists of whole registers that differ from the definitions, written out too.
+NAMES_WITHOUT_DEFINITION = {
+    152: "HOLD_AC_FIRST_TIME_0_START",
+    153: "HOLD_AC_FIRST_TIME_0_END",
+    154: "HOLD_AC_FIRST_TIME_1_START",
+    155: "HOLD_AC_FIRST_TIME_1_END",
+    156: "HOLD_AC_FIRST_TIME_2_START",
+    157: "HOLD_AC_FIRST_TIME_2_END",
+    209: "HOLD_PEAK_SHAVING_TIME_0_START",
+    210: "HOLD_PEAK_SHAVING_TIME_0_END",
+    211: "HOLD_PEAK_SHAVING_TIME_1_START",
+    212: "HOLD_PEAK_SHAVING_TIME_1_END",
+    256: "HOLD_GEN_TIME_0_START",
+    257: "HOLD_GEN_TIME_0_END",
+    258: "HOLD_GEN_TIME_1_START",
+    259: "HOLD_GEN_TIME_1_END",
+    269: "HOLD_OFF_GRID_TIME_0_START",
+    270: "HOLD_OFF_GRID_TIME_0_END",
+    271: "HOLD_OFF_GRID_TIME_1_START",
+    272: "HOLD_OFF_GRID_TIME_1_END",
+    273: "HOLD_OFF_GRID_TIME_2_START",
+    274: "HOLD_OFF_GRID_TIME_2_END",
+}
+DEFINED_WITHOUT_NAME = {
+    *(9, 10, 59, 60, 61, 62, 90, 91, 99, 112, 118, 119, 144, 145, 146, 147, 148, 149, 151),
+    *(162, 163, 164, 165, 166, 167, 168, 176, 177, 194, 195, 196, 197, 198),
+}
+
+
 def test_every_name_is_the_defined_one_or_an_exception() -> None:
     for register, names in NAMES.items():
         if register in table._NAMES_WITHOUT_DEFINITION:
@@ -124,9 +153,9 @@ def test_every_name_is_the_defined_one_or_an_exception() -> None:
 
 
 def test_no_exception_is_out_of_date() -> None:
-    assert len(table._NAMES_WITHOUT_DEFINITION) == 20
+    assert table._NAMES_WITHOUT_DEFINITION == NAMES_WITHOUT_DEFINITION
     assert not table._NAMES_WITHOUT_DEFINITION.keys() & HOLDING_BY_ADDRESS.keys()
-    assert len(table._DEFINED_WITHOUT_NAME) == 33
+    assert table._DEFINED_WITHOUT_NAME == DEFINED_WITHOUT_NAME
     assert HOLDING_BY_ADDRESS.keys() >= table._DEFINED_WITHOUT_NAME
     assert not table._DEFINED_WITHOUT_NAME & NAMES.keys()
     assert sum(map(len, table._OTHER_BIT_NAMES.values())) == 16
