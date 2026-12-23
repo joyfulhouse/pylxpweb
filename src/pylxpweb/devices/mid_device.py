@@ -380,14 +380,12 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
         Returns:
             True if successful
         """
-        result = await self._client.api.control.set_smart_port_mode(self.serial_number, port, mode)
+        result = await self._cloud.api.control.set_smart_port_mode(self.serial_number, port, mode)
         return result.success
 
     async def _set_generator_parameter(self, name: str, value: int) -> bool:
         """Write a validated GridBOSS generator parameter through the cloud API."""
-        result = await self._client.api.control.write_parameter(
-            self.serial_number, name, str(value)
-        )
+        result = await self._cloud.api.control.write_parameter(self.serial_number, name, str(value))
         return result.success
 
     async def set_generator_charge_start_voltage(self, volts: int) -> bool:
@@ -432,7 +430,7 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
         Returns:
             True if successful
         """
-        result = await self._client.api.control.enable_smart_load(self.serial_number, port)
+        result = await self._cloud.api.control.enable_smart_load(self.serial_number, port)
         return result.success
 
     async def disable_smart_load(self, port: int) -> bool:
@@ -444,7 +442,7 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
         Returns:
             True if successful
         """
-        result = await self._client.api.control.disable_smart_load(self.serial_number, port)
+        result = await self._cloud.api.control.disable_smart_load(self.serial_number, port)
         return result.success
 
     async def enable_ac_couple(self, port: int) -> bool:
@@ -456,7 +454,7 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
         Returns:
             True if successful
         """
-        result = await self._client.api.control.enable_ac_couple(self.serial_number, port)
+        result = await self._cloud.api.control.enable_ac_couple(self.serial_number, port)
         return result.success
 
     async def disable_ac_couple(self, port: int) -> bool:
@@ -468,7 +466,7 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
         Returns:
             True if successful
         """
-        result = await self._client.api.control.disable_ac_couple(self.serial_number, port)
+        result = await self._cloud.api.control.disable_ac_couple(self.serial_number, port)
         return result.success
 
     async def set_smart_load_start_soc(self, port: int, percent: int) -> bool:
@@ -481,7 +479,7 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
         Returns:
             True if successful
         """
-        result = await self._client.api.control.set_smart_load_start_soc(
+        result = await self._cloud.api.control.set_smart_load_start_soc(
             self.serial_number, port, percent
         )
         return result.success
@@ -496,7 +494,7 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
         Returns:
             True if successful
         """
-        result = await self._client.api.control.set_smart_load_end_soc(
+        result = await self._cloud.api.control.set_smart_load_end_soc(
             self.serial_number, port, percent
         )
         return result.success
@@ -511,7 +509,7 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
         Returns:
             True if successful
         """
-        result = await self._client.api.control.set_ac_couple_start_soc(
+        result = await self._cloud.api.control.set_ac_couple_start_soc(
             self.serial_number, port, percent
         )
         return result.success
@@ -526,7 +524,7 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
         Returns:
             True if successful
         """
-        result = await self._client.api.control.set_ac_couple_end_soc(
+        result = await self._cloud.api.control.set_ac_couple_end_soc(
             self.serial_number, port, percent
         )
         return result.success
@@ -541,7 +539,7 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
         Returns:
             True if successful
         """
-        result = await self._client.api.control.set_smart_load_grid_on(
+        result = await self._cloud.api.control.set_smart_load_grid_on(
             self.serial_number, port, enable
         )
         return result.success

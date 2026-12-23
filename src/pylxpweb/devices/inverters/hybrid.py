@@ -408,7 +408,7 @@ class HybridInverter(GenericInverter):
                 raise LuxpowerDeviceError(
                     "Setting a schedule requires a transport or a cloud client"
                 )
-            response = await self._client.api.control._set_schedule(
+            response = await self._cloud.api.control._set_schedule(
                 self.serial_number,
                 schedule_type,
                 period,
@@ -463,7 +463,7 @@ class HybridInverter(GenericInverter):
                 raise LuxpowerDeviceError(
                     "Reading a schedule requires a transport or a cloud client"
                 )
-            return await self._client.api.control._get_schedule(
+            return await self._cloud.api.control._get_schedule(
                 self.serial_number, schedule_type, period
             )
 

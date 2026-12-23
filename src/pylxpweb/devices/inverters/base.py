@@ -2086,7 +2086,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             return {f"reg_{addr}": value for addr, value in regs.items()}
         else:
             # Use HTTP API
-            response = await self._client.api.control.read_parameters(
+            response = await self._cloud.api.control.read_parameters(
                 self.serial_number, start_register, point_number
             )
             return response.parameters
@@ -2124,7 +2124,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         else:
             # Use HTTP API
             try:
-                response = await self._client.api.control.write_parameters(
+                response = await self._cloud.api.control.write_parameters(
                     self.serial_number, parameters
                 )
             except ValueError as err:
@@ -2631,7 +2631,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         ``param_key`` via the cloud control API, drop the parameter cache
         timestamp when the write succeeds, and return the success flag.
         """
-        result = await self._client.api.control.write_parameter(
+        result = await self._cloud.api.control.write_parameter(
             self.serial_number, param_key, str(value)
         )
         if result.success:
@@ -2773,7 +2773,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         try:
             if on_grid_limit is not None:
                 attempted = True
-                result = await self._client.api.control.write_parameter(
+                result = await self._cloud.api.control.write_parameter(
                     self.serial_number,
                     "HOLD_DISCHG_CUT_OFF_SOC_EOD",
                     str(on_grid_limit),
@@ -2782,7 +2782,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
 
             if off_grid_limit is not None:
                 attempted = True
-                result = await self._client.api.control.write_parameter(
+                result = await self._cloud.api.control.write_parameter(
                     self.serial_number,
                     "HOLD_SOC_LOW_LIMIT_EPS_DISCHG",
                     str(off_grid_limit),
@@ -4268,7 +4268,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             raise ValueError(f"Feed-in grid power must be between 0.0 and 25.5 kW, got {power_kw}")
 
         # API accepts kW values directly; %g drops a trailing .0 (form value)
-        result = await self._client.api.control.write_parameter(
+        result = await self._cloud.api.control.write_parameter(
             self.serial_number, "HOLD_FEED_IN_GRID_POWER_PERCENT", f"{power_kw:g}"
         )
 
@@ -4394,7 +4394,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             >>> await inverter.set_battery_charge_current(100)
             True
         """
-        result = await self._client.api.control.set_battery_charge_current(
+        result = await self._cloud.api.control.set_battery_charge_current(
             self.serial_number, current_amps
         )
 
@@ -4422,7 +4422,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             >>> await inverter.set_battery_discharge_current(120)
             True
         """
-        result = await self._client.api.control.set_battery_discharge_current(
+        result = await self._cloud.api.control.set_battery_discharge_current(
             self.serial_number, current_amps
         )
 
@@ -4663,9 +4663,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                 self.serial_number,
             )
 
-        result = await self._client.api.control.start_quick_charge(
-            self.serial_number, minute=minute
-        )
+        result = await self._cloud.api.control.start_quick_charge(self.serial_number, minute=minute)
         return result.success
 
     async def _enable_quick_charge_local(self, minute: int | None) -> bool:
@@ -4776,7 +4774,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                 "Local quick charge disable failed for %s; falling back to cloud",
                 self.serial_number,
             )
-        result = await self._client.api.control.stop_quick_charge(self.serial_number)
+        result = await self._cloud.api.control.stop_quick_charge(self.serial_number)
         return result.success
 
     async def set_quick_charge_minute(self, minute: int) -> bool:
@@ -4824,7 +4822,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             values = await self._transport.read_parameters(233, 1)
             reg = values.get(233)
             return bool(reg & 0x1) if reg is not None else False
-        status = await self._client.api.control.get_quick_charge_status(self.serial_number)
+        status = await self._cloud.api.control.get_quick_charge_status(self.serial_number)
         return status.hasUnclosedQuickChargeTask
 
     async def get_quick_charge_detail(self) -> QuickChargeStatus:
@@ -4882,7 +4880,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                 remainTimeBeforeQuickChargeStop=remaining_seconds,
                 quickChargeMinute=minutes,
             )
-        return await self._client.api.control.get_quick_charge_status(self.serial_number)
+        return await self._cloud.api.control.get_quick_charge_status(self.serial_number)
 
     # ============================================================================
     # Quick Discharge Control (Issue #14)
@@ -4903,7 +4901,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             >>> await inverter.enable_quick_discharge()
             True
         """
-        result = await self._client.api.control.start_quick_discharge(self.serial_number)
+        result = await self._cloud.api.control.start_quick_discharge(self.serial_number)
         return result.success
 
     async def disable_quick_discharge(self) -> bool:
@@ -4916,7 +4914,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             >>> await inverter.disable_quick_discharge()
             True
         """
-        result = await self._client.api.control.stop_quick_discharge(self.serial_number)
+        result = await self._cloud.api.control.stop_quick_discharge(self.serial_number)
         return result.success
 
     async def get_quick_discharge_status(self) -> bool:
@@ -4933,7 +4931,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             >>> is_active
             False
         """
-        status = await self._client.api.control.get_quick_charge_status(self.serial_number)
+        status = await self._cloud.api.control.get_quick_charge_status(self.serial_number)
         return status.hasUnclosedQuickDischargeTask
 
     # ============================================================================
