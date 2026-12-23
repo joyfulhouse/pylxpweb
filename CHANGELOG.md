@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `batteryKey`, battery serials in `batterySn`, and the master inverter's in
   `masterInverterSn` of a GridBOSS. All serials are now masked wherever they appear.
 
+### Documentation
+
+- New `docs/inverters/LUXPOWER_MODELS.md`: every inverter on Luxpower's website, with its
+  number of PV inputs and the type codes and firmware codes known so far.
+- New "Device Sample" issue form for owners of a model that isn't recognized yet.
+- Serial numbers in three GridBOSS samples are masked.
+
 ## [0.10.0b26] - 2026-12-23
 
 **Nothing in this version was tested on a real inverter or GridBOSS.** It was checked
