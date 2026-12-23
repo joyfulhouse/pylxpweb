@@ -12,6 +12,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from pylxpweb.registers.inverter_holding import BY_ADDRESS as HOLDING_BY_ADDRESS
+from pylxpweb.registers.inverter_holding import HoldingRegisterDefinition
+
 # ============================================================================
 # SCHEDULE TYPE INFRASTRUCTURE
 # ============================================================================
@@ -594,268 +597,47 @@ WEB_PARAM_TO_HOLD_REGISTER = {
 #   BIT_*    - Bit field values
 #   MIDBOX_* - GridBOSS-specific parameters
 
-# Register 110 system-function bit layout — SHARED by every inverter family
-# (eg4_web_monitor #476). Both families ever hardware-toggle-tested (18kPV
-# 2026-07-21, 12000XP/SNA PR #220) match the ant0nkr/lxp_modbus
-# H_FUNCTION_ENABLE_3 lineage layout in every position this project has
-# hardware evidence for (bits 7, 10, 14, 15), while the historic
-# 18kPV-specific upper-bit table matched none of them — so the hybrid and
-# EG4_OFFGRID tables no longer diverge. Be precise about what that evidence
-# is, since mistaking "the names lined up" for "we toggled it" is what
-# produced #476 in the first place: bits 10, 14 and 15 are toggle-proven
-# (18kPV take-load-together, 18kPV green, 12000XP ECO), while bit 7 rests on
-# the SNA cloud decode plus a constant raw 0x0080 — strong, but not a
-# toggle. Every position that once looked like a genuine source conflict has
-# resolved in the lineage layout's favour once someone toggled it: bit 8
-# (#476) and bit 5 (#242) were both our decode being wrong about the
-# position while EG4 was only ever reporting the name.
-# Displaced/unproven slots are FUNC_110_BITn placeholders (same convention as reg 179/233 unknowns):
-# an honest gap beats an unverified decode served as truth — a local write
-# through a wrong slot flips an unrelated config bit while reporting
-# success (#476: every HYBRID/LOCAL "Off-Grid Mode" toggle wrote the
-# PVCT-sample region instead of green mode).
-#
-# Evidence per bit:
-#   0-4:   all sources agree (18kPV cloud decode, SNA cloud decode,
-#          lxp_modbus).
-#   5-6:   unknown (lxp_modbus: CT-sample-ratio field). Bit 5 was the
-#          FUNC_TAKE_LOAD_TOGETHER slot — DISPROVEN by the 2026-08-01 18kPV
-#          toggle test below: bit 5 stayed SET across a take-load-together
-#          off/on cycle, so whatever it is, it is not that flag. It keeps a
-#          placeholder rather than lxp_modbus's CT-ratio name because a
-#          multi-bit sample-ratio field must never be exposed as a writable
-#          bool, and its low bit has had no independent test here. Bit 6 was
-#          the old table's buzzer slot; buzzer is pinned at 7.
-#   7:     FUNC_BUZZER_EN — SNA cloud decode + constant raw 0x0080
-#          (PR #220); lxp_modbus agrees lineage-wide.
-#   8-9:   unknown (lxp_modbus: PVCT sample type field). Bit 8 was the old
-#          FUNC_GREEN_EN slot — DISPROVEN by the 2026-07-21 18kPV toggle
-#          test (eg4_web_monitor #476/#194).
-#   10:    FUNC_TAKE_LOAD_TOGETHER — hardware toggle-verified 2026-08-01 on
-#          an 18kPV (45XXXXXX18, pylxpweb #242). Driving EG4's OWN cloud
-#          functionControl by NAME (the server picks the bit, we only read
-#          raw) moved raw 1056 -> 32 on False and back to 1056 on True: a
-#          single bit-10 delta (0x0400), byte-perfect on restore, with bit 5
-#          untouched throughout. This is the capture the issue asked for; it
-#          settles the EG4-decode-vs-lxp_modbus dispute in lxp_modbus's
-#          favour, the same way #476's bit-14 result did. The two sources
-#          never actually conflicted about behaviour — EG4's decode reports
-#          the NAME and its server resolves that name to bit 10.
-#   11-13: unknown (old PVCT/CT sample slots).
-#   14:    FUNC_GREEN_EN — hardware toggle-verified 2026-07-21 on an 18kPV
-#          (45XXXXXX18): cloud green-mode enable flips raw 1056 <-> 17440, a
-#          single bit-14 delta, with the EG4 cloud decode changing in
-#          lockstep; lxp_modbus GreenModeEn agrees.
-#   15:    FUNC_BATTERY_ECO_EN — 12000XP live toggle (raw 0x0080 <->
-#          0x8080, PR #220); lxp_modbus EcoModeEn agrees.
-REGISTER_110_PARAM_KEYS: list[str] = [
-    "FUNC_PV_GRID_OFF_EN",  # Bit 0
-    "FUNC_RUN_WITHOUT_GRID",  # Bit 1 (portal "Fast Zero Export", #274)
-    "FUNC_MICRO_GRID_EN",  # Bit 2
-    "FUNC_BAT_SHARED",  # Bit 3
-    "FUNC_CHARGE_LAST",  # Bit 4
-    "FUNC_110_BIT5",  # Bit 5: unknown (old take-load-together slot — disproven, #242)
-    "FUNC_110_BIT6",  # Bit 6: unknown
-    "FUNC_BUZZER_EN",  # Bit 7 (hardware-verified, PR #220)
-    "FUNC_110_BIT8",  # Bit 8: unknown (old green slot — disproven, #476)
-    "FUNC_110_BIT9",  # Bit 9: unknown (old ECO slot)
-    "FUNC_TAKE_LOAD_TOGETHER",  # Bit 10 (hardware toggle-verified 2026-08-01, #242)
-    "FUNC_110_BIT11",  # Bit 11: unknown
-    "FUNC_110_BIT12",  # Bit 12: unknown
-    "FUNC_110_BIT13",  # Bit 13: unknown
-    "FUNC_GREEN_EN",  # Bit 14 (hardware-verified 2026-07-21, #476)
-    "FUNC_BATTERY_ECO_EN",  # Bit 15 (hardware-verified, PR #220)
-]
+# Register names for local reads and writes. The names come from the register
+# definitions (pylxpweb.registers). The three tables below are the exceptions: places
+# where this table and the definitions differ today. They record the difference and
+# do not say which side is right. docs/registers/REGISTERS.md grades the evidence.
 
-# Register → API Parameter Key Mappings (18KPV, Verified via live testing)
-# IMPORTANT: Each register is 16 bits. Bit field registers can have max 16 params.
-REGISTER_TO_PARAM_KEYS: dict[int, list[str]] = {
-    15: ["HOLD_COM_ADDR"],
-    16: ["HOLD_LANGUAGE"],
-    # Register 19: Device type code (single value, not bit fields)
-    19: ["HOLD_DEVICE_TYPE_CODE"],
-    20: ["HOLD_PV_INPUT_MODE"],
-    # Register 21: Function enable bit field (16 bits, verified 100% match)
-    21: [
-        "FUNC_EPS_EN",  # Bit 0: Off-grid mode
-        "FUNC_OVF_LOAD_DERATE_EN",  # Bit 1
-        "FUNC_DRMS_EN",  # Bit 2
-        "FUNC_LVRT_EN",  # Bit 3
-        "FUNC_ANTI_ISLAND_EN",  # Bit 4
-        "FUNC_NEUTRAL_DETECT_EN",  # Bit 5
-        "FUNC_GRID_ON_POWER_SS_EN",  # Bit 6
-        "FUNC_AC_CHARGE",  # Bit 7: AC charge enable
-        "FUNC_SW_SEAMLESSLY_EN",  # Bit 8
-        "FUNC_SET_TO_STANDBY",  # Bit 9: Standby mode (0=Standby, 1=On)
-        "FUNC_FORCED_DISCHG_EN",  # Bit 10: Forced discharge
-        "FUNC_FORCED_CHG_EN",  # Bit 11: Force charge
-        "FUNC_ISO_EN",  # Bit 12
-        "FUNC_GFCI_EN",  # Bit 13
-        "FUNC_DCI_EN",  # Bit 14
-        "FUNC_FEED_IN_GRID_EN",  # Bit 15
-    ],
-    # Register 22: PV start voltage (scalar, 0.1V units)
-    # lxp_modbus ref: bits 0-14 = StartPVVolt, bit 15 = FeedInGridEn (but on EG4
-    # hardware FeedInGridEn is register 21 bit 15, confirmed via live Modbus read).
-    # Cloud API returns FUNC_LSP_* by reinterpreting this register's bits server-side;
-    # those are NOT real Modbus bit fields for local writes.
-    22: ["HOLD_START_PV_VOLT"],
-    23: ["HOLD_CONNECT_TIME"],
-    24: ["HOLD_RECONNECT_TIME"],
-    25: ["HOLD_GRID_VOLT_CONN_LOW"],
-    # Register 26: LSP whole-day schedule bit field
-    26: [
-        "FUNC_LSP_WHOLE_BYPASS_1_EN",  # Bit 0
-        "FUNC_LSP_WHOLE_BYPASS_2_EN",  # Bit 1
-        "FUNC_LSP_WHOLE_BYPASS_3_EN",  # Bit 2
-        "FUNC_LSP_WHOLE_BAT_FIRST_1_EN",  # Bit 3
-        "FUNC_LSP_WHOLE_BAT_FIRST_2_EN",  # Bit 4
-        "FUNC_LSP_WHOLE_BAT_FIRST_3_EN",  # Bit 5
-        "FUNC_LSP_WHOLE_SELF_CONSUMPTION_1_EN",  # Bit 6
-        "FUNC_LSP_WHOLE_SELF_CONSUMPTION_2_EN",  # Bit 7
-        "FUNC_LSP_WHOLE_SELF_CONSUMPTION_3_EN",  # Bit 8
-        "FUNC_LSP_BATT_VOLT_OR_SOC",  # Bit 9
-    ],
-    27: ["HOLD_GRID_FREQ_CONN_LOW"],
-    28: ["HOLD_GRID_FREQ_CONN_HIGH"],
-    # Charge/Discharge power percent registers
-    64: ["HOLD_CHG_POWER_PERCENT_CMD"],  # PV/Battery charge power (0-100%)
-    65: ["HOLD_DISCHG_POWER_PERCENT_CMD"],  # Discharge power (0-100%)
-    # AC Charge registers
-    66: ["HOLD_AC_CHARGE_POWER_CMD"],  # AC charge power in 100W units (0-150 = 0.0-15.0 kW)
-    67: ["HOLD_AC_CHARGE_SOC_LIMIT"],
-    # AC charge schedule period-1 fields (validated against local Modbus entities)
-    68: ["HOLD_AC_CHARGE_START_HOUR_1"],
-    69: ["HOLD_AC_CHARGE_START_MINUTE_1"],
-    70: ["HOLD_AC_CHARGE_END_HOUR_1"],
-    71: ["HOLD_AC_CHARGE_END_MINUTE_1"],
-    72: ["HOLD_AC_CHARGE_ENABLE_1"],
-    73: ["HOLD_AC_CHARGE_ENABLE_2"],
-    # Forced/PV charge (ChgFirst) power command.
-    # 100W units (0-150 = 0.0-15.0 kW), same encoding as AC charge power (reg 66).
-    # Hardware-verified: FlexBOSS reg74=20 -> 2.0 kW, 18kPV reg74=120 -> 12.0 kW.
-    74: ["HOLD_FORCED_CHG_POWER_CMD"],
-    # Forced charge stop SOC + time windows (75-81, from the canonical
-    # holding table).  Named so reads spanning the 64-83 block resolve every
-    # register to its API name instead of leaking raw numeric keys into the
-    # parameter cache (codex review of the regs-82/83 addition).
-    75: ["HOLD_FORCED_CHG_SOC_LIMIT"],
-    76: ["HOLD_FORCED_CHARGE_TIME_0_START"],
-    77: ["HOLD_FORCED_CHARGE_TIME_0_END"],
-    78: ["HOLD_FORCED_CHARGE_TIME_1_START"],
-    79: ["HOLD_FORCED_CHARGE_TIME_1_END"],
-    80: ["HOLD_FORCED_CHARGE_TIME_2_START"],
-    81: ["HOLD_FORCED_CHARGE_TIME_2_END"],
-    # Forced discharge: reg 82 follows the reg-74/66 100W-unit encoding
-    # (0-255 = 0-25.5 kW); reg 83 is a 0-100 % stop SOC.  Hardware-verified on
-    # an EG4 hybrid via the dongle in PR #249 (DevTodd): panel entry 2.5 kW
-    # reads back raw 25, while SOC 18 % reads back raw 18.  Cloud UI takes
-    # float kW [0, 25.5] for reg 82 and int % [0, 100] for reg 83.
-    82: ["HOLD_FORCED_DISCHG_POWER_CMD"],
-    83: ["HOLD_FORCED_DISCHG_SOC_LIMIT"],
-    # Forced discharge time schedule (84-89, packed hour|minute per register;
-    # eg4_web_monitor #295).  Previously unmapped — LOCAL reads surfaced raw
-    # numeric keys.  Named with the canonical packed-time constants so the
-    # values land under stable keys; the cloud's separated
-    # HOLD_FORCED_DISCHARGE_{START|END}_{HOUR|MINUTE}{suffix} names are
-    # distinct, so no collision with cloud-populated parameter caches.
-    84: ["HOLD_FORCED_DISCHARGE_TIME_0_START"],
-    85: ["HOLD_FORCED_DISCHARGE_TIME_0_END"],
-    86: ["HOLD_FORCED_DISCHARGE_TIME_1_START"],
-    87: ["HOLD_FORCED_DISCHARGE_TIME_1_END"],
-    88: ["HOLD_FORCED_DISCHARGE_TIME_2_START"],
-    89: ["HOLD_FORCED_DISCHARGE_TIME_2_END"],
-    # Battery protection
-    100: ["HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT"],
-    # Battery charge/discharge current limits (A, confirmed 2026-02-18)
-    101: ["HOLD_LEAD_ACID_CHARGE_RATE"],
-    102: ["HOLD_LEAD_ACID_DISCHARGE_RATE"],
-    # Max export (sell-back) power.  Cloud-pinned via single-register
-    # named window reads 2026-06-12 (GH eg4_web_monitor#135): remoteRead of
-    # (103, 1) returns exactly HOLD_FEED_IN_GRID_POWER_PERCENT on both an
-    # 18kPV (value 16) and a FlexBOSS21 (value 14).  The protocol-spec name
-    # for reg 103 is "MaxBackflowPower" but the cloud API key is the FEED_IN
-    # one; HOLD_MAX_BACKFLOW_POWER_PERCENT is absent from every named window
-    # on this hardware.  Despite both names the raw value is in 100 W steps,
-    # not percent: a local read of 160 on the 18kPV is the 16 (kW) above.  See
-    # the reg-103 definition and CLOUD_WRITE_DIV10_REGISTERS.
-    103: ["HOLD_FEED_IN_GRID_POWER_PERCENT"],
-    # SOC limits
-    105: ["HOLD_DISCHG_CUT_OFF_SOC_EOD"],  # On-grid discharge cutoff SOC (0-100%)
-    116: ["HOLD_PTOUSER_START_DISCHARGE"],  # Power-to-user start-discharge threshold (W)
-    # System functions (Register 110: 16 bit fields, lineage-wide layout).
-    # See REGISTER_110_PARAM_KEYS above for the per-bit evidence trail; the
-    # historic 18kPV-specific upper-bit layout (green at 8, ECO at 9, buzzer
-    # at 6, working-mode at 10) was disproven by live hardware toggles
-    # (eg4_web_monitor #476 + PR #220) and is gone.
-    110: REGISTER_110_PARAM_KEYS,
-    # System enable 2 is NOT seven consecutive booleans.  The documented
-    # LuxPower layout, independently corroborated by the dedicated AC charge
-    # type API's 0x0e mask, is bit 0; compound fields at bits 1-3 and 4-5;
-    # then bits 6 and 7.  The explicit offsets live in BIT_FIELD_LAYOUT below.
-    # Do not restore FUNC_SNA_BAT_DISCHARGE_CONTROL or
-    # FUNC_PHASE_INDEPEND_COMPENSATE_EN here: those legacy names overlap the
-    # ACChargeType field and therefore cannot represent safe local controls.
-    120: [
-        "FUNC_HALF_HOUR_AC_CHG_START_EN",
-        "BIT_AC_CHARGE_TYPE",
-        "BIT_DISCHG_CONTROL_TYPE",
-        "BIT_ON_GRID_EOD_TYPE",
-        "BIT_GENERATOR_CHARGE_TYPE",
-    ],
-    # Additional verified registers
-    125: ["HOLD_SOC_LOW_LIMIT_EPS_DISCHG"],  # Off-grid SOC limit (verified 2026-01-27)
-    150: ["HOLD_EQUALIZATION_PERIOD"],
-    # AC First time schedule (152-157, packed hour|minute per register;
-    # off-grid/SNA working mode, eg4_web_monitor #295).  Same canonical
-    # packed-time naming rationale as 84-89 above.
-    152: ["HOLD_AC_FIRST_TIME_0_START"],
-    153: ["HOLD_AC_FIRST_TIME_0_END"],
-    154: ["HOLD_AC_FIRST_TIME_1_START"],
-    155: ["HOLD_AC_FIRST_TIME_1_END"],
-    156: ["HOLD_AC_FIRST_TIME_2_START"],
-    157: ["HOLD_AC_FIRST_TIME_2_END"],
-    158: ["HOLD_AC_CHARGE_START_BATTERY_VOLTAGE"],
-    159: ["HOLD_AC_CHARGE_END_BATTERY_VOLTAGE"],
-    160: ["HOLD_AC_CHARGE_START_BATTERY_SOC"],
-    # Register 161 completes the AC-charge-window family (the START/END volt +
-    # START soc siblings above were mapped, END soc was missed by historical
-    # accident). Canonical row is SCALE_NONE % like reg 160, so the local named
-    # read/write pass through raw 1:1 (eg4_web_monitor#331/#332).
-    161: ["HOLD_AC_CHARGE_END_BATTERY_SOC"],
-    # Inverter AC-couple START/END SOC (_12K_HOLD_AC_COUPLE_{START,END}_SOC,
-    # eg4_web_monitor#352) are DELIBERATELY not mapped here: they are CLOUD-ONLY
-    # named params (ControlEndpoints.set_inverter_ac_couple_{start,end}_soc). The
-    # SNA12K-US probe co-locates both onto the FUNC_LSP_BYPASS bitfield block
-    # (regs 219-221 = the 48-bit LSP-bypass bitmap), a block-detection artifact
-    # that cannot pin their true register; the clean sibling *_VOLT params sit at
-    # regs 222/223. Add a row here only with a live LOCAL Modbus probe of the
-    # SOC addresses (SCALE_NONE %, raw 1:1) — hardware-evidence follow-up.
-    169: ["HOLD_ON_GRID_EOD_VOLTAGE"],  # On-grid EOD voltage (V, ×10; cloud-confirmed name)
-    # Peak Shaving time schedule (209-212, packed hour|minute per register;
-    # 2 windows). Same canonical packed-time naming as AC First above.
-    209: ["HOLD_PEAK_SHAVING_TIME_0_START"],
-    210: ["HOLD_PEAK_SHAVING_TIME_0_END"],
-    211: ["HOLD_PEAK_SHAVING_TIME_1_START"],
-    212: ["HOLD_PEAK_SHAVING_TIME_1_END"],
-    # Generator Charge time schedule (256-259, packed hour|minute; 2 windows).
-    256: ["HOLD_GEN_TIME_0_START"],
-    257: ["HOLD_GEN_TIME_0_END"],
-    258: ["HOLD_GEN_TIME_1_START"],
-    259: ["HOLD_GEN_TIME_1_END"],
-    # Off-Grid time schedule (269-274, packed hour|minute; 3 windows).
-    269: ["HOLD_OFF_GRID_TIME_0_START"],
-    270: ["HOLD_OFF_GRID_TIME_0_END"],
-    271: ["HOLD_OFF_GRID_TIME_1_START"],
-    272: ["HOLD_OFF_GRID_TIME_1_END"],
-    273: ["HOLD_OFF_GRID_TIME_2_START"],
-    274: ["HOLD_OFF_GRID_TIME_2_END"],
-    190: ["HOLD_P2"],
-    # Forced-discharge stop voltage — the voltage-regime counterpart of
-    # HOLD_FORCED_DISCHG_SOC_LIMIT (reg 83). Raw encoding verified DECIVOLTS
-    # 2026-06-11: local read raw 400 vs cloud 40 V on an 18kPV. Cloud
-    # read/write uses float volts [40, 56]; see the canonical table.
-    202: ["_12K_HOLD_STOP_DISCHG_VOLT"],
+# 1. Registers with a name here but without a definition: packed start and end times
+# (hour | minute << 8). The portal has separate hour and minute names for them, so
+# the two spellings cannot collide in a parameter cache (eg4_web_monitor #295).
+_NAMES_WITHOUT_DEFINITION: dict[int, str] = {
+    152: "HOLD_AC_FIRST_TIME_0_START",  # off-grid working mode
+    153: "HOLD_AC_FIRST_TIME_0_END",
+    154: "HOLD_AC_FIRST_TIME_1_START",
+    155: "HOLD_AC_FIRST_TIME_1_END",
+    156: "HOLD_AC_FIRST_TIME_2_START",
+    157: "HOLD_AC_FIRST_TIME_2_END",
+    209: "HOLD_PEAK_SHAVING_TIME_0_START",
+    210: "HOLD_PEAK_SHAVING_TIME_0_END",
+    211: "HOLD_PEAK_SHAVING_TIME_1_START",
+    212: "HOLD_PEAK_SHAVING_TIME_1_END",
+    256: "HOLD_GEN_TIME_0_START",
+    257: "HOLD_GEN_TIME_0_END",
+    258: "HOLD_GEN_TIME_1_START",
+    259: "HOLD_GEN_TIME_1_END",
+    269: "HOLD_OFF_GRID_TIME_0_START",
+    270: "HOLD_OFF_GRID_TIME_0_END",
+    271: "HOLD_OFF_GRID_TIME_1_START",
+    272: "HOLD_OFF_GRID_TIME_1_END",
+    273: "HOLD_OFF_GRID_TIME_2_START",
+    274: "HOLD_OFF_GRID_TIME_2_END",
+}
+
+# 2. Registers with a definition but without a name here. A local named read returns
+# their address as the key, and a local named write of the defined name is refused.
+_DEFINED_WITHOUT_NAME: frozenset[int] = frozenset(
+    {9, 10, 59, 60, 61, 62, 90, 91, 99, 112, 118, 119, *range(144, 150), 151}
+    | {*range(162, 169), 176, 177, *range(194, 199)}
+)
+
+# 3. Bits with another name here than in the definitions. None: the definition has a
+# name for the bit, but here it is an unnamed placeholder, which cannot be written.
+_OTHER_BIT_NAMES: dict[int, dict[int, str | None]] = {
     # Register 179: Extended function enable bit field (verified via Modbus probe 2026-02-13)
     # API returns 16 FUNC_* params for this register (alphabetical, NOT bit order).
     # Bit 7 (FUNC_GRID_PEAK_SHAVING) confirmed via live toggle test.
@@ -917,22 +699,10 @@ REGISTER_TO_PARAM_KEYS: dict[int, list[str]] = {
     # family overrides are reserved for hardware-PROVEN divergence (reg 110).
     # No SNA evidence contradicts the shared layout, and consumers suppress
     # sell-back controls on that no-sellback family.
-    179: [
-        "FUNC_179_BIT0",  # Bit 0: unknown
-        "FUNC_179_BIT1",  # Bit 1: unknown
-        "FUNC_179_BIT2",  # Bit 2: unknown
-        "FUNC_PV_SELL_TO_GRID_EN",  # Bit 3: Export PV Only (pinned 2026-06-12, see above)
-        "FUNC_179_BIT4",  # Bit 4: unknown
-        "FUNC_179_BIT5",  # Bit 5: unknown
-        "FUNC_179_BIT6",  # Bit 6: unknown (set on FlexBOSS21)
-        "FUNC_GRID_PEAK_SHAVING",  # Bit 7: Grid peak shaving (confirmed)
-        "FUNC_179_BIT8",  # Bit 8: unknown
-        "FUNC_BAT_CHARGE_CONTROL",  # Bit 9: 0=SOC, 1=Voltage (confirmed 2026-02-18)
-        "FUNC_BAT_DISCHARGE_CONTROL",  # Bit 10: 0=SOC, 1=Voltage (confirmed 2026-02-18)
-        "FUNC_AC_COUPLING_FUNCTION",  # Bit 11: AC coupling function (lineage inference; see above)
-        "FUNC_179_BIT12",  # Bit 12: unknown
-        "FUNC_179_BIT13",  # Bit 13: unknown
-        "FUNC_179_BIT14",  # Bit 14: unknown
+    179: {
+        **dict.fromkeys((0, 1, 2, 4, 5, 6, 8, 12, 13, 14)),
+        3: "FUNC_PV_SELL_TO_GRID_EN",
+        11: "FUNC_AC_COUPLING_FUNCTION",
         # Bit 15: Grid Always On (eg4_web_monitor #559). HARDWARE-PROVEN
         # 2026-08-12: portal toggle flipped local raw 0x1048 -> 0x9048
         # (single-bit XOR 0x8000) with clean restore verified via both cloud
@@ -941,73 +711,102 @@ REGISTER_TO_PARAM_KEYS: dict[int, list[str]] = {
         # getBitByFunction name→bit resolver, 4-for-4 against confirmed
         # anchors bits 3/7/9/10.) The per-family register-179 contract test
         # guards the pin. Cloud name FUNC_ON_GRID_ALWAYS_ON.
-        "FUNC_ON_GRID_ALWAYS_ON",
-    ],
-    # System charge limit (verified via live testing 2026-01-27)
-    227: ["HOLD_SYSTEM_CHARGE_SOC_LIMIT"],
-    # System charge voltage limit (V, ×10, confirmed 2026-02-18)
-    228: ["HOLD_SYSTEM_CHARGE_VOLT_LIMIT"],
-    # Grid peak shaving family (eg4-gfu5, located 2026-06-12 via single-register
-    # cloud window reads on an 18kPV AND a FlexBOSS21 — both devices agree):
-    #   206 = _12K_HOLD_GRID_PEAK_SHAVING_POWER   (PS1; deci-kW: raw 120 -> "12")
-    #   207 = _12K_HOLD_GRID_PEAK_SHAVING_SOC     (%, raw 1:1: raw 80 -> "80")
-    #   208 = _12K_HOLD_GRID_PEAK_SHAVING_VOLT    (decivolts: raw 520 -> "52")
-    #   218 = _12K_HOLD_GRID_PEAK_SHAVING_SOC_2   (%, raw 1:1: raw 50 -> "50")
-    #   219 = _12K_HOLD_GRID_PEAK_SHAVING_VOLT_2  (decivolts: raw 520 -> "52")
-    #   232 = _12K_HOLD_GRID_PEAK_SHAVING_POWER_2 (PS2; deci-kW: raw 120 -> "12")
-    # The old `231: ["_12K_HOLD_GRID_PEAK_SHAVING_POWER"]` entry here was WRONG:
-    # single-register cloud reads of (231,1) return ZERO named parameters on both
-    # inverters while (206,1) names PS1.  Local name-writes through the old entry
-    # landed in register 231 — a real but UNKNOWN field (raw 0; a past raw write
-    # quantized 55 -> 54, i.e. even values only) — deliberately left unmapped.
-    #
-    # The power (206/232) and voltage (208/219) raw encodings are now VERIFIED,
-    # so the whole family is mapped for local reads: pylxpweb#158 (DoubleDoc)
-    # wrote raw 41 to PS1 locally and the portal + LCD displayed 4.1 (deci-kW),
-    # and a 2026-07-04 live cloud test wrote "12" -> read back "12" (raw 120);
-    # the SOC (207/218, raw 1:1) and volt (208/219, decivolts) encodings were
-    # cross-checked raw-vs-named in the 2026-06-12 sweep responses.  The four
-    # power/voltage members carry a DIV_10 raw encoding, so the transport decode
-    # scales them to the cloud's engineering string (LOCAL_PARAM_SCALE_DIV10
-    # below); the two SOC members are raw 1:1 and surface unchanged.  See the
-    # canonical table rows in registers/inverter_holding.py for the evidence.
-    206: ["_12K_HOLD_GRID_PEAK_SHAVING_POWER"],
-    207: ["_12K_HOLD_GRID_PEAK_SHAVING_SOC"],
-    208: ["_12K_HOLD_GRID_PEAK_SHAVING_VOLT"],
-    218: ["_12K_HOLD_GRID_PEAK_SHAVING_SOC_2"],
-    219: ["_12K_HOLD_GRID_PEAK_SHAVING_VOLT_2"],
-    232: ["_12K_HOLD_GRID_PEAK_SHAVING_POWER_2"],
+        15: "FUNC_ON_GRID_ALWAYS_ON",
+    },
     # Register 233: Extended function enable 2 bit field (verified via Modbus probe 2026-02-13)
     # API returns 9 params for this register (alphabetical, NOT bit order).
     # Bit 1 (FUNC_BATTERY_BACKUP_CTRL) confirmed via live toggle test.
     # Bit 12 (FUNC_SPORADIC_CHARGE) confirmed via web UI toggle + Modbus read (0→4096, 4096→0).
     # Other known params: BIT_DRY_CONTRACTOR_MULTIPLEX, BIT_LCD_TYPE, BIT_OUT_CT_POSITION,
     # FUNC_BATTERY_CALIBRATION_EN, FUNC_ENERTEK_WORKING_MODE, FUNC_FAN_DC3
-    233: [
-        "FUNC_QUICK_CHG_START_EN",  # Bit 0: Quick charge start enable (confirmed)
-        "FUNC_BATTERY_BACKUP_CTRL",  # Bit 1: Battery backup control (confirmed)
-        "FUNC_233_BIT2",  # Bit 2: unknown
-        "FUNC_233_BIT3",  # Bit 3: unknown
-        "FUNC_233_BIT4",  # Bit 4: unknown
-        "FUNC_233_BIT5",  # Bit 5: unknown
-        "FUNC_233_BIT6",  # Bit 6: unknown
-        "FUNC_233_BIT7",  # Bit 7: unknown
-        "FUNC_233_BIT8",  # Bit 8: unknown
-        "FUNC_233_BIT9",  # Bit 9: unknown
-        "FUNC_233_BIT10",  # Bit 10: unknown
-        "FUNC_233_BIT11",  # Bit 11: unknown
-        "FUNC_SPORADIC_CHARGE",  # Bit 12: Sporadic charge enable (confirmed)
-        "FUNC_233_BIT13",  # Bit 13: unknown
-        "FUNC_233_BIT14",  # Bit 14: unknown
-        "FUNC_233_BIT15",  # Bit 15: unknown
-    ],
-    # Register 234: Quick charge duration in minutes (single value register).
-    # Writable setpoint; also reads as the live remaining-minutes countdown
-    # while a quick charge is active. Confirmed on 18kPV (cloud reg dump) and
-    # LXP-LB (eg4_web_monitor#251). Enables LOCAL/HYBRID quick charge + the
-    # quick_charge_minute feature detection in _probe_optional_features.
-    234: ["SNA_HOLD_QUICK_CHARGE_MINUTE"],
+    233: dict.fromkeys((2, 3, 10)),
 }
+
+
+def _bit_names(register: int, fields: dict[int, HoldingRegisterDefinition]) -> list[str]:
+    """Return the names of a bit register, in bit order."""
+    if any(field.field_width > 1 for field in fields.values()):
+        # Not one name per bit. BIT_FIELD_LAYOUT has the offsets.
+        return [fields[bit].api_param_key for bit in sorted(fields)]
+    names: dict[int, str | None] = {bit: field.api_param_key for bit, field in fields.items()}
+    names |= _OTHER_BIT_NAMES.get(register, {})
+    # A list index is a bit position, so a gap needs a placeholder. A register with
+    # gaps lists all 16 bits.
+    bits = range(max(names) + 1)
+    if any(names.get(bit) is None for bit in bits):
+        bits = range(16)
+    return [names.get(bit) or f"FUNC_{register}_BIT{bit}" for bit in bits]
+
+
+def _register_to_param_keys() -> dict[int, list[str]]:
+    table = {register: [name] for register, name in _NAMES_WITHOUT_DEFINITION.items()}
+    for register, entries in HOLDING_BY_ADDRESS.items():
+        if register in _DEFINED_WITHOUT_NAME:
+            continue
+        fields = {e.bit_position: e for e in entries if e.bit_position is not None}
+        table[register] = _bit_names(register, fields) if fields else [entries[0].api_param_key]
+    return dict(sorted(table.items()))
+
+
+# Register -> parameter names. A value register has one name, a bit register one per
+# bit. The names were checked on an 18KPV and are shared by all inverter families.
+REGISTER_TO_PARAM_KEYS: dict[int, list[str]] = _register_to_param_keys()
+
+# Register 110 system-function bit layout — SHARED by every inverter family
+# (eg4_web_monitor #476). Both families ever hardware-toggle-tested (18kPV
+# 2026-07-21, 12000XP/SNA PR #220) match the ant0nkr/lxp_modbus
+# H_FUNCTION_ENABLE_3 lineage layout in every position this project has
+# hardware evidence for (bits 7, 10, 14, 15), while the historic
+# 18kPV-specific upper-bit table matched none of them — so the hybrid and
+# EG4_OFFGRID tables no longer diverge. Be precise about what that evidence
+# is, since mistaking "the names lined up" for "we toggled it" is what
+# produced #476 in the first place: bits 10, 14 and 15 are toggle-proven
+# (18kPV take-load-together, 18kPV green, 12000XP ECO), while bit 7 rests on
+# the SNA cloud decode plus a constant raw 0x0080 — strong, but not a
+# toggle. Every position that once looked like a genuine source conflict has
+# resolved in the lineage layout's favour once someone toggled it: bit 8
+# (#476) and bit 5 (#242) were both our decode being wrong about the
+# position while EG4 was only ever reporting the name.
+# Displaced/unproven slots are FUNC_110_BITn placeholders (same convention as reg 179/233 unknowns):
+# an honest gap beats an unverified decode served as truth — a local write
+# through a wrong slot flips an unrelated config bit while reporting
+# success (#476: every HYBRID/LOCAL "Off-Grid Mode" toggle wrote the
+# PVCT-sample region instead of green mode).
+#
+# Evidence per bit:
+#   0-4:   all sources agree (18kPV cloud decode, SNA cloud decode,
+#          lxp_modbus).
+#   5-6:   unknown (lxp_modbus: CT-sample-ratio field). Bit 5 was the
+#          FUNC_TAKE_LOAD_TOGETHER slot — DISPROVEN by the 2026-08-01 18kPV
+#          toggle test below: bit 5 stayed SET across a take-load-together
+#          off/on cycle, so whatever it is, it is not that flag. It keeps a
+#          placeholder rather than lxp_modbus's CT-ratio name because a
+#          multi-bit sample-ratio field must never be exposed as a writable
+#          bool, and its low bit has had no independent test here. Bit 6 was
+#          the old table's buzzer slot; buzzer is pinned at 7.
+#   7:     FUNC_BUZZER_EN — SNA cloud decode + constant raw 0x0080
+#          (PR #220); lxp_modbus agrees lineage-wide.
+#   8-9:   unknown (lxp_modbus: PVCT sample type field). Bit 8 was the old
+#          FUNC_GREEN_EN slot — DISPROVEN by the 2026-07-21 18kPV toggle
+#          test (eg4_web_monitor #476/#194).
+#   10:    FUNC_TAKE_LOAD_TOGETHER — hardware toggle-verified 2026-08-01 on
+#          an 18kPV (45XXXXXX18, pylxpweb #242). Driving EG4's OWN cloud
+#          functionControl by NAME (the server picks the bit, we only read
+#          raw) moved raw 1056 -> 32 on False and back to 1056 on True: a
+#          single bit-10 delta (0x0400), byte-perfect on restore, with bit 5
+#          untouched throughout. This is the capture the issue asked for; it
+#          settles the EG4-decode-vs-lxp_modbus dispute in lxp_modbus's
+#          favour, the same way #476's bit-14 result did. The two sources
+#          never actually conflicted about behaviour — EG4's decode reports
+#          the NAME and its server resolves that name to bit 10.
+#   11-13: unknown (old PVCT/CT sample slots).
+#   14:    FUNC_GREEN_EN — hardware toggle-verified 2026-07-21 on an 18kPV
+#          (45XXXXXX18): cloud green-mode enable flips raw 1056 <-> 17440, a
+#          single bit-14 delta, with the EG4 cloud decode changing in
+#          lockstep; lxp_modbus GreenModeEn agrees.
+#   15:    FUNC_BATTERY_ECO_EN — 12000XP live toggle (raw 0x0080 <->
+#          0x8080, PR #220); lxp_modbus EcoModeEn agrees.
+REGISTER_110_PARAM_KEYS: list[str] = REGISTER_TO_PARAM_KEYS[110]
 
 # ============================================================================
 # EG4_OFFGRID (SNA PLATFORM) FAMILY OVERRIDES
@@ -1121,11 +920,11 @@ MIDBOX_BIT_FIELD_LAYOUT: dict[str, tuple[int, int]] = {
 # Width-one entries preserve boolean read/write semantics; wider entries are
 # integer fields validated against the width before an RMW write.
 BIT_FIELD_LAYOUT: dict[str, tuple[int, int]] = {
-    "FUNC_HALF_HOUR_AC_CHG_START_EN": (0, 1),
-    "BIT_AC_CHARGE_TYPE": (1, 3),
-    "BIT_DISCHG_CONTROL_TYPE": (4, 2),
-    "BIT_ON_GRID_EOD_TYPE": (6, 1),
-    "BIT_GENERATOR_CHARGE_TYPE": (7, 1),
+    **{
+        entry.api_param_key: (entry.bit_position, entry.field_width)
+        for entry in HOLDING_BY_ADDRESS[120]
+        if entry.bit_position is not None
+    },
     **MIDBOX_BIT_FIELD_LAYOUT,
 }
 
