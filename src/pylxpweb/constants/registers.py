@@ -688,7 +688,7 @@ _OTHER_BIT_NAMES: dict[int, dict[int, str | None]] = {
     #     (XOR 0x0008 = single bit 3) with the named FUNC_PV_SELL_TO_GRID_EN
     #     flipping True->False in lockstep; re-enable restored 0x104c,
     #     verified by re-read.
-    #   - 18kPV 4512670118: same toggle, same 0x104c -> 0x1044 -> restored
+    #   - 18kPV 45******18: same toggle, same 0x104c -> 0x1044 -> restored
     #     0x104c, verified.
     # Register-level evidence equivalent to a local before/after probe,
     # proven directly on both family models — no extrapolation needed.

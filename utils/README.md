@@ -567,7 +567,7 @@ $ pylxpweb-diagnostics --username myuser --password mypass
   │  ├─ Group 1: 2 inverter(s)
   │  │  ├─ MID Device: 4524850115
   │  │  │  ✅ Runtime data collected
-  │  │  ├─ Inverter 1: 4512670118
+  │  │  ├─ Inverter 1: 1234567890
   │  │  │  ├─ Refreshing runtime/energy/battery data...
   │  │  │  │  ✅ Runtime data
   │  │  │  │  ✅ Energy data

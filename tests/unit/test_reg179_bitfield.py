@@ -33,7 +33,7 @@ class TestReg179Bitfield:
         PV sell first enable') and the transport map's cloud name
         FUNC_PV_SELL_TO_GRID_EN agree on (179, 3) — pinned by 2026-06-12
         live cloud toggles raw-verified on both a FlexBOSS21 (52842P0581)
-        and an 18kPV (4512670118): raw 0x104c <-> 0x1044, single bit 3."""
+        and an 18kPV (45******18): raw 0x104c <-> 0x1044, single bit 3."""
         from pylxpweb.constants import REGISTER_TO_PARAM_KEYS
 
         reg = BY_NAME["battery_wakeup_enable"]

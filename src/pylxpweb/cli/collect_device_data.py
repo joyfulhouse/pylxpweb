@@ -61,7 +61,7 @@ SENSITIVE_PARAM_KEYS = {
 def sanitize_serial(serial: str) -> str:
     """Mask a serial number for privacy.
 
-    Example: "4512670118" -> "45******18"
+    Example: "1234567890" -> "12******90"
     """
     if len(serial) >= 6:
         return f"{serial[:2]}{'*' * (len(serial) - 4)}{serial[-2:]}"
@@ -84,7 +84,7 @@ def mask_serials(obj: Any, serial_map: dict[str, str]) -> Any:
     """Return a copy of ``obj`` with every serial number masked.
 
     A serial also appears inside other values, for example in a battery key
-    ("4512670118_Battery_ID_01"), and a device can name one that isn't in the
+    ("1234567890_Battery_ID_01"), and a device can name one that isn't in the
     account (``masterInverterSn``). So this first collects the values of all
     serial fields and then replaces them, and those in ``serial_map``, everywhere.
     """

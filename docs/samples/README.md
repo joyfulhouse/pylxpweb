@@ -30,7 +30,7 @@ Collecting diagnostic samples from different inverter models, firmware versions,
 - 14 battery attributes per module (temperature, voltage, SoC, SoH, etc.)
 - Complete parameter register mapping
 
-### battery_probe_4512670118_20260225_054219.txt
+### battery_probe_20260225_054219.txt
 
 Raw log of a battery probe on one inverter with three batteries (2026-02-25, pylxpweb 0.9.14): repeated local Modbus reads of the battery slots from input register 5000 on, with 3, 4, 5 and 6 slots per read, including the failed reads.
 

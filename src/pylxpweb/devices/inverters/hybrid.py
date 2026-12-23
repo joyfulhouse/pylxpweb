@@ -1329,7 +1329,7 @@ class HybridInverter(GenericInverter):
     # web UI).  Bit pinned 2026-06-12 ~16:05-16:07 PT via authorized live
     # cloud toggles with raw verification (remoteRead (179,1) valueFrame,
     # base64 LE uint16) on BOTH 12K-hybrid models: FlexBOSS21 52842P0581 and
-    # 18kPV 4512670118 each toggled raw 0x104c <-> 0x1044 (XOR 0x0008 =
+    # 18kPV 45******18 each toggled raw 0x104c <-> 0x1044 (XOR 0x0008 =
     # single bit 3) in lockstep with the named param, restores verified by
     # re-read.  These overrides replace the cloud-only BaseInverter
     # implementations with the same dual-path dispatch the battery

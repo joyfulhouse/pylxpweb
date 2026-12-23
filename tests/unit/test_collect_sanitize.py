@@ -12,7 +12,7 @@ from pylxpweb.cli.collect_device_data import (
     sanitize_serial,
 )
 
-SERIAL = "4512670118"
+SERIAL = "1234567890"
 SERIAL_MAP = {SERIAL: sanitize_serial(SERIAL)}
 
 
@@ -33,7 +33,7 @@ def test_api_responses_hide_serials_inside_other_values() -> None:
     assert SERIAL not in text
     assert "BAT0012345" not in text
     first = result["battery_info"]["batteryArray"][0]
-    assert first == {"batteryKey": "45******18_Battery_ID_01", "batterySn": "Battery_ID_01"}
+    assert first == {"batteryKey": "12******90_Battery_ID_01", "batterySn": "Battery_ID_01"}
 
 
 def test_registers_hide_a_master_inverter_outside_the_account() -> None:
@@ -71,5 +71,5 @@ def test_registers_hide_a_master_inverter_outside_the_account() -> None:
 def test_input_is_not_changed() -> None:
     data = {"serialNum": SERIAL, "count": 3, "flag": True, "none": None}
 
-    assert mask_serials(data, {}) == {**data, "serialNum": "45******18"}
+    assert mask_serials(data, {}) == {**data, "serialNum": "12******90"}
     assert data["serialNum"] == SERIAL

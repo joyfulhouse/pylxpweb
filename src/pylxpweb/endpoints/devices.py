@@ -408,7 +408,7 @@ class DeviceEndpoints(BaseEndpoint):
 
         Example:
             # Get dongle serial from inverter info
-            info = await client.devices.get_inverter_info("4512670118")
+            info = await client.devices.get_inverter_info("1234567890")
             datalog_sn = info.datalogSn
 
             # Check if dongle is online

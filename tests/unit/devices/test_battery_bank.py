@@ -1093,7 +1093,7 @@ class TestBankCapacityPrefersBmsValues:
         )
         bank = BatteryBank(
             client=mock_client,
-            inverter_serial="4512670118",
+            inverter_serial="1234567890",
             battery_info=battery_info,
         )
 

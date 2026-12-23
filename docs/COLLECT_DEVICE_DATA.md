@@ -152,7 +152,7 @@ Or use the short flag `-S`:
 pylxpweb-collect -u YOUR_EMAIL -p YOUR_PASSWORD -S
 ```
 
-This replaces serial numbers like `4512670118` with `45******18` in the output files.
+This replaces serial numbers like `1234567890` with `12******90` in the output files.
 
 ---
 
@@ -180,11 +180,11 @@ Output Directory: /Users/you/
 Discovering devices in your account...
 
 Found 2 device(s):
-  1. EG4-18KPV (4512670118) - Online
+  1. EG4-18KPV (1234567890) - Online
   2. Grid Boss (4524850115) - Online
 
 [1/2] Processing: EG4-18KPV
-  Serial: 4512670118
+  Serial: 1234567890
   Status: Online
     Register ranges: 1
       - 0 to 366
@@ -193,8 +193,8 @@ Found 2 device(s):
         Register    0: Block size= 2,  12 params
         Register    2: Block size= 5,   1 params
         ...
-    Writing EG418KPV_4512670118.json...
-    Writing EG418KPV_4512670118.md...
+    Writing EG418KPV_1234567890.json...
+    Writing EG418KPV_1234567890.md...
   Done!
 
 [2/2] Processing: Grid Boss
@@ -213,8 +213,8 @@ Files created in: /Users/you/
     >>> pylxpweb_device_data_20251125_143022.zip <<<
 
   Individual files (included in zip):
-    - EG418KPV_4512670118.json
-    - EG418KPV_4512670118.md
+    - EG418KPV_1234567890.json
+    - EG418KPV_1234567890.md
     - GridBoss_4524850115.json
     - GridBoss_4524850115.md
 ```
@@ -246,8 +246,8 @@ To request support for your inverter model(s), please:
    >>> pylxpweb_device_data_20251125_143022.zip <<<
 
    The zip contains these files:
-     - EG418KPV_4512670118.json
-     - EG418KPV_4512670118.md
+     - EG418KPV_1234567890.json
+     - EG418KPV_1234567890.md
      - GridBoss_4524850115.json
      - GridBoss_4524850115.md
 ```
@@ -337,7 +337,7 @@ They do **NOT** contain:
 pylxpweb-collect -u YOUR_EMAIL -p YOUR_PASSWORD --sanitize
 ```
 
-This replaces serial numbers like `4512670118` with `45******18` throughout the output files, making them safe to share publicly.
+This replaces serial numbers like `1234567890` with `12******90` throughout the output files, making them safe to share publicly.
 
 ---
 

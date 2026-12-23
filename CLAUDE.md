@@ -659,7 +659,7 @@ plant_name = "Example Station"
 location = "123 Main St, Anytown, USA"
 
 # ❌ WRONG: Real values
-serial_number = "4512670118"  # Actual device
+serial_number = "45..."  # Serial number of an actual device
 plant_name = "6245 N WILLARD"  # Real address
 ```
 

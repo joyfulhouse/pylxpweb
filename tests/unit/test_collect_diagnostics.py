@@ -19,9 +19,9 @@ class TestSanitizeValue:
 
     def test_sanitize_serial_number_long(self) -> None:
         """Test sanitization of long serial number."""
-        result = sanitize_value("serialNum", "4512670118")
-        assert result == "45******18"
-        assert len(result) == len("4512670118")
+        result = sanitize_value("serialNum", "1234567890")
+        assert result == "12******90"
+        assert len(result) == len("1234567890")
 
     def test_sanitize_serial_number_short(self) -> None:
         """Test sanitization of short serial number."""
@@ -148,7 +148,7 @@ class TestSanitizeDiagnostics:
                             },
                             "inverters": [
                                 {
-                                    "serial_number": "4512670118",
+                                    "serial_number": "1234567890",
                                     "model": "EG4-18KPV",
                                     "battery_bank": {
                                         "batteries": [
@@ -177,7 +177,7 @@ class TestSanitizeDiagnostics:
         mid_device = station["parallel_groups"][0]["mid_device"]
         assert mid_device["serial_number"] == "45******15"
         inverter = station["parallel_groups"][0]["inverters"][0]
-        assert inverter["serial_number"] == "45******18"
+        assert inverter["serial_number"] == "12******90"
 
         # Check preservation of safe data
         assert result["collection_timestamp"] == "2025-11-20T14:30:00"

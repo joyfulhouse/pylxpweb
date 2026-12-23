@@ -2094,7 +2094,7 @@ class TestGridSellBackOperations:
         Pinned 2026-06-12 ~16:05-16:07 PT via authorized live cloud toggles
         with raw verification (remoteRead (179,1) valueFrame, base64 LE
         uint16) on BOTH 12K-hybrid models: FlexBOSS21 52842P0581 and 18kPV
-        4512670118 each toggled raw 0x104c <-> 0x1044 (XOR 0x0008 = single
+        45******18 each toggled raw 0x104c <-> 0x1044 (XOR 0x0008 = single
         bit 3) in lockstep with the named param; restores verified by
         re-read.  The list index in REGISTER_TO_PARAM_KEYS IS the bit
         position, and the FUNC_EXT_BIT constant must agree.
@@ -2129,7 +2129,7 @@ class TestPVSellToGridDualPath:
 
     Bit pinned 2026-06-12 ~16:05-16:07 PT via authorized live cloud toggles
     raw-verified on BOTH 12K-hybrid models — FlexBOSS21 52842P0581 and
-    18kPV 4512670118 each toggled reg-179 raw 0x104c <-> 0x1044 (XOR 0x0008
+    18kPV 45******18 each toggled reg-179 raw 0x104c <-> 0x1044 (XOR 0x0008
     = single bit 3), restores verified by re-read.  The transport tests
     below use those exact live frames as vectors.
     """

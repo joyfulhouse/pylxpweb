@@ -18,7 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New `docs/inverters/LUXPOWER_MODELS.md`: every inverter on Luxpower's website, with its
   number of PV inputs and the type codes and firmware codes known so far.
 - New "Device Sample" issue form for owners of a model that isn't recognized yet.
-- Serial numbers in three GridBOSS samples are masked.
+- Serial numbers in three GridBOSS samples are masked, and the examples and tests no
+  longer use the serial number of a real 18kPV.
 
 ## [0.10.0b26] - 2026-12-23
 
@@ -2074,7 +2075,7 @@ entries below were accumulated during the beta cycle._
   (179, 1) valueFrame (base64, little-endian uint16) on BOTH 12K-hybrid
   models — FlexBOSS21 52842P0581 (`disable_pv_sell_to_grid` toggled raw
   `0x104c` → `0x1044`, XOR `0x0008` = single bit 3, named param True→False
-  in lockstep; re-enable restored `0x104c`, verified) and 18kPV 4512670118
+  in lockstep; re-enable restored `0x104c`, verified) and 18kPV 45******18
   (same toggle, same `0x104c` → `0x1044` → restored `0x104c`, verified).
   Register-level evidence equivalent to a local before/after probe, proven
   directly on both family models — no extrapolation needed. The
@@ -2763,7 +2764,7 @@ for full detail.
 
 ```python
 # Get inverter info to find dongle serial
-info = await client.api.devices.get_inverter_info("4512670118")
+info = await client.api.devices.get_inverter_info("1234567890")
 
 # Check dongle status
 status = await client.api.devices.get_dongle_status(info.datalogSn)
