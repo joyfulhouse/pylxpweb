@@ -126,9 +126,8 @@ async def test_inverter_overview_filter_by_plant(live_client: LuxpowerClient) ->
 @pytest.mark.asyncio
 async def test_locale_region_endpoint(live_client: LuxpowerClient) -> None:
     """Test locale region endpoint."""
-    session = await live_client._get_session()
-
-    async with session.post(
+    async with live_client._send(
+        "POST",
         f"{live_client.base_url}/WManage/locale/region",
         data="continent=NORTH_AMERICA",
         headers={"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"},
@@ -152,9 +151,8 @@ async def test_locale_region_endpoint(live_client: LuxpowerClient) -> None:
 @pytest.mark.asyncio
 async def test_locale_country_endpoint(live_client: LuxpowerClient) -> None:
     """Test locale country endpoint."""
-    session = await live_client._get_session()
-
-    async with session.post(
+    async with live_client._send(
+        "POST",
         f"{live_client.base_url}/WManage/locale/country",
         data="region=NORTH_AMERICA",
         headers={"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"},
