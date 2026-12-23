@@ -24,7 +24,12 @@ from pylxpweb.constants import (
     SOC_MAX_PERCENT,
     SOC_MIN_PERCENT,
 )
-from pylxpweb.exceptions import LuxpowerAPIError, LuxpowerConnectionError, LuxpowerDeviceError
+from pylxpweb.exceptions import (
+    LuxpowerAPIError,
+    LuxpowerConnectionError,
+    LuxpowerDeviceError,
+    WrongDeviceKindError,
+)
 from pylxpweb.models import OperatingMode
 from pylxpweb.parameter_freshness import (
     CLOUD_PARAM_REGISTERS,
@@ -4646,6 +4651,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
 
         Raises:
             ValueError: If minute is provided and is not a positive integer.
+            WrongDeviceKindError: If the device is known to be a GridBOSS. It is
+                not tried through the cloud then.
 
         Example:
             >>> await inverter.enable_quick_charge()
@@ -4716,6 +4723,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             ):
                 self._invalidate_parameters_cache()
                 return True
+        except WrongDeviceKindError:
+            raise  # wrong on every route, so no other one may be tried
         except Exception as err:
             _LOGGER.debug(
                 "Paired quick-charge start frame (regs 233+234) rejected "
@@ -4730,6 +4739,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         try:
             if not await wire.write_named_parameters({self._cloud_param_key(233, 0): True}):
                 return False
+        except WrongDeviceKindError:
+            raise
         except Exception as err:
             _LOGGER.debug(
                 "Bit-only quick-charge start rejected for %s: %s",

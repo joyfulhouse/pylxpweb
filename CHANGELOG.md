@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `pylxpweb.device_kind`: whether a device is an inverter or a GridBOSS, as read
+  from holding register 19, locally or through the portal. Transports report it
+  as `device_kind`. It is `UNKNOWN` until the register was read, for type codes the
+  library does not know (including 0), and while two readings contradict each other.
+- `WrongDeviceKindError`, a `ValueError`, for the refused writes below.
+
 ### Changed
 
 - **Behaviour change for Python callers:** in cloud mode, 15 methods of an
@@ -29,6 +37,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A local write of a single bit raises `TransportReadError` if the register is
   missing from the answer it reads first. The built-in transports already refuse
   such a short answer. For other transports, the other bits would have been set to 0.
+- **Behaviour change for Python callers:** `write_named_parameters` now refuses a
+  parameter that belongs only to the other kind of device. It raises
+  `WrongDeviceKindError` before anything is sent, on local, cloud and hybrid
+  transports. If your code tries the cloud after a failed local write, it must not
+  do so after this error: the name is wrong for the device on every route. Both
+  kinds use some of the same registers for different settings, so such a write
+  changed the wrong setting:
+  `HOLD_PV_INPUT_MODE` on a GridBOSS overwrote the smart port modes, and
+  `FUNC_BATTERY_BACKUP_CTRL` changed a smart load SOC limit. Both the local and the
+  portal spelling of a name are refused. If the kind is
+  unknown, nothing changes. This is not a check of every write: raw writes by
+  address are not checked, and neither are direct calls to `client.api.control`,
+  such as `write_parameter`, `control_function` and `control_bit_param`.
+- **Behaviour change for Python callers:** on a device known to be a GridBOSS,
+  a local `read_named_parameters` returns `BIT_MIDBOX_SP_MODE_1` to `_4` for
+  register 20, not `HOLD_PV_INPUT_MODE`. For the other registers where a GridBOSS
+  has a setting of its own (for example 227 or 233), it returns the address as
+  the key instead of an inverter name.
 
 ### Removed
 
