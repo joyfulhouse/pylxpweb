@@ -436,7 +436,6 @@ class FirmwareUpdateMixin(_FirmwareMixinBase):
 
         from pylxpweb.models import FirmwareUpdateInfo
 
-        client = _require_cloud(self._client, self.serial_number)
         serial: str = self.serial_number
 
         # Check cache (only if not forced)
@@ -465,6 +464,8 @@ class FirmwareUpdateMixin(_FirmwareMixinBase):
 
                     if cache_age < cache_ttl:
                         return self._firmware_update_info
+
+        client = _require_cloud(self._client, self.serial_number)
 
         # Get current update status from API
         status = await client.api.firmware.get_firmware_update_status()

@@ -22,7 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   attribute 'api'`. They now raise `LuxpowerDeviceError` with the reason. This covers
   the inverter setters that go only through the portal, quick discharge, all
   GridBOSS settings and firmware updates. For an inverter without any connection it
-  also covers quick charge, `read_parameters` and `write_parameters`. For a station
+  also covers quick charge, `read_parameters`, `write_parameters` and the methods
+  built on them, such as `get_ac_charge_soc_limits`. For a station
   from `Station.from_local_discovery` it covers `set_daylight_saving_time`,
   `get_daylight_saving_time_enabled` and `ParallelGroup.get_combined_energy`.
 - `is_local_only` raised the same `AttributeError` for such a device. It now returns
