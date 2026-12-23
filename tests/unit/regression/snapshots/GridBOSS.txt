@@ -228,7 +228,7 @@ device.grid_voltage = 245.2
 device.has_data = True
 device.has_local_transport = True
 device.hybrid_power = 1031.0
-device.is_local_only = refused, AttributeError: 'NoneType' object has no attribute 'username'
+device.is_local_only = True
 device.is_off_grid = False
 device.latest_firmware_version = None
 device.load_l1_current = 0.4
@@ -276,56 +276,56 @@ device.ups_power = 951.0
 device.ups_voltage = 243.9
 
 [writes/modbus]
-gridboss.disable_ac_couple(port=1) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.disable_ac_couple(port=2) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.disable_ac_couple(port=3) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.disable_ac_couple(port=4) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.disable_smart_load(port=1) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.disable_smart_load(port=2) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.disable_smart_load(port=3) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.disable_smart_load(port=4) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.enable_ac_couple(port=1) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.enable_ac_couple(port=2) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.enable_ac_couple(port=3) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.enable_ac_couple(port=4) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.enable_smart_load(port=1) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.enable_smart_load(port=2) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.enable_smart_load(port=3) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.enable_smart_load(port=4) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_ac_couple_end_soc(port=1, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_ac_couple_end_soc(port=2, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_ac_couple_end_soc(port=3, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_ac_couple_end_soc(port=4, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_ac_couple_start_soc(port=1, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_ac_couple_start_soc(port=2, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_ac_couple_start_soc(port=3, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_ac_couple_start_soc(port=4, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_generator_charge_end_soc(percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_generator_charge_end_voltage(volts=51) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_generator_charge_end_voltage(volts=52.3) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_generator_charge_start_soc(percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_generator_charge_start_voltage(volts=51) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_generator_charge_start_voltage(volts=52.3) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_generator_remote_auto_turn_off_time(minutes=12) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_end_soc(port=1, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_end_soc(port=2, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_end_soc(port=3, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_end_soc(port=4, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_grid_on(port=1, enable=True) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_grid_on(port=2, enable=True) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_grid_on(port=3, enable=True) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_grid_on(port=4, enable=True) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_grid_on(port=1, enable=False) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_start_soc(port=1, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_start_soc(port=2, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_start_soc(port=3, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_start_soc(port=4, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_port_mode(port=1, mode=0) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_port_mode(port=2, mode=0) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_port_mode(port=3, mode=0) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_port_mode(port=4, mode=0) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_port_mode(port=1, mode=1) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_port_mode(port=1, mode=2) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+gridboss.disable_ac_couple(port=1) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.disable_ac_couple(port=2) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.disable_ac_couple(port=3) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.disable_ac_couple(port=4) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.disable_smart_load(port=1) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.disable_smart_load(port=2) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.disable_smart_load(port=3) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.disable_smart_load(port=4) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.enable_ac_couple(port=1) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.enable_ac_couple(port=2) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.enable_ac_couple(port=3) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.enable_ac_couple(port=4) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.enable_smart_load(port=1) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.enable_smart_load(port=2) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.enable_smart_load(port=3) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.enable_smart_load(port=4) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_ac_couple_end_soc(port=1, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_ac_couple_end_soc(port=2, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_ac_couple_end_soc(port=3, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_ac_couple_end_soc(port=4, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_ac_couple_start_soc(port=1, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_ac_couple_start_soc(port=2, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_ac_couple_start_soc(port=3, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_ac_couple_start_soc(port=4, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_generator_charge_end_soc(percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_generator_charge_end_voltage(volts=51) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_generator_charge_end_voltage(volts=52.3) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_generator_charge_start_soc(percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_generator_charge_start_voltage(volts=51) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_generator_charge_start_voltage(volts=52.3) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_generator_remote_auto_turn_off_time(minutes=12) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_end_soc(port=1, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_end_soc(port=2, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_end_soc(port=3, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_end_soc(port=4, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_grid_on(port=1, enable=True) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_grid_on(port=2, enable=True) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_grid_on(port=3, enable=True) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_grid_on(port=4, enable=True) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_grid_on(port=1, enable=False) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_start_soc(port=1, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_start_soc(port=2, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_start_soc(port=3, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_start_soc(port=4, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_port_mode(port=1, mode=0) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_port_mode(port=2, mode=0) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_port_mode(port=3, mode=0) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_port_mode(port=4, mode=0) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_port_mode(port=1, mode=1) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_port_mode(port=1, mode=2) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
 
 [named reads/modbus]
 0 = 192
@@ -910,56 +910,56 @@ refresh with parameters = read I0 x40 [a11a0100200001c2444f4e474c453030303112000
 same as modbus = 257 of 257 values
 
 [writes/dongle]
-gridboss.disable_ac_couple(port=1) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.disable_ac_couple(port=2) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.disable_ac_couple(port=3) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.disable_ac_couple(port=4) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.disable_smart_load(port=1) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.disable_smart_load(port=2) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.disable_smart_load(port=3) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.disable_smart_load(port=4) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.enable_ac_couple(port=1) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.enable_ac_couple(port=2) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.enable_ac_couple(port=3) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.enable_ac_couple(port=4) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.enable_smart_load(port=1) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.enable_smart_load(port=2) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.enable_smart_load(port=3) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.enable_smart_load(port=4) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_ac_couple_end_soc(port=1, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_ac_couple_end_soc(port=2, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_ac_couple_end_soc(port=3, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_ac_couple_end_soc(port=4, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_ac_couple_start_soc(port=1, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_ac_couple_start_soc(port=2, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_ac_couple_start_soc(port=3, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_ac_couple_start_soc(port=4, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_generator_charge_end_soc(percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_generator_charge_end_voltage(volts=51) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_generator_charge_end_voltage(volts=52.3) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_generator_charge_start_soc(percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_generator_charge_start_voltage(volts=51) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_generator_charge_start_voltage(volts=52.3) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_generator_remote_auto_turn_off_time(minutes=12) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_end_soc(port=1, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_end_soc(port=2, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_end_soc(port=3, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_end_soc(port=4, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_grid_on(port=1, enable=True) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_grid_on(port=2, enable=True) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_grid_on(port=3, enable=True) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_grid_on(port=4, enable=True) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_grid_on(port=1, enable=False) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_start_soc(port=1, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_start_soc(port=2, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_start_soc(port=3, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_load_start_soc(port=4, percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_port_mode(port=1, mode=0) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_port_mode(port=2, mode=0) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_port_mode(port=3, mode=0) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_port_mode(port=4, mode=0) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_port_mode(port=1, mode=1) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-gridboss.set_smart_port_mode(port=1, mode=2) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+gridboss.disable_ac_couple(port=1) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.disable_ac_couple(port=2) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.disable_ac_couple(port=3) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.disable_ac_couple(port=4) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.disable_smart_load(port=1) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.disable_smart_load(port=2) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.disable_smart_load(port=3) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.disable_smart_load(port=4) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.enable_ac_couple(port=1) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.enable_ac_couple(port=2) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.enable_ac_couple(port=3) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.enable_ac_couple(port=4) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.enable_smart_load(port=1) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.enable_smart_load(port=2) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.enable_smart_load(port=3) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.enable_smart_load(port=4) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_ac_couple_end_soc(port=1, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_ac_couple_end_soc(port=2, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_ac_couple_end_soc(port=3, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_ac_couple_end_soc(port=4, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_ac_couple_start_soc(port=1, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_ac_couple_start_soc(port=2, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_ac_couple_start_soc(port=3, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_ac_couple_start_soc(port=4, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_generator_charge_end_soc(percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_generator_charge_end_voltage(volts=51) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_generator_charge_end_voltage(volts=52.3) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_generator_charge_start_soc(percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_generator_charge_start_voltage(volts=51) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_generator_charge_start_voltage(volts=52.3) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_generator_remote_auto_turn_off_time(minutes=12) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_end_soc(port=1, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_end_soc(port=2, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_end_soc(port=3, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_end_soc(port=4, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_grid_on(port=1, enable=True) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_grid_on(port=2, enable=True) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_grid_on(port=3, enable=True) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_grid_on(port=4, enable=True) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_grid_on(port=1, enable=False) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_start_soc(port=1, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_start_soc(port=2, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_start_soc(port=3, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_load_start_soc(port=4, percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_port_mode(port=1, mode=0) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_port_mode(port=2, mode=0) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_port_mode(port=3, mode=0) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_port_mode(port=4, mode=0) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_port_mode(port=1, mode=1) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
+gridboss.set_smart_port_mode(port=1, mode=2) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has only a local connection, and this operation needs the cloud
 
 [named reads/dongle]
 same as modbus = 311 of 311 values

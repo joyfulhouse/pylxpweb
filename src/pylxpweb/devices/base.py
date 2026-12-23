@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Never, TypeVar
 
+from pylxpweb.exceptions import LuxpowerDeviceError
 from pylxpweb.validation import (
     MAX_ELAPSED_HOURS,
     MAX_ENERGY_DELTA,
@@ -102,6 +103,19 @@ if TYPE_CHECKING:
     from pylxpweb import LuxpowerClient
     from pylxpweb.transports.data import InverterEnergyData, MidboxRuntimeData
     from pylxpweb.transports.protocol import InverterTransport, TerminalInverterTransport
+
+
+def _require_cloud(client: LuxpowerClient | None, serial_number: str) -> LuxpowerClient:
+    """Return the client, or raise if the device has only a local connection.
+
+    Raises:
+        LuxpowerDeviceError: If there is no client.
+    """
+    if client is None:
+        raise LuxpowerDeviceError(
+            f"{serial_number} has only a local connection, and this operation needs the cloud"
+        )
+    return client
 
 
 @dataclass
@@ -583,7 +597,14 @@ class BaseDevice(ABC):
             True if the device was created from local transport without
             cloud API credentials, False otherwise.
         """
-        return self._local_transport is not None and not self._client.username
+        return self._local_transport is not None and (
+            self._client is None or not self._client.username
+        )
+
+    @property
+    def _cloud(self) -> LuxpowerClient:
+        """The cloud client, for an operation that only the portal offers."""
+        return _require_cloud(self._client, self.serial_number)
 
     # ------------------------------------------------------------------
     # Transport link health (eg4-57g / integration #226)

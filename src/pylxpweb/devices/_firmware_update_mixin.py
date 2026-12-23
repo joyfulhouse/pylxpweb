@@ -13,6 +13,8 @@ import re
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
+from .base import _require_cloud
+
 _LOGGER = logging.getLogger(__name__)
 
 # Classifying an update-API error as "busy" decides whether the orchestrator
@@ -366,7 +368,7 @@ class FirmwareUpdateMixin(_FirmwareMixinBase):
                     return self._firmware_update_info
 
         # Fetch from API (requires cloud client)
-        client: LuxpowerClient = self._client
+        client = _require_cloud(self._client, self.serial_number)
         serial: str = self.serial_number
         model: str = self.model
 
@@ -434,7 +436,7 @@ class FirmwareUpdateMixin(_FirmwareMixinBase):
 
         from pylxpweb.models import FirmwareUpdateInfo
 
-        client: LuxpowerClient = self._client
+        client = _require_cloud(self._client, self.serial_number)
         serial: str = self.serial_number
 
         # Check cache (only if not forced)
@@ -574,7 +576,7 @@ class FirmwareUpdateMixin(_FirmwareMixinBase):
         # Import here to avoid circular imports
         from pylxpweb.models import FirmwareUpdateInfo
 
-        client: LuxpowerClient = self._client
+        client = _require_cloud(self._client, self.serial_number)
         serial: str = self.serial_number
 
         # Start the firmware update
@@ -640,7 +642,7 @@ class FirmwareUpdateMixin(_FirmwareMixinBase):
         like ``notAllowedInParallel`` will never clear and must be surfaced
         immediately rather than polled for the whole busy budget.
         """
-        client: LuxpowerClient = self._client
+        client = _require_cloud(self._client, self.serial_number)
         serial: str = self.serial_number
         return await client.api.firmware.check_update_eligibility(serial)
 
@@ -658,7 +660,7 @@ class FirmwareUpdateMixin(_FirmwareMixinBase):
         several, this picks whichever the server listed first rather than the
         most recent, and the caller's attribution would need revisiting.
         """
-        client: LuxpowerClient = self._client
+        client = _require_cloud(self._client, self.serial_number)
         serial: str = self.serial_number
         status = await client.api.firmware.get_firmware_update_status()
         return next(
@@ -688,7 +690,7 @@ class FirmwareUpdateMixin(_FirmwareMixinBase):
 
         from pylxpweb.exceptions import LuxpowerError
 
-        client: LuxpowerClient = self._client
+        client = _require_cloud(self._client, self.serial_number)
         serial: str = self.serial_number
         try:
             runtime = await client.api.devices.get_inverter_runtime(serial)

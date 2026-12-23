@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Behaviour change for Python callers:** on a device with only a local connection,
+  methods that need the portal raised `AttributeError: 'NoneType' object has no
+  attribute 'api'`. They now raise `LuxpowerDeviceError` with the reason. This covers
+  the inverter setters that go only through the portal, quick discharge, all
+  GridBOSS settings and firmware updates.
+- `is_local_only` raised the same `AttributeError` for such a device. It now returns
+  `True`.
 - **Behaviour change for Python callers:** in cloud mode, 15 methods of an
   inverter reported "off" or 0 when the portal's answer did not contain the
   setting. They now raise `LuxpowerDeviceError`, as they already did for an on/off
