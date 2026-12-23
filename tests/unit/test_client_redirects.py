@@ -380,7 +380,7 @@ async def test_password_in_the_base_url_stays_on_that_server(portal: Portal) -> 
         ("https://other.example /secret", "to an invalid address"),
         ("https://other.example:99999/secret", "to an invalid address"),
         ("http://[secret/", "to an invalid address"),
-        ("//[::1]@", "to an invalid address"),
+        ("//[::1]@", "to an "),  # The reason depends on the version of yarl.
     ],
 )
 def test_refused_targets(location: str, shown: str) -> None:

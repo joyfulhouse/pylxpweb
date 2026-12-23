@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Behaviour change:** the cloud client follows a redirect only within the same scheme,
   host and port. Any other redirect raises `LuxpowerAPIError`, and nothing is sent to
-  the new address. The error names that address, without path, query or credentials.
+  the new address. While an expired session is renewed, it is `LuxpowerConnectionError`.
+  The error names the new address, without path, query or credentials.
   This covers every request to the portal: login, renewed login, data, settings,
   firmware, exports and the command line tools.
   - **Why:** aiohttp follows every redirect and repeats the request body on a 307 or
@@ -25,8 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     repeats the request once.
   - **Exception:** if the portal names that login page with another address, the client
     also logs in again and repeats the request once, which can be a write, but only at
-    the configured address; it no longer opens the other page, and so no longer fails
-    if that page cannot be reached.
+    the configured address. It no longer opens the other page. Before, it gave up if
+    that page could not be reached or answered with an error.
 - `yarl` is now a direct dependency. aiohttp already installs it.
 
 ## [0.10.0b26] - 2026-12-23
