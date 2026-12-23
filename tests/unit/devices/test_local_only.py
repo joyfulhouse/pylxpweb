@@ -11,6 +11,8 @@ import pytest
 
 from pylxpweb.devices.inverters.hybrid import HybridInverter
 from pylxpweb.devices.mid_device import MIDDevice
+from pylxpweb.devices.parallel_group import ParallelGroup
+from pylxpweb.devices.station import Location, Station
 from pylxpweb.exceptions import LuxpowerDeviceError
 from pylxpweb.transports.exceptions import TransportReadError
 
@@ -117,3 +119,29 @@ async def test_an_inverter_without_any_connection_still_warns(
     assert not device.parameters_complete
     with pytest.raises(LuxpowerDeviceError, match="no cloud connection"):
         await device.write_parameters({67: 50})
+
+
+async def test_station_and_parallel_group() -> None:
+    station = Station(
+        client=NO_CLIENT,
+        plant_id=7,
+        name="Local",
+        location=Location(address="", country=""),
+        timezone="UTC",
+        created_date=datetime.now(),
+    )
+    group = ParallelGroup(
+        client=NO_CLIENT, station=station, name="A", first_device_serial="1234567890"
+    )
+    assert await group.get_combined_energy() == {"today_kwh": 0.0, "lifetime_kwh": 0.0}
+    group.inverters = [inverter()]
+
+    with pytest.raises(LuxpowerDeviceError, match="^Station 7 has no cloud connection"):
+        await station.set_daylight_saving_time(True)
+    assert station.daylight_saving_time is False
+    with pytest.raises(LuxpowerDeviceError, match="^Station 7 has no cloud connection"):
+        await station.get_daylight_saving_time_enabled()
+    with pytest.raises(LuxpowerDeviceError, match="^Parallel group A has no cloud connection"):
+        await group.get_combined_energy()
+    # It needs the client's time zone, so it stops before the portal.
+    assert await station.sync_dst_setting() is False

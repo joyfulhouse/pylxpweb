@@ -105,16 +105,14 @@ if TYPE_CHECKING:
     from pylxpweb.transports.protocol import InverterTransport, TerminalInverterTransport
 
 
-def _require_cloud(client: LuxpowerClient | None, serial_number: str) -> LuxpowerClient:
+def _require_cloud(client: LuxpowerClient | None, name: str) -> LuxpowerClient:
     """Return the client, or raise if there is none.
 
     Raises:
         LuxpowerDeviceError: Without a client, as on a local-only device.
     """
     if client is None:
-        raise LuxpowerDeviceError(
-            f"{serial_number} has no cloud connection, and this operation needs one"
-        )
+        raise LuxpowerDeviceError(f"{name} has no cloud connection, and this operation needs one")
     return client
 
 
