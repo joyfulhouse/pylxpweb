@@ -55,7 +55,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - With a local transport, a failed read in `get_operating_mode` and
     `get_sporadic_charge` raises `LuxpowerDeviceError`. Before, it raised the
     transport's own error, such as `TransportReadError`.
-
 - **Behaviour change for Python callers:** `write_named_parameters` now refuses a
   parameter that belongs only to the other kind of device. It raises
   `WrongDeviceKindError` before anything is sent, on local, cloud and hybrid
@@ -74,6 +73,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   register 20, not `HOLD_PV_INPUT_MODE`. For the other registers where a GridBOSS
   has a setting of its own (for example 227 or 233), it returns the address as
   the key instead of an inverter name.
+- **Behaviour change for Python callers:** the getters of the cloud client
+  (`client.api.control`) invented a value when the portal's answer did not contain
+  the setting:
+
+  | Getters | Before | Now |
+  |---|---|---|
+  | `get_battery_backup_status` and the 11 other on/off getters | `False` | raise `LuxpowerDeviceError` |
+  | `get_ac_charge_type` | 0 (time) | raises `LuxpowerDeviceError` |
+  | `get_battery_charge_current`, `get_battery_discharge_current` | 200 | raise `LuxpowerDeviceError` |
+  | `get_system_charge_soc_limit` | 100 | raises `LuxpowerDeviceError` |
+  | The seven schedule getters | 00:00 | raise `LuxpowerDeviceError` |
+  | `get_ac_charge_soc_limits`, `get_ac_charge_voltage_limits` | 0 | `None` for the missing value |
+
+  Inverter methods that ask the cloud client pass this on.
 
 ### Removed
 
