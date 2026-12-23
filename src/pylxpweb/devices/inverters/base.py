@@ -24,7 +24,12 @@ from pylxpweb.constants import (
     SOC_MAX_PERCENT,
     SOC_MIN_PERCENT,
 )
-from pylxpweb.exceptions import LuxpowerAPIError, LuxpowerConnectionError, LuxpowerDeviceError
+from pylxpweb.exceptions import (
+    LuxpowerAPIError,
+    LuxpowerConnectionError,
+    LuxpowerDeviceError,
+    WrongDeviceKindError,
+)
 from pylxpweb.models import OperatingMode
 from pylxpweb.parameter_freshness import (
     CLOUD_PARAM_REGISTERS,
@@ -2402,7 +2407,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         for name, address in CLOUD_PARAM_REGISTERS.items():
             if value is None and address == register:
                 value = response.parameters.get(name)
-        if value is None:
+        if value in (None, ""):
             raise LuxpowerDeviceError(
                 f"Parameter {param_key} (register {register}) was missing from the cloud response"
             )
@@ -2456,7 +2461,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         client = self._require_client(register, "read")
         response = await client.api.control.read_parameters(self.serial_number, register, 1)
         value = response.parameters.get(param_key)
-        if value is None:
+        if value in (None, ""):
             raise LuxpowerDeviceError(
                 f"Parameter {param_key} (register {register} bit {bit}) "
                 "was missing from the cloud response"
@@ -4645,6 +4650,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
 
         Raises:
             ValueError: If minute is provided and is not a positive integer.
+            WrongDeviceKindError: If the device is known to be a GridBOSS. It is
+                not tried through the cloud then.
 
         Example:
             >>> await inverter.enable_quick_charge()
@@ -4715,6 +4722,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             ):
                 self._invalidate_parameters_cache()
                 return True
+        except WrongDeviceKindError:
+            raise  # wrong on every route, so no other one may be tried
         except Exception as err:
             _LOGGER.debug(
                 "Paired quick-charge start frame (regs 233+234) rejected "
@@ -4729,6 +4738,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         try:
             if not await wire.write_named_parameters({self._cloud_param_key(233, 0): True}):
                 return False
+        except WrongDeviceKindError:
+            raise
         except Exception as err:
             _LOGGER.debug(
                 "Bit-only quick-charge start rejected for %s: %s",

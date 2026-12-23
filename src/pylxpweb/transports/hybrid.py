@@ -12,6 +12,8 @@ import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import TYPE_CHECKING, Any, TypeVar
 
+from pylxpweb.device_kind import DeviceKind, check_parameters_fit
+
 from .capabilities import TransportCapabilities
 from .data import BatteryBankData, InverterEnergyData, InverterRuntimeData
 from .exceptions import (
@@ -95,6 +97,9 @@ class HybridTransport(BaseTransport):
         super().__init__(local_transport.serial)
         self._local = local_transport
         self._http = http_transport
+        # Each of the two checks named writes itself, so both need the same kind.
+        local_transport._same_device = http_transport
+        http_transport._same_device = local_transport
         self._prefer_local = prefer_local
         self._local_retry_interval = local_retry_interval
         self._local_failed_at: float | None = None
@@ -105,6 +110,14 @@ class HybridTransport(BaseTransport):
         """Get combined capabilities (prefers local capabilities)."""
         # Local typically has more capabilities (direct register access)
         return self._local.capabilities
+
+    @property
+    def device_kind(self) -> DeviceKind:
+        """Inverter or GridBOSS, as read by either of the two transports.
+
+        UNKNOWN if they contradict each other.
+        """
+        return self._local.device_kind
 
     @property
     def is_using_local(self) -> bool:
@@ -405,7 +418,11 @@ class HybridTransport(BaseTransport):
         Raises:
             TransportWriteError: If both local and HTTP fail
             TransportTimeoutError: If request times out
+            WrongDeviceKindError: If a name belongs only to the other kind of
+                device (inverter or GridBOSS) and the kind of this one is known.
+                It is never tried through HTTP then.
         """
+        check_parameters_fit(self.device_kind, parameters)
         return await self._with_fallback(
             lambda: self._local.write_named_parameters(parameters),
             lambda: self._http.write_named_parameters(parameters),

@@ -7,15 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `pylxpweb.device_kind`: whether a device is an inverter or a GridBOSS, as read
+  from holding register 19, locally or through the portal. Transports report it
+  as `device_kind`. It is `UNKNOWN` until the register was read, for type codes the
+  library does not know (including 0), and while two readings contradict each other.
+- `WrongDeviceKindError`, a `ValueError`, for the refused writes below.
+
 ### Changed
 
-- **Behaviour change for Python callers:** in cloud mode, 15 methods of an
+- **Behaviour change for Python callers:** in cloud mode, 19 methods of an
   inverter reported "off" or 0 when the portal's answer did not contain the
   setting. They now raise `LuxpowerDeviceError`, as they already did for an on/off
   setting with a local transport.
   - On/off: `get_charge_last`, `get_battery_charge_control`,
     `get_battery_discharge_control`, `get_ac_couple_status`,
     `get_pv_sell_to_grid_status`, `get_ac_charge_settings`
+  - Methods built on these: `get_battery_charge_control_mode`,
+    `get_battery_discharge_control_mode`, `get_active_charge_limit`,
+    `get_active_discharge_cutoff`
   - Values: `get_charge_current_limit`, `get_discharge_current_limit`,
     `get_system_charge_soc_limit`, `get_system_charge_volt_limit`,
     `get_on_grid_cutoff_soc`, `get_off_grid_cutoff_soc`,
@@ -41,6 +52,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - In cloud mode: `get_ac_charge_soc_limits`, `get_ac_charge_voltage_limits` and
     `get_sporadic_charge`.
   - `get_ac_charge_voltage_limits` keeps tenths of a volt.
+  - With a local transport, a failed read in `get_operating_mode` and
+    `get_sporadic_charge` raises `LuxpowerDeviceError`. Before, it raised the
+    transport's own error, such as `TransportReadError`.
+
+- **Behaviour change for Python callers:** `write_named_parameters` now refuses a
+  parameter that belongs only to the other kind of device. It raises
+  `WrongDeviceKindError` before anything is sent, on local, cloud and hybrid
+  transports. If your code tries the cloud after a failed local write, it must not
+  do so after this error: the name is wrong for the device on every route. Both
+  kinds use some of the same registers for different settings, so such a write
+  changed the wrong setting:
+  `HOLD_PV_INPUT_MODE` on a GridBOSS overwrote the smart port modes, and
+  `FUNC_BATTERY_BACKUP_CTRL` changed a smart load SOC limit. Both the local and the
+  portal spelling of a name are refused. If the kind is
+  unknown, nothing changes. This is not a check of every write: raw writes by
+  address are not checked, and neither are direct calls to `client.api.control`,
+  such as `write_parameter`, `control_function` and `control_bit_param`.
+- **Behaviour change for Python callers:** on a device known to be a GridBOSS,
+  a local `read_named_parameters` returns `BIT_MIDBOX_SP_MODE_1` to `_4` for
+  register 20, not `HOLD_PV_INPUT_MODE`. For the other registers where a GridBOSS
+  has a setting of its own (for example 227 or 233), it returns the address as
+  the key instead of an inverter name.
 
 ### Removed
 

@@ -25,6 +25,7 @@ from dataclasses import dataclass, fields
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
+from pylxpweb.device_kind import DeviceKind, device_kind_from_type_code
 from pylxpweb.provenance import EnergyProvenance, derived_provenance, unknown_provenance
 from pylxpweb.registers import (
     BATTERY_BASE_ADDRESS,
@@ -36,6 +37,7 @@ from pylxpweb.registers import (
 
 from ._canonical_reader import read_battery_serial
 from ._register_readers import (
+    DEVICE_TYPE_REGISTER,
     is_midbox_device,
     read_device_type_async,
     read_firmware_version_async,
@@ -318,6 +320,8 @@ if TYPE_CHECKING:
         _register_observer: RegisterObserver | None
 
         def _new_register_capture(self) -> _RegisterCapture: ...
+
+        def _note_device_kind(self, kind: DeviceKind) -> None: ...
 
         async def _read_input_registers(self, start: int, count: int) -> list[int]: ...
 
@@ -1763,6 +1767,10 @@ class RegisterDataMixin(_DataMixinBase):
         if 110 in result:
             self._last_hold_110 = result[110]
 
+        # Raw reads and the parameter refresh both pass here.
+        if DEVICE_TYPE_REGISTER in result:
+            self._note_device_kind(device_kind_from_type_code(result[DEVICE_TYPE_REGISTER]))
+
         if segments:
             await self._notify_observed_segments((RegisterSpace.HOLDING, segments))
         return result
@@ -1863,6 +1871,7 @@ class RegisterDataMixin(_DataMixinBase):
         segments = self._new_observed_segments()
         reader = _capture_register_reads(self._read_holding_registers, segments)
         result = await read_device_type_async(reader)
+        self._note_device_kind(device_kind_from_type_code(result))
         if segments:
             await self._notify_observed_segments((RegisterSpace.HOLDING, segments))
         return result
