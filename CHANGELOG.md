@@ -87,6 +87,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   | `get_ac_charge_soc_limits`, `get_ac_charge_voltage_limits` | 0 | `None` for the missing value |
 
   Inverter methods that ask the cloud client pass this on.
+- **Behaviour change for Python callers:** these cached inverter properties
+  returned 0 when the parameters were loaded but did not contain the setting. They
+  now return `None`, as they do before the first load: `ac_charge_power_limit`,
+  `pv_charge_power_limit`, `battery_charge_current_limit`,
+  `battery_discharge_current_limit`, `discharge_recovery_lag_soc`,
+  `discharge_recovery_lag_volt` and `quick_charge_minute`.
+- `battery_soc_limits` reported 10 % for a missing limit. That entry is now `None`.
 
 ### Removed
 

@@ -936,6 +936,41 @@ class TestInverterControlOperations:
         # Verify returned data
         assert limits == {"on_grid_limit": 15, "off_grid_limit": 20}
 
+        # One of them missing: the other one is still there
+        inverter.parameters = {"HOLD_SOC_LOW_LIMIT_EPS_DISCHG": 0}
+        assert inverter.battery_soc_limits == {"on_grid_limit": None, "off_grid_limit": 0}
+
+        inverter.parameters = None
+        assert inverter.battery_soc_limits is None
+
+    @pytest.mark.parametrize(
+        ("name", "key"),
+        [
+            ("ac_charge_power_limit", "HOLD_AC_CHARGE_POWER_CMD"),
+            ("pv_charge_power_limit", "HOLD_FORCED_CHG_POWER_CMD"),
+            ("battery_charge_current_limit", "HOLD_LEAD_ACID_CHARGE_RATE"),
+            ("battery_discharge_current_limit", "HOLD_LEAD_ACID_DISCHARGE_RATE"),
+            ("discharge_recovery_lag_soc", "HOLD_DISCHG_RECOVERY_LAG_SOC"),
+            ("discharge_recovery_lag_volt", "HOLD_DISCHG_RECOVERY_LAG_VOLT"),
+            ("quick_charge_minute", "SNA_HOLD_QUICK_CHARGE_MINUTE"),
+        ],
+    )
+    def test_missing_parameter_is_none_and_not_zero(
+        self, mock_client: LuxpowerClient, name: str, key: str
+    ) -> None:
+        inverter = ConcreteInverter(
+            client=mock_client, serial_number="1234567890", model="TestModel"
+        )
+        inverter._features.discharge_recovery_hysteresis = True
+        inverter._features.quick_charge_minute = True
+
+        inverter.parameters = {"HOLD_OTHER": 1}
+        assert getattr(inverter, name) is None
+        inverter.parameters = {key: 0}
+        assert getattr(inverter, name) == 0
+        inverter.parameters = {key: "20"}
+        assert getattr(inverter, name) == (2.0 if name.endswith("lag_volt") else 20)
+
     @pytest.mark.asyncio
     async def test_set_battery_soc_limits_both(self, mock_client: LuxpowerClient) -> None:
         """Test setting both SOC limits."""
