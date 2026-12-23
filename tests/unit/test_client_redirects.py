@@ -26,6 +26,7 @@ STATUSES = [301, 302, 303, 307, 308]
 LOGIN = "/WManage/api/login"
 LOGIN_PAGE = "/WManage/web/login"
 RUNTIME = "/WManage/api/inverter/getInverterRuntime"
+WRITE = "/WManage/web/maintain/remoteSet/write"
 SAMPLES = Path(__file__).parents[1] / "samples"
 
 Reply = Callable[[web.Request], Awaitable[web.StreamResponse] | web.StreamResponse]
@@ -244,6 +245,25 @@ class TestExpiredSession:
         with pytest.raises(LuxpowerAPIError, match="redirects to"):
             await client._request("POST", RUNTIME)
         assert portal.paths() == [RUNTIME, LOGIN, RUNTIME]
+        assert other.seen == []
+
+    @pytest.mark.parametrize("busy", [0, 1, 2, 3])
+    @pytest.mark.parametrize("login_works", [True, False])
+    async def test_transient_retries_do_not_repeat_the_login_or_the_write(
+        self, client: LuxpowerClient, portal: Portal, other: Portal, busy: int, login_works: bool
+    ) -> None:
+        def write(_: web.Request) -> web.Response:
+            if portal.paths().count(WRITE) <= busy:
+                return web.json_response({"success": False, "msg": "DATAFRAME_TIMEOUT"})
+            return web.Response(status=302, headers={"Location": other.url + LOGIN_PAGE})
+
+        portal.replies[WRITE] = write
+        if not login_works:
+            portal.replies[LOGIN] = _redirect(302, other.url + LOGIN_PAGE)
+        with pytest.raises(LuxpowerAPIError, match="redirects to"):
+            await client._request("POST", WRITE)
+        assert portal.paths() == [WRITE] * (busy + 1) + [LOGIN] + [WRITE] * login_works
+        assert client._consecutive_errors == (1 if login_works else busy + 2)
         assert other.seen == []
 
     async def test_login_itself_sent_to_a_login_page_elsewhere(

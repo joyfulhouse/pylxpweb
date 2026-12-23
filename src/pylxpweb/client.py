@@ -108,6 +108,7 @@ class _RedirectError(LuxpowerAPIError):
     def __init__(self, message: str, *, to_login_page: bool = False) -> None:
         super().__init__(message)
         self.to_login_page = to_login_page
+        self.handled = False
 
 
 def _origin(url: URL) -> tuple[str, str | None, int | None]:
@@ -929,6 +930,10 @@ class LuxpowerClient:
             raise LuxpowerAPIError(f"HTTP {err.status}: {err.message}") from err
 
         except _RedirectError as err:
+            if err.handled:
+                # From a nested request: a transient retry, a replay or a login.
+                raise
+            err.handled = True
             _raise_if_session_closed(session, err)
             self._handle_request_error(err)
             # A login page at another scheme or port still means an expired session.
