@@ -799,7 +799,7 @@ class ControlEndpoints(BaseEndpoint):
     def _require_parameter(parameters: dict[str, Any], param_key: str) -> Any:
         """Return a parameter, or raise: a missing one must not pass for 0 or off."""
         value = parameters.get(param_key)
-        if value is None:
+        if value in (None, ""):
             raise LuxpowerDeviceError(f"Parameter {param_key} was missing from the cloud response")
         return value
 
@@ -2418,8 +2418,8 @@ class ControlEndpoints(BaseEndpoint):
             for key in ("HOLD_AC_CHARGE_START_BATTERY_SOC", "HOLD_AC_CHARGE_SOC_LIMIT")
         )
         return {
-            "start_soc": None if start is None else int(start),
-            "end_soc": None if end is None else int(end),
+            "start_soc": None if start in (None, "") else int(start),
+            "end_soc": None if end in (None, "") else int(end),
         }
 
     async def set_ac_charge_voltage_limits(

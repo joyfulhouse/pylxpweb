@@ -183,9 +183,10 @@ class TestFunctionStatusHelpers:
             ({"FUNC_EPS_EN": False}, False),
             ({"FUNC_EPS_EN": 0}, False),
             ({"FUNC_EPS_EN": None}, None),
+            ({"FUNC_EPS_EN": ""}, None),
             ({}, None),
         ],
-        ids=["true", "false", "zero", "null", "absent"],
+        ids=["true", "false", "zero", "null", "empty", "absent"],
     )
     async def test_battery_backup_off_is_not_the_same_as_missing(
         self, control: ControlEndpoints, parameters: dict[str, Any], expected: bool | None
@@ -554,9 +555,12 @@ class TestMissingSettings:
 
         assert await control.get_ac_charge_type(SERIAL) == 0
 
-    async def test_soc_limits_keep_the_one_that_is_there(self, control: ControlEndpoints) -> None:
+    @pytest.mark.parametrize("missing", [{}, {"HOLD_AC_CHARGE_START_BATTERY_SOC": ""}])
+    async def test_soc_limits_keep_the_one_that_is_there(
+        self, control: ControlEndpoints, missing: dict[str, str]
+    ) -> None:
         control.read_device_parameters_ranges = AsyncMock(
-            return_value={"HOLD_AC_CHARGE_SOC_LIMIT": "0"}
+            return_value={"HOLD_AC_CHARGE_SOC_LIMIT": "0"} | missing
         )
 
         assert await control.get_ac_charge_soc_limits(SERIAL) == {"start_soc": None, "end_soc": 0}
