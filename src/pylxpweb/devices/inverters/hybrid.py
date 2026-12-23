@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Any
 
+from pylxpweb._portal_scale import portal_divisor
 from pylxpweb.constants import ScheduleType
 from pylxpweb.exceptions import LuxpowerDeviceError
 from pylxpweb.models import BatteryControlMode
@@ -81,7 +82,7 @@ class HybridInverter(GenericInverter):
             return 1  # the portal shows the raw number
         if register in (66, 74):
             return 10 if self.model_family == InverterFamily.EG4_HYBRID else None
-        return self._register_scale_divisor(register)
+        return portal_divisor(register)
 
     def _settings_from(
         self, params: dict[str, Any], registers: tuple[int, ...]
@@ -407,7 +408,7 @@ class HybridInverter(GenericInverter):
                 raise LuxpowerDeviceError(
                     "Setting a schedule requires a transport or a cloud client"
                 )
-            response = await self._client.api.control._set_schedule(
+            response = await self._cloud.api.control._set_schedule(
                 self.serial_number,
                 schedule_type,
                 period,
@@ -462,7 +463,7 @@ class HybridInverter(GenericInverter):
                 raise LuxpowerDeviceError(
                     "Reading a schedule requires a transport or a cloud client"
                 )
-            return await self._client.api.control._get_schedule(
+            return await self._cloud.api.control._get_schedule(
                 self.serial_number, schedule_type, period
             )
 

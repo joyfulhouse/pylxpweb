@@ -307,8 +307,8 @@ device.bus2_voltage = 321.1
 device.consumption_power = 452
 device.device_type_code = 12
 device.discharge_power_limit = 100
-device.discharge_recovery_lag_soc = 0
-device.discharge_recovery_lag_volt = 0.0
+device.discharge_recovery_lag_soc = None
+device.discharge_recovery_lag_volt = None
 device.energy_lifetime_charging = 4431.4
 device.energy_lifetime_discharging = 3824.7
 device.energy_lifetime_export = 3880.6
@@ -370,7 +370,7 @@ device.inverter_power = 445
 device.inverter_power_l1 = 0
 device.inverter_power_l2 = 0
 device.inverter_temperature = 17
-device.is_local_only = refused, AttributeError: 'NoneType' object has no attribute 'username'
+device.is_local_only = True
 device.is_lost = False
 device.is_us_version = False
 device.is_using_generator = False
@@ -445,7 +445,7 @@ inverter.disable_peak_shaving_mode() = read H179 x1 | write H179=64 (FC06) [0106
 inverter.disable_pv_charge_priority() = read H21 x1 | write H21=63189 (FC06) [01060015f6d5] -> True
 inverter.disable_pv_sell_to_grid() = read H179 x1 | write H179=64 (FC06) [010600b30040] -> True
 inverter.disable_quick_charge() = read H233 x1 | write H233=16 (FC06) [010600e90010] -> True
-inverter.disable_quick_discharge() = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.disable_quick_discharge() = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
 inverter.enable_ac_charge_mode() = read H21 x1 | write H21=63189 (FC06) [01060015f6d5] -> True
 inverter.enable_battery_backup() = read H21 x1 | write H21=63189 (FC06) [01060015f6d5] -> True
 inverter.enable_battery_backup_ctrl() = read H233 x1 | write H233=18 (FC06) [010600e90012] -> True
@@ -457,7 +457,7 @@ inverter.enable_peak_shaving_mode() = read H179 x1 | write H179=192 (FC06) [0106
 inverter.enable_pv_charge_priority() = read H21 x1 | write H21=65237 (FC06) [01060015fed5] -> True
 inverter.enable_pv_sell_to_grid() = read H179 x1 | write H179=72 (FC06) [010600b30048] -> True
 inverter.enable_quick_charge(minute=33) = read H233 x1 | write H233=17,33 (FC16) [011000e900020400110021] -> True
-inverter.enable_quick_discharge() = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.enable_quick_discharge() = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
 inverter.get_ac_charge_mode_status() = read H21 x1 -> True
 inverter.get_ac_couple_status() = read H179 x1 -> False
 inverter.get_battery_backup_ctrl_status() = read H233 x1 -> False
@@ -472,21 +472,21 @@ inverter.get_pv_charge_priority_status() = read H21 x1 -> False
 inverter.get_pv_sell_to_grid_status() = read H179 x1 -> False
 inverter.get_quick_charge_detail() = read H233 x2 -> {success: True, hasUnclosedQuickChargeTask: False, hasUnclosedQuickDischargeTask: False, remainTimeBeforeQuickChargeStop: 0, unclosedQuickChargeTaskId: None, unclosedQuickChargeTaskStatus: None, lowVoltProtect: False, quickChargeMinute: 0}
 inverter.get_quick_charge_status() = read H233 x1 -> False
-inverter.get_quick_discharge_status() = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_ac_charge_power(power_kw=6) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_ac_charge_power(power_kw=4.5) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_ac_charge_soc_limit(soc_percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.get_quick_discharge_status() = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_ac_charge_power(power_kw=6) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_ac_charge_power(power_kw=4.5) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_ac_charge_soc_limit(soc_percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
 inverter.set_ac_couple(enabled=True) = read H179 x1 | write H179=2112 (FC06) [010600b30840] -> True
 inverter.set_ac_couple(enabled=False) = read H179 x1 | write H179=64 (FC06) [010600b30040] -> True
-inverter.set_battery_charge_current(current_amps=57) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_battery_discharge_current(current_amps=57) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_battery_soc_limits(on_grid_limit=23, off_grid_limit=87) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_feed_in_grid_power_kw(power_kw=6) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_feed_in_grid_power_kw(power_kw=4.5) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_feed_in_grid_power_percent(percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_forced_discharge_power(power_kw=6) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_forced_discharge_power(power_kw=4.5) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_forced_discharge_soc_limit(soc_percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.set_battery_charge_current(current_amps=57) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_battery_discharge_current(current_amps=57) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_battery_soc_limits(on_grid_limit=23, off_grid_limit=87) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_feed_in_grid_power_kw(power_kw=6) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_feed_in_grid_power_kw(power_kw=4.5) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_feed_in_grid_power_percent(percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_forced_discharge_power(power_kw=6) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_forced_discharge_power(power_kw=4.5) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_forced_discharge_soc_limit(soc_percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
 inverter.set_grid_peak_shaving_power(power_kw=6) = write H206=60 (FC06) [010600ce003c] -> True
 inverter.set_grid_peak_shaving_power(power_kw=4.5) = write H206=45 (FC06) [010600ce002d] -> True
 inverter.set_grid_peak_shaving_power_2(power_kw=6) = write H232=60 (FC06) [010600e8003c] -> True
@@ -499,13 +499,13 @@ inverter.set_grid_peak_shaving_volt_2(volts=51) = write H219=510 (FC06) [010600d
 inverter.set_grid_peak_shaving_volt_2(volts=52.3) = write H219=523 (FC06) [010600db020b] -> True
 inverter.set_operating_mode(mode=normal) = read H21 x1 | write H21=63189 (FC06) [01060015f6d5] -> True
 inverter.set_operating_mode(mode=standby) = read H21 x1 | write H21=62677 (FC06) [01060015f4d5] -> True
-inverter.set_pv_charge_power(power_kw=6) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_pv_charge_power(power_kw=4.5) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.set_pv_charge_power(power_kw=6) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_pv_charge_power(power_kw=4.5) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
 inverter.set_quick_charge_minute(minute=33) = write H234=33 (FC06) [010600ea0021] -> True
 inverter.set_standby_mode(standby=True) = read H21 x1 | write H21=62677 (FC06) [01060015f4d5] -> True
 inverter.set_standby_mode(standby=False) = read H21 x1 | write H21=63189 (FC06) [01060015f6d5] -> True
-inverter.set_stop_discharge_voltage(voltage=51) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_stop_discharge_voltage(voltage=52.3) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.set_stop_discharge_voltage(voltage=51) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_stop_discharge_voltage(voltage=52.3) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
 HybridInverter.disable_pv_sell_to_grid() = read H179 x1 | write H179=64 (FC06) [010600b30040] -> True
 HybridInverter.enable_pv_sell_to_grid() = read H179 x1 | write H179=72 (FC06) [010600b30048] -> True
 HybridInverter.get_ac_charge_schedule(period=0) = read H68 x2 -> {start_hour: 23, start_minute: 30, end_hour: 5, end_minute: 30}
@@ -1236,7 +1236,7 @@ inverter.disable_peak_shaving_mode() = read H179 x1 | write H179=64 (FC06) [a11a
 inverter.disable_pv_charge_priority() = read H21 x1 | write H21=63189 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533030391500d5f6abda] | read H21 x1 -> True
 inverter.disable_pv_sell_to_grid() = read H179 x1 | write H179=64 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303039b30040006644] | read H179 x1 -> True
 inverter.disable_quick_charge() = read H233 x1 | write H233=16 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303039e9001000489c] | read H233 x1 -> True
-inverter.disable_quick_discharge() = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.disable_quick_discharge() = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
 inverter.enable_ac_charge_mode() = read H21 x1 | write H21=63189 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533030391500d5f6abda] | read H21 x1 -> True
 inverter.enable_battery_backup() = read H21 x1 | write H21=63189 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533030391500d5f6abda] | read H21 x1 -> True
 inverter.enable_battery_backup_ctrl() = read H233 x1 | write H233=18 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303039e900120049fc] | read H233 x1 -> True
@@ -1248,7 +1248,7 @@ inverter.enable_peak_shaving_mode() = read H179 x1 | write H179=192 (FC06) [a11a
 inverter.enable_pv_charge_priority() = read H21 x1 | write H21=65237 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533030391500d5feaa1c] | read H21 x1 -> True
 inverter.enable_pv_sell_to_grid() = read H179 x1 | write H179=72 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303039b30048006184] | read H179 x1 -> True
 inverter.enable_quick_charge(minute=33) = read H233 x1 | write H233=17,33 (FC16) [a11a0100250001c2444f4e474c45303030311700001052454752455353303039e900020004110021005a06] | read H233 x1 | read H234 x1 -> True
-inverter.enable_quick_discharge() = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.enable_quick_discharge() = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
 inverter.get_ac_charge_mode_status() = read H21 x1 -> True
 inverter.get_ac_couple_status() = read H179 x1 -> False
 inverter.get_battery_backup_ctrl_status() = read H233 x1 -> False
@@ -1263,21 +1263,21 @@ inverter.get_pv_charge_priority_status() = read H21 x1 -> False
 inverter.get_pv_sell_to_grid_status() = read H179 x1 -> False
 inverter.get_quick_charge_detail() = read H233 x2 -> {success: True, hasUnclosedQuickChargeTask: False, hasUnclosedQuickDischargeTask: False, remainTimeBeforeQuickChargeStop: 0, unclosedQuickChargeTaskId: None, unclosedQuickChargeTaskStatus: None, lowVoltProtect: False, quickChargeMinute: 0}
 inverter.get_quick_charge_status() = read H233 x1 -> False
-inverter.get_quick_discharge_status() = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_ac_charge_power(power_kw=6) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_ac_charge_power(power_kw=4.5) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_ac_charge_soc_limit(soc_percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.get_quick_discharge_status() = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_ac_charge_power(power_kw=6) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_ac_charge_power(power_kw=4.5) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_ac_charge_soc_limit(soc_percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
 inverter.set_ac_couple(enabled=True) = read H179 x1 | write H179=2112 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303039b30040086782] | read H179 x1 -> True
 inverter.set_ac_couple(enabled=False) = read H179 x1 | write H179=64 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303039b30040006644] | read H179 x1 -> True
-inverter.set_battery_charge_current(current_amps=57) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_battery_discharge_current(current_amps=57) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_battery_soc_limits(on_grid_limit=23, off_grid_limit=87) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_feed_in_grid_power_kw(power_kw=6) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_feed_in_grid_power_kw(power_kw=4.5) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_feed_in_grid_power_percent(percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_forced_discharge_power(power_kw=6) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_forced_discharge_power(power_kw=4.5) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_forced_discharge_soc_limit(soc_percent=23) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.set_battery_charge_current(current_amps=57) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_battery_discharge_current(current_amps=57) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_battery_soc_limits(on_grid_limit=23, off_grid_limit=87) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_feed_in_grid_power_kw(power_kw=6) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_feed_in_grid_power_kw(power_kw=4.5) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_feed_in_grid_power_percent(percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_forced_discharge_power(power_kw=6) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_forced_discharge_power(power_kw=4.5) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_forced_discharge_soc_limit(soc_percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
 inverter.set_grid_peak_shaving_power(power_kw=6) = write H206=60 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303039ce003c005ee8] -> True
 inverter.set_grid_peak_shaving_power(power_kw=4.5) = write H206=45 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303039ce002d0052b8] -> True
 inverter.set_grid_peak_shaving_power_2(power_kw=6) = write H232=60 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303039e8003c0055a0] -> True
@@ -1290,13 +1290,13 @@ inverter.set_grid_peak_shaving_volt_2(volts=51) = write H219=510 (FC06) [a11a010
 inverter.set_grid_peak_shaving_volt_2(volts=52.3) = write H219=523 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303039db000b02cd15] -> True
 inverter.set_operating_mode(mode=normal) = read H21 x1 | write H21=63189 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533030391500d5f6abda] | read H21 x1 -> True
 inverter.set_operating_mode(mode=standby) = read H21 x1 | write H21=62677 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533030391500d5f42a1b] | read H21 x1 -> True
-inverter.set_pv_charge_power(power_kw=6) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_pv_charge_power(power_kw=4.5) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.set_pv_charge_power(power_kw=6) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_pv_charge_power(power_kw=4.5) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
 inverter.set_quick_charge_minute(minute=33) = write H234=33 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303039ea0021005d48] -> True
 inverter.set_standby_mode(standby=True) = read H21 x1 | write H21=62677 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533030391500d5f42a1b] | read H21 x1 -> True
 inverter.set_standby_mode(standby=False) = read H21 x1 | write H21=63189 (FC06) [a11a0100200001c2444f4e474c453030303112000006524547524553533030391500d5f6abda] | read H21 x1 -> True
-inverter.set_stop_discharge_voltage(voltage=51) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
-inverter.set_stop_discharge_voltage(voltage=52.3) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
+inverter.set_stop_discharge_voltage(voltage=51) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
+inverter.set_stop_discharge_voltage(voltage=52.3) = nothing sent -> refused, LuxpowerDeviceError: REGRESS009 has no cloud connection, and this operation needs one
 HybridInverter.disable_pv_sell_to_grid() = read H179 x1 | write H179=64 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303039b30040006644] | read H179 x1 -> True
 HybridInverter.enable_pv_sell_to_grid() = read H179 x1 | write H179=72 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303039b30048006184] | read H179 x1 -> True
 HybridInverter.get_ac_charge_schedule(period=0) = read H68 x2 -> {start_hour: 23, start_minute: 30, end_hour: 5, end_minute: 30}

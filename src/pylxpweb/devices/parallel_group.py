@@ -10,6 +10,8 @@ from typing import TYPE_CHECKING, Any
 
 from pylxpweb.provenance import EnergyProvenance, derived_provenance, unknown_provenance
 
+from .base import _require_cloud
+
 if TYPE_CHECKING:
     from pylxpweb import LuxpowerClient
     from pylxpweb.models import EnergyInfo
@@ -247,7 +249,7 @@ class ParallelGroup:
             Dictionary with 'today_kwh' and 'lifetime_kwh' totals.
 
         Raises:
-            ValueError: If no inverters in the group to query
+            LuxpowerDeviceError: If the group has inverters but no cloud client.
         """
         if not self.inverters:
             return {
@@ -258,7 +260,8 @@ class ParallelGroup:
         # Use first inverter serial to query parallel group energy
         # The API returns aggregate data for the entire group
         first_serial = self.inverters[0].serial_number
-        energy_info = await self._client.api.devices.get_parallel_energy(first_serial)
+        client = _require_cloud(self._client, f"Parallel group {self.name}")
+        energy_info = await client.api.devices.get_parallel_energy(first_serial)
 
         # Energy values are in units of 0.1 kWh, divide by 10 for kWh
         return {

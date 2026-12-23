@@ -21,7 +21,7 @@ from pylxpweb.models import (
     ParallelGroupDeviceItem,
 )
 
-from .base import BaseDevice
+from .base import BaseDevice, _require_cloud
 from .models import DeviceInfo, Entity
 
 _LOGGER = logging.getLogger(__name__)
@@ -1238,13 +1238,17 @@ class Station(BaseDevice):
         Returns:
             True if successful, False otherwise
 
+        Raises:
+            LuxpowerDeviceError: If the station has no cloud client.
+
         Example:
             >>> await station.set_daylight_saving_time(True)
             True
             >>> station.daylight_saving_time  # Immediately reflects new value
             True
         """
-        result = await self._client.api.plants.set_daylight_saving_time(self.id, enabled)
+        client = _require_cloud(self._client, f"Station {self.id}")
+        result = await client.api.plants.set_daylight_saving_time(self.id, enabled)
         success = bool(result.get("success", False))
 
         # Update cached state on successful write to ensure consistency
@@ -1259,12 +1263,16 @@ class Station(BaseDevice):
         Returns:
             True if DST is enabled, False otherwise
 
+        Raises:
+            LuxpowerDeviceError: If the station has no cloud client.
+
         Example:
             >>> is_dst = await station.get_daylight_saving_time_enabled()
             >>> is_dst
             False
         """
-        plant_details = await self._client.api.plants.get_plant_details(self.id)
+        client = _require_cloud(self._client, f"Station {self.id}")
+        plant_details = await client.api.plants.get_plant_details(self.id)
         return bool(plant_details.get("daylightSavingTime", False))
 
     # ============================================================================

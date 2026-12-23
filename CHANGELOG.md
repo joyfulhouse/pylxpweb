@@ -17,6 +17,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Behaviour change for Python callers:** on a device with only a local connection,
+  methods that need the portal raised `AttributeError: 'NoneType' object has no
+  attribute 'api'`. They now raise `LuxpowerDeviceError` with the reason. This covers
+  the inverter setters that go only through the portal, quick discharge, all
+  GridBOSS settings and firmware updates. For an inverter without any connection it
+  also covers quick charge, `read_parameters` and `write_parameters`. For a station
+  from `Station.from_local_discovery` it covers `set_daylight_saving_time`,
+  `get_daylight_saving_time_enabled` and `ParallelGroup.get_combined_energy`.
+- `is_local_only` raised the same `AttributeError` for such a device. It now returns
+  `True`.
 - **Behaviour change for Python callers:** in cloud mode, 19 methods of an
   inverter reported "off" or 0 when the portal's answer did not contain the
   setting. They now raise `LuxpowerDeviceError`, as they already did for an on/off
@@ -88,6 +98,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   | `get_ac_charge_soc_limits`, `get_ac_charge_voltage_limits` | 0 | `None` for the missing value |
 
   Inverter methods that ask the cloud client pass this on.
+- **Behaviour change for Python callers:** these cached inverter properties
+  returned 0 when the parameters were loaded but did not contain the setting. They
+  now return `None`, as they do before the first load: `ac_charge_power_limit`,
+  `pv_charge_power_limit`, `battery_charge_current_limit`,
+  `battery_discharge_current_limit`, `discharge_recovery_lag_soc`,
+  `discharge_recovery_lag_volt` and `quick_charge_minute`.
+- `battery_soc_limits` reported 10 % for a missing limit. That entry is now `None`.
 
 ### Removed
 
