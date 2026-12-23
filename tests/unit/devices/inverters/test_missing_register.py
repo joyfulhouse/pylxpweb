@@ -27,7 +27,11 @@ def local(words: dict[int, int]) -> HybridInverter:
     return inverter
 
 
-@pytest.mark.parametrize("answer", [{}, {"FUNC_CHARGE_LAST": None}], ids=["absent", "null"])
+@pytest.mark.parametrize(
+    "answer",
+    [{}, {"FUNC_CHARGE_LAST": None}, {"FUNC_CHARGE_LAST": ""}],
+    ids=["absent", "null", "empty"],
+)
 async def test_cloud_bit_missing(answer: dict[str, object]) -> None:
     with pytest.raises(LuxpowerDeviceError, match="FUNC_CHARGE_LAST .* missing"):
         await cloud(answer).get_charge_last()
@@ -39,7 +43,9 @@ async def test_cloud_bit_present(value: bool) -> None:
 
 
 @pytest.mark.parametrize(
-    "answer", [{}, {"HOLD_LEAD_ACID_CHARGE_RATE": None}], ids=["absent", "null"]
+    "answer",
+    [{}, {"HOLD_LEAD_ACID_CHARGE_RATE": None}, {"HOLD_LEAD_ACID_CHARGE_RATE": ""}],
+    ids=["absent", "null", "empty"],
 )
 async def test_cloud_value_missing(answer: dict[str, object]) -> None:
     with pytest.raises(LuxpowerDeviceError, match="HOLD_LEAD_ACID_CHARGE_RATE .* missing"):

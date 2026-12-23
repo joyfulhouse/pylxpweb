@@ -16,10 +16,24 @@ from pylxpweb.constants import ScheduleType
 from pylxpweb.exceptions import LuxpowerDeviceError
 from pylxpweb.models import BatteryControlMode
 
+from ._features import InverterFamily
 from .generic import GenericInverter
 
 if TYPE_CHECKING:
     from pylxpweb.models import SuccessResponse
+
+
+def _number(value: Any) -> float | None:
+    """Return a portal value, often a string, as a number, or None without one."""
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _whole(value: float | None) -> int | None:
+    """Return a percentage as an int, or None if it could not be read."""
+    return None if value is None else int(value)
 
 
 class HybridInverter(GenericInverter):
@@ -56,16 +70,49 @@ class HybridInverter(GenericInverter):
     # Hybrid-Specific Control Operations
     # ============================================================================
 
-    async def get_ac_charge_settings(self) -> dict[str, int | bool]:
+    def _raw_steps_per_unit(self, register: int) -> int | None:
+        """Return how many raw steps make one unit of the portal's value.
+
+        None means the unit of this register is not known for the model, so a
+        raw word cannot be turned into the value the portal would show. The
+        evidence for registers 66 and 74 is in docs/registers/FAMILIES.md.
+        """
+        if register == 66 and self.model_family == InverterFamily.EG4_OFFGRID:
+            return 1  # the portal shows the raw number
+        if register in (66, 74):
+            return 10 if self.model_family == InverterFamily.EG4_HYBRID else None
+        return self._register_scale_divisor(register)
+
+    def _settings_from(
+        self, params: dict[str, Any], registers: tuple[int, ...]
+    ) -> dict[int, float | None]:
+        """Pick value registers out of a :meth:`read_parameters` answer.
+
+        Both routes give the portal's units. A register that the answer lacks,
+        or whose unit is unknown for this model, is None and never 0.
+        """
+        values: dict[int, float | None] = {}
+        for register in registers:
+            if self._transport is None:
+                values[register] = _number(params.get(self._cloud_param_key(register)))
+                continue
+            raw = params.get(f"reg_{register}")
+            steps = self._raw_steps_per_unit(register)
+            values[register] = None if raw is None or steps is None else raw / steps
+        return values
+
+    async def get_ac_charge_settings(self) -> dict[str, int | float | bool | None]:
         """Get AC charge configuration.
 
         Returns:
             Dictionary with:
             - enabled: AC charge function enabled
-            - power_percent: Register 66, in kW on EG4 hybrids despite the name.
-              From the cloud only: always 0 with a local transport
-            - soc_limit: Target SOC (0-101%; 101 = never stop). From the cloud
-              only: always 0 with a local transport
+            - power_percent: Register 66 as the portal shows it: kW on EG4
+              hybrids despite the name, another unit off-grid. None if it was
+              not in the answer, or with a local transport if the unit is not
+              known for this model
+            - soc_limit: Target SOC (0-101%; 101 = never stop), or None if it
+              was not in the answer
             - schedule1_enabled: Deprecated, see below
             - schedule2_enabled: Deprecated, see below
 
@@ -94,6 +141,7 @@ class HybridInverter(GenericInverter):
             FUNC_EN_BIT_AC_CHARGE_EN,
             FUNC_EN_REGISTER,
             HOLD_AC_CHARGE_POWER_CMD,
+            HOLD_AC_CHARGE_SOC_LIMIT,
         )
 
         # Read the AC charge enable bit via the transport/cloud-aware helper:
@@ -104,11 +152,14 @@ class HybridInverter(GenericInverter):
 
         # Read AC charge parameters
         ac_params = await self.read_parameters(HOLD_AC_CHARGE_POWER_CMD, 8)
+        values = self._settings_from(
+            ac_params, (HOLD_AC_CHARGE_POWER_CMD, HOLD_AC_CHARGE_SOC_LIMIT)
+        )
 
         return {
             "enabled": ac_charge_enabled,
-            "power_percent": ac_params.get("HOLD_AC_CHARGE_POWER_CMD", 0),
-            "soc_limit": ac_params.get("HOLD_AC_CHARGE_SOC_LIMIT", 0),
+            "power_percent": values[HOLD_AC_CHARGE_POWER_CMD],
+            "soc_limit": _whole(values[HOLD_AC_CHARGE_SOC_LIMIT]),
             # Deprecated: always False with a local transport, whose keys are "reg_N".
             "schedule1_enabled": bool(ac_params.get("HOLD_AC_CHARGE_ENABLE_1", 0)),
             "schedule2_enabled": bool(ac_params.get("HOLD_AC_CHARGE_ENABLE_2", 0)),
@@ -249,30 +300,35 @@ class HybridInverter(GenericInverter):
             FUNC_EN_REGISTER, FUNC_EN_BIT_FORCED_DISCHG_EN, enabled
         )
 
-    async def get_charge_discharge_power(self) -> dict[str, int]:
+    async def get_charge_discharge_power(self) -> dict[str, float | None]:
         """Get AC charge and forced/PV charge power settings.
 
-        Both values are in kW on EG4 hybrids, as the portal returns them, not
+        Both values are as the portal shows them: in kW on EG4 hybrids, not
         percentages. The ``*_percent`` dict keys are a legacy misnomer kept for
-        backward compatibility. With a local transport both are always 0.
+        backward compatibility.
 
         Returns:
-            Dictionary with:
+            Dictionary with the values below. A value is None if it was not in
+            the answer, or with a local transport if its unit is not known for
+            this model (docs/registers/FAMILIES.md):
             - charge_power_percent: AC charge power (reg 66)
             - forced_charge_power_percent: Forced/PV charge power (reg 74)
 
         Example:
             >>> settings = await inverter.get_charge_discharge_power()
             >>> settings
-            {'charge_power_percent': 12, 'forced_charge_power_percent': 2}
+            {'charge_power_percent': 12.0, 'forced_charge_power_percent': 2.0}
         """
-        from pylxpweb.constants import HOLD_AC_CHARGE_POWER_CMD
+        from pylxpweb.constants import HOLD_AC_CHARGE_POWER_CMD, HOLD_FORCED_CHG_POWER_CMD
 
-        params = await self.read_parameters(HOLD_AC_CHARGE_POWER_CMD, 9)
+        values = self._settings_from(
+            await self.read_parameters(HOLD_AC_CHARGE_POWER_CMD, 9),
+            (HOLD_AC_CHARGE_POWER_CMD, HOLD_FORCED_CHG_POWER_CMD),
+        )
 
         return {
-            "charge_power_percent": params.get("HOLD_AC_CHARGE_POWER_CMD", 0),
-            "forced_charge_power_percent": params.get("HOLD_FORCED_CHG_POWER_CMD", 0),
+            "charge_power_percent": values[HOLD_AC_CHARGE_POWER_CMD],
+            "forced_charge_power_percent": values[HOLD_FORCED_CHG_POWER_CMD],
         }
 
     async def set_forced_charge_power(self, power_100w: int) -> bool:
@@ -833,7 +889,7 @@ class HybridInverter(GenericInverter):
     # SOC or voltage. Used when charge type is SOC/Volt or Time+SOC/Volt.
     # Registers 158-161, verified via Modbus probe 2026-02-13.
 
-    async def get_ac_charge_soc_limits(self) -> dict[str, int]:
+    async def get_ac_charge_soc_limits(self) -> dict[str, int | None]:
         """Get AC charge start/stop SOC thresholds.
 
         These control when AC charging starts and stops based on battery SOC.
@@ -845,6 +901,8 @@ class HybridInverter(GenericInverter):
             - end_soc: Battery SOC (%) to stop AC charging (0-101; 101 = never
               stop), reg 67
 
+            A value that was not in the answer is None.
+
         Example:
             >>> limits = await inverter.get_ac_charge_soc_limits()
             >>> limits
@@ -852,14 +910,19 @@ class HybridInverter(GenericInverter):
         """
         from pylxpweb.constants import HOLD_AC_CHARGE_SOC_LIMIT, HOLD_AC_CHARGE_START_SOC
 
-        params = await self.read_parameters(HOLD_AC_CHARGE_START_SOC, 1)
-        start_soc: int = params.get(f"reg_{HOLD_AC_CHARGE_START_SOC}", 0)
+        start = self._settings_from(
+            await self.read_parameters(HOLD_AC_CHARGE_START_SOC, 1), (HOLD_AC_CHARGE_START_SOC,)
+        )
 
         # End SOC is register 67 (HOLD_AC_CHARGE_SOC_LIMIT), not 161
-        params2 = await self.read_parameters(HOLD_AC_CHARGE_SOC_LIMIT, 1)
-        end_soc: int = params2.get(f"reg_{HOLD_AC_CHARGE_SOC_LIMIT}", 0)
+        end = self._settings_from(
+            await self.read_parameters(HOLD_AC_CHARGE_SOC_LIMIT, 1), (HOLD_AC_CHARGE_SOC_LIMIT,)
+        )
 
-        return {"start_soc": start_soc, "end_soc": end_soc}
+        return {
+            "start_soc": _whole(start[HOLD_AC_CHARGE_START_SOC]),
+            "end_soc": _whole(end[HOLD_AC_CHARGE_SOC_LIMIT]),
+        }
 
     async def set_ac_charge_soc_limits(self, start_soc: int, end_soc: int) -> bool:
         """Set AC charge start/stop SOC thresholds.
@@ -890,7 +953,7 @@ class HybridInverter(GenericInverter):
             {HOLD_AC_CHARGE_START_SOC: start_soc, HOLD_AC_CHARGE_SOC_LIMIT: end_soc}
         )
 
-    async def get_ac_charge_voltage_limits(self) -> dict[str, int]:
+    async def get_ac_charge_voltage_limits(self) -> dict[str, float | None]:
         """Get AC charge start/stop voltage thresholds.
 
         These control when AC charging starts and stops based on battery voltage.
@@ -901,17 +964,24 @@ class HybridInverter(GenericInverter):
             - start_voltage: Battery voltage (V) to start AC charging
             - end_voltage: Battery voltage (V) to stop AC charging
 
+            A value that was not in the answer is None. Tenths of a volt are
+            kept.
+
         Example:
             >>> limits = await inverter.get_ac_charge_voltage_limits()
             >>> limits
-            {'start_voltage': 40, 'end_voltage': 58}
+            {'start_voltage': 40.0, 'end_voltage': 58.0}
         """
-        from pylxpweb.constants import HOLD_AC_CHARGE_START_VOLTAGE
+        from pylxpweb.constants import HOLD_AC_CHARGE_END_VOLTAGE, HOLD_AC_CHARGE_START_VOLTAGE
 
-        params = await self.read_parameters(HOLD_AC_CHARGE_START_VOLTAGE, 2)
-        start_raw: int = params.get(f"reg_{HOLD_AC_CHARGE_START_VOLTAGE}", 0)
-        end_raw: int = params.get(f"reg_{HOLD_AC_CHARGE_START_VOLTAGE + 1}", 0)
-        return {"start_voltage": start_raw // 10, "end_voltage": end_raw // 10}
+        values = self._settings_from(
+            await self.read_parameters(HOLD_AC_CHARGE_START_VOLTAGE, 2),
+            (HOLD_AC_CHARGE_START_VOLTAGE, HOLD_AC_CHARGE_END_VOLTAGE),
+        )
+        return {
+            "start_voltage": values[HOLD_AC_CHARGE_START_VOLTAGE],
+            "end_voltage": values[HOLD_AC_CHARGE_END_VOLTAGE],
+        }
 
     async def set_ac_charge_voltage_limits(self, start_voltage: int, end_voltage: int) -> bool:
         """Set AC charge start/stop voltage thresholds.
@@ -964,6 +1034,10 @@ class HybridInverter(GenericInverter):
         Returns:
             True if sporadic charge is enabled, False otherwise
 
+        Raises:
+            LuxpowerDeviceError: If the answer lacks the setting, as on
+                firmware without it
+
         Example:
             >>> enabled = await inverter.get_sporadic_charge()
             >>> enabled
@@ -971,9 +1045,7 @@ class HybridInverter(GenericInverter):
         """
         from pylxpweb.constants import FUNC_EN_2_BIT_SPORADIC_CHARGE, FUNC_EN_2_REGISTER
 
-        params = await self.read_parameters(FUNC_EN_2_REGISTER, 1)
-        value = params.get(f"reg_{FUNC_EN_2_REGISTER}", 0)
-        return bool(value & (1 << FUNC_EN_2_BIT_SPORADIC_CHARGE))
+        return await self._get_register_bit(FUNC_EN_2_REGISTER, FUNC_EN_2_BIT_SPORADIC_CHARGE)
 
     async def set_sporadic_charge(self, enabled: bool) -> bool:
         """Enable or disable sporadic charge.

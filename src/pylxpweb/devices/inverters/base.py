@@ -2407,7 +2407,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         for name, address in CLOUD_PARAM_REGISTERS.items():
             if value is None and address == register:
                 value = response.parameters.get(name)
-        if value is None:
+        if value in (None, ""):
             raise LuxpowerDeviceError(
                 f"Parameter {param_key} (register {register}) was missing from the cloud response"
             )
@@ -2461,7 +2461,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         client = self._require_client(register, "read")
         response = await client.api.control.read_parameters(self.serial_number, register, 1)
         value = response.parameters.get(param_key)
-        if value is None:
+        if value in (None, ""):
             raise LuxpowerDeviceError(
                 f"Parameter {param_key} (register {register} bit {bit}) "
                 "was missing from the cloud response"
@@ -4596,24 +4596,23 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         Returns:
             Current operating mode (NORMAL or STANDBY)
 
+        Raises:
+            LuxpowerDeviceError: If the answer lacks the setting
+
         Example:
             >>> from pylxpweb.models import OperatingMode
             >>> mode = await inverter.get_operating_mode()
             >>> mode
             <OperatingMode.NORMAL: 'normal'>
         """
+        from pylxpweb.constants import FUNC_EN_BIT_SET_TO_STANDBY, FUNC_EN_REGISTER
+
         # Import here to avoid circular dependency
         from pylxpweb.models import OperatingMode as OM
 
-        # Read FUNC_EN register bit 9 (FUNC_EN_BIT_SET_TO_STANDBY)
-        # 0 = Standby, 1 = Normal (Power On)
-        params = await self.read_parameters(21, 1)
-        func_en = params.get("FUNC_EN_REGISTER", 0)
-
-        # Bit 9: 0=Standby, 1=Normal
-        is_standby = not bool((func_en >> 9) & 1)
-
-        return OM.STANDBY if is_standby else OM.NORMAL
+        # Despite its name, the bit is set in normal operation and clear in standby
+        running = await self._get_register_bit(FUNC_EN_REGISTER, FUNC_EN_BIT_SET_TO_STANDBY)
+        return OM.NORMAL if running else OM.STANDBY
 
     # ============================================================================
     # Quick Charge Control (Issue #14)
