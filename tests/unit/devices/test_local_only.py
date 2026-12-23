@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+from datetime import datetime
 from typing import Any
 from unittest.mock import AsyncMock, Mock
 
@@ -10,6 +12,7 @@ import pytest
 from pylxpweb.devices.inverters.hybrid import HybridInverter
 from pylxpweb.devices.mid_device import MIDDevice
 from pylxpweb.exceptions import LuxpowerDeviceError
+from pylxpweb.transports.exceptions import TransportReadError
 
 NO_CLIENT: Any = None
 
@@ -32,13 +35,13 @@ def inverter(client: Any = NO_CLIENT) -> HybridInverter:
     ],
 )
 async def test_inverter(method: str, arguments: tuple[Any, ...]) -> None:
-    with pytest.raises(LuxpowerDeviceError, match="1234567890 has only a local connection"):
+    with pytest.raises(LuxpowerDeviceError, match="1234567890 has no cloud connection"):
         await getattr(inverter(), method)(*arguments)
 
 
 async def test_gridboss() -> None:
     gridboss = MIDDevice(client=NO_CLIENT, serial_number="1234567890", model="GridBOSS")
-    with pytest.raises(LuxpowerDeviceError, match="1234567890 has only a local connection"):
+    with pytest.raises(LuxpowerDeviceError, match="1234567890 has no cloud connection"):
         await gridboss.set_smart_port_mode(1, 0)
 
 
@@ -49,3 +52,68 @@ async def test_gridboss() -> None:
 )
 def test_is_local_only(client: Any, expected: bool) -> None:
     assert inverter(client).is_local_only is expected
+
+
+def dead_transport() -> AsyncMock:
+    transport = AsyncMock()
+    transport.check_link.return_value = False
+    for name in (
+        "read_all_input_data",
+        "read_runtime",
+        "read_energy",
+        "read_battery",
+        "read_midbox_runtime",
+        "read_named_parameters",
+    ):
+        getattr(transport, name).side_effect = TransportReadError("dead link")
+    return transport
+
+
+async def test_inverter_data_is_not_fresh_after_failed_local_reads() -> None:
+    """There is no portal to fall back on, so the old data must age and then go."""
+    device = inverter()
+    device._local_transport = dead_transport()
+    old = datetime(2026, 1, 1)
+    device._transport_runtime = Mock()
+    device._runtime_cache_time = device._energy_cache_time = old
+    device._battery_cache_time = device._parameters_cache_time = old
+    device.parameters = {"HOLD_AC_CHARGE_SOC_LIMIT": 90}
+
+    for _ in range(5):
+        await device.refresh(force=True, include_parameters=True)
+
+    assert device.transport_link_down
+    assert not device.has_data
+    assert not device.parameters_complete
+    assert device._parameters_cache_time == old
+    for stamp in ("_runtime_cache_time", "_energy_cache_time", "_battery_cache_time"):
+        assert getattr(device, stamp) in (None, old), stamp
+
+
+async def test_gridboss_data_is_not_fresh_after_failed_local_reads() -> None:
+    device = MIDDevice(client=NO_CLIENT, serial_number="1234567890", model="GridBOSS")
+    device._local_transport = dead_transport()
+    old = datetime(2026, 1, 1)
+    device._transport_runtime = Mock()
+    device._runtime_cache_time = device._last_refresh = old
+
+    for _ in range(5):
+        await device.refresh()
+
+    assert device.transport_link_down
+    assert not device.has_data
+    assert device._runtime_cache_time in (None, old)
+    assert device._last_refresh == old
+
+
+async def test_an_inverter_without_any_connection_still_warns(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    device = HybridInverter(client=NO_CLIENT, serial_number="1234567890", model="18KPV")
+    with caplog.at_level(logging.WARNING, logger="pylxpweb"):
+        await device.refresh(force=True, include_parameters=True)
+    assert "Unexpected error fetching battery data for 1234567890" in caplog.text
+    assert not device.has_data
+    assert not device.parameters_complete
+    with pytest.raises(LuxpowerDeviceError, match="no cloud connection"):
+        await device.write_parameters({67: 50})

@@ -21,16 +21,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   methods that need the portal raised `AttributeError: 'NoneType' object has no
   attribute 'api'`. They now raise `LuxpowerDeviceError` with the reason. This covers
   the inverter setters that go only through the portal, quick discharge, all
-  GridBOSS settings and firmware updates.
+  GridBOSS settings and firmware updates. For an inverter without any connection it
+  also covers quick charge, `read_parameters` and `write_parameters`.
 - `is_local_only` raised the same `AttributeError` for such a device. It now returns
   `True`.
-- **Behaviour change for Python callers:** in cloud mode, 15 methods of an
+- **Behaviour change for Python callers:** in cloud mode, 19 methods of an
   inverter reported "off" or 0 when the portal's answer did not contain the
   setting. They now raise `LuxpowerDeviceError`, as they already did for an on/off
   setting with a local transport.
   - On/off: `get_charge_last`, `get_battery_charge_control`,
     `get_battery_discharge_control`, `get_ac_couple_status`,
     `get_pv_sell_to_grid_status`, `get_ac_charge_settings`
+  - Methods built on these: `get_battery_charge_control_mode`,
+    `get_battery_discharge_control_mode`, `get_active_charge_limit`,
+    `get_active_discharge_cutoff`
   - Values: `get_charge_current_limit`, `get_discharge_current_limit`,
     `get_system_charge_soc_limit`, `get_system_charge_volt_limit`,
     `get_on_grid_cutoff_soc`, `get_off_grid_cutoff_soc`,
@@ -44,6 +48,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A local write of a single bit raises `TransportReadError` if the register is
   missing from the answer it reads first. The built-in transports already refuse
   such a short answer. For other transports, the other bits would have been set to 0.
+- **Behaviour change for Python callers:** six inverter methods gave a false 0,
+  "off" or "standby", because they looked for the setting under a name that the
+  answer does not use. They now give the same value locally and through the portal.
+  A missing value is `None`, or `LuxpowerDeviceError` where only one value is
+  returned (#474):
+  - Always: `get_operating_mode`, which only said standby.
+  - With a local transport: the values of `get_ac_charge_settings` and
+    `get_charge_discharge_power`. The power values are `None` if the unit is not
+    known for the model.
+  - In cloud mode: `get_ac_charge_soc_limits`, `get_ac_charge_voltage_limits` and
+    `get_sporadic_charge`.
+  - `get_ac_charge_voltage_limits` keeps tenths of a volt.
+  - With a local transport, a failed read in `get_operating_mode` and
+    `get_sporadic_charge` raises `LuxpowerDeviceError`. Before, it raised the
+    transport's own error, such as `TransportReadError`.
+
 - **Behaviour change for Python callers:** `write_named_parameters` now refuses a
   parameter that belongs only to the other kind of device. It raises
   `WrongDeviceKindError` before anything is sent, on local, cloud and hybrid

@@ -1012,7 +1012,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         """Fetch runtime data from the HTTP API with caching."""
         async with self._runtime_cache_lock:
             try:
-                runtime_data = await self._cloud.api.devices.get_inverter_runtime(
+                runtime_data = await self._client.api.devices.get_inverter_runtime(
                     self.serial_number
                 )
                 self._runtime = runtime_data
@@ -1073,7 +1073,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         """Keep the HTTP baseline current, without refreshing an attached local cache."""
         async with self._energy_cache_lock:
             try:
-                energy_data = await self._cloud.api.devices.get_inverter_energy(self.serial_number)
+                energy_data = await self._client.api.devices.get_inverter_energy(self.serial_number)
                 curr = InverterEnergyData.from_http_response(energy_data)
                 if self._accept_energy_snapshot(curr, self._http_energy_history):
                     self._energy = energy_data
@@ -1123,7 +1123,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         """Fetch full battery details from the HTTP API with caching."""
         async with self._battery_cache_lock:
             try:
-                battery_data = await self._cloud.api.devices.get_battery_info(self.serial_number)
+                battery_data = await self._client.api.devices.get_battery_info(self.serial_number)
 
                 # Create/update battery bank with aggregate data
                 await self._update_battery_bank(battery_data)
@@ -1240,7 +1240,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             return  # Cache still valid
 
         try:
-            battery_info = await self._cloud.api.devices.get_battery_info(self.serial_number)
+            battery_info = await self._client.api.devices.get_battery_info(self.serial_number)
             for module in battery_info.batteryArray:
                 self._battery_metadata[module.batterySn] = _BatteryMetadata(
                     battery_type=module.batteryType or "",
@@ -1413,13 +1413,13 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                     # hybrid devices whose local link is down but which have a
                     # usable cloud client (degraded cloud fallback).
                     range_tasks = [
-                        self._cloud.api.control.read_parameters(
+                        self._client.api.control.read_parameters(
                             self.serial_number, 0, MAX_REGISTERS_PER_READ
                         ),
-                        self._cloud.api.control.read_parameters(
+                        self._client.api.control.read_parameters(
                             self.serial_number, MAX_REGISTERS_PER_READ, MAX_REGISTERS_PER_READ
                         ),
-                        self._cloud.api.control.read_parameters(
+                        self._client.api.control.read_parameters(
                             self.serial_number, 240, MAX_REGISTERS_PER_READ
                         ),
                     ]
@@ -2407,7 +2407,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         for name, address in CLOUD_PARAM_REGISTERS.items():
             if value is None and address == register:
                 value = response.parameters.get(name)
-        if value is None:
+        if value in (None, ""):
             raise LuxpowerDeviceError(
                 f"Parameter {param_key} (register {register}) was missing from the cloud response"
             )
@@ -2461,7 +2461,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         client = self._require_client(register, "read")
         response = await client.api.control.read_parameters(self.serial_number, register, 1)
         value = response.parameters.get(param_key)
-        if value is None:
+        if value in (None, ""):
             raise LuxpowerDeviceError(
                 f"Parameter {param_key} (register {register} bit {bit}) "
                 "was missing from the cloud response"
@@ -4596,24 +4596,23 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         Returns:
             Current operating mode (NORMAL or STANDBY)
 
+        Raises:
+            LuxpowerDeviceError: If the answer lacks the setting
+
         Example:
             >>> from pylxpweb.models import OperatingMode
             >>> mode = await inverter.get_operating_mode()
             >>> mode
             <OperatingMode.NORMAL: 'normal'>
         """
+        from pylxpweb.constants import FUNC_EN_BIT_SET_TO_STANDBY, FUNC_EN_REGISTER
+
         # Import here to avoid circular dependency
         from pylxpweb.models import OperatingMode as OM
 
-        # Read FUNC_EN register bit 9 (FUNC_EN_BIT_SET_TO_STANDBY)
-        # 0 = Standby, 1 = Normal (Power On)
-        params = await self.read_parameters(21, 1)
-        func_en = params.get("FUNC_EN_REGISTER", 0)
-
-        # Bit 9: 0=Standby, 1=Normal
-        is_standby = not bool((func_en >> 9) & 1)
-
-        return OM.STANDBY if is_standby else OM.NORMAL
+        # Despite its name, the bit is set in normal operation and clear in standby
+        running = await self._get_register_bit(FUNC_EN_REGISTER, FUNC_EN_BIT_SET_TO_STANDBY)
+        return OM.NORMAL if running else OM.STANDBY
 
     # ============================================================================
     # Quick Charge Control (Issue #14)

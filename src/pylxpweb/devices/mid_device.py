@@ -299,7 +299,7 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
         try:
             from pylxpweb.transports.data import MidboxRuntimeData
 
-            runtime = await self._cloud.api.devices.get_midbox_runtime(self.serial_number)
+            runtime = await self._client.api.devices.get_midbox_runtime(self.serial_number)
             if (
                 self.has_local_transport
                 and not self._runtime_from_http

@@ -106,14 +106,14 @@ if TYPE_CHECKING:
 
 
 def _require_cloud(client: LuxpowerClient | None, serial_number: str) -> LuxpowerClient:
-    """Return the client, or raise if the device has only a local connection.
+    """Return the client, or raise if there is none.
 
     Raises:
-        LuxpowerDeviceError: If there is no client.
+        LuxpowerDeviceError: Without a client, as on a local-only device.
     """
     if client is None:
         raise LuxpowerDeviceError(
-            f"{serial_number} has only a local connection, and this operation needs the cloud"
+            f"{serial_number} has no cloud connection, and this operation needs one"
         )
     return client
 
@@ -603,7 +603,11 @@ class BaseDevice(ABC):
 
     @property
     def _cloud(self) -> LuxpowerClient:
-        """The cloud client, for an operation that only the portal offers."""
+        """The cloud client, for an operation that a caller asked for.
+
+        The background fetches don't use it: they catch every error and keep the
+        old data, so the type of the error makes no difference there.
+        """
         return _require_cloud(self._client, self.serial_number)
 
     # ------------------------------------------------------------------
