@@ -113,7 +113,9 @@ INPUT_REGISTER_GROUPS: dict[str, tuple[int, int]] = {
     "temperatures": (64, 16),  # Registers 64-79: Temps, currents, fault history
     "bms_data": (80, 33),  # Registers 80-112: BMS passthrough data
     "extended_data": (113, 41),  # Regs 113-153: Parallel, generator, EPS, per-leg, AC couple
-    "eps_split_phase": (140, 3),  # Registers 140-142: EPS L1/L2 voltages
+    # Registers 140-142: EPS L1/L2 voltages. "extended_data" reads them too. The second
+    # read stays until captures from every family show that nothing depends on it.
+    "eps_split_phase": (140, 3),
     "output_power": (170, 4),  # Regs 170-173: output power + load energy (171, 172-173)
     "split_phase_grid": (193, 12),  # Registers 193-204: Split-phase grid voltages + per-leg power
 }
