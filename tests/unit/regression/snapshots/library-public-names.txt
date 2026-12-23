@@ -29,6 +29,7 @@ LuxpowerDeviceError = from pylxpweb.exceptions
 LuxpowerDeviceOfflineError = from pylxpweb.exceptions
 LuxpowerError = from pylxpweb.exceptions
 LuxpowerSessionClosedError = from pylxpweb.exceptions
+WrongDeviceKindError = from pylxpweb.exceptions
 BatteryControlMode = from pylxpweb.models
 DailyEnergyHistoryEntry = from pylxpweb.models
 DatalogListItem = from pylxpweb.models
@@ -49,7 +50,7 @@ BatteryData = from pylxpweb.transports.data
 InverterEnergyData = from pylxpweb.transports.data
 InverterRuntimeData = from pylxpweb.transports.data
 MidboxRuntimeData = from pylxpweb.transports.data
-__all__ = AnalyticsEndpoints BaseInverter Battery BatteryBank BatteryBankData BatteryControlMode BatteryData ControlEndpoints DailyEnergyHistoryEntry DatalogListItem DatalogListResponse DeviceEndpoints DongleStatus ExportDaySheet ExportEndpoints FirmwareEndpoints FirmwareUpdateInfo FirmwareUpdateRunResult ForecastingEndpoints GridType InverterEnergyData InverterFamily InverterFeatures InverterModelInfo InverterRuntimeData LuxpowerAPIBlockedError LuxpowerAPIError LuxpowerAuthError LuxpowerClient LuxpowerConnectionError LuxpowerDeviceError LuxpowerDeviceOfflineError LuxpowerError LuxpowerSessionClosedError MIDDevice MidboxRuntimeData MonthlyEnergyHistory OperatingMode ParallelGroup ParameterFreshness ParameterKeyObservation ParameterReadResult ParameterSource PlantEndpoints Station parameter_keys_for_register parameter_register parse_export
+__all__ = AnalyticsEndpoints BaseInverter Battery BatteryBank BatteryBankData BatteryControlMode BatteryData ControlEndpoints DailyEnergyHistoryEntry DatalogListItem DatalogListResponse DeviceEndpoints DongleStatus ExportDaySheet ExportEndpoints FirmwareEndpoints FirmwareUpdateInfo FirmwareUpdateRunResult ForecastingEndpoints GridType InverterEnergyData InverterFamily InverterFeatures InverterModelInfo InverterRuntimeData LuxpowerAPIBlockedError LuxpowerAPIError LuxpowerAuthError LuxpowerClient LuxpowerConnectionError LuxpowerDeviceError LuxpowerDeviceOfflineError LuxpowerError LuxpowerSessionClosedError MIDDevice MidboxRuntimeData MonthlyEnergyHistory OperatingMode ParallelGroup ParameterFreshness ParameterKeyObservation ParameterReadResult ParameterSource PlantEndpoints Station WrongDeviceKindError parameter_keys_for_register parameter_register parse_export
 
 [pylxpweb.api_namespace]
 APINamespace = class(object)
@@ -1841,6 +1842,18 @@ scale_energy_value = function (field_name: 'str', value: 'int | float', to_kwh: 
 pack_time = function (hour: 'int', minute: 'int') -> 'int'
 unpack_time = function (value: 'int') -> 'tuple[int, int]'
 
+[pylxpweb.device_kind]
+DeviceKind = class(StrEnum)
+DeviceKind.INVERTER = inverter
+DeviceKind.GRIDBOSS = gridboss
+DeviceKind.UNKNOWN = unknown
+GRIDBOSS_OWN_HOLDING_REGISTERS = {20, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 256, 257, 258, 259, 260, 261, 264, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280}
+device_kind_from_type_code = function (device_type_code: 'int') -> 'DeviceKind'
+device_kind_from_portal_parameters = function (parameters: 'Mapping[str, Any]') -> 'DeviceKind'
+combine_device_kinds = function (first: 'DeviceKind', second: 'DeviceKind') -> 'DeviceKind'
+check_parameters_fit = function (kind: 'DeviceKind', names: 'Iterable[str]') -> 'None'
+__all__ = DeviceKind GRIDBOSS_OWN_HOLDING_REGISTERS check_parameters_fit combine_device_kinds device_kind_from_portal_parameters device_kind_from_type_code
+
 [pylxpweb.devices]
 BaseDevice = from pylxpweb.devices.base
 Battery = from pylxpweb.devices.battery
@@ -2177,12 +2190,12 @@ GenericInverter.to_entities = method (self) -> 'list[Entity]'
 
 [pylxpweb.devices.inverters.hybrid]
 HybridInverter = class(GenericInverter)
-HybridInverter.get_ac_charge_settings = async method (self) -> 'dict[str, int | bool]'
+HybridInverter.get_ac_charge_settings = async method (self) -> 'dict[str, int | float | bool | None]'
 HybridInverter.set_ac_charge = async method (self, enabled: 'bool', power_percent: 'int | None' = None, soc_limit: 'int | None' = None) -> 'bool'
 HybridInverter.set_eps_enabled = async method (self, enabled: 'bool') -> 'bool'
 HybridInverter.set_forced_charge = async method (self, enabled: 'bool') -> 'bool'
 HybridInverter.set_forced_discharge = async method (self, enabled: 'bool') -> 'bool'
-HybridInverter.get_charge_discharge_power = async method (self) -> 'dict[str, int]'
+HybridInverter.get_charge_discharge_power = async method (self) -> 'dict[str, float | None]'
 HybridInverter.set_forced_charge_power = async method (self, power_100w: 'int') -> 'bool'
 HybridInverter.set_ac_charge_schedule = async method (self, period: 'int', start_hour: 'int', start_minute: 'int', end_hour: 'int', end_minute: 'int') -> 'bool'
 HybridInverter.get_ac_charge_schedule = async method (self, period: 'int') -> 'dict[str, int]'
@@ -2200,9 +2213,9 @@ HybridInverter.set_peak_shaving_schedule = async method (self, period: 'int', st
 HybridInverter.get_peak_shaving_schedule = async method (self, period: 'int') -> 'dict[str, int]'
 HybridInverter.get_ac_charge_type = async method (self) -> 'int'
 HybridInverter.set_ac_charge_type = async method (self, charge_type: 'int') -> 'bool'
-HybridInverter.get_ac_charge_soc_limits = async method (self) -> 'dict[str, int]'
+HybridInverter.get_ac_charge_soc_limits = async method (self) -> 'dict[str, int | None]'
 HybridInverter.set_ac_charge_soc_limits = async method (self, start_soc: 'int', end_soc: 'int') -> 'bool'
-HybridInverter.get_ac_charge_voltage_limits = async method (self) -> 'dict[str, int]'
+HybridInverter.get_ac_charge_voltage_limits = async method (self) -> 'dict[str, float | None]'
 HybridInverter.set_ac_charge_voltage_limits = async method (self, start_voltage: 'int', end_voltage: 'int') -> 'bool'
 HybridInverter.get_sporadic_charge = async method (self) -> 'bool'
 HybridInverter.set_sporadic_charge = async method (self, enabled: 'bool') -> 'bool'
@@ -2464,9 +2477,9 @@ ControlEndpoints.get_peak_shaving_schedule = async method (self, inverter_sn: 's
 ControlEndpoints.set_ac_charge_type = async method (self, inverter_sn: 'str', charge_type: 'int', client_type: 'str' = 'WEB') -> 'SuccessResponse'
 ControlEndpoints.get_ac_charge_type = async method (self, inverter_sn: 'str') -> 'int'
 ControlEndpoints.set_ac_charge_soc_limits = async method (self, inverter_sn: 'str', start_soc: 'int', end_soc: 'int', client_type: 'str' = 'WEB') -> 'SuccessResponse'
-ControlEndpoints.get_ac_charge_soc_limits = async method (self, inverter_sn: 'str') -> 'dict[str, int]'
+ControlEndpoints.get_ac_charge_soc_limits = async method (self, inverter_sn: 'str') -> 'dict[str, int | None]'
 ControlEndpoints.set_ac_charge_voltage_limits = async method (self, inverter_sn: 'str', start_voltage: 'int', end_voltage: 'int', client_type: 'str' = 'WEB') -> 'SuccessResponse'
-ControlEndpoints.get_ac_charge_voltage_limits = async method (self, inverter_sn: 'str') -> 'dict[str, float]'
+ControlEndpoints.get_ac_charge_voltage_limits = async method (self, inverter_sn: 'str') -> 'dict[str, float | None]'
 ControlEndpoints.set_inverter_ac_couple_start_soc = async method (self, inverter_sn: 'str', percent: 'int', client_type: 'str' = 'WEB') -> 'SuccessResponse'
 ControlEndpoints.set_inverter_ac_couple_end_soc = async method (self, inverter_sn: 'str', percent: 'int', client_type: 'str' = 'WEB') -> 'SuccessResponse'
 ControlEndpoints.set_inverter_ac_couple_enabled = async method (self, inverter_sn: 'str', enabled: 'bool', client_type: 'str' = 'WEB') -> 'SuccessResponse'
@@ -2561,6 +2574,7 @@ LuxpowerAPIBlockedError = class(LuxpowerAPIError)
 LuxpowerDeviceError = class(LuxpowerError)
 LuxpowerDeviceOfflineError = class(LuxpowerDeviceError)
 LuxpowerSessionClosedError = class(LuxpowerConnectionError)
+WrongDeviceKindError = class(ValueError)
 
 [pylxpweb.models]
 OperatingMode = class(StrEnum)
@@ -4418,6 +4432,7 @@ T = instance of TypeVar
 HybridTransport = class(BaseTransport)
 HybridTransport.__init__ = method (self, local_transport: 'ModbusTransport | DongleTransport', http_transport: 'HTTPTransport', *, prefer_local: 'bool' = True, local_retry_interval: 'float' = 60.0) -> 'None'
 HybridTransport.capabilities = property
+HybridTransport.device_kind = property
 HybridTransport.is_using_local = property
 HybridTransport.local_transport = property
 HybridTransport.exclusive = method (self) -> 'AsyncIterator[None]'
@@ -4500,6 +4515,7 @@ TerminalInverterTransport = class(InverterTransport, TerminalTransport, Protocol
 BaseTransport = class(object)
 BaseTransport.__init__ = method (self, serial: 'str', *, register_observer: 'RegisterObserver | None' = None) -> 'None'
 BaseTransport.serial = property
+BaseTransport.device_kind = property
 BaseTransport.is_connected = property
 BaseTransport.exclusive = method (self) -> 'AsyncIterator[None]'
 BaseTransport.register_observation_error_count = property

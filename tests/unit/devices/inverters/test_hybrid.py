@@ -940,43 +940,6 @@ class TestACChargeSocLimitOperations:
     """Test AC charge SOC threshold operations."""
 
     @pytest.mark.asyncio
-    async def test_get_ac_charge_soc_limits(self, mock_client: LuxpowerClient) -> None:
-        """Test reading AC charge SOC limits."""
-        inverter = HybridInverter(
-            client=mock_client, serial_number="1234567890", model="FlexBOSS21"
-        )
-
-        # Start SOC from reg 160, End SOC from reg 67
-        mock_start_response = Mock()
-        mock_start_response.parameters = {"reg_160": 20}
-        mock_end_response = Mock()
-        mock_end_response.parameters = {"reg_67": 100}
-        mock_client.api.control.read_parameters = AsyncMock(
-            side_effect=[mock_start_response, mock_end_response]
-        )
-
-        result = await inverter.get_ac_charge_soc_limits()
-
-        assert mock_client.api.control.read_parameters.call_count == 2
-        mock_client.api.control.read_parameters.assert_any_call("1234567890", 160, 1)
-        mock_client.api.control.read_parameters.assert_any_call("1234567890", 67, 1)
-        assert result == {"start_soc": 20, "end_soc": 100}
-
-    @pytest.mark.asyncio
-    async def test_get_ac_charge_soc_limits_defaults(self, mock_client: LuxpowerClient) -> None:
-        """Test reading AC charge SOC limits returns 0 for missing keys."""
-        inverter = HybridInverter(
-            client=mock_client, serial_number="1234567890", model="FlexBOSS21"
-        )
-
-        mock_response = Mock()
-        mock_response.parameters = {}
-        mock_client.api.control.read_parameters = AsyncMock(return_value=mock_response)
-
-        result = await inverter.get_ac_charge_soc_limits()
-        assert result == {"start_soc": 0, "end_soc": 0}
-
-    @pytest.mark.asyncio
     async def test_set_ac_charge_soc_limits(self, mock_client: LuxpowerClient) -> None:
         """Test setting AC charge SOC limits (start=reg 160, end=reg 67)."""
         inverter = HybridInverter(
@@ -1066,37 +1029,6 @@ class TestACChargeSocLimitOperations:
 
 class TestACChargeVoltageLimitOperations:
     """Test AC charge voltage threshold operations."""
-
-    @pytest.mark.asyncio
-    async def test_get_ac_charge_voltage_limits(self, mock_client: LuxpowerClient) -> None:
-        """Test reading AC charge voltage limits."""
-        inverter = HybridInverter(
-            client=mock_client, serial_number="1234567890", model="FlexBOSS21"
-        )
-
-        # Raw register values: 400 = 40V, 580 = 58V
-        mock_response = Mock()
-        mock_response.parameters = {"reg_158": 400, "reg_159": 580}
-        mock_client.api.control.read_parameters = AsyncMock(return_value=mock_response)
-
-        result = await inverter.get_ac_charge_voltage_limits()
-
-        mock_client.api.control.read_parameters.assert_called_once_with("1234567890", 158, 2)
-        assert result == {"start_voltage": 40, "end_voltage": 58}
-
-    @pytest.mark.asyncio
-    async def test_get_ac_charge_voltage_limits_defaults(self, mock_client: LuxpowerClient) -> None:
-        """Test reading AC charge voltage limits returns 0 for missing keys."""
-        inverter = HybridInverter(
-            client=mock_client, serial_number="1234567890", model="FlexBOSS21"
-        )
-
-        mock_response = Mock()
-        mock_response.parameters = {}
-        mock_client.api.control.read_parameters = AsyncMock(return_value=mock_response)
-
-        result = await inverter.get_ac_charge_voltage_limits()
-        assert result == {"start_voltage": 0, "end_voltage": 0}
 
     @pytest.mark.asyncio
     async def test_set_ac_charge_voltage_limits(self, mock_client: LuxpowerClient) -> None:
@@ -1192,37 +1124,6 @@ class TestACChargeVoltageLimitOperations:
 
 class TestSporadicChargeOperations:
     """Test sporadic charge operations (register 233, bit 12)."""
-
-    @pytest.mark.asyncio
-    async def test_get_sporadic_charge_enabled(self, mock_client: LuxpowerClient) -> None:
-        """Test reading sporadic charge when enabled (bit 12 set)."""
-        inverter = HybridInverter(
-            client=mock_client, serial_number="1234567890", model="FlexBOSS21"
-        )
-
-        mock_response = Mock()
-        mock_response.parameters = {"reg_233": 4096}  # Bit 12 = 4096
-        mock_client.api.control.read_parameters = AsyncMock(return_value=mock_response)
-
-        result = await inverter.get_sporadic_charge()
-
-        mock_client.api.control.read_parameters.assert_called_once_with("1234567890", 233, 1)
-        assert result is True
-
-    @pytest.mark.asyncio
-    async def test_get_sporadic_charge_disabled(self, mock_client: LuxpowerClient) -> None:
-        """Test reading sporadic charge when disabled (bit 12 clear)."""
-        inverter = HybridInverter(
-            client=mock_client, serial_number="1234567890", model="FlexBOSS21"
-        )
-
-        mock_response = Mock()
-        mock_response.parameters = {"reg_233": 0}
-        mock_client.api.control.read_parameters = AsyncMock(return_value=mock_response)
-
-        result = await inverter.get_sporadic_charge()
-
-        assert result is False
 
     @pytest.mark.asyncio
     async def test_set_sporadic_charge_enable_cloud(self, mock_client: LuxpowerClient) -> None:
@@ -2834,8 +2735,8 @@ class TestACChargeSettingsCloudShape:
         assert settings["enabled"] is False
 
     @pytest.mark.asyncio
-    async def test_cloud_missing_key_defaults_false(self, mock_client: LuxpowerClient) -> None:
-        """An absent FUNC_AC_CHARGE key fails safe to enabled=False."""
+    async def test_cloud_missing_key_raises(self, mock_client: LuxpowerClient) -> None:
+        """An absent FUNC_AC_CHARGE key is not reported as off."""
         inverter = HybridInverter(
             client=mock_client, serial_number="1234567890", model="FlexBOSS21"
         )
@@ -2845,6 +2746,5 @@ class TestACChargeSettingsCloudShape:
         ac_resp.parameters = {"HOLD_AC_CHARGE_POWER_CMD": 0}
         mock_client.api.control.read_parameters = AsyncMock(side_effect=[func_resp, ac_resp])
 
-        settings = await inverter.get_ac_charge_settings()
-
-        assert settings["enabled"] is False
+        with pytest.raises(LuxpowerDeviceError, match="FUNC_AC_CHARGE .* missing"):
+            await inverter.get_ac_charge_settings()

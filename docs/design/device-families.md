@@ -148,11 +148,13 @@ A guard was planned (`_device_type = "MIDBOX"` in `transports/protocol.py`), but
 ### Device-kind guard (pylxpweb, separate PR)
 
 - `DeviceKind`: `INVERTER`, `GRIDBOSS`, `UNKNOWN`.
-- One function from the type code: 50 is a GridBOSS, a code in the family table is an inverter, **anything else is UNKNOWN**. A new code could be a new GridBOSS. 16390 is a known inverter although its family is UNKNOWN. Cloud devices use the API's `deviceType` (9 or 6).
+- One function from the type code: 50 is a GridBOSS, a code in the family table is an inverter, **anything else is UNKNOWN**. A new code could be a new GridBOSS. 16390 is a known inverter although its family is UNKNOWN. The portal sends the same code as text in `HOLD_DEVICE_TYPE_CODE`, as the portal dumps show for a GridBOSS and for every family. Its `deviceType` (9 or 6) is not used: 9 has only been seen in other replies, not in a parameter read.
+- One wrong reading must not turn the guard around. UNKNOWN never replaces a known kind. A known kind that contradicts the stored one makes it UNKNOWN until the next clear reading. A hybrid transport is UNKNOWN while its two sides contradict each other, or while one side's last reading contradicted the one before it.
 - The other tests for 50 (`is_midbox_device`, `is_gridboss_device`, `DEVICE_TYPE_MIDBOX`) call it.
 - **Set the kind from what was read, never from the class.** Both classes are also built when the type code could not be read. An inverter class that marks an unread GridBOSS as `INVERTER` would refuse its valid writes. eg4's bus wrapper has to pass the kind on.
 - **Refuse a named write only when the kind is known and the name belongs to the other kind alone.** A name in neither map passes, as today: the cloud accepts many GridBOSS names that the library does not map. An UNKNOWN kind behaves as today. That matters because eg4 writes smart port modes through a transport that has no kind today, and an LXP 3.6K reads 0.
-- **Names shared by both devices stay allowed**, such as the serial number and clock. The GridBOSS name map holds only H20, so this needs an explicit list.
+- **On a GridBOSS, refuse the inverter names at the 51 addresses where it has a setting of its own** ([FAMILIES.md](../registers/FAMILIES.md)). Counting the local names, the portal's spellings and the register definitions, that is 54 names at 16 addresses. Only there is it shown that the name belongs to an inverter alone. Inverter names at other addresses pass as today, because nobody knows what they do on a GridBOSS.
+- The portal showing a name for a GridBOSS does not make it a shared name. It decodes H233, the smart load 4 SOC limits, with the inverter's bit names too, so `FUNC_BATTERY_BACKUP_CTRL` follows bit 1 of a percentage.
 - `HTTPTransport` has its own `write_named_parameters`. It needs the same check, or the guard covers local connections only.
 - Named reads on a known GridBOSS return the smart port names for H20. This changes the output for library users, so it belongs in the changelog. eg4 does not make this call.
 

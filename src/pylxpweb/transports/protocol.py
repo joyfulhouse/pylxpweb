@@ -16,6 +16,13 @@ import weakref
 from collections.abc import AsyncIterator, Callable, Coroutine
 from typing import TYPE_CHECKING, Any, Protocol, Self, cast, runtime_checkable
 
+from pylxpweb.device_kind import (
+    GRIDBOSS_OWN_HOLDING_REGISTERS,
+    DeviceKind,
+    check_parameters_fit,
+    combine_device_kinds,
+)
+
 from .observation import RegisterObservation, RegisterObserver, _RegisterCapture
 
 if TYPE_CHECKING:
@@ -336,6 +343,9 @@ class BaseTransport:
         """
         self._serial = serial
         self._connected = False
+        self._device_kind = DeviceKind.UNKNOWN
+        self._device_kind_contradicted = False  # the last clear reading did
+        self._same_device: BaseTransport | None = None  # set by HybridTransport
         self._op_lock = _ReentrantAsyncLock()
         self._register_observer = register_observer
         self._register_observer_generation = 0
@@ -349,6 +359,29 @@ class BaseTransport:
     def serial(self) -> str:
         """Get the inverter serial number."""
         return self._serial
+
+    @property
+    def device_kind(self) -> DeviceKind:
+        """Inverter or GridBOSS, as read from the device.
+
+        UNKNOWN until the device type was read, and for type codes the library
+        does not know. Also UNKNOWN after a reading that contradicts the one
+        before it, until the next clear one, and while the two transports of a
+        :class:`HybridTransport` contradict each other.
+        """
+        other = self._same_device
+        if other is None:
+            return self._device_kind
+        if self._device_kind_contradicted or other._device_kind_contradicted:
+            # Not the same as "never read": the other side may be the wrong one.
+            return DeviceKind.UNKNOWN
+        return combine_device_kinds(self._device_kind, other._device_kind)
+
+    def _note_device_kind(self, kind: DeviceKind) -> None:
+        """Take in one reading. A single wrong one must not flip a known kind."""
+        self._device_kind = combine_device_kinds(self._device_kind, kind)
+        if kind is not DeviceKind.UNKNOWN:
+            self._device_kind_contradicted = self._device_kind is DeviceKind.UNKNOWN
 
     @property
     def is_connected(self) -> bool:
@@ -530,12 +563,11 @@ class BaseTransport:
     def _get_device_type(self) -> str | None:
         """Get the device type for this transport.
 
-        Subclasses for GridBOSS/MID devices should set ``self._device_type``
-        to ``"MIDBOX"`` to enable GridBOSS-specific register mappings.
-
         Returns:
-            Device type string (e.g., ``"MIDBOX"``) or ``None`` for inverters.
+            ``"MIDBOX"`` for a device that is known to be a GridBOSS, else ``None``.
         """
+        if self.device_kind is DeviceKind.GRIDBOSS:
+            return "MIDBOX"
         return getattr(self, "_device_type", None)
 
     def _resolve_register_mappings(
@@ -563,11 +595,18 @@ class BaseTransport:
         family = self._get_inverter_family()
         device_type = self._get_device_type()
 
-        # If device_type is MIDBOX, use MIDBOX mappings only
+        # A GridBOSS has its own settings in some registers. The portal gives the
+        # others the same names as on an inverter.
         if device_type == "MIDBOX":
-            reg_to_params = get_register_to_param_mapping(family, device_type="MIDBOX")
-            param_to_reg = get_param_to_register_mapping(family, device_type="MIDBOX")
-            return reg_to_params, param_to_reg
+            own = GRIDBOSS_OWN_HOLDING_REGISTERS
+            shared_reg = get_register_to_param_mapping(family)
+            shared_param = get_param_to_register_mapping(family)
+            midbox_reg = get_register_to_param_mapping(family, device_type="MIDBOX")
+            midbox_param = get_param_to_register_mapping(family, device_type="MIDBOX")
+            return (
+                {reg: keys for reg, keys in shared_reg.items() if reg not in own} | midbox_reg,
+                {key: reg for key, reg in shared_param.items() if reg not in own} | midbox_param,
+            )
 
         # Check if any requested names belong to the MIDBOX-only mapping.
         needs_midbox = param_names and any(p in MIDBOX_BIT_FIELD_LAYOUT for p in param_names)
@@ -628,9 +667,9 @@ class BaseTransport:
             format_deci_as_cloud_string,
         )
 
-        register_mapping, _ = self._resolve_register_mappings()
-
         raw_params = await self.read_parameters(start_address, count)
+        # After the read, which may be the one that tells the kind of device.
+        register_mapping, _ = self._resolve_register_mappings()
         result: dict[str, Any] = {}
 
         for addr, value in raw_params.items():
@@ -690,7 +729,12 @@ class BaseTransport:
         Raises:
             TransportWriteError: If write operation fails
             TransportConnectionError: If not connected
-            ValueError: If parameter name is not recognized
+            ValueError: If parameter name is not recognized.
+            WrongDeviceKindError: A ``ValueError``, if a name belongs only to the
+                other kind of device (inverter or GridBOSS) and the kind of this
+                one is known. Do not try it on another route. Raw writes by
+                address (``write_parameters``) and direct calls to
+                ``client.api.control`` are not checked.
 
         Example:
             # Write a simple parameter
@@ -712,6 +756,10 @@ class BaseTransport:
             DISPUTED_WRITE_BLOCKED_PARAMS,
             LOCAL_PARAM_SCALE_DIV10,
         )
+
+        from .exceptions import TransportReadError
+
+        check_parameters_fit(self.device_kind, parameters)
 
         register_to_params, param_to_register = self._resolve_register_mappings(
             param_names=list(parameters.keys()),
@@ -756,7 +804,13 @@ class BaseTransport:
         # Handle bit field registers with read-modify-write
         for register_addr, bit_updates in bit_field_registers.items():
             current_values = await self.read_parameters(register_addr, 1)
-            current_value = current_values.get(register_addr, 0)
+            if register_addr not in current_values:
+                # 0 would clear every other setting in this register.
+                raise TransportReadError(
+                    f"Register {register_addr} was missing from the answer, so its other "
+                    "bits are unknown. Nothing was written to it."
+                )
+            current_value = current_values[register_addr]
             param_keys = register_to_params.get(register_addr, [])
 
             new_value = current_value

@@ -348,7 +348,10 @@ HOLD_LANGUAGE = 1
 17 = 0
 18 = 0
 HOLD_DEVICE_TYPE_CODE = 50
-HOLD_PV_INPUT_MODE = 0
+BIT_MIDBOX_SP_MODE_1 = 0
+BIT_MIDBOX_SP_MODE_2 = 0
+BIT_MIDBOX_SP_MODE_3 = 0
+BIT_MIDBOX_SP_MODE_4 = 0
 FUNC_EPS_EN = True
 FUNC_OVF_LOAD_DERATE_EN = False
 FUNC_DRMS_EN = True
@@ -613,29 +616,14 @@ _12K_HOLD_GRID_PEAK_SHAVING_VOLT_2 = '52'
 224 = 0
 225 = 0
 226 = 120
-HOLD_SYSTEM_CHARGE_SOC_LIMIT = 120
-HOLD_SYSTEM_CHARGE_VOLT_LIMIT = 20
+227 = 120
+228 = 20
 229 = 0
 230 = 15450
 231 = 15450
-_12K_HOLD_GRID_PEAK_SHAVING_POWER_2 = '1545'
-FUNC_QUICK_CHG_START_EN = False
-FUNC_BATTERY_BACKUP_CTRL = True
-FUNC_233_BIT2 = False
-FUNC_233_BIT3 = True
-FUNC_233_BIT4 = True
-FUNC_233_BIT5 = False
-FUNC_233_BIT6 = True
-FUNC_233_BIT7 = False
-FUNC_233_BIT8 = False
-FUNC_233_BIT9 = False
-FUNC_233_BIT10 = True
-FUNC_233_BIT11 = True
-FUNC_SPORADIC_CHARGE = True
-FUNC_233_BIT13 = True
-FUNC_233_BIT14 = False
-FUNC_233_BIT15 = False
-SNA_HOLD_QUICK_CHARGE_MINUTE = 540
+232 = 15450
+233 = 15450
+234 = 540
 235 = 480
 236 = 540
 237 = 480
@@ -657,7 +645,15 @@ H15 HOLD_COM_ADDR=7 = write H15=7 (FC06) [0106000f0007] -> True
 H15 HOLD_MODBUS_ADDRESS=7 = write H15=7 (FC06) [0106000f0007] -> True
 H16 HOLD_LANGUAGE=7 = write H16=7 (FC06) [010600100007] -> True
 H19 HOLD_DEVICE_TYPE_CODE=7 = write H19=7 (FC06) [010600130007] -> True
-H20 HOLD_PV_INPUT_MODE=7 = write H20=7 (FC06) [010600140007] -> True
+H20 BIT_MIDBOX_SP_MODE_1=True = read H20 x1 | write H20=1 (FC06) [010600140001] -> True
+H20 BIT_MIDBOX_SP_MODE_1=False = read H20 x1 | write H20=0 (FC06) [010600140000] -> True
+H20 BIT_MIDBOX_SP_MODE_2=True = read H20 x1 | write H20=4 (FC06) [010600140004] -> True
+H20 BIT_MIDBOX_SP_MODE_2=False = read H20 x1 | write H20=0 (FC06) [010600140000] -> True
+H20 BIT_MIDBOX_SP_MODE_3=True = read H20 x1 | write H20=16 (FC06) [010600140010] -> True
+H20 BIT_MIDBOX_SP_MODE_3=False = read H20 x1 | write H20=0 (FC06) [010600140000] -> True
+H20 BIT_MIDBOX_SP_MODE_4=True = read H20 x1 | write H20=64 (FC06) [010600140040] -> True
+H20 BIT_MIDBOX_SP_MODE_4=False = read H20 x1 | write H20=0 (FC06) [010600140000] -> True
+H20 HOLD_PV_INPUT_MODE=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_PV_INPUT_MODE: this belongs to an inverter, and the device is a Gri
 H21 FUNC_AC_CHARGE=True = read H21 x1 | write H21=62165 (FC06) [01060015f2d5] -> True
 H21 FUNC_AC_CHARGE=False = read H21 x1 | write H21=62037 (FC06) [01060015f255] -> True
 H21 FUNC_ANTI_ISLAND_EN=True = read H21 x1 | write H21=62037 (FC06) [01060015f255] -> True
@@ -851,53 +847,53 @@ H212 HOLD_PEAK_SHAVING_TIME_1_END=7 = write H212=7 (FC06) [010600d40007] -> True
 H218 _12K_HOLD_GRID_PEAK_SHAVING_SOC_2=7 = write H218=7 (FC06) [010600da0007] -> True
 H219 _12K_HOLD_GRID_PEAK_SHAVING_VOLT_2=7 = write H219=70 (FC06) [010600db0046] -> True
 H219 _12K_HOLD_GRID_PEAK_SHAVING_VOLT_2=4.67 = write H219=47 (FC06) [010600db002f] -> True
-H227 HOLD_SYSTEM_CHARGE_SOC_LIMIT=7 = write H227=7 (FC06) [010600e30007] -> True
-H228 HOLD_SYSTEM_CHARGE_VOLT_LIMIT=7 = write H228=7 (FC06) [010600e40007] -> True
-H232 _12K_HOLD_GRID_PEAK_SHAVING_POWER_2=7 = write H232=70 (FC06) [010600e80046] -> True
-H232 _12K_HOLD_GRID_PEAK_SHAVING_POWER_2=4.67 = write H232=47 (FC06) [010600e8002f] -> True
-H233 FUNC_233_BIT10=True = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT10': this bit's function is not hardw
-H233 FUNC_233_BIT10=False = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT10': this bit's function is not hardw
-H233 FUNC_233_BIT11=True = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT11': this bit's function is not hardw
-H233 FUNC_233_BIT11=False = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT11': this bit's function is not hardw
-H233 FUNC_233_BIT13=True = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT13': this bit's function is not hardw
-H233 FUNC_233_BIT13=False = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT13': this bit's function is not hardw
-H233 FUNC_233_BIT14=True = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT14': this bit's function is not hardw
-H233 FUNC_233_BIT14=False = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT14': this bit's function is not hardw
-H233 FUNC_233_BIT15=True = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT15': this bit's function is not hardw
-H233 FUNC_233_BIT15=False = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT15': this bit's function is not hardw
-H233 FUNC_233_BIT2=True = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT2': this bit's function is not hardwa
-H233 FUNC_233_BIT2=False = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT2': this bit's function is not hardwa
-H233 FUNC_233_BIT3=True = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT3': this bit's function is not hardwa
-H233 FUNC_233_BIT3=False = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT3': this bit's function is not hardwa
-H233 FUNC_233_BIT4=True = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT4': this bit's function is not hardwa
-H233 FUNC_233_BIT4=False = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT4': this bit's function is not hardwa
-H233 FUNC_233_BIT5=True = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT5': this bit's function is not hardwa
-H233 FUNC_233_BIT5=False = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT5': this bit's function is not hardwa
-H233 FUNC_233_BIT6=True = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT6': this bit's function is not hardwa
-H233 FUNC_233_BIT6=False = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT6': this bit's function is not hardwa
-H233 FUNC_233_BIT7=True = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT7': this bit's function is not hardwa
-H233 FUNC_233_BIT7=False = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT7': this bit's function is not hardwa
-H233 FUNC_233_BIT8=True = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT8': this bit's function is not hardwa
-H233 FUNC_233_BIT8=False = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT8': this bit's function is not hardwa
-H233 FUNC_233_BIT9=True = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT9': this bit's function is not hardwa
-H233 FUNC_233_BIT9=False = nothing sent -> refused, ValueError: Refusing to write placeholder parameter 'FUNC_233_BIT9': this bit's function is not hardwa
-H233 FUNC_BATTERY_BACKUP_CTRL=True = read H233 x1 | write H233=15450 (FC06) [010600e93c5a] -> True
-H233 FUNC_BATTERY_BACKUP_CTRL=False = read H233 x1 | write H233=15448 (FC06) [010600e93c58] -> True
-H233 FUNC_QUICK_CHG_START_EN=True = read H233 x1 | write H233=15451 (FC06) [010600e93c5b] -> True
-H233 FUNC_QUICK_CHG_START_EN=False = read H233 x1 | write H233=15450 (FC06) [010600e93c5a] -> True
-H233 FUNC_SPORADIC_CHARGE=True = read H233 x1 | write H233=15450 (FC06) [010600e93c5a] -> True
-H233 FUNC_SPORADIC_CHARGE=False = read H233 x1 | write H233=11354 (FC06) [010600e92c5a] -> True
-H234 SNA_HOLD_QUICK_CHARGE_MINUTE=7 = write H234=7 (FC06) [010600ea0007] -> True
-H256 HOLD_GEN_TIME_0_START=7 = write H256=7 (FC06) [010601000007] -> True
-H257 HOLD_GEN_TIME_0_END=7 = write H257=7 (FC06) [010601010007] -> True
-H258 HOLD_GEN_TIME_1_START=7 = write H258=7 (FC06) [010601020007] -> True
-H259 HOLD_GEN_TIME_1_END=7 = write H259=7 (FC06) [010601030007] -> True
-H269 HOLD_OFF_GRID_TIME_0_START=7 = write H269=7 (FC06) [0106010d0007] -> True
-H270 HOLD_OFF_GRID_TIME_0_END=7 = write H270=7 (FC06) [0106010e0007] -> True
-H271 HOLD_OFF_GRID_TIME_1_START=7 = write H271=7 (FC06) [0106010f0007] -> True
-H272 HOLD_OFF_GRID_TIME_1_END=7 = write H272=7 (FC06) [010601100007] -> True
-H273 HOLD_OFF_GRID_TIME_2_START=7 = write H273=7 (FC06) [010601110007] -> True
-H274 HOLD_OFF_GRID_TIME_2_END=7 = write H274=7 (FC06) [010601120007] -> True
+H227 HOLD_SYSTEM_CHARGE_SOC_LIMIT=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_SYSTEM_CHARGE_SOC_LIMIT: this belongs to an inverter, and the devic
+H228 HOLD_SYSTEM_CHARGE_VOLT_LIMIT=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_SYSTEM_CHARGE_VOLT_LIMIT: this belongs to an inverter, and the devi
+H232 _12K_HOLD_GRID_PEAK_SHAVING_POWER_2=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write _12K_HOLD_GRID_PEAK_SHAVING_POWER_2: this belongs to an inverter, and th
+H232 _12K_HOLD_GRID_PEAK_SHAVING_POWER_2=4.67 = nothing sent -> refused, WrongDeviceKindError: Refusing to write _12K_HOLD_GRID_PEAK_SHAVING_POWER_2: this belongs to an inverter, and th
+H233 FUNC_233_BIT10=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT10: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT10=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT10: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT11=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT11: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT11=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT11: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT13=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT13: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT13=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT13: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT14=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT14: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT14=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT14: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT15=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT15: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT15=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT15: this belongs to an inverter, and the device is a GridBOS
+H233 FUNC_233_BIT2=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT2: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT2=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT2: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT3=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT3: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT3=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT3: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT4=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT4: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT4=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT4: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT5=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT5: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT5=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT5: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT6=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT6: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT6=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT6: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT7=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT7: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT7=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT7: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT8=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT8: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT8=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT8: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT9=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT9: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_233_BIT9=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_233_BIT9: this belongs to an inverter, and the device is a GridBOSS
+H233 FUNC_BATTERY_BACKUP_CTRL=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_BATTERY_BACKUP_CTRL: this belongs to an inverter, and the device is
+H233 FUNC_BATTERY_BACKUP_CTRL=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_BATTERY_BACKUP_CTRL: this belongs to an inverter, and the device is
+H233 FUNC_QUICK_CHG_START_EN=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_QUICK_CHG_START_EN: this belongs to an inverter, and the device is
+H233 FUNC_QUICK_CHG_START_EN=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_QUICK_CHG_START_EN: this belongs to an inverter, and the device is
+H233 FUNC_SPORADIC_CHARGE=True = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_SPORADIC_CHARGE: this belongs to an inverter, and the device is a G
+H233 FUNC_SPORADIC_CHARGE=False = nothing sent -> refused, WrongDeviceKindError: Refusing to write FUNC_SPORADIC_CHARGE: this belongs to an inverter, and the device is a G
+H234 SNA_HOLD_QUICK_CHARGE_MINUTE=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write SNA_HOLD_QUICK_CHARGE_MINUTE: this belongs to an inverter, and the devic
+H256 HOLD_GEN_TIME_0_START=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_GEN_TIME_0_START: this belongs to an inverter, and the device is a
+H257 HOLD_GEN_TIME_0_END=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_GEN_TIME_0_END: this belongs to an inverter, and the device is a Gr
+H258 HOLD_GEN_TIME_1_START=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_GEN_TIME_1_START: this belongs to an inverter, and the device is a
+H259 HOLD_GEN_TIME_1_END=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_GEN_TIME_1_END: this belongs to an inverter, and the device is a Gr
+H269 HOLD_OFF_GRID_TIME_0_START=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_OFF_GRID_TIME_0_START: this belongs to an inverter, and the device
+H270 HOLD_OFF_GRID_TIME_0_END=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_OFF_GRID_TIME_0_END: this belongs to an inverter, and the device is
+H271 HOLD_OFF_GRID_TIME_1_START=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_OFF_GRID_TIME_1_START: this belongs to an inverter, and the device
+H272 HOLD_OFF_GRID_TIME_1_END=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_OFF_GRID_TIME_1_END: this belongs to an inverter, and the device is
+H273 HOLD_OFF_GRID_TIME_2_START=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_OFF_GRID_TIME_2_START: this belongs to an inverter, and the device
+H274 HOLD_OFF_GRID_TIME_2_END=7 = nothing sent -> refused, WrongDeviceKindError: Refusing to write HOLD_OFF_GRID_TIME_2_END: this belongs to an inverter, and the device is
 GridBOSS name H20 BIT_MIDBOX_SP_MODE_1=2 = read H20 x1 | write H20=2 (FC06) [010600140002] -> True
 GridBOSS name H20 BIT_MIDBOX_SP_MODE_2=2 = read H20 x1 | write H20=8 (FC06) [010600140008] -> True
 GridBOSS name H20 BIT_MIDBOX_SP_MODE_3=2 = read H20 x1 | write H20=32 (FC06) [010600140020] -> True
@@ -966,15 +962,22 @@ gridboss.set_smart_port_mode(port=1, mode=1) = nothing sent -> refused, Attribut
 gridboss.set_smart_port_mode(port=1, mode=2) = nothing sent -> refused, AttributeError: 'NoneType' object has no attribute 'api'
 
 [named reads/dongle]
-same as modbus = 323 of 323 values
+same as modbus = 311 of 311 values
 
 [named writes/dongle]
-same as modbus = 60 of 249 values
+same as modbus = 82 of 257 values
 H15 HOLD_COM_ADDR=7 = write H15=7 (FC06) | read H15 x1 -> True
 H15 HOLD_MODBUS_ADDRESS=7 = write H15=7 (FC06) | read H15 x1 -> True
 H16 HOLD_LANGUAGE=7 = write H16=7 (FC06) | read H16 x1 -> True
 H19 HOLD_DEVICE_TYPE_CODE=7 = write H19=7 (FC06) | read H19 x1 -> True
-H20 HOLD_PV_INPUT_MODE=7 = write H20=7 (FC06) | read H20 x1 -> True
+H20 BIT_MIDBOX_SP_MODE_1=True = read H20 x1 | write H20=1 (FC06) | read H20 x1 -> True
+H20 BIT_MIDBOX_SP_MODE_1=False = read H20 x1 | write H20=0 (FC06) | read H20 x1 -> True
+H20 BIT_MIDBOX_SP_MODE_2=True = read H20 x1 | write H20=4 (FC06) | read H20 x1 -> True
+H20 BIT_MIDBOX_SP_MODE_2=False = read H20 x1 | write H20=0 (FC06) | read H20 x1 -> True
+H20 BIT_MIDBOX_SP_MODE_3=True = read H20 x1 | write H20=16 (FC06) | read H20 x1 -> True
+H20 BIT_MIDBOX_SP_MODE_3=False = read H20 x1 | write H20=0 (FC06) | read H20 x1 -> True
+H20 BIT_MIDBOX_SP_MODE_4=True = read H20 x1 | write H20=64 (FC06) | read H20 x1 -> True
+H20 BIT_MIDBOX_SP_MODE_4=False = read H20 x1 | write H20=0 (FC06) | read H20 x1 -> True
 H21 FUNC_AC_CHARGE=True = read H21 x1 | write H21=62165 (FC06) | read H21 x1 -> True
 H21 FUNC_AC_CHARGE=False = read H21 x1 | write H21=62037 (FC06) | read H21 x1 -> True
 H21 FUNC_ANTI_ISLAND_EN=True = read H21 x1 | write H21=62037 (FC06) | read H21 x1 -> True
@@ -1134,27 +1137,6 @@ H212 HOLD_PEAK_SHAVING_TIME_1_END=7 = write H212=7 (FC06) | read H212 x1 -> True
 H218 _12K_HOLD_GRID_PEAK_SHAVING_SOC_2=7 = write H218=7 (FC06) | read H218 x1 -> True
 H219 _12K_HOLD_GRID_PEAK_SHAVING_VOLT_2=7 = write H219=70 (FC06) | read H219 x1 -> True
 H219 _12K_HOLD_GRID_PEAK_SHAVING_VOLT_2=4.67 = write H219=47 (FC06) | read H219 x1 -> True
-H227 HOLD_SYSTEM_CHARGE_SOC_LIMIT=7 = write H227=7 (FC06) | read H227 x1 -> True
-H228 HOLD_SYSTEM_CHARGE_VOLT_LIMIT=7 = write H228=7 (FC06) | read H228 x1 -> True
-H232 _12K_HOLD_GRID_PEAK_SHAVING_POWER_2=7 = write H232=70 (FC06) | read H232 x1 -> True
-H232 _12K_HOLD_GRID_PEAK_SHAVING_POWER_2=4.67 = write H232=47 (FC06) | read H232 x1 -> True
-H233 FUNC_BATTERY_BACKUP_CTRL=True = read H233 x1 | write H233=15450 (FC06) | read H233 x1 -> True
-H233 FUNC_BATTERY_BACKUP_CTRL=False = read H233 x1 | write H233=15448 (FC06) | read H233 x1 -> True
-H233 FUNC_QUICK_CHG_START_EN=True = read H233 x1 | write H233=15451 (FC06) | read H233 x1 -> True
-H233 FUNC_QUICK_CHG_START_EN=False = read H233 x1 | write H233=15450 (FC06) | read H233 x1 -> True
-H233 FUNC_SPORADIC_CHARGE=True = read H233 x1 | write H233=15450 (FC06) | read H233 x1 -> True
-H233 FUNC_SPORADIC_CHARGE=False = read H233 x1 | write H233=11354 (FC06) | read H233 x1 -> True
-H234 SNA_HOLD_QUICK_CHARGE_MINUTE=7 = write H234=7 (FC06) | read H234 x1 -> True
-H256 HOLD_GEN_TIME_0_START=7 = write H256=7 (FC06) | read H256 x1 -> True
-H257 HOLD_GEN_TIME_0_END=7 = write H257=7 (FC06) | read H257 x1 -> True
-H258 HOLD_GEN_TIME_1_START=7 = write H258=7 (FC06) | read H258 x1 -> True
-H259 HOLD_GEN_TIME_1_END=7 = write H259=7 (FC06) | read H259 x1 -> True
-H269 HOLD_OFF_GRID_TIME_0_START=7 = write H269=7 (FC06) | read H269 x1 -> True
-H270 HOLD_OFF_GRID_TIME_0_END=7 = write H270=7 (FC06) | read H270 x1 -> True
-H271 HOLD_OFF_GRID_TIME_1_START=7 = write H271=7 (FC06) | read H271 x1 -> True
-H272 HOLD_OFF_GRID_TIME_1_END=7 = write H272=7 (FC06) | read H272 x1 -> True
-H273 HOLD_OFF_GRID_TIME_2_START=7 = write H273=7 (FC06) | read H273 x1 -> True
-H274 HOLD_OFF_GRID_TIME_2_END=7 = write H274=7 (FC06) | read H274 x1 -> True
 GridBOSS name H20 BIT_MIDBOX_SP_MODE_1=2 = read H20 x1 | write H20=2 (FC06) | read H20 x1 -> True
 GridBOSS name H20 BIT_MIDBOX_SP_MODE_2=2 = read H20 x1 | write H20=8 (FC06) | read H20 x1 -> True
 GridBOSS name H20 BIT_MIDBOX_SP_MODE_3=2 = read H20 x1 | write H20=32 (FC06) | read H20 x1 -> True
@@ -1474,25 +1456,25 @@ client.api.control.get_forced_discharge_schedule(period=0) = POST /web/maintain/
 client.api.control.get_forced_discharge_schedule(period=1) = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
 client.api.control.get_forced_discharge_schedule(period=2) = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
 client.api.control.get_forced_discharge_status() = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=21&pointNumber=1&autoRetry=True] -> False
-client.api.control.get_gen_charge_schedule(period=0) = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
-client.api.control.get_gen_charge_schedule(period=1) = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
+client.api.control.get_gen_charge_schedule(period=0) = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> refused, LuxpowerDeviceError: Cloud schedule field HOLD_GEN_START_HOUR_1 is missing or not a number: None
+client.api.control.get_gen_charge_schedule(period=1) = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> refused, LuxpowerDeviceError: Cloud schedule field HOLD_GEN_START_HOUR_2 is missing or not a number: None
 client.api.control.get_gen_charge_schedule(period=2) = nothing sent -> refused, ValueError: period must be 0-1, got 2
 client.api.control.get_green_mode_status() = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=110&pointNumber=1&autoRetry=True] -> False
 client.api.control.get_inverter_ac_couple_soc_limits() = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> {start_soc: None, end_soc: None, enabled: False}
 client.api.control.get_inverter_ac_couple_status() = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=179&pointNumber=1&autoRetry=True] -> False
 client.api.control.get_inverter_smart_load_limits() = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> {start_soc: None, end_soc: None, start_pv_power: None, start_volt: None, end_volt: None, enabled: False}
-client.api.control.get_off_grid_schedule(period=0) = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
-client.api.control.get_off_grid_schedule(period=1) = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
-client.api.control.get_off_grid_schedule(period=2) = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
+client.api.control.get_off_grid_schedule(period=0) = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> refused, LuxpowerDeviceError: Cloud schedule field HOLD_OFF_GRID_START_HOUR_1 is missing or not a number: None
+client.api.control.get_off_grid_schedule(period=1) = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> refused, LuxpowerDeviceError: Cloud schedule field HOLD_OFF_GRID_START_HOUR_2 is missing or not a number: None
+client.api.control.get_off_grid_schedule(period=2) = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> refused, LuxpowerDeviceError: Cloud schedule field HOLD_OFF_GRID_START_HOUR_3 is missing or not a number: None
 client.api.control.get_peak_shaving_mode_status() = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=179&pointNumber=1&autoRetry=True] -> False
-client.api.control.get_peak_shaving_schedule(period=0) = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
-client.api.control.get_peak_shaving_schedule(period=1) = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
+client.api.control.get_peak_shaving_schedule(period=0) = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> refused, LuxpowerDeviceError: Cloud schedule field LSP_HOLD_DIS_CHG_POWER_TIME_37 is missing or not a number: None
+client.api.control.get_peak_shaving_schedule(period=1) = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> refused, LuxpowerDeviceError: Cloud schedule field LSP_HOLD_DIS_CHG_POWER_TIME_41 is missing or not a number: None
 client.api.control.get_peak_shaving_schedule(period=2) = nothing sent -> refused, ValueError: period must be 0-1, got 2
 client.api.control.get_pv_charge_priority_status() = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=21&pointNumber=1&autoRetry=True] -> False
 client.api.control.get_pv_sell_to_grid_status() = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=179&pointNumber=1&autoRetry=True] -> False
 client.api.control.get_quick_charge_status() = POST /web/config/quickCharge/getStatusInfo [inverterSn=SERIAL0000] -> {success: True, hasUnclosedQuickChargeTask: False, hasUnclosedQuickDischargeTask: False, remainTimeBeforeQuickChargeStop: 0, unclosedQuickChargeTaskId: None, unclosedQuickChargeTaskStatus: None, lowVoltProtect: False, quickChargeMinute: None}
 client.api.control.get_sporadic_charge_status() = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=233&pointNumber=1&autoRetry=True] -> True
-client.api.control.get_system_charge_soc_limit() = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> 100
+client.api.control.get_system_charge_soc_limit() = POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=SERIAL0000&startRegister=240&pointNumber=127&autoRetry=True] -> refused, LuxpowerDeviceError: Parameter HOLD_SYSTEM_CHARGE_SOC_LIMIT was missing from the cloud response
 client.api.control.set_ac_charge_schedule(period=0, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=HOLD_AC_CHARGE_START_HOUR&valueText=5&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=HOLD_AC_CHARGE_START_MINUTE&valueText=15&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=HOLD_AC_CHARGE_END_HOUR&valueText=21&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=HOLD_AC_CHARGE_END_MINUTE&valueText=45&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
 client.api.control.set_ac_charge_schedule(period=1, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=HOLD_AC_CHARGE_START_HOUR_1&valueText=5&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=HOLD_AC_CHARGE_START_MINUTE_1&valueText=15&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=HOLD_AC_CHARGE_END_HOUR_1&valueText=21&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=HOLD_AC_CHARGE_END_MINUTE_1&valueText=45&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}
 client.api.control.set_ac_charge_schedule(period=2, start_hour=5, start_minute=15, end_hour=21, end_minute=45) = POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=HOLD_AC_CHARGE_START_HOUR_2&valueText=5&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=HOLD_AC_CHARGE_START_MINUTE_2&valueText=15&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=HOLD_AC_CHARGE_END_HOUR_2&valueText=21&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/write [inverterSn=SERIAL0000&holdParam=HOLD_AC_CHARGE_END_MINUTE_2&valueText=45&clientType=WEB&remoteSetType=NORMAL] -> {success: True, message: None}

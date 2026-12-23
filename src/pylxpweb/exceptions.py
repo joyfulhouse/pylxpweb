@@ -47,3 +47,13 @@ class LuxpowerSessionClosedError(LuxpowerConnectionError):
     or arm its request backoff. It is a subclass of
     :class:`LuxpowerConnectionError`, so existing handlers keep catching it.
     """
+
+
+class WrongDeviceKindError(ValueError):
+    """Raised when a named write belongs only to the other kind of device.
+
+    The kinds are inverter and GridBOSS, see :mod:`pylxpweb.device_kind`. Nothing
+    was sent. The name is wrong for this device on every route, so a caller that
+    has a second route, such as the cloud after a local write, must not try it
+    there. It is a ``ValueError``, like the error for an unknown parameter name.
+    """
