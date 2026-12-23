@@ -31,7 +31,11 @@ from pylxpweb.exceptions import (
     WrongDeviceKindError,
 )
 from pylxpweb.models import OperatingMode
-from pylxpweb.parameter_freshness import ParameterFreshness, ParameterSource
+from pylxpweb.parameter_freshness import (
+    CLOUD_PARAM_REGISTERS,
+    ParameterFreshness,
+    ParameterSource,
+)
 from pylxpweb.provenance import EnergyProvenance, unknown_provenance
 from pylxpweb.transports.data import (
     BatteryBankData,
@@ -2399,7 +2403,15 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         # Cloud returns engineering units (possibly a float-like string, e.g.
         # "59.5"); reconstruct the raw register value so callers that re-apply
         # the register scale get the same result as the transport path.
-        raw = float(response.parameters.get(param_key, 0))
+        value = response.parameters.get(param_key)
+        for name, address in CLOUD_PARAM_REGISTERS.items():
+            if value is None and address == register:
+                value = response.parameters.get(name)
+        if value is None:
+            raise LuxpowerDeviceError(
+                f"Parameter {param_key} (register {register}) was missing from the cloud response"
+            )
+        raw = float(value)
         return int(round(raw * self._register_scale_divisor(register)))
 
     async def _write_modbus_register(self, register: int, value: int) -> bool:
@@ -2448,7 +2460,13 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             return bool(parameters[param_key])
         client = self._require_client(register, "read")
         response = await client.api.control.read_parameters(self.serial_number, register, 1)
-        return bool(response.parameters.get(param_key, False))
+        value = response.parameters.get(param_key)
+        if value is None:
+            raise LuxpowerDeviceError(
+                f"Parameter {param_key} (register {register} bit {bit}) "
+                "was missing from the cloud response"
+            )
+        return bool(value)
 
     async def _set_modbus_register_bit(self, register: int, bit: int, enabled: bool) -> bool:
         """Set/clear a single register bit, via transport or cloud.

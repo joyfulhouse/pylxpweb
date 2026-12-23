@@ -2517,7 +2517,7 @@ HybridInverter.get_peak_shaving_schedule(period=1) = POST /web/maintain/remoteRe
 HybridInverter.get_peak_shaving_schedule(period=2) = nothing sent -> refused, ValueError: period must be 0-1, got 2
 HybridInverter.get_pv_sell_to_grid_status() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS004&startRegister=179&pointNumber=1&autoRetry=True] -> False
 HybridInverter.get_sporadic_charge() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS004&startRegister=233&pointNumber=1&autoRetry=True] -> False
-HybridInverter.get_start_discharge_power() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS004&startRegister=116&pointNumber=1&autoRetry=True] -> 0
+HybridInverter.get_start_discharge_power() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS004&startRegister=116&pointNumber=1&autoRetry=True] -> 100
 HybridInverter.get_system_charge_soc_limit() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS004&startRegister=227&pointNumber=1&autoRetry=True] -> 101
 HybridInverter.get_system_charge_volt_limit() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS004&startRegister=228&pointNumber=1&autoRetry=True] -> 59.5
 HybridInverter.set_ac_charge(enabled=True, power_percent=44, soc_limit=23) = POST /web/maintain/remoteSet/functionControl [inverterSn=REGRESS004&functionParam=FUNC_AC_CHARGE&enable=true&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/write [inverterSn=REGRESS004&holdParam=HOLD_AC_CHARGE_POWER_CMD&valueText=4.4&clientType=WEB&remoteSetType=NORMAL] | POST /web/maintain/remoteSet/write [inverterSn=REGRESS004&holdParam=HOLD_AC_CHARGE_SOC_LIMIT&valueText=23&clientType=WEB&remoteSetType=NORMAL] -> True

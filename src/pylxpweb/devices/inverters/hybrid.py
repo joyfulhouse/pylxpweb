@@ -413,8 +413,13 @@ class HybridInverter(GenericInverter):
         base_reg = config.base_register
         start_reg = base_reg + (period * 2)
         params = await self.read_parameters(start_reg, 2)
-        start_val = params.get(f"reg_{start_reg}", 0)
-        end_val = params.get(f"reg_{start_reg + 1}", 0)
+        try:
+            start_val, end_val = params[f"reg_{start_reg}"], params[f"reg_{start_reg + 1}"]
+        except KeyError as err:
+            raise LuxpowerDeviceError(
+                f"Schedule registers {start_reg}-{start_reg + 1} were missing "
+                "from the transport response"
+            ) from err
         sh, sm = unpack_time(start_val)
         eh, em = unpack_time(end_val)
         return {"start_hour": sh, "start_minute": sm, "end_hour": eh, "end_minute": em}

@@ -2834,8 +2834,8 @@ class TestACChargeSettingsCloudShape:
         assert settings["enabled"] is False
 
     @pytest.mark.asyncio
-    async def test_cloud_missing_key_defaults_false(self, mock_client: LuxpowerClient) -> None:
-        """An absent FUNC_AC_CHARGE key fails safe to enabled=False."""
+    async def test_cloud_missing_key_raises(self, mock_client: LuxpowerClient) -> None:
+        """An absent FUNC_AC_CHARGE key is not reported as off."""
         inverter = HybridInverter(
             client=mock_client, serial_number="1234567890", model="FlexBOSS21"
         )
@@ -2845,6 +2845,5 @@ class TestACChargeSettingsCloudShape:
         ac_resp.parameters = {"HOLD_AC_CHARGE_POWER_CMD": 0}
         mock_client.api.control.read_parameters = AsyncMock(side_effect=[func_resp, ac_resp])
 
-        settings = await inverter.get_ac_charge_settings()
-
-        assert settings["enabled"] is False
+        with pytest.raises(LuxpowerDeviceError, match="FUNC_AC_CHARGE .* missing"):
+            await inverter.get_ac_charge_settings()
