@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 from unittest.mock import AsyncMock, Mock
@@ -95,6 +96,42 @@ async def test_gridboss() -> None:
 )
 def test_is_local_only(client: Any, expected: bool) -> None:
     assert inverter(client).is_local_only is expected
+
+
+def gridboss_with(client: Any) -> MIDDevice:
+    return MIDDevice(client=client, serial_number="1234567890", model="GridBOSS")
+
+
+@pytest.mark.parametrize("build", [inverter, gridboss_with], ids=["inverter", "gridboss"])
+@pytest.mark.parametrize(
+    ("client", "expected"),
+    [(NO_CLIENT, False), (Mock(username=""), False), (Mock(username="user"), True)],
+    ids=["no client", "no credentials", "cloud"],
+)
+def test_cloud_fallback_available(
+    build: Callable[[Any], HybridInverter | MIDDevice], client: Any, expected: bool
+) -> None:
+    device = build(client)
+
+    assert device.cloud_fallback_available is expected
+    # Released versions of EG4 Web Monitor read the private name.
+    assert device._cloud_fallback_available is expected
+
+
+def test_cloud_fallback_available_is_read_only() -> None:
+    with pytest.raises(AttributeError):
+        inverter().cloud_fallback_available = True  # type: ignore[misc]
+
+
+def test_private_cloud_fallback_name_follows_the_public_one() -> None:
+    class NeverCloud(HybridInverter):
+        @property
+        def cloud_fallback_available(self) -> bool:
+            return False
+
+    device = NeverCloud(client=Mock(username="user"), serial_number="1234567890", model="18KPV")
+
+    assert device._cloud_fallback_available is False
 
 
 def dead_transport() -> AsyncMock:

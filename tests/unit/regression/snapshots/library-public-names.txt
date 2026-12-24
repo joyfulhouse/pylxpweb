@@ -1889,6 +1889,7 @@ BaseDevice.detach_local_transport = async method (self) -> 'InverterTransport | 
 BaseDevice.is_local_only = property
 BaseDevice.transport_consecutive_failures = property
 BaseDevice.transport_link_down = property
+BaseDevice.cloud_fallback_available = property
 BaseDevice.refresh = async method (self) -> 'None'
 BaseDevice.to_device_info = method (self) -> 'DeviceInfo'
 BaseDevice.to_entities = method (self) -> 'list[Entity]'

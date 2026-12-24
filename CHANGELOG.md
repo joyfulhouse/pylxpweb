@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `cloud_fallback_available` on every device: whether it has a cloud client with
+  credentials to fall back on when its local link is down. The private
+  `_cloud_fallback_available` stays as an alias (#437).
+
 ## [0.10.0] - 2026-12-23
 
 The first stable version since 0.9.40. It contains everything from 0.10.0b1 to
