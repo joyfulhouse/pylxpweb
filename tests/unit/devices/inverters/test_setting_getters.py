@@ -16,7 +16,7 @@ from pylxpweb.devices.inverters._features import InverterFamily
 from pylxpweb.devices.inverters.hybrid import HybridInverter
 from pylxpweb.exceptions import LuxpowerDeviceError
 
-WORDS = {21: 1 << 7, 66: 55, 67: 101, 74: 20, 158: 405, 159: 580, 160: 0, 233: 1 << 12}
+WORDS = {21: 1 << 7, 66: 55, 67: 101, 74: 20, 158: 405, 159: 580, 160: 0, 161: 85, 233: 1 << 12}
 PORTAL = {
     21: {"FUNC_AC_CHARGE": True},
     66: {"HOLD_AC_CHARGE_POWER_CMD": "5.5"},
@@ -25,6 +25,7 @@ PORTAL = {
     158: {"HOLD_AC_CHARGE_START_BATTERY_VOLTAGE": "40.5"},
     159: {"HOLD_AC_CHARGE_END_BATTERY_VOLTAGE": "58"},
     160: {"HOLD_AC_CHARGE_START_BATTERY_SOC": "0"},
+    161: {"HOLD_AC_CHARGE_END_BATTERY_SOC": "85"},
     233: {"FUNC_SPORADIC_CHARGE": True},
 }
 
@@ -101,6 +102,35 @@ async def test_missing_values(route: str) -> None:
     }
     with pytest.raises(LuxpowerDeviceError, match="FUNC_SPORADIC_CHARGE"):
         await make(route, missing=(233,)).get_sporadic_charge()
+
+
+@pytest.mark.parametrize("route", ["local", "cloud"])
+@pytest.mark.parametrize(
+    ("family", "stop"),
+    [
+        (InverterFamily.EG4_OFFGRID, 85),
+        (InverterFamily.EG4_HYBRID, 101),
+        (InverterFamily.LXP, 101),
+        (InverterFamily.UNKNOWN, 101),
+    ],
+)
+async def test_off_grid_models_stop_ac_charging_at_register_161(
+    route: str, family: InverterFamily, stop: int
+) -> None:
+    """On the 12000XP and 6000XP register 67 does nothing."""
+    inverter = make(route, family)
+
+    assert (await inverter.get_ac_charge_soc_limits())["end_soc"] == stop
+    assert (await inverter.get_ac_charge_settings())["soc_limit"] == stop
+
+
+@pytest.mark.parametrize("route", ["local", "cloud"])
+async def test_missing_off_grid_stop_limit_is_none(route: str) -> None:
+    """Register 67 is no substitute."""
+    inverter = make(route, InverterFamily.EG4_OFFGRID, missing=(161,))
+
+    assert (await inverter.get_ac_charge_soc_limits())["end_soc"] is None
+    assert (await inverter.get_ac_charge_settings())["soc_limit"] is None
 
 
 @pytest.mark.parametrize(

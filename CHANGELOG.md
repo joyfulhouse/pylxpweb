@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`get_ac_charge_soc_limits` (`end_soc`) and `get_ac_charge_settings` (`soc_limit`) of a
+  `HybridInverter` give the right stop limit for a 12000XP and 6000XP** (#474). These models
+  stop AC charging at register 161. The getters read register 67, which does nothing there
+  and is 0 on a 12000XP. Other models are unchanged. `set_ac_charge_soc_limits` still writes
+  register 67 on every model, so on a 12000XP and 6000XP it has no effect on the stop limit.
+
 ## [0.10.0] - 2026-12-23
 
 The first stable version since 0.9.40. It contains everything from 0.10.0b1 to

@@ -2384,7 +2384,10 @@ class ControlEndpoints(BaseEndpoint):
 
         Returns:
             Dictionary with start_soc and end_soc. A value missing from the
-            portal's answer is None.
+            portal's answer is None. ``end_soc`` is register 67 on every model,
+            because this method doesn't know the model. The 12000XP and 6000XP
+            stop at register 161; ``HybridInverter.get_ac_charge_soc_limits``
+            returns that one.
 
         Example:
             >>> limits = await client.control.get_ac_charge_soc_limits("1234567890")

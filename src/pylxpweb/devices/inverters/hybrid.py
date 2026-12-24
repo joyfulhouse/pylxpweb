@@ -24,6 +24,10 @@ if TYPE_CHECKING:
     from pylxpweb.models import SuccessResponse
 
 
+# HOLD_AC_CHARGE_END_BATTERY_SOC, the AC charge stop on the 12000XP and 6000XP
+_OFFGRID_AC_CHARGE_STOP_SOC = 161
+
+
 def _number(value: Any) -> float | None:
     """Return a portal value, often a string, as a number, or None without one."""
     try:
@@ -84,6 +88,18 @@ class HybridInverter(GenericInverter):
             return 10 if self.model_family == InverterFamily.EG4_HYBRID else None
         return portal_divisor(register)
 
+    def _ac_charge_stop_register(self) -> int:
+        """Return the register that stops AC charging by SOC on this model.
+
+        Off-grid models use 161. Their firmware has no write handler for 67,
+        which stops it on the other models (docs/registers/FAMILIES.md).
+        """
+        from pylxpweb.constants import HOLD_AC_CHARGE_SOC_LIMIT
+
+        if self.model_family == InverterFamily.EG4_OFFGRID:
+            return _OFFGRID_AC_CHARGE_STOP_SOC
+        return HOLD_AC_CHARGE_SOC_LIMIT
+
     def _settings_from(
         self, params: dict[str, Any], registers: tuple[int, ...]
     ) -> dict[int, float | None]:
@@ -113,7 +129,7 @@ class HybridInverter(GenericInverter):
               not in the answer, or with a local transport if the unit is not
               known for this model
             - soc_limit: Target SOC (0-101%; 101 = never stop), or None if it
-              was not in the answer
+              was not in the answer. Register 161 on off-grid models, 67 on others
             - schedule1_enabled: Deprecated, see below
             - schedule2_enabled: Deprecated, see below
 
@@ -142,7 +158,6 @@ class HybridInverter(GenericInverter):
             FUNC_EN_BIT_AC_CHARGE_EN,
             FUNC_EN_REGISTER,
             HOLD_AC_CHARGE_POWER_CMD,
-            HOLD_AC_CHARGE_SOC_LIMIT,
         )
 
         # Read the AC charge enable bit via the transport/cloud-aware helper:
@@ -153,14 +168,17 @@ class HybridInverter(GenericInverter):
 
         # Read AC charge parameters
         ac_params = await self.read_parameters(HOLD_AC_CHARGE_POWER_CMD, 8)
-        values = self._settings_from(
-            ac_params, (HOLD_AC_CHARGE_POWER_CMD, HOLD_AC_CHARGE_SOC_LIMIT)
-        )
+        power = self._settings_from(ac_params, (HOLD_AC_CHARGE_POWER_CMD,))
+        stop_register = self._ac_charge_stop_register()
+        stop_params = ac_params
+        if stop_register >= HOLD_AC_CHARGE_POWER_CMD + 8:
+            stop_params = await self.read_parameters(stop_register, 1)
+        stop = self._settings_from(stop_params, (stop_register,))
 
         return {
             "enabled": ac_charge_enabled,
-            "power_percent": values[HOLD_AC_CHARGE_POWER_CMD],
-            "soc_limit": _whole(values[HOLD_AC_CHARGE_SOC_LIMIT]),
+            "power_percent": power[HOLD_AC_CHARGE_POWER_CMD],
+            "soc_limit": _whole(stop[stop_register]),
             # Deprecated: always False with a local transport, whose keys are "reg_N".
             "schedule1_enabled": bool(ac_params.get("HOLD_AC_CHARGE_ENABLE_1", 0)),
             "schedule2_enabled": bool(ac_params.get("HOLD_AC_CHARGE_ENABLE_2", 0)),
@@ -900,7 +918,7 @@ class HybridInverter(GenericInverter):
             Dictionary with:
             - start_soc: Battery SOC (%) to start AC charging (0-90)
             - end_soc: Battery SOC (%) to stop AC charging (0-101; 101 = never
-              stop), reg 67
+              stop): register 161 on off-grid models, 67 on all others
 
             A value that was not in the answer is None.
 
@@ -909,24 +927,26 @@ class HybridInverter(GenericInverter):
             >>> limits
             {'start_soc': 20, 'end_soc': 100}
         """
-        from pylxpweb.constants import HOLD_AC_CHARGE_SOC_LIMIT, HOLD_AC_CHARGE_START_SOC
+        from pylxpweb.constants import HOLD_AC_CHARGE_START_SOC
 
         start = self._settings_from(
             await self.read_parameters(HOLD_AC_CHARGE_START_SOC, 1), (HOLD_AC_CHARGE_START_SOC,)
         )
 
-        # End SOC is register 67 (HOLD_AC_CHARGE_SOC_LIMIT), not 161
-        end = self._settings_from(
-            await self.read_parameters(HOLD_AC_CHARGE_SOC_LIMIT, 1), (HOLD_AC_CHARGE_SOC_LIMIT,)
-        )
+        stop_register = self._ac_charge_stop_register()
+        end = self._settings_from(await self.read_parameters(stop_register, 1), (stop_register,))
 
         return {
             "start_soc": _whole(start[HOLD_AC_CHARGE_START_SOC]),
-            "end_soc": _whole(end[HOLD_AC_CHARGE_SOC_LIMIT]),
+            "end_soc": _whole(end[stop_register]),
         }
 
     async def set_ac_charge_soc_limits(self, start_soc: int, end_soc: int) -> bool:
         """Set AC charge start/stop SOC thresholds.
+
+        The stop limit goes to register 67 on every model. The 12000XP and 6000XP
+        stop at register 161 instead, so there it has no effect, and
+        :meth:`get_ac_charge_soc_limits` doesn't return it (#474).
 
         Args:
             start_soc: Battery SOC (%) to start AC charging (0-90)

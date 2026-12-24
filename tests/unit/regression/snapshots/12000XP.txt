@@ -511,8 +511,8 @@ HybridInverter.enable_pv_sell_to_grid() = read H179 x1 | write H179=8200 (FC06) 
 HybridInverter.get_ac_charge_schedule(period=0) = read H68 x2 -> {start_hour: 11, start_minute: 5, end_hour: 6, end_minute: 55}
 HybridInverter.get_ac_charge_schedule(period=1) = read H70 x2 -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
 HybridInverter.get_ac_charge_schedule(period=2) = read H72 x2 -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
-HybridInverter.get_ac_charge_settings() = read H21 x1 | read H66 x8 -> {enabled: False, power_percent: 100.0, soc_limit: 0, schedule1_enabled: False, schedule2_enabled: False}
-HybridInverter.get_ac_charge_soc_limits() = read H160 x1 | read H67 x1 -> {start_soc: 30, end_soc: 0}
+HybridInverter.get_ac_charge_settings() = read H21 x1 | read H66 x8 | read H161 x1 -> {enabled: False, power_percent: 100.0, soc_limit: 50, schedule1_enabled: False, schedule2_enabled: False}
+HybridInverter.get_ac_charge_soc_limits() = read H160 x1 | read H161 x1 -> {start_soc: 30, end_soc: 50}
 HybridInverter.get_ac_charge_type() = read H120 x1 -> 5
 HybridInverter.get_ac_charge_voltage_limits() = read H158 x2 -> {start_voltage: 50.0, end_voltage: 53.2}
 HybridInverter.get_ac_couple_status() = read H179 x1 -> False
@@ -1302,8 +1302,8 @@ HybridInverter.enable_pv_sell_to_grid() = read H179 x1 | write H179=8200 (FC06) 
 HybridInverter.get_ac_charge_schedule(period=0) = read H68 x2 -> {start_hour: 11, start_minute: 5, end_hour: 6, end_minute: 55}
 HybridInverter.get_ac_charge_schedule(period=1) = read H70 x2 -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
 HybridInverter.get_ac_charge_schedule(period=2) = read H72 x2 -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
-HybridInverter.get_ac_charge_settings() = read H21 x1 | read H66 x8 -> {enabled: False, power_percent: 100.0, soc_limit: 0, schedule1_enabled: False, schedule2_enabled: False}
-HybridInverter.get_ac_charge_soc_limits() = read H160 x1 | read H67 x1 -> {start_soc: 30, end_soc: 0}
+HybridInverter.get_ac_charge_settings() = read H21 x1 | read H66 x8 | read H161 x1 -> {enabled: False, power_percent: 100.0, soc_limit: 50, schedule1_enabled: False, schedule2_enabled: False}
+HybridInverter.get_ac_charge_soc_limits() = read H160 x1 | read H161 x1 -> {start_soc: 30, end_soc: 50}
 HybridInverter.get_ac_charge_type() = read H120 x1 -> 5
 HybridInverter.get_ac_charge_voltage_limits() = read H158 x2 -> {start_voltage: 50.0, end_voltage: 53.2}
 HybridInverter.get_ac_couple_status() = read H179 x1 -> False
@@ -2483,8 +2483,8 @@ HybridInverter.enable_pv_sell_to_grid() = POST /web/maintain/remoteSet/functionC
 HybridInverter.get_ac_charge_schedule(period=0) = POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=240&pointNumber=127&autoRetry=True] -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
 HybridInverter.get_ac_charge_schedule(period=1) = POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=240&pointNumber=127&autoRetry=True] -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
 HybridInverter.get_ac_charge_schedule(period=2) = POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=240&pointNumber=127&autoRetry=True] -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
-HybridInverter.get_ac_charge_settings() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=21&pointNumber=1&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=66&pointNumber=8&autoRetry=True] -> {enabled: True, power_percent: 100.0, soc_limit: 0, schedule1_enabled: False, schedule2_enabled: False}
-HybridInverter.get_ac_charge_soc_limits() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=160&pointNumber=1&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=67&pointNumber=1&autoRetry=True] -> {start_soc: 20, end_soc: 0}
+HybridInverter.get_ac_charge_settings() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=21&pointNumber=1&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=66&pointNumber=8&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=161&pointNumber=1&autoRetry=True] -> {enabled: True, power_percent: 100.0, soc_limit: 100, schedule1_enabled: False, schedule2_enabled: False}
+HybridInverter.get_ac_charge_soc_limits() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=160&pointNumber=1&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=161&pointNumber=1&autoRetry=True] -> {start_soc: 20, end_soc: 100}
 HybridInverter.get_ac_charge_type() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=240&pointNumber=127&autoRetry=True] -> 1
 HybridInverter.get_ac_charge_voltage_limits() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=158&pointNumber=2&autoRetry=True] -> {start_voltage: 46.4, end_voltage: 48.0}
 HybridInverter.get_ac_couple_status() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS005&startRegister=179&pointNumber=1&autoRetry=True] -> False
