@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With `--sanitize`, two devices whose masked serials looked the same overwrote each other's
   files. The second one now gets `_2`. File names have `x` instead of `*`, which Windows
   doesn't allow.
+- Release workflow: the last check after an upload no longer fails when PyPI publishes the
+  version between its two snapshots. It takes the snapshots again, within the same limits
+  as before. The check before the upload has not changed (#467).
 
 ### Documentation
 

@@ -2314,21 +2314,51 @@ def test_pypi_classifier_rechecks_absent_within_bounded_attempts(
     [
         # Persistent absence exhausts the bounded budget and stays ABSENT.
         ([404, 404, 404, 404, 404, 404], "ABSENT", 6),
-        # Snapshot instability is UNCERTAIN and must not consume retry budget.
-        ([404, "payload", 404, 404], "UNCERTAIN", 2),
+        # The version appears between two snapshots: retaken, then judged as usual.
+        ([404, "exact", "exact", "exact"], "EXACT_COMPLETE", 4),
+        ([404, 404, 404, "exact", "exact", "exact"], "EXACT_COMPLETE", 6),
+        ([404, "exact", "mismatch", "mismatch"], "MISMATCH", 4),
+        # Appearing is never a success by itself: an exhausted budget is UNCERTAIN.
+        ([404, "exact", 404, "exact", 404, "exact"], "UNCERTAIN", 6),
+        # Any other instability is UNCERTAIN at once, although a retry would pass.
+        ([404, "partial", "exact", "exact"], "UNCERTAIN", 2),
+        ([404, "mismatch", "exact", "exact"], "UNCERTAIN", 2),
+        ([404, "yanked", "exact", "exact"], "UNCERTAIN", 2),
+        ([404, "extra", "exact", "exact"], "UNCERTAIN", 2),
+        ([404, "competing", "exact", "exact"], "UNCERTAIN", 2),
+        ([404, 503, "exact", "exact"], "UNCERTAIN", 2),
+        (["exact", 404, "exact", "exact"], "UNCERTAIN", 2),
+        (["partial", "exact", "exact", "exact"], "UNCERTAIN", 2),
+        # Stable conflicts fail at once, although a retry would pass.
+        (["partial", "partial", "exact", "exact"], "PARTIAL", 2),
+        (["mismatch", "mismatch", "exact", "exact"], "MISMATCH", 2),
+        (["yanked", "yanked", "exact", "exact"], "YANKED", 2),
+        (["extra", "extra", "exact", "exact"], "EXTRA", 2),
+        (["competing", "competing", "exact", "exact"], "COMPETING", 2),
     ],
 )
-def test_pypi_classifier_absent_recheck_is_bounded_and_absent_only(
+def test_pypi_classifier_recheck_is_bounded_and_starts_from_absence(
     tmp_path: Path,
     package_index_server: tuple[str, dict[str, Any]],
     responses: list[Any],
     expected_state: str,
     expected_calls: int,
 ) -> None:
-    """Only a stable ABSENT pair retries; the per-attempt stability rule survives."""
+    """Only absence and a just-appearing exact version retry; each pair must be stable."""
     base_url, server = package_index_server
-    _, payload = _prepare_index_case(tmp_path, base_url, server)
-    server["index_responses"] = [payload if item == "payload" else item for item in responses]
+    _, exact = _prepare_index_case(tmp_path, base_url, server)
+    wheel, sdist = exact["urls"]
+    urls = {
+        "exact": [wheel, sdist],
+        "partial": [wheel],
+        "mismatch": [wheel | {"digests": {"sha256": "0" * 64}}, sdist],
+        "yanked": [wheel | {"yanked": True}, sdist],
+        "extra": [wheel, sdist, wheel | {"filename": "pylxpweb-1.2.3.zip"}],
+        "competing": [wheel, sdist, wheel],
+    }
+    server["index_responses"] = [
+        exact | {"urls": urls[item]} if isinstance(item, str) else item for item in responses
+    ]
     result, state = _run_pypi_classifier(
         tmp_path,
         base_url,
@@ -2340,6 +2370,29 @@ def test_pypi_classifier_absent_recheck_is_bounded_and_absent_only(
     assert result.returncode == 0, result.stderr
     assert state == expected_state
     assert server["index_calls"] == expected_calls
+    # Downloads happen in the last pair only; the job timeout is calculated that way.
+    assert "file" not in server["request_events"][: expected_calls - 1]
+
+
+def test_prepare_classification_never_retakes_an_appearing_version(
+    tmp_path: Path,
+    package_index_server: tuple[str, dict[str, Any]],
+) -> None:
+    """With the attempt budget of prepare-pypi an unstable pair stays UNCERTAIN."""
+    base_url, server = package_index_server
+    _, payload = _prepare_index_case(tmp_path, base_url, server)
+    server["index_responses"] = [404, payload, payload, payload]
+    prepare_env = _step("prepare-pypi", "classify-pypi-state")["env"]
+    result, state = _run_pypi_classifier(
+        tmp_path,
+        base_url,
+        env_overrides={
+            key: value for key, value in prepare_env.items() if key.startswith("ABSENT_RECHECK_")
+        },
+    )
+    assert result.returncode == 0, result.stderr
+    assert state == "UNCERTAIN"
+    assert server["index_calls"] == 2
 
 
 def test_production_classifier_pins_https_pypi_index_origin() -> None:
