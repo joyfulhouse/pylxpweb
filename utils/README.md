@@ -565,7 +565,7 @@ $ pylxpweb-diagnostics --username myuser --password mypass
 📊 Processing Station 1/1: My Home System
   ├─ 1 Parallel Group(s)
   │  ├─ Group 1: 2 inverter(s)
-  │  │  ├─ MID Device: 4524850115
+  │  │  ├─ MID Device: 0987654321
   │  │  │  ✅ Runtime data collected
   │  │  ├─ Inverter 1: 1234567890
   │  │  │  ├─ Refreshing runtime/energy/battery data...

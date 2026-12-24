@@ -42,7 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   number of PV inputs and the type codes and firmware codes known so far.
 - New "Device Sample" issue form for owners of a model that isn't recognized yet.
 - Serial numbers in three GridBOSS samples are masked, and the examples and tests no
-  longer use the serial number of a real 18kPV.
+  longer use serial numbers of real devices or a street address. Three scripts in
+  `scripts/` now need `MODBUS_SERIAL` instead of falling back to one of them.
 
 ## [0.10.0b26] - 2026-12-23
 
@@ -1135,7 +1136,7 @@ _0.10.0b6 was tagged but never published (the release workflow rejected a squash
   confirmed anchor bits 3/7/9/10) and is now **hardware-proven**: on
   2026-08-12 a portal toggle flipped the local raw value `0x1048 → 0x9048` —
   exactly a single-bit XOR of `0x8000` — with a clean restore verified via
-  both cloud and local reads on a FlexBOSS21 (`52842P0581`). The evidence
+  both cloud and local reads on a FlexBOSS21 (`52******81`). The evidence
   grade in the register-table comment is upgraded accordingly.
 
 ## [0.9.39b10] - 2026-08-08
@@ -2104,7 +2105,7 @@ entries below were accumulated during the beta cycle._
   pinned 2026-06-12 ~16:05–16:07 PT via authorized live cloud
   functionControl toggles with raw verification through `remoteRead`
   (179, 1) valueFrame (base64, little-endian uint16) on BOTH 12K-hybrid
-  models — FlexBOSS21 52842P0581 (`disable_pv_sell_to_grid` toggled raw
+  models — FlexBOSS21 52******81 (`disable_pv_sell_to_grid` toggled raw
   `0x104c` → `0x1044`, XOR `0x0008` = single bit 3, named param True→False
   in lockstep; re-enable restored `0x104c`, verified) and 18kPV 45******18
   (same toggle, same `0x104c` → `0x1044` → restored `0x104c`, verified).

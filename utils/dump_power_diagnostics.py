@@ -23,7 +23,7 @@ Usage:
 
     # Single dongle connection
     python dump_power_diagnostics.py --username USER --password PASS \\
-        --dongle 10.0.0.1:BJ45000202:1234567890
+        --dongle 10.0.0.1:BJ12345678:1234567890
 
     # Multiple dongle connections (one per inverter)
     python dump_power_diagnostics.py --username USER --password PASS \\
@@ -32,7 +32,7 @@ Usage:
 
     # Modbus TCP connection
     python dump_power_diagnostics.py --username USER --password PASS \\
-        --modbus 172.16.40.98:52842P0581
+        --modbus 172.16.40.98:1234P56789
 
     # Multiple Modbus + dongle connections
     python dump_power_diagnostics.py --username USER --password PASS \\
@@ -440,7 +440,7 @@ Use --no-sanitize to keep raw values (not recommended for sharing).
         help=(
             "WiFi dongle connection as IP:DONGLE_SERIAL:INVERTER_SERIAL. "
             "Can be specified multiple times for multiple inverters. "
-            "Example: --dongle 10.0.0.1:BJ45000202:1234567890"
+            "Example: --dongle 10.0.0.1:BJ12345678:1234567890"
         ),
     )
     parser.add_argument("--dongle-port", type=int, default=8000)
@@ -454,7 +454,7 @@ Use --no-sanitize to keep raw values (not recommended for sharing).
             "Modbus TCP connection as IP:INVERTER_SERIAL. "
             "Can be specified multiple times for multiple inverters. "
             "Port defaults to 502. Use IP:PORT:SERIAL for non-standard ports. "
-            "Example: --modbus 172.16.40.98:52842P0581"
+            "Example: --modbus 172.16.40.98:1234P56789"
         ),
     )
 

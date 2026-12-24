@@ -274,7 +274,7 @@ The `getParallelGroupDetails` endpoint requires a **GridBOSS serial number** (no
 await client.api.devices.get_parallel_group_details(str(station.id))  # ❌ userSnDismatch
 
 # CORRECT: Using GridBOSS serial
-gridboss_serial = "4524850115"  # deviceType == 9
+gridboss_serial = "0987654321"  # deviceType == 9
 await client.api.devices.get_parallel_group_details(gridboss_serial)  # ✅
 ```
 
@@ -660,7 +660,7 @@ location = "123 Main St, Anytown, USA"
 
 # ❌ WRONG: Real values
 serial_number = "45..."  # Serial number of an actual device
-plant_name = "6245 N WILLARD"  # Real address
+plant_name = "..."  # A real street address
 ```
 
 **Before committing**:

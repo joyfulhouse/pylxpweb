@@ -17,17 +17,17 @@ from pylxpweb.transports._register_readers import (
 )
 from pylxpweb.transports.exceptions import TransportReadError
 
-# Reporter's GridBOSS (fw IAAB-1600) holding registers 2-6: ASCII serial,
+# Holding registers 2-6 as a GridBOSS (fw IAAB-1600) sends them: ASCII serial,
 # low byte first per register (same byte order as the firmware code regs).
-GRIDBOSS_HOLDING_SERIAL_REGS = [0x3036, 0x3333, 0x3538, 0x3730, 0x3438]
-GRIDBOSS_HOLDING_SERIAL = "6033850784"
+GRIDBOSS_HOLDING_SERIAL_REGS = [0x3131, 0x3232, 0x3333, 0x3434, 0x3535]
+GRIDBOSS_HOLDING_SERIAL = "1122334455"
 
 INVERTER_INPUT_SERIAL_REGS = [0x4142, 0x3231, 0x3433, 0x3635, 0x3837]
 INVERTER_INPUT_SERIAL = "BA12345678"
 
-# Serial with a letter mid-string (real FlexBOSS21-style serial), low byte first.
-LETTERED_INPUT_SERIAL_REGS = [0x3235, 0x3438, 0x5032, 0x3530, 0x3138]
-LETTERED_INPUT_SERIAL = "52842P0581"
+# Serial with a letter mid-string (as on a FlexBOSS21), low byte first.
+LETTERED_INPUT_SERIAL_REGS = [0x3231, 0x3433, 0x3550, 0x3736, 0x3938]
+LETTERED_INPUT_SERIAL = "1234P56789"
 
 # Energy-counter bytes that happen to decode to 10 printable but
 # non-alphanumeric chars (".*" per register) — must not pass as a serial.
@@ -51,7 +51,7 @@ class TestDecodeSerialFromRegisters:
 class TestIsPlausibleSerial:
     @pytest.mark.parametrize(
         "serial",
-        ["1234567890", "1234A56789", "52842P0581", "BA12345678", "ba12345678"],
+        ["1234567890", "1234A56789", "1234P56789", "BA12345678", "ba12345678"],
     )
     def test_accepts_10_char_alphanumeric(self, serial: str) -> None:
         assert _is_plausible_serial(serial)
