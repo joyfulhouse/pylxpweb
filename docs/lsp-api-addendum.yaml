@@ -81,8 +81,8 @@ paths:
                       urlSuffix: "group"
                       iconCls: "icon-group"
                       children:
-                        - id: "1514025010"
-                          text: "1514025010"
+                        - id: "0987654321"
+                          text: "0987654321"
                           type: "INVERTER"
                           urlSuffix: "inverter"
                           iconCls: "icon-inverter"
@@ -119,7 +119,7 @@ paths:
                 serialNum:
                   type: string
                   description: LSP inverter serial number
-                  example: "1514025002"
+                  example: "1234567890"
       responses:
         '200':
           description: LSP inverter runtime data
@@ -159,7 +159,7 @@ paths:
                 serialNum:
                   type: string
                   description: LSP inverter serial number
-                  example: "1514025002"
+                  example: "1234567890"
       responses:
         '200':
           description: Per-string solar input data
@@ -198,7 +198,7 @@ paths:
                 serialNum:
                   type: string
                   description: LSP inverter serial number
-                  example: "1514025002"
+                  example: "1234567890"
       responses:
         '200':
           description: Per-string DC output data
@@ -230,7 +230,7 @@ paths:
                 serialNum:
                   type: string
                   description: LSP inverter serial number
-                  example: "1514025002"
+                  example: "1234567890"
       responses:
         '200':
           description: LSP inverter energy statistics
@@ -263,7 +263,7 @@ paths:
                 serialNum:
                   type: string
                   description: LSP inverter serial number
-                  example: "1514025002"
+                  example: "1234567890"
                 dateText:
                   type: string
                   format: date
@@ -302,7 +302,7 @@ paths:
                 serialNum:
                   type: string
                   description: LSP inverter serial number
-                  example: "1514025002"
+                  example: "1234567890"
                 year:
                   type: integer
                   description: Year
@@ -362,7 +362,7 @@ components:
         serialNum:
           type: string
           description: LSP inverter serial number
-          example: "1514025002"
+          example: "1234567890"
         fwCode:
           type: string
           description: Firmware code (DAAA-XXYYZZ format for LSP)

@@ -1,7 +1,7 @@
 {
   "success": true,
-  "serialNum": "4524850115",
-  "datalogSn": "BC42900293",
+  "serialNum": "0987654321",
+  "datalogSn": "BC87654321",
   "inverterDetail": {
     "deviceText": "Grid Boss",
     "fwCode": "IAAB-1300",
@@ -118,7 +118,7 @@
   "deviceDataType": "PARALLEL",
   "deviceData": {
     "success": true,
-    "serialNum": "44300E0585",
+    "serialNum": "1234E56789",
     "fwCode": "FAAB-2122",
     "powerRatingText": "16kW",
     "lost": false,

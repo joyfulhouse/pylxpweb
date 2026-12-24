@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `pylxpweb-collect --sanitize` left some serial numbers readable: the inverter's own in
+  `batteryKey`, battery serials in `batterySn`, and the master inverter's in
+  `masterInverterSn` of a GridBOSS. The serials of all devices, batteries and dongles that
+  the answers name are now masked in every file of the run. Plant names in error texts,
+  locations and account fields are hidden too.
+- With `--sanitize`, two devices whose masked serials looked the same overwrote each other's
+  files. The second one now gets `_2`. File names have `x` instead of `*`, which Windows
+  doesn't allow.
+
+### Documentation
+
+- New `docs/inverters/LUXPOWER_MODELS.md`: every inverter on Luxpower's website, with its
+  number of PV inputs and the type codes and firmware codes known so far.
+- New "Device Sample" issue form for owners of a model that isn't recognized yet.
+- Serial numbers in three GridBOSS samples are masked, and the examples and tests no
+  longer use serial numbers of real devices or a street address. Three scripts in
+  `scripts/` now need `MODBUS_SERIAL` instead of falling back to one of them.
+
 ## [0.10.0] - 2026-12-23
 
 The first stable version since 0.9.40. It contains everything from 0.10.0b1 to
@@ -1248,7 +1268,7 @@ _0.10.0b6 was tagged but never published (the release workflow rejected a squash
   confirmed anchor bits 3/7/9/10) and is now **hardware-proven**: on
   2026-08-12 a portal toggle flipped the local raw value `0x1048 → 0x9048` —
   exactly a single-bit XOR of `0x8000` — with a clean restore verified via
-  both cloud and local reads on a FlexBOSS21 (`52842P0581`). The evidence
+  both cloud and local reads on a FlexBOSS21 (`52******81`). The evidence
   grade in the register-table comment is upgraded accordingly.
 
 ## [0.9.39b10] - 2026-08-08
@@ -2217,9 +2237,9 @@ entries below were accumulated during the beta cycle._
   pinned 2026-06-12 ~16:05–16:07 PT via authorized live cloud
   functionControl toggles with raw verification through `remoteRead`
   (179, 1) valueFrame (base64, little-endian uint16) on BOTH 12K-hybrid
-  models — FlexBOSS21 52842P0581 (`disable_pv_sell_to_grid` toggled raw
+  models — FlexBOSS21 52******81 (`disable_pv_sell_to_grid` toggled raw
   `0x104c` → `0x1044`, XOR `0x0008` = single bit 3, named param True→False
-  in lockstep; re-enable restored `0x104c`, verified) and 18kPV 4512670118
+  in lockstep; re-enable restored `0x104c`, verified) and 18kPV 45******18
   (same toggle, same `0x104c` → `0x1044` → restored `0x104c`, verified).
   Register-level evidence equivalent to a local before/after probe, proven
   directly on both family models — no extrapolation needed. The
@@ -2908,7 +2928,7 @@ for full detail.
 
 ```python
 # Get inverter info to find dongle serial
-info = await client.api.devices.get_inverter_info("4512670118")
+info = await client.api.devices.get_inverter_info("1234567890")
 
 # Check dongle status
 status = await client.api.devices.get_dongle_status(info.datalogSn)
