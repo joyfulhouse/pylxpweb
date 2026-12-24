@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Release workflow: the last check after an upload no longer fails when PyPI publishes the
+  version between its two snapshots. It takes the snapshots again, within the same limits
+  as before. The check before the upload has not changed (#467).
+
 ## [0.10.0] - 2026-12-23
 
 The first stable version since 0.9.40. It contains everything from 0.10.0b1 to

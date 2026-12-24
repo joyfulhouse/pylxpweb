@@ -116,12 +116,21 @@ distribution download at 60 seconds.
    PyPI bytes, and succeeds only for `EXACT_COMPLETE`. Unlike `prepare-pypi`, its
    evidence steps fail hard: any evidence failure fails the terminal verifier
    itself. Because it runs immediately after `publish-pypi`, routine PyPI index
-   propagation can briefly report absence: the terminal reclassification wraps a
-   stable `ABSENT` snapshot pair in a bounded recheck loop (12 attempts, 5-second
-   backoff base capped at 30 seconds — the TestPyPI verifier's envelope). Each
-   attempt keeps the full two-snapshot stability rule, only `ABSENT` retries, and
+   propagation can briefly report absence: the terminal reclassification wraps the
+   snapshot pair in a bounded recheck loop (12 attempts, 5-second backoff base
+   capped at 30 seconds — the TestPyPI verifier's envelope). Exactly two results
+   are retaken: a stable `ABSENT` pair, and a pair where the version is absent in
+   the first snapshot and present in the second with exactly the sealed filenames,
+   hashes, and hosts, not yanked. The second result means that PyPI published the
+   version between the two snapshots. It is not a success: a later attempt must
+   still see two equal snapshots and matching downloads, and the result is
+   `UNCERTAIN` if the attempts run out first. Everything else ends the check at
+   once, including a version that appears with only one of the two files, or that
+   is present first and absent second. A stable `PARTIAL` is not retaken either:
+   its consequence is a burned version, and no release so far has ended in it.
    `prepare-pypi` keeps its single-pass classification semantics: absence is a
-   publishable state there and must never be retried away.
+   publishable state there and must never be retried away. The job log has one line
+   with state and reason for each snapshot pair.
 
 The prepare-time classifier's mechanical worst case is 3 minutes 5 seconds: two
 30-second index snapshots, two 60-second downloads, and a five-second stability
@@ -129,7 +138,8 @@ interval. Its 15-minute prepare timeout leaves 11 minutes 55 seconds for Actions
 API discovery, artifact download, checksum and attestation verification, and
 runner overhead. The terminal reclassification's mechanical worst case is 19
 minutes 15 seconds: twelve 65-second snapshot pairs, 255 seconds of capped
-backoff, and two 60-second downloads on the final attempt. The 25-minute
+backoff, and two 60-second downloads on the final attempt. A retaken pair starts
+with an absent version, so it never downloads anything. The 25-minute
 `verify-pypi` timeout leaves 5 minutes 45 seconds for the same non-classifier
 work.
 
@@ -142,7 +152,7 @@ work.
 | `YANKED` | Any advertised remote file for the version is yanked, expected or not | Terminal failure; preserve evidence and use compromise/new-version procedure |
 | `EXTRA` | The full expected set, fully validated, plus stable additional files | Terminal failure; preserve evidence and use compromise/new-version procedure |
 | `COMPETING` | A duplicate filename or another stable occupied file set | Terminal failure; preserve evidence and use compromise/new-version procedure |
-| `UNCERTAIN` | Timeout, TLS/JSON/API/429/5xx error, off-origin index redirect, inconsistent snapshots, or unavailable artifact/attestation evidence | Never publish; retry only the classifier/verifier recovery chain |
+| `UNCERTAIN` | Timeout, TLS/JSON/API/429/5xx error, off-origin index redirect, inconsistent snapshots (in `verify-pypi`, a version that is just appearing is retaken first), or unavailable artifact/attestation evidence | Never publish; retry only the classifier/verifier recovery chain |
 
 The sealed artifact is named from the version and merge commit and is retained for
 30 days. Staging artifacts also retain for 30 days and include `github.run_attempt`
