@@ -615,9 +615,8 @@ class InverterRuntimePropertiesMixin:
         always present anyway since ``genVolt``/``genFreq`` are non-optional
         ints defaulting to 0).  A transport-backed device whose regs 121/122
         went missing on a partial read answers False rather than consulting it:
-        in HYBRID the cloud ``_runtime`` can be minutes old, or a setup-time
-        snapshot for families that don't refresh it, and presenting it as
-        current state would be worse than reporting nothing.
+        in HYBRID the cloud ``_runtime`` can be minutes old, and presenting it
+        as current state would be worse than reporting nothing.
 
         CAVEAT: regs 121/122 are established as genuine on EG4_HYBRID and read
         0 with nothing attached on EG4_OFFGRID, but no capture of an ACTIVE
@@ -814,7 +813,7 @@ class InverterRuntimePropertiesMixin:
     # _fetch_runtime_http() for EG4_OFFGRID devices with a healthy transport
     # (see _wants_hybrid_supplemental_runtime), so _runtime tracks the cloud
     # on the runtime TTL instead of freezing at its setup-time snapshot.
-    # EG4_HYBRID reads it every 5 minutes (see _start_hybrid_cloud_runtime_read,
+    # Every other family reads it every 5 minutes (see _start_hybrid_cloud_runtime_read,
     # eg4_web_monitor#858).  With a transport attached, a value that is too old
     # or was never read is None, never an old value that looks current.
 

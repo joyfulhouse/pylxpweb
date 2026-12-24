@@ -1,4 +1,4 @@
-"""Cloud-only values of an EG4 hybrid with a local connection (eg4_web_monitor#858).
+"""Cloud-only values of an inverter with a local connection (eg4_web_monitor#858).
 
 Smart Load Power exists only in the portal's answer. With a healthy local link it
 used to stay at the value read at start-up.
@@ -16,6 +16,7 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 
 from pylxpweb import LuxpowerClient
+from pylxpweb.constants.api import BACKOFF_MAX_DELAY_SECONDS
 from pylxpweb.devices.inverters import _runtime_properties as properties_module
 from pylxpweb.devices.inverters import base as base_module
 from pylxpweb.devices.inverters._features import InverterFeatures
@@ -28,6 +29,9 @@ SAMPLE = Path(__file__).parent / "samples" / "runtime_44300E0585.json"
 PV_SERIES = 2092
 FLEXBOSS = 10284
 XP_6000 = 38
+LXP_LB = 44  # also reported by some 18kPVs
+LXP_EU = 12
+UNKNOWN = 9999
 
 
 class Clock:
@@ -85,7 +89,7 @@ async def refresh(inverter: GenericInverter) -> None:
         await asyncio.sleep(0)
 
 
-@pytest.mark.parametrize("code", [PV_SERIES, FLEXBOSS])
+@pytest.mark.parametrize("code", [PV_SERIES, FLEXBOSS, LXP_LB, LXP_EU, UNKNOWN])
 async def test_value_follows_the_portal_every_five_minutes(clock: Clock, code: int) -> None:
     client = make_client(return_value=cloud_runtime(smartLoadPower=2999))
     inverter = make_inverter(client, code)
@@ -171,6 +175,40 @@ async def test_hanging_portal_does_not_delay_local_reads(
     await asyncio.sleep(0)
     assert inverter._hybrid_cloud_runtime_task is None
     assert task.exception() is None
+
+
+async def test_read_outlasts_the_longest_backoff(
+    clock: Clock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """After a long outage the first request waits for the whole backoff.
+
+    Only a successful request resets the backoff, so a read that gives up earlier
+    would never succeed again.  Times are 1000 times shorter here.
+    """
+    limit = base_module._HYBRID_CLOUD_RUNTIME_TIMEOUT_SECONDS
+    client = LuxpowerClient("user", "password")
+    longest = BACKOFF_MAX_DELAY_SECONDS + client._backoff_config["jitter"]
+    assert limit >= longest + client.timeout.total
+
+    for _ in range(20):
+        client._handle_request_error(OSError("portal down"))
+    assert client._current_backoff_delay == BACKOFF_MAX_DELAY_SECONDS
+    client._current_backoff_delay /= 1000
+    client._backoff_config["jitter"] /= 1000
+    monkeypatch.setattr(base_module, "_HYBRID_CLOUD_RUNTIME_TIMEOUT_SECONDS", limit / 1000)
+
+    async def answer(_serial: str) -> InverterRuntime:
+        await client._apply_backoff()
+        client._handle_request_success()
+        return cloud_runtime(smartLoadPower=2999)
+
+    client.api.devices.get_inverter_runtime = answer  # type: ignore[method-assign]
+    inverter = make_inverter(client)
+    await refresh(inverter)
+
+    assert inverter.smart_load_power == 2999
+    assert client._current_backoff_delay == 0
+    await client.close()
 
 
 async def test_closing_the_client_cancels_the_read() -> None:

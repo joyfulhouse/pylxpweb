@@ -20,6 +20,9 @@ The first stable version since 0.9.40. It contains everything from 0.10.0b1 to
 - Python 3.13 or newer, pymodbus 3.10.0 or newer. `yarl` is a direct dependency.
 - With Home Assistant: 2026.11.0 or newer.
 - For `esphome://` serial ports, install `pylxpweb[esphome]`.
+- **WiFi dongle:** the first connection tries encryption. A dongle whose firmware ignores
+  the attempt, instead of refusing it, can't be connected that way. If your dongle worked
+  with 0.9.40 and doesn't now, set `use_ssl=False` (b7).
 
 **Values that are now `None` or an error, where a made-up value was returned before**
 
@@ -37,9 +40,20 @@ The first stable version since 0.9.40. It contains everything from 0.10.0b1 to
 
 - `max_charge_current` and `max_discharge_current` in cloud mode are 10 times higher, as
   they should be (b25).
-- `inverter.power_rating_kw` is right for hybrid and LXP-LB models (new, see below).
+- `inverter.power_rating_kw` uses the right table for hybrid and LXP-LB models (new, see
+  below).
 - The old `INPUT_*` address constants for registers 6-59 were wrong and have changed.
   `INPUT_V_BAT_LIMIT` and three entries of `PARAMETER_SCALING` are gone (b25, b26).
+
+**AC charging**
+
+- 0.9.40 got two limits that are not in this version. `set_ac_charge_power` accepts up to
+  15 kW, 0.9.40 stopped at 10 kW. `set_ac_charge_soc_limits` accepts `start_soc=0`,
+  0.9.40 required at least 1. The firmware of off-grid models refuses 0.
+- `set_ac_charge_power` goes through the portal if there is a cloud connection, also with a
+  local one. 0.9.40 used the local connection. Without a cloud connection it works only on
+  18kPV, 12kPV and FlexBOSS. On other models it raises `LuxpowerDeviceError`, because their
+  register uses another unit or an unconfirmed one.
 
 **Calls that are now refused**
 
@@ -85,6 +99,9 @@ The first stable version since 0.9.40. It contains everything from 0.10.0b1 to
 - With an attached `HTTPTransport`, or a `HybridTransport` whose local link is down, some
   AC charge settings are `None` and the schedule getters raise `LuxpowerDeviceError` (#491).
 - `pv_string_count` of a 12kPV is 3. EG4's data sheet says 2 (#494).
+- **`pylxpweb-collect --sanitize` leaves some serial numbers readable:** the inverter's own
+  in `batteryKey`, battery serials in `batterySn`, and the master inverter's in
+  `masterInverterSn` of a GridBOSS. Check the file before you share it (#493).
 
 ### Changes since 0.10.0b26
 
@@ -115,23 +132,29 @@ The first stable version since 0.9.40. It contains everything from 0.10.0b1 to
 
 #### Fixed
 
-- **`smart_load_power` of an 18kPV, 12kPV or FlexBOSS with a local connection and the
-  portal no longer stays at its first value** (joyfulhouse/eg4_web_monitor#858). The value
-  exists only in the portal's answer, and that was read once. It is now read every 5
+- **With a local connection and the portal, `smart_load_power`, `grid_load_power` and
+  `eps_load_power` no longer stay at their first value** (joyfulhouse/eg4_web_monitor#858).
+  They exist only in the portal's answer, and that was read once. It is now read every 5
   minutes, about 12 requests per hour and inverter. Local reads don't wait for it, and an
   error in it doesn't affect them.
   - `client.close()` and `detach_local_transport()` cancel a read that is still running.
-  - The off-grid models already read it with every refresh. That is unchanged.
+  - The off-grid models (12000XP, 6000XP) already read it with every refresh. That is
+    unchanged.
 - **Behaviour change:** with a local connection, `smart_load_power`, `grid_load_power` and
   `eps_load_power` are `None` if the portal's last current answer is more than 15 minutes
   old, or if there was none. If you set the runtime cache time to more than 5 minutes, the
   limit is three times that. Before, an old value was returned as if it were current.
+  The time counts from the read. If you keep portal answers in the client's cache for more
+  than 5 minutes, a value can be older by that cache time.
   An answer that the portal marks as old (`lost`) doesn't count. Without a local
   connection nothing changes.
 - **Behaviour change:** `inverter.power_rating_kw` is right for the hybrid and LXP-LB
   models (#476). It read their rating code with the table of the off-grid models: a
-  FlexBOSS21 gave 18, a FlexBOSS18 21, an 18kPV 12, a 12kPV 0 and an LXP-LB 10K 6. A
-  GEN-LB-EU gives 0, because no rating code is verified for it.
+  FlexBOSS21 gave 18, a FlexBOSS18 21, an 18kPV 12, a 12kPV 0 and an LXP-LB 10K 6.
+  It is 0 for a GEN-LB-EU and for any LXP-LB other than the 10K, because no rating code is
+  confirmed for them. An 18kPV that reports type code 44 counts as LXP-LB here.
+- **`set_ac_charge_power` works again without a cloud connection** on 18kPV, 12kPV and
+  FlexBOSS, as in 0.9.40. The betas raised `LuxpowerDeviceError`.
 
 ## [0.10.0b26] - 2026-12-23
 

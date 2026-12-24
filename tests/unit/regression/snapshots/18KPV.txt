@@ -473,8 +473,8 @@ inverter.get_pv_sell_to_grid_status() = read H179 x1 -> True
 inverter.get_quick_charge_detail() = read H233 x2 -> {success: True, hasUnclosedQuickChargeTask: False, hasUnclosedQuickDischargeTask: False, remainTimeBeforeQuickChargeStop: 0, unclosedQuickChargeTaskId: None, unclosedQuickChargeTaskStatus: None, lowVoltProtect: False, quickChargeMinute: 0}
 inverter.get_quick_charge_status() = read H233 x1 -> False
 inverter.get_quick_discharge_status() = nothing sent -> refused, LuxpowerDeviceError: REGRESS001 has no cloud connection, and this operation needs one
-inverter.set_ac_charge_power(power_kw=6) = nothing sent -> refused, LuxpowerDeviceError: REGRESS001 has no cloud connection, and this operation needs one
-inverter.set_ac_charge_power(power_kw=4.5) = nothing sent -> refused, LuxpowerDeviceError: REGRESS001 has no cloud connection, and this operation needs one
+inverter.set_ac_charge_power(power_kw=6) = write H66=60 (FC06) [01060042003c] -> True
+inverter.set_ac_charge_power(power_kw=4.5) = write H66=45 (FC06) [01060042002d] -> True
 inverter.set_ac_charge_soc_limit(soc_percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS001 has no cloud connection, and this operation needs one
 inverter.set_ac_couple(enabled=True) = read H179 x1 | write H179=6216 (FC06) [010600b31848] -> True
 inverter.set_ac_couple(enabled=False) = read H179 x1 | write H179=4168 (FC06) [010600b31048] -> True
@@ -1264,8 +1264,8 @@ inverter.get_pv_sell_to_grid_status() = read H179 x1 -> True
 inverter.get_quick_charge_detail() = read H233 x2 -> {success: True, hasUnclosedQuickChargeTask: False, hasUnclosedQuickDischargeTask: False, remainTimeBeforeQuickChargeStop: 0, unclosedQuickChargeTaskId: None, unclosedQuickChargeTaskStatus: None, lowVoltProtect: False, quickChargeMinute: 0}
 inverter.get_quick_charge_status() = read H233 x1 -> False
 inverter.get_quick_discharge_status() = nothing sent -> refused, LuxpowerDeviceError: REGRESS001 has no cloud connection, and this operation needs one
-inverter.set_ac_charge_power(power_kw=6) = nothing sent -> refused, LuxpowerDeviceError: REGRESS001 has no cloud connection, and this operation needs one
-inverter.set_ac_charge_power(power_kw=4.5) = nothing sent -> refused, LuxpowerDeviceError: REGRESS001 has no cloud connection, and this operation needs one
+inverter.set_ac_charge_power(power_kw=6) = write H66=60 (FC06) [a11a0100200001c2444f4e474c4530303031120000065245475245535330303142003c0095b9] -> True
+inverter.set_ac_charge_power(power_kw=4.5) = write H66=45 (FC06) [a11a0100200001c2444f4e474c4530303031120000065245475245535330303142002d0099e9] -> True
 inverter.set_ac_charge_soc_limit(soc_percent=23) = nothing sent -> refused, LuxpowerDeviceError: REGRESS001 has no cloud connection, and this operation needs one
 inverter.set_ac_couple(enabled=True) = read H179 x1 | write H179=6216 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303031b3004818804f] | read H179 x1 -> True
 inverter.set_ac_couple(enabled=False) = read H179 x1 | write H179=4168 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303031b30048108189] | read H179 x1 -> True
@@ -2753,7 +2753,7 @@ HybridInverter.set_system_charge_soc_limit.soc_percent = 0 to 101
 HybridInverter.set_system_charge_volt_limit.voltage = 0.1 to 65536, finest step 0.01
 
 [limits/local]
-inverter.set_ac_charge_power.power_kw = none
+inverter.set_ac_charge_power.power_kw = 0 to 15, finest step 0.01
 inverter.set_ac_charge_soc_limit.soc_percent = none
 inverter.set_battery_charge_current.current_amps = none
 inverter.set_battery_discharge_current.current_amps = none
