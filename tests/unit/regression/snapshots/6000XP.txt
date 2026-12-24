@@ -304,6 +304,7 @@ device.bms_allow_discharge = True
 device.bms_force_charge = False
 device.bus1_voltage = 13.8
 device.bus2_voltage = 13.9
+device.cloud_fallback_available = False
 device.consumption_power = 326
 device.device_type_code = 38
 device.discharge_power_limit = None
@@ -511,8 +512,8 @@ HybridInverter.enable_pv_sell_to_grid() = read H179 x1 | write H179=38573 (FC06)
 HybridInverter.get_ac_charge_schedule(period=0) = read H68 x2 -> {start_hour: 20, start_minute: 56, end_hour: 21, end_minute: 3}
 HybridInverter.get_ac_charge_schedule(period=1) = read H70 x2 -> {start_hour: 22, start_minute: 10, end_hour: 23, end_minute: 17}
 HybridInverter.get_ac_charge_schedule(period=2) = read H72 x2 -> {start_hour: 0, start_minute: 24, end_hour: 1, end_minute: 31}
-HybridInverter.get_ac_charge_settings() = read H21 x1 | read H66 x8 -> {enabled: True, power_percent: 166.0, soc_limit: 167, schedule1_enabled: False, schedule2_enabled: False}
-HybridInverter.get_ac_charge_soc_limits() = read H160 x1 | read H67 x1 -> {start_soc: 260, end_soc: 167}
+HybridInverter.get_ac_charge_settings() = read H21 x1 | read H66 x8 | read H161 x1 -> {enabled: True, power_percent: 166.0, soc_limit: 261, schedule1_enabled: False, schedule2_enabled: False}
+HybridInverter.get_ac_charge_soc_limits() = read H160 x1 | read H161 x1 -> {start_soc: 260, end_soc: 261}
 HybridInverter.get_ac_charge_type() = read H120 x1 -> 5
 HybridInverter.get_ac_charge_voltage_limits() = read H158 x2 -> {start_voltage: 25.8, end_voltage: 25.9}
 HybridInverter.get_ac_couple_status() = read H179 x1 -> False
@@ -1222,7 +1223,7 @@ connect = read H19 x1 [a11a0100200001c2444f4e474c4530303031120000035245475245535
 refresh with parameters = read I0 x32 [a11a0100200001c2444f4e474c45303030311200000452454752455353303037000020008300] | read I32 x32 [a11a0100200001c2444f4e474c453030303112000004524547524553533030372000200088c0] | read I64 x16 [a11a0100200001c2444f4e474c453030303112000004524547524553533030374000100082c0] | read I80 x33 [a11a0100200001c2444f4e474c45303030311200000452454752455353303037500021009390] | read I113 x41 [a11a0100200001c2444f4e474c45303030311200000452454752455353303037710029009e6c] | read I140 x3 [a11a0100200001c2444f4e474c453030303112000004524547524553533030378c000300b0a0] | read I170 x4 [a11a0100200001c2444f4e474c45303030311200000452454752455353303037aa000400b9d8] | read I193 x12 [a11a0100200001c2444f4e474c45303030311200000452454752455353303037c1000c00a23c] | read I5000 x2 [a11a0100200001c2444f4e474c453030303112000004524547524553533030378813020041c5] | read I5002 x120 [a11a0100200001c2444f4e474c453030303112000004524547524553533030378a137800631d] | read H0 x40 [a11a0100200001c2444f4e474c4530303031120000035245475245535330303700002800c3c2] | read H40 x40 [a11a0100200001c2444f4e474c4530303031120000035245475245535330303728002800ca62] | read H80 x40 [a11a0100200001c2444f4e474c4530303031120000035245475245535330303750002800d2c2] | read H120 x5 [a11a0100200001c2444f4e474c4530303031120000035245475245535330303778000500c632] | read H125 x40 [a11a0100200001c2444f4e474c453030303112000003524547524553533030377d002800dbae] | read H165 x40 [a11a0100200001c2444f4e474c45303030311200000352454752455353303037a5002800e10e] | read H205 x40 [a11a0100200001c2444f4e474c45303030311200000352454752455353303037cd002800fd6e] | read H245 x5 [a11a0100200001c2444f4e474c45303030311200000352454752455353303037f5000500ed5e]
 
 [values/dongle]
-same as modbus = 396 of 396 values
+same as modbus = 397 of 397 values
 
 [writes/dongle]
 inverter.disable_ac_charge_mode() = read H21 x1 | write H21=42307 (FC06) [a11a0100200001c2444f4e474c45303030311200000652454752455353303037150043a5ed86] | read H21 x1 -> True
@@ -1302,8 +1303,8 @@ HybridInverter.enable_pv_sell_to_grid() = read H179 x1 | write H179=38573 (FC06)
 HybridInverter.get_ac_charge_schedule(period=0) = read H68 x2 -> {start_hour: 20, start_minute: 56, end_hour: 21, end_minute: 3}
 HybridInverter.get_ac_charge_schedule(period=1) = read H70 x2 -> {start_hour: 22, start_minute: 10, end_hour: 23, end_minute: 17}
 HybridInverter.get_ac_charge_schedule(period=2) = read H72 x2 -> {start_hour: 0, start_minute: 24, end_hour: 1, end_minute: 31}
-HybridInverter.get_ac_charge_settings() = read H21 x1 | read H66 x8 -> {enabled: True, power_percent: 166.0, soc_limit: 167, schedule1_enabled: False, schedule2_enabled: False}
-HybridInverter.get_ac_charge_soc_limits() = read H160 x1 | read H67 x1 -> {start_soc: 260, end_soc: 167}
+HybridInverter.get_ac_charge_settings() = read H21 x1 | read H66 x8 | read H161 x1 -> {enabled: True, power_percent: 166.0, soc_limit: 261, schedule1_enabled: False, schedule2_enabled: False}
+HybridInverter.get_ac_charge_soc_limits() = read H160 x1 | read H161 x1 -> {start_soc: 260, end_soc: 261}
 HybridInverter.get_ac_charge_type() = read H120 x1 -> 5
 HybridInverter.get_ac_charge_voltage_limits() = read H158 x2 -> {start_voltage: 25.8, end_voltage: 25.9}
 HybridInverter.get_ac_couple_status() = read H179 x1 -> False
@@ -1613,10 +1614,11 @@ local refresh = read I0 x32 | read I32 x32 | read I64 x16 | read I80 x33 | read 
 cloud refresh = nothing sent
 
 [values/hybrid]
-same as modbus = 384 of 396 values
+same as modbus = 384 of 397 values
 runtime.generator_power = 223.0  (I123, raw 223, W, synthetic)
 energy.generator_energy_today = 22.4  (I124, raw 224, /10, kWh, synthetic)
 energy.generator_energy_total = 6576.1  (I125, raw 65761, /10, kWh, synthetic)
+device.cloud_fallback_available = True
 device.eps_load_power = 0
 device.firmware_version = 'fAAB-2122'
 device.grid_load_power = 0
@@ -1633,6 +1635,7 @@ bank.battery_power = -1
 bank.capacity_percent = 71
 bank.cell_voltage_delta_max = 0.002
 bank.charge_power = 110
+bank.cloud_fallback_available = True
 bank.current = -12.3
 bank.current_capacity = 478.8
 bank.current_text = '18.1'
@@ -1680,6 +1683,7 @@ battery[0].charge_capacity = ''
 battery[0].charge_current_limit = 200.0
 battery[0].charge_max_current = 200.0
 battery[0].charge_voltage_ref = 56.0
+battery[0].cloud_fallback_available = True
 battery[0].current = 6.0
 battery[0].current_full_capacity = 280
 battery[0].current_remain_capacity = 187
@@ -1730,6 +1734,7 @@ battery[1].charge_capacity = ''
 battery[1].charge_current_limit = 200.0
 battery[1].charge_max_current = 200.0
 battery[1].charge_voltage_ref = 56.0
+battery[1].cloud_fallback_available = True
 battery[1].current = 5.4
 battery[1].current_full_capacity = 280
 battery[1].current_remain_capacity = 198
@@ -1780,6 +1785,7 @@ battery[2].charge_capacity = ''
 battery[2].charge_current_limit = 200.0
 battery[2].charge_max_current = 200.0
 battery[2].charge_voltage_ref = 56.0
+battery[2].cloud_fallback_available = True
 battery[2].current = 4.7
 battery[2].current_full_capacity = 280
 battery[2].current_remain_capacity = 212
@@ -1928,6 +1934,7 @@ device.bms_allow_discharge = True
 device.bms_force_charge = False
 device.bus1_voltage = 370.3
 device.bus2_voltage = 322.8
+device.cloud_fallback_available = True
 device.consumption_power = 0
 device.device_type_code = 38
 device.discharge_power_limit = 100
@@ -2062,6 +2069,7 @@ bank.battery_power = 1045
 bank.capacity_percent = 71
 bank.cell_voltage_delta_max = 0.002
 bank.charge_power = 1045
+bank.cloud_fallback_available = True
 bank.current = 18.1
 bank.current_capacity = 596.4
 bank.current_text = '18.1'
@@ -2109,6 +2117,7 @@ battery[0].charge_capacity = ''
 battery[0].charge_current_limit = 200.0
 battery[0].charge_max_current = 200.0
 battery[0].charge_voltage_ref = 56.0
+battery[0].cloud_fallback_available = True
 battery[0].current = 6.0
 battery[0].current_full_capacity = 280
 battery[0].current_remain_capacity = 187
@@ -2159,6 +2168,7 @@ battery[1].charge_capacity = ''
 battery[1].charge_current_limit = 200.0
 battery[1].charge_max_current = 200.0
 battery[1].charge_voltage_ref = 56.0
+battery[1].cloud_fallback_available = True
 battery[1].current = 5.4
 battery[1].current_full_capacity = 280
 battery[1].current_remain_capacity = 198
@@ -2209,6 +2219,7 @@ battery[2].charge_capacity = ''
 battery[2].charge_current_limit = 200.0
 battery[2].charge_max_current = 200.0
 battery[2].charge_voltage_ref = 56.0
+battery[2].cloud_fallback_available = True
 battery[2].current = 4.7
 battery[2].current_full_capacity = 280
 battery[2].current_remain_capacity = 212
@@ -2482,8 +2493,8 @@ HybridInverter.enable_pv_sell_to_grid() = POST /web/maintain/remoteSet/functionC
 HybridInverter.get_ac_charge_schedule(period=0) = POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=240&pointNumber=127&autoRetry=True] -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
 HybridInverter.get_ac_charge_schedule(period=1) = POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=240&pointNumber=127&autoRetry=True] -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
 HybridInverter.get_ac_charge_schedule(period=2) = POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=240&pointNumber=127&autoRetry=True] -> {start_hour: 0, start_minute: 0, end_hour: 0, end_minute: 0}
-HybridInverter.get_ac_charge_settings() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=21&pointNumber=1&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=66&pointNumber=8&autoRetry=True] -> {enabled: True, power_percent: 100.0, soc_limit: 0, schedule1_enabled: False, schedule2_enabled: False}
-HybridInverter.get_ac_charge_soc_limits() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=160&pointNumber=1&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=67&pointNumber=1&autoRetry=True] -> {start_soc: 20, end_soc: 0}
+HybridInverter.get_ac_charge_settings() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=21&pointNumber=1&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=66&pointNumber=8&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=161&pointNumber=1&autoRetry=True] -> {enabled: True, power_percent: 100.0, soc_limit: 100, schedule1_enabled: False, schedule2_enabled: False}
+HybridInverter.get_ac_charge_soc_limits() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=160&pointNumber=1&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=161&pointNumber=1&autoRetry=True] -> {start_soc: 20, end_soc: 100}
 HybridInverter.get_ac_charge_type() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=0&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=127&pointNumber=127&autoRetry=True] | POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=240&pointNumber=127&autoRetry=True] -> 1
 HybridInverter.get_ac_charge_voltage_limits() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=158&pointNumber=2&autoRetry=True] -> {start_voltage: 46.4, end_voltage: 48.0}
 HybridInverter.get_ac_couple_status() = POST /web/maintain/remoteRead/read [inverterSn=REGRESS007&startRegister=179&pointNumber=1&autoRetry=True] -> False

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `cloud_fallback_available` on every device: whether it has a cloud client with
+  credentials to fall back on when its local link is down. The private
+  `_cloud_fallback_available` stays as an alias (#437).
+
 ### Fixed
 
 - `pylxpweb-collect --sanitize` left some serial numbers readable: the inverter's own in
@@ -17,6 +23,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With `--sanitize`, two devices whose masked serials looked the same overwrote each other's
   files. The second one now gets `_2`. File names have `x` instead of `*`, which Windows
   doesn't allow.
+- Release workflow: the last check after an upload no longer fails when PyPI publishes the
+  version between its two snapshots. It takes the snapshots again, within the same limits
+  as before. The check before the upload has not changed (#467).
+- **`get_ac_charge_soc_limits` (`end_soc`) and `get_ac_charge_settings` (`soc_limit`) of a
+  `HybridInverter` give the right stop limit for a 12000XP and 6000XP** (#474). These models
+  stop AC charging at register 161. The getters read register 67, which does nothing there
+  and is 0 on a 12000XP. Other models still use register 67. If `detect_features()` hasn't
+  run yet, each call also reads the type code (register 19). Without a type code in the
+  answer the limit is `None`. Everything else about this limit still uses register 67 on
+  every model: `set_ac_charge_soc_limits`, `set_ac_charge(soc_limit=...)`,
+  `set_ac_charge_soc_limit` and the property `ac_charge_soc_limit`.
+- **`get_quick_charge_status` and `get_quick_charge_detail` no longer say "off" when they
+  can't tell** (#474). If a local answer lacks register 233, they raise
+  `LuxpowerDeviceError`. If it lacks register 234, `quickChargeMinute` is `None`, not 0.
+  `remainTimeBeforeQuickChargeStop` stays 0 if the time is unknown, as documented. The
+  built-in transports refuse such answers themselves.
+- **`HTTPTransport.read_parameters` returns the registers that the portal sends by name**
+  (#491). It dropped them, so its answer was empty or partial. `HybridTransport` had the
+  same problem while its local link was down: the AC charge limits and settings were `None`,
+  and the schedule getters raised `LuxpowerDeviceError`. The registers now come from the raw
+  words in the portal's answer.
+  - **Behaviour change:** if the answer doesn't hold every requested register, it raises
+    `TransportReadError`. It does the same for more than 127 registers, instead of reading
+    only the first 127.
+  - `from_modbus_transport` and `MIDDevice.from_transport` now recognize the model over the
+    portal too, as over a local transport. So `set_ac_charge_power` works on an EG4 hybrid
+    created that way; it raised an error before. The two methods now also refuse the wrong
+    kind of device (a GridBOSS or an inverter).
+  - With the local link down, the quick charge status is the real one and not always "off".
+  - A device that uses only the cloud client is not affected.
 - `pv_string_count` of a 12kPV is 2, not 3. EG4's spec sheet gives it two MPPTs. The 18kPV
   has the same type code and keeps 3; the power rating in `HOLD_MODEL` tells them apart.
 

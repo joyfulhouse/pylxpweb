@@ -10,6 +10,7 @@ import contextlib
 import logging
 from typing import TYPE_CHECKING, Any
 
+from pylxpweb.constants import MAX_REGISTERS_PER_READ
 from pylxpweb.device_kind import check_parameters_fit, device_kind_from_portal_parameters
 from pylxpweb.exceptions import (
     LuxpowerAPIError,
@@ -264,6 +265,9 @@ class HTTPTransport(BaseTransport):
     ) -> dict[int, int]:
         """Read configuration parameters via HTTP API.
 
+        The words come from the ``valueFrame`` of the answer, so they are the ones
+        a local transport reads. The portal's names and scales are not used.
+
         Args:
             start_address: Starting register address
             count: Number of registers to read (max 127)
@@ -272,60 +276,28 @@ class HTTPTransport(BaseTransport):
             Dict mapping register address to raw integer value
 
         Raises:
-            TransportReadError: If API call fails
+            TransportReadError: If API call fails, more than 127 registers are
+                requested, or the answer doesn't hold every requested register
             TransportTimeoutError: If request times out
         """
         self._ensure_connected()
+        if count > MAX_REGISTERS_PER_READ:
+            raise TransportReadError(
+                f"Cannot read {count} registers for {self._serial}: "
+                f"the portal returns at most {MAX_REGISTERS_PER_READ}"
+            )
 
         try:
             response = await self._client.api.control.read_parameters(
                 self._serial,
                 start_register=start_address,
-                point_number=min(count, 127),  # API limit
+                point_number=count,
             )
-
-            # ParameterReadResponse has a .parameters property that extracts
-            # the register values as a dict (excluding metadata fields)
-            params = response.parameters
-            self._note_device_kind(device_kind_from_portal_parameters(params))
-
-            # Convert response to address -> value dict
-            # The API returns parameter names, we need to map back to addresses
-            result: dict[int, int] = {}
-            for key, value in params.items():
-                try:
-                    # Try to extract register address from various formats
-                    if isinstance(value, int):
-                        # Value is the register value, key might be the address
-                        if key.isdigit():
-                            result[int(key)] = value
-                        else:
-                            # Key is parameter name, need reverse lookup
-                            # For now, skip named parameters (they need mapping)
-                            _LOGGER.debug(
-                                "Skipping named parameter %s=%s (address lookup not implemented)",
-                                key,
-                                value,
-                            )
-                    elif isinstance(value, (str, float)) and key.isdigit():
-                        result[int(key)] = int(float(value))
-                    else:
-                        _LOGGER.debug(
-                            "Skipping parameter with unexpected format: key=%s, value=%s (type=%s)",
-                            key,
-                            value,
-                            type(value).__name__,
-                        )
-                except (ValueError, TypeError) as err:
-                    _LOGGER.warning(
-                        "Failed to parse parameter %s=%s: %s",
-                        key,
-                        value,
-                        err,
-                    )
-                    continue
-
-            return result
+            self._note_device_kind(device_kind_from_portal_parameters(response.parameters))
+            words = response.raw_registers
+            return {
+                address: words[address] for address in range(start_address, start_address + count)
+            }
 
         except TimeoutError as err:
             _LOGGER.error("Timeout reading parameters for %s", self._serial)
@@ -334,6 +306,14 @@ class HTTPTransport(BaseTransport):
             _LOGGER.error("Failed to read parameters for %s: %s", self._serial, err)
             raise TransportReadError(
                 f"Failed to read parameters for {self._serial}: {err}"
+            ) from err
+        except ValueError as err:
+            raise TransportReadError(
+                f"Unusable register frame in the portal's answer for {self._serial}: {err}"
+            ) from err
+        except KeyError as err:
+            raise TransportReadError(
+                f"Register {err} is missing from the portal's answer for {self._serial}"
             ) from err
 
     async def write_parameters(
