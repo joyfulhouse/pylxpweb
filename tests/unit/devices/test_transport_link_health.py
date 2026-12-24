@@ -82,7 +82,7 @@ def mock_client() -> LuxpowerClient:
 @pytest.fixture
 def sample_runtime() -> InverterRuntime:
     """Load sample HTTP runtime data."""
-    with open(_SAMPLES / "inverters" / "samples" / "runtime_44300E0585.json") as f:
+    with open(_SAMPLES / "inverters" / "samples" / "runtime_1234E56789.json") as f:
         return InverterRuntime.model_validate(json.load(f))
 
 
@@ -111,7 +111,7 @@ def sample_energy() -> EnergyInfo:
 @pytest.fixture
 def sample_midbox_runtime() -> MidboxRuntime:
     """Load sample midbox runtime data."""
-    with open(_SAMPLES / "mid" / "samples" / "midbox_4524850115.json") as f:
+    with open(_SAMPLES / "mid" / "samples" / "midbox_0987654321.json") as f:
         return MidboxRuntime.model_validate(json.load(f))
 
 
@@ -932,7 +932,7 @@ class TestMIDDeviceLinkHealth:
 
     @staticmethod
     def _make_mid(client: LuxpowerClient | None = None) -> MIDDevice:
-        return MIDDevice(client=client, serial_number="4524850115", model="GridBOSS")
+        return MIDDevice(client=client, serial_number="0987654321", model="GridBOSS")
 
     @staticmethod
     def _attach_failing_transport(mid: MIDDevice) -> AsyncMock:

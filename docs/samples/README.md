@@ -19,7 +19,7 @@ Collecting diagnostic samples from different inverter models, firmware versions,
 **Configuration:**
 - **Base URL**: `https://monitor.eg4electronics.com` (EG4 Electronics - North America)
 - **Inverter Model**: EG4 18KPV (GenericInverter)
-- **MID Device**: GridBOSS (4524850115)
+- **MID Device**: GridBOSS (45******15)
 - **Battery Bank**: 3 battery modules
 - **Parameter Ranges**: 367 registers (0-126, 127-253, 240-366)
 - **Features**: Parallel group with single inverter + GridBOSS

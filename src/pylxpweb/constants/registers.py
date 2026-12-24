@@ -684,7 +684,7 @@ _OTHER_BIT_NAMES: dict[int, dict[int, str | None]] = {
     # authorized live cloud functionControl toggles with raw verification
     # through remoteRead (179, 1) valueFrame (base64, little-endian uint16)
     # on BOTH 12K-hybrid models:
-    #   - FlexBOSS21 52842P0581: disable toggled raw 0x104c -> 0x1044
+    #   - FlexBOSS21 52******81: disable toggled raw 0x104c -> 0x1044
     #     (XOR 0x0008 = single bit 3) with the named FUNC_PV_SELL_TO_GRID_EN
     #     flipping True->False in lockstep; re-enable restored 0x104c,
     #     verified by re-read.
@@ -709,7 +709,7 @@ _OTHER_BIT_NAMES: dict[int, dict[int, str | None]] = {
         # Bit 15: Grid Always On (eg4_web_monitor #559). HARDWARE-PROVEN
         # 2026-08-12: portal toggle flipped local raw 0x1048 -> 0x9048
         # (single-bit XOR 0x8000) with clean restore verified via both cloud
-        # and local reads on FlexBOSS21 52842P0581. (Originally
+        # and local reads on FlexBOSS21 52******81. (Originally
         # app-write-path-proven via EG4 mobile Local12KSetFragment
         # getBitByFunction name→bit resolver, 4-for-4 against confirmed
         # anchors bits 3/7/9/10.) The per-family register-179 contract test

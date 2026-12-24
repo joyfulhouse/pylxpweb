@@ -2093,7 +2093,7 @@ class TestGridSellBackOperations:
 
         Pinned 2026-06-12 ~16:05-16:07 PT via authorized live cloud toggles
         with raw verification (remoteRead (179,1) valueFrame, base64 LE
-        uint16) on BOTH 12K-hybrid models: FlexBOSS21 52842P0581 and 18kPV
+        uint16) on BOTH 12K-hybrid models: FlexBOSS21 52******81 and 18kPV
         45******18 each toggled raw 0x104c <-> 0x1044 (XOR 0x0008 = single
         bit 3) in lockstep with the named param; restores verified by
         re-read.  The list index in REGISTER_TO_PARAM_KEYS IS the bit
@@ -2128,7 +2128,7 @@ class TestPVSellToGridDualPath:
     """Export PV Only (FUNC_PV_SELL_TO_GRID_EN) — reg 179 bit 3 dual-path.
 
     Bit pinned 2026-06-12 ~16:05-16:07 PT via authorized live cloud toggles
-    raw-verified on BOTH 12K-hybrid models — FlexBOSS21 52842P0581 and
+    raw-verified on BOTH 12K-hybrid models — FlexBOSS21 52******81 and
     18kPV 45******18 each toggled reg-179 raw 0x104c <-> 0x1044 (XOR 0x0008
     = single bit 3), restores verified by re-read.  The transport tests
     below use those exact live frames as vectors.
@@ -2137,7 +2137,7 @@ class TestPVSellToGridDualPath:
     def _transport_inverter(self, client: LuxpowerClient) -> HybridInverter:
         return HybridInverter(
             client=client,
-            serial_number="52842P0581",
+            serial_number="1234P56789",
             model="FlexBOSS21",
             transport=Mock(),  # non-None → dual-path helpers take the transport branch
         )
@@ -2154,7 +2154,7 @@ class TestPVSellToGridDualPath:
         """
         inverter = HybridInverter(
             client=mock_client,
-            serial_number="52842P0581",
+            serial_number="1234P56789",
             model="FlexBOSS21",
         )
         mock_client.api.control.write_parameters = AsyncMock(return_value=_cloud_success())
@@ -2171,7 +2171,7 @@ class TestPVSellToGridDualPath:
         """A rejected cloud value write changed nothing, so the cache stands."""
         inverter = HybridInverter(
             client=mock_client,
-            serial_number="52842P0581",
+            serial_number="1234P56789",
             model="FlexBOSS21",
         )
         mock_client.api.control.write_parameters = AsyncMock(
@@ -2191,7 +2191,7 @@ class TestPVSellToGridDualPath:
         """A pure-CLOUD bit write must not leave the old bit cached as fresh."""
         inverter = HybridInverter(
             client=mock_client,
-            serial_number="52842P0581",
+            serial_number="1234P56789",
             model="FlexBOSS21",
         )
         mock_client.api.control.control_function = AsyncMock(return_value=_cloud_success())
@@ -2200,7 +2200,7 @@ class TestPVSellToGridDualPath:
         assert await inverter.enable_pv_sell_to_grid() is True
 
         mock_client.api.control.control_function.assert_awaited_once_with(
-            "52842P0581", "FUNC_PV_SELL_TO_GRID_EN", True
+            "1234P56789", "FUNC_PV_SELL_TO_GRID_EN", True
         )
         assert inverter._parameters_cache_time is None
 
@@ -2209,7 +2209,7 @@ class TestPVSellToGridDualPath:
         """A rejected cloud write leaves the cache stamped — nothing changed."""
         inverter = HybridInverter(
             client=mock_client,
-            serial_number="52842P0581",
+            serial_number="1234P56789",
             model="FlexBOSS21",
         )
         mock_client.api.control.control_function = AsyncMock(
@@ -2283,34 +2283,34 @@ class TestPVSellToGridDualPath:
         function-control API with the named parameter (same server-side
         update the cloud-only BaseInverter wrapper performs)."""
         inverter = HybridInverter(
-            client=mock_client, serial_number="52842P0581", model="FlexBOSS21"
+            client=mock_client, serial_number="1234P56789", model="FlexBOSS21"
         )
         mock_client.api.control.control_function = AsyncMock(return_value=_cloud_success())
 
         assert await inverter.enable_pv_sell_to_grid() is True
 
         mock_client.api.control.control_function.assert_awaited_once_with(
-            "52842P0581", "FUNC_PV_SELL_TO_GRID_EN", True
+            "1234P56789", "FUNC_PV_SELL_TO_GRID_EN", True
         )
 
     @pytest.mark.asyncio
     async def test_cloud_disable_uses_function_control(self, mock_client: LuxpowerClient) -> None:
         inverter = HybridInverter(
-            client=mock_client, serial_number="52842P0581", model="FlexBOSS21"
+            client=mock_client, serial_number="1234P56789", model="FlexBOSS21"
         )
         mock_client.api.control.control_function = AsyncMock(return_value=_cloud_success())
 
         assert await inverter.disable_pv_sell_to_grid() is True
 
         mock_client.api.control.control_function.assert_awaited_once_with(
-            "52842P0581", "FUNC_PV_SELL_TO_GRID_EN", False
+            "1234P56789", "FUNC_PV_SELL_TO_GRID_EN", False
         )
 
     @pytest.mark.asyncio
     async def test_cloud_status_reads_named_parameter(self, mock_client: LuxpowerClient) -> None:
         """Without a transport, status reads the named param from reg 179."""
         inverter = HybridInverter(
-            client=mock_client, serial_number="52842P0581", model="FlexBOSS21"
+            client=mock_client, serial_number="1234P56789", model="FlexBOSS21"
         )
         mock_client.api.control.read_parameters = AsyncMock(
             return_value=_cloud_read_response(FUNC_PV_SELL_TO_GRID_EN=True)
@@ -2318,7 +2318,7 @@ class TestPVSellToGridDualPath:
 
         assert await inverter.get_pv_sell_to_grid_status() is True
 
-        mock_client.api.control.read_parameters.assert_awaited_once_with("52842P0581", 179, 1)
+        mock_client.api.control.read_parameters.assert_awaited_once_with("1234P56789", 179, 1)
 
     @pytest.mark.asyncio
     async def test_generic_inverter_keeps_cloud_endpoint_delegation(
@@ -2330,13 +2330,13 @@ class TestPVSellToGridDualPath:
         from pylxpweb.devices.inverters.generic import GenericInverter
 
         inverter = GenericInverter(
-            client=mock_client, serial_number="52842P0581", model="FlexBOSS21"
+            client=mock_client, serial_number="1234P56789", model="FlexBOSS21"
         )
         mock_client.api.control.enable_pv_sell_to_grid = AsyncMock(return_value=_cloud_success())
 
         assert await inverter.enable_pv_sell_to_grid() is True
 
-        mock_client.api.control.enable_pv_sell_to_grid.assert_called_once_with("52842P0581")
+        mock_client.api.control.enable_pv_sell_to_grid.assert_called_once_with("1234P56789")
 
 
 class TestACCoupleDualPath:
@@ -2345,7 +2345,7 @@ class TestACCoupleDualPath:
     def _transport_inverter(self, client: LuxpowerClient | None) -> HybridInverter:
         return HybridInverter(
             client=client,
-            serial_number="52842P0581",
+            serial_number="1234P56789",
             model="FlexBOSS21",
             transport=Mock(),
         )
@@ -2429,7 +2429,7 @@ class TestACCoupleDualPath:
     @pytest.mark.asyncio
     async def test_no_transport_and_no_client_raises_device_error(self) -> None:
         """Neither route attached is a device error, never an AttributeError."""
-        inverter = HybridInverter(client=None, serial_number="52842P0581", model="FlexBOSS21")
+        inverter = HybridInverter(client=None, serial_number="1234P56789", model="FlexBOSS21")
 
         with pytest.raises(LuxpowerDeviceError, match="requires a transport or a cloud client"):
             await inverter.set_ac_couple(True)
@@ -2437,7 +2437,7 @@ class TestACCoupleDualPath:
     @pytest.mark.asyncio
     async def test_cloud_status_reads_named_parameter(self, mock_client: LuxpowerClient) -> None:
         inverter = HybridInverter(
-            client=mock_client, serial_number="52842P0581", model="FlexBOSS21"
+            client=mock_client, serial_number="1234P56789", model="FlexBOSS21"
         )
         mock_client.api.control.read_parameters = AsyncMock(
             return_value=_cloud_read_response(FUNC_AC_COUPLING_FUNCTION=True)
@@ -2445,13 +2445,13 @@ class TestACCoupleDualPath:
 
         assert await inverter.get_ac_couple_status() is True
 
-        mock_client.api.control.read_parameters.assert_awaited_once_with("52842P0581", 179, 1)
+        mock_client.api.control.read_parameters.assert_awaited_once_with("1234P56789", 179, 1)
 
     @pytest.mark.asyncio
     async def test_cloud_set_uses_dedicated_endpoint(self, mock_client: LuxpowerClient) -> None:
         """No transport attached: fall back to the dedicated cloud endpoint."""
         inverter = HybridInverter(
-            client=mock_client, serial_number="52842P0581", model="FlexBOSS21"
+            client=mock_client, serial_number="1234P56789", model="FlexBOSS21"
         )
         mock_client.api.control.set_inverter_ac_couple_enabled = AsyncMock(
             return_value=_cloud_success()
@@ -2460,7 +2460,7 @@ class TestACCoupleDualPath:
         assert await inverter.set_ac_couple(False) is True
 
         mock_client.api.control.set_inverter_ac_couple_enabled.assert_awaited_once_with(
-            "52842P0581", enabled=False
+            "1234P56789", enabled=False
         )
 
     @pytest.mark.asyncio
@@ -2585,7 +2585,7 @@ class TestACCoupleDualPath:
         from pylxpweb.devices.inverters.generic import GenericInverter
 
         inverter = GenericInverter(
-            client=mock_client, serial_number="52842P0581", model="FlexBOSS21"
+            client=mock_client, serial_number="1234P56789", model="FlexBOSS21"
         )
         mock_client.api.control.set_inverter_ac_couple_enabled = AsyncMock(
             return_value=_cloud_success()
@@ -2596,11 +2596,11 @@ class TestACCoupleDualPath:
         assert await inverter.get_ac_couple_status() is True
 
         mock_client.api.control.set_inverter_ac_couple_enabled.assert_awaited_once_with(
-            "52842P0581", enabled=True
+            "1234P56789", enabled=True
         )
         # The single-register function getter, NOT the three-range SOC-window
         # read: one bool must not cost three HTTP range reads.
-        mock_client.api.control.get_inverter_ac_couple_status.assert_awaited_once_with("52842P0581")
+        mock_client.api.control.get_inverter_ac_couple_status.assert_awaited_once_with("1234P56789")
 
 
 class TestStopDischargeVoltageOperations:

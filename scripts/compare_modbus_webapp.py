@@ -580,7 +580,7 @@ async def main():
     """Main entry point."""
     host = os.getenv("MODBUS_IP", "172.16.40.98")
     port = int(os.getenv("MODBUS_PORT", "502"))
-    serial = os.getenv("MODBUS_SERIAL", "52842P0581")
+    serial = os.environ["MODBUS_SERIAL"]
 
     print("FlexBOSS21 Modbus vs Web API Comparison")
     print(f"Target: {host}:{port} (Serial: {serial})")

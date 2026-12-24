@@ -348,7 +348,7 @@ class TestNetworkScanner:
         writer.wait_closed = AsyncMock()
 
         mock_info = MagicMock()
-        mock_info.serial = "4233740012"
+        mock_info.serial = "1234567892"
         mock_info.device_type_code = code
         mock_info.firmware_version = "2.0.1"
 

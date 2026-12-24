@@ -181,7 +181,7 @@ Discovering devices in your account...
 
 Found 2 device(s):
   1. EG4-18KPV (1234567890) - Online
-  2. Grid Boss (4524850115) - Online
+  2. Grid Boss (0987654321) - Online
 
 [1/2] Processing: EG4-18KPV
   Serial: 1234567890
@@ -215,8 +215,8 @@ Files created in: /Users/you/
   Individual files (included in zip):
     - EG418KPV_1234567890.json
     - EG418KPV_1234567890.md
-    - GridBoss_4524850115.json
-    - GridBoss_4524850115.md
+    - GridBoss_0987654321.json
+    - GridBoss_0987654321.md
 ```
 
 ---
@@ -248,8 +248,8 @@ To request support for your inverter model(s), please:
    The zip contains these files:
      - EG418KPV_1234567890.json
      - EG418KPV_1234567890.md
-     - GridBoss_4524850115.json
-     - GridBoss_4524850115.md
+     - GridBoss_0987654321.json
+     - GridBoss_0987654321.md
 ```
 
 ### How to Create a GitHub Issue
