@@ -1119,7 +1119,8 @@ class QuickChargeStatus(BaseModel):
     success: bool
     hasUnclosedQuickChargeTask: bool
     hasUnclosedQuickDischargeTask: bool = False  # May not be present in older API versions
-    # Seconds remaining before quick charge stops (0 when idle/unknown).
+    # Seconds remaining before quick charge stops (0 when idle/unknown). Unknown
+    # on a local route: active, 0 here, and ``quickChargeMinute`` is None.
     remainTimeBeforeQuickChargeStop: int = 0
     unclosedQuickChargeTaskId: int | None = None
     unclosedQuickChargeTaskStatus: str | None = None
@@ -1128,9 +1129,10 @@ class QuickChargeStatus(BaseModel):
     # which also reads back as the live remaining-minutes countdown while a
     # charge runs. Populated only when read from a local transport
     # (LOCAL/HYBRID); ``None`` on the cloud path, which has no equivalent
-    # register. Distinct from ``remainTimeBeforeQuickChargeStop`` (seconds,
-    # which prefers input register 210). Lets a consumer mirror the register
-    # faithfully rather than retain a stale preference.
+    # register, or if the local answer lacked it. Distinct from
+    # ``remainTimeBeforeQuickChargeStop`` (seconds, which prefers input register
+    # 210). Lets a consumer mirror the register faithfully rather than retain a
+    # stale preference.
     quickChargeMinute: int | None = None
 
     @property
@@ -1675,7 +1677,7 @@ class DongleStatus(BaseModel):
 
     Example:
         ```python
-        status = await client.devices.get_dongle_status("BC34000380")
+        status = await client.devices.get_dongle_status("BC12345678")
         if status.is_online:
             print("Dongle is online and communicating")
         else:

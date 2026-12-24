@@ -215,7 +215,7 @@ def _decode_transport(registers: dict[int, int]) -> _FakeParamTransport:
 
     class _T(_FakeParamTransport, BaseTransport):
         def __init__(self, regs: dict[int, int]) -> None:
-            BaseTransport.__init__(self, "4512670118")
+            BaseTransport.__init__(self, "1234567890")
             _FakeParamTransport.__init__(self, regs)
 
     return _T(registers)
@@ -288,7 +288,7 @@ class _PropertyTestInverter(BaseInverter):
 def _make_inverter(client: object | None = None) -> _PropertyTestInverter:
     return _PropertyTestInverter(
         client=client if client is not None else Mock(spec=LuxpowerClient),
-        serial_number="4512670118",
+        serial_number="1234567890",
         model="18KPV",
     )
 
@@ -366,7 +366,7 @@ class TestSetGridPeakShavingPower:
 
         assert await inverter.set_grid_peak_shaving_power(7.0) is True
         client.api.control.write_parameter.assert_awaited_once_with(
-            "4512670118", "_12K_HOLD_GRID_PEAK_SHAVING_POWER", "7.0"
+            "1234567890", "_12K_HOLD_GRID_PEAK_SHAVING_POWER", "7.0"
         )
 
     async def test_local_failure_falls_back_to_cloud(self) -> None:
@@ -609,7 +609,7 @@ class TestSetPeakShavingFamily:
 
         assert await getattr(inverter, setter)(value) is True
         client.api.control.write_parameter.assert_awaited_once_with(
-            "4512670118", cloud_key, cloud_value
+            "1234567890", cloud_key, cloud_value
         )
 
     @pytest.mark.parametrize(("setter", "value", "cloud_key", "cloud_value"), CLOUD_WRITE_CASES)
@@ -631,7 +631,7 @@ class TestSetPeakShavingFamily:
 
         assert await getattr(inverter, setter)(value) is True
         client.api.control.write_parameter.assert_awaited_once_with(
-            "4512670118", cloud_key, cloud_value
+            "1234567890", cloud_key, cloud_value
         )
 
     @pytest.mark.parametrize(

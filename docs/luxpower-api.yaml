@@ -2131,7 +2131,7 @@ paths:
         rather than calling findOnlineDatalog for each dongle individually.
 
         **Response Fields**:
-        - `datalogSn`: Dongle serial number (e.g., "BC34000380")
+        - `datalogSn`: Dongle serial number (e.g., "BC12345678")
         - `plantId`: Associated plant ID
         - `plantName`: Plant display name
         - `lost`: Connection status (true = offline/disconnected, false = online/connected)
@@ -2211,7 +2211,7 @@ paths:
                 serialNum:
                   type: string
                   description: Datalog serial number
-                  example: BC34000380
+                  example: BC12345678
       responses:
         '200':
           description: Dongle connection status
@@ -3486,7 +3486,7 @@ components:
                 description: >-
                   Dongle serial number. A different serial space from
                   serialNum — observed values are alphanumeric.
-                example: "BC33600194"
+                example: "BC11223344"
               plantName:
                 type: string
                 description: Station name
@@ -3739,7 +3739,7 @@ components:
         datalogSn:
           type: string
           description: Datalog serial number
-          example: "BC34000380"
+          example: "BC12345678"
         plantId:
           type: integer
           description: Associated plant ID

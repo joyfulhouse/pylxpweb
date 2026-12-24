@@ -26,7 +26,7 @@ def mock_client() -> LuxpowerClient:
 @pytest.fixture
 def sample_runtime() -> InverterRuntime:
     """Load sample runtime data."""
-    sample_path = Path(__file__).parent / "samples" / "runtime_44300E0585.json"
+    sample_path = Path(__file__).parent / "samples" / "runtime_1234E56789.json"
     with open(sample_path) as f:
         data = json.load(f)
     return InverterRuntime.model_validate(data)

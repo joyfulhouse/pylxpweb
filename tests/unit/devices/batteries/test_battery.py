@@ -26,7 +26,7 @@ def mock_client() -> LuxpowerClient:
 @pytest.fixture
 def sample_battery_module() -> BatteryModule:
     """Load sample battery module data."""
-    sample_path = Path(__file__).parent / "samples" / "battery_44300E0585.json"
+    sample_path = Path(__file__).parent / "samples" / "battery_1234E56789.json"
     with open(sample_path) as f:
         data = json.load(f)
     # Get first battery from batteryArray
@@ -390,7 +390,7 @@ class TestCellNumberCrossPathConsistency:
         """Register block encoding the cloud fixture values parses identically."""
         from pylxpweb.transports.data import BatteryData
 
-        # Cloud truth from samples/battery_44300E0585.json Battery_ID_01:
+        # Cloud truth from samples/battery_1234E56789.json Battery_ID_01:
         # batMaxCellNumTemp=3, batMinCellNumTemp=1,
         # batMaxCellNumVolt=7, batMinCellNumVolt=1
         assert sample_battery_module.batMaxCellNumTemp == 3

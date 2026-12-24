@@ -7,8 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `cloud_fallback_available` on every device: whether it has a cloud client with
+  credentials to fall back on when its local link is down. The private
+  `_cloud_fallback_available` stays as an alias (#437).
+
 ### Fixed
 
+- `pylxpweb-collect --sanitize` left some serial numbers readable: the inverter's own in
+  `batteryKey`, battery serials in `batterySn`, and the master inverter's in
+  `masterInverterSn` of a GridBOSS. The serials of all devices, batteries and dongles that
+  the answers name are now masked in every file of the run. Plant names in error texts,
+  locations and account fields are hidden too.
+- With `--sanitize`, two devices whose masked serials looked the same overwrote each other's
+  files. The second one now gets `_2`. File names have `x` instead of `*`, which Windows
+  doesn't allow.
+- Release workflow: the last check after an upload no longer fails when PyPI publishes the
+  version between its two snapshots. It takes the snapshots again, within the same limits
+  as before. The check before the upload has not changed (#467).
+- **`get_ac_charge_soc_limits` (`end_soc`) and `get_ac_charge_settings` (`soc_limit`) of a
+  `HybridInverter` give the right stop limit for a 12000XP and 6000XP** (#474). These models
+  stop AC charging at register 161. The getters read register 67, which does nothing there
+  and is 0 on a 12000XP. Other models still use register 67. If `detect_features()` hasn't
+  run yet, each call also reads the type code (register 19). Without a type code in the
+  answer the limit is `None`. Everything else about this limit still uses register 67 on
+  every model: `set_ac_charge_soc_limits`, `set_ac_charge(soc_limit=...)`,
+  `set_ac_charge_soc_limit` and the property `ac_charge_soc_limit`.
+- **`get_quick_charge_status` and `get_quick_charge_detail` no longer say "off" when they
+  can't tell** (#474). If a local answer lacks register 233, they raise
+  `LuxpowerDeviceError`. If it lacks register 234, `quickChargeMinute` is `None`, not 0.
+  `remainTimeBeforeQuickChargeStop` stays 0 if the time is unknown, as documented. The
+  built-in transports refuse such answers themselves.
 - **`HTTPTransport.read_parameters` returns the registers that the portal sends by name**
   (#491). It dropped them, so its answer was empty or partial. `HybridTransport` had the
   same problem while its local link was down: the AC charge limits and settings were `None`,
@@ -23,6 +53,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     kind of device (a GridBOSS or an inverter).
   - With the local link down, the quick charge status is the real one and not always "off".
   - A device that uses only the cloud client is not affected.
+
+### Documentation
+
+- New `docs/inverters/LUXPOWER_MODELS.md`: every inverter on Luxpower's website, with its
+  number of PV inputs and the type codes and firmware codes known so far.
+- New "Device Sample" issue form for owners of a model that isn't recognized yet.
+- Serial numbers in three GridBOSS samples are masked, and the examples and tests no
+  longer use serial numbers of real devices or a street address. Three scripts in
+  `scripts/` now need `MODBUS_SERIAL` instead of falling back to one of them.
 
 ## [0.10.0] - 2026-12-23
 
@@ -1265,7 +1304,7 @@ _0.10.0b6 was tagged but never published (the release workflow rejected a squash
   confirmed anchor bits 3/7/9/10) and is now **hardware-proven**: on
   2026-08-12 a portal toggle flipped the local raw value `0x1048 → 0x9048` —
   exactly a single-bit XOR of `0x8000` — with a clean restore verified via
-  both cloud and local reads on a FlexBOSS21 (`52842P0581`). The evidence
+  both cloud and local reads on a FlexBOSS21 (`52******81`). The evidence
   grade in the register-table comment is upgraded accordingly.
 
 ## [0.9.39b10] - 2026-08-08
@@ -2234,9 +2273,9 @@ entries below were accumulated during the beta cycle._
   pinned 2026-06-12 ~16:05–16:07 PT via authorized live cloud
   functionControl toggles with raw verification through `remoteRead`
   (179, 1) valueFrame (base64, little-endian uint16) on BOTH 12K-hybrid
-  models — FlexBOSS21 52842P0581 (`disable_pv_sell_to_grid` toggled raw
+  models — FlexBOSS21 52******81 (`disable_pv_sell_to_grid` toggled raw
   `0x104c` → `0x1044`, XOR `0x0008` = single bit 3, named param True→False
-  in lockstep; re-enable restored `0x104c`, verified) and 18kPV 4512670118
+  in lockstep; re-enable restored `0x104c`, verified) and 18kPV 45******18
   (same toggle, same `0x104c` → `0x1044` → restored `0x104c`, verified).
   Register-level evidence equivalent to a local before/after probe, proven
   directly on both family models — no extrapolation needed. The
@@ -2925,7 +2964,7 @@ for full detail.
 
 ```python
 # Get inverter info to find dongle serial
-info = await client.api.devices.get_inverter_info("4512670118")
+info = await client.api.devices.get_inverter_info("1234567890")
 
 # Check dongle status
 status = await client.api.devices.get_dongle_status(info.datalogSn)

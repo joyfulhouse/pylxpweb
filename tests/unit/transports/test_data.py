@@ -434,7 +434,7 @@ class TestBatteryData:
         and vice versa).
 
         Raw values reconstructed from the 2026-02-26 cross-mode capture of
-        18kPV 4512670118 battery 01 (scratchpad/snapshots in eg4_web_monitor):
+        18kPV 45******18 battery 01 (scratchpad/snapshots in eg4_web_monitor):
         the live cloud API reported batMaxCellNumTemp=1, batMinCellNumTemp=2,
         batMaxCellNumVolt=3, batMinCellNumVolt=1 while the local register
         read of the same battery held 0x0201 at offset 14 and 0x0103 at

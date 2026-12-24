@@ -17,11 +17,15 @@ from pylxpweb.constants import ScheduleType
 from pylxpweb.exceptions import LuxpowerDeviceError
 from pylxpweb.models import BatteryControlMode
 
-from ._features import InverterFamily
+from ._features import InverterFamily, InverterFeatures
 from .generic import GenericInverter
 
 if TYPE_CHECKING:
     from pylxpweb.models import SuccessResponse
+
+
+# HOLD_AC_CHARGE_END_BATTERY_SOC, the AC charge stop on the 12000XP and 6000XP
+_OFFGRID_AC_CHARGE_STOP_SOC = 161
 
 
 def _number(value: Any) -> float | None:
@@ -84,6 +88,31 @@ class HybridInverter(GenericInverter):
             return 10 if self.model_family == InverterFamily.EG4_HYBRID else None
         return portal_divisor(register)
 
+    async def _ac_charge_stop_register(self) -> int | None:
+        """Return the register that stops AC charging by SOC on this model.
+
+        Off-grid models use 161, and 67 does nothing there. That is traced in the
+        firmware of type codes 54 and 38; for 2102 it follows from its values
+        (docs/registers/FAMILIES.md). The other models use 67.
+
+        Before :meth:`detect_features`, this reads the type code (register 19).
+        None means the answer lacked it, so the model is not known.
+        """
+        from pylxpweb.constants import HOLD_AC_CHARGE_SOC_LIMIT
+
+        family = self.model_family
+        if family == InverterFamily.UNKNOWN and not self._features_detected:
+            answer = await self.read_parameters(19, 1)
+            code = _number(
+                answer.get("HOLD_DEVICE_TYPE_CODE" if self._transport is None else "reg_19")
+            )
+            if code is None:
+                return None
+            family = InverterFeatures.from_device_type_code(int(code)).model_family
+        if family == InverterFamily.EG4_OFFGRID:
+            return _OFFGRID_AC_CHARGE_STOP_SOC
+        return HOLD_AC_CHARGE_SOC_LIMIT
+
     def _settings_from(
         self, params: dict[str, Any], registers: tuple[int, ...]
     ) -> dict[int, float | None]:
@@ -113,7 +142,9 @@ class HybridInverter(GenericInverter):
               not in the answer, or with a local transport if the unit is not
               known for this model
             - soc_limit: Target SOC (0-101%; 101 = never stop), or None if it
-              was not in the answer
+              or the type code was not in the answer. Register 161 on off-grid
+              models, 67 on others. Before :meth:`detect_features`, each call
+              also reads the type code (register 19)
             - schedule1_enabled: Deprecated, see below
             - schedule2_enabled: Deprecated, see below
 
@@ -142,7 +173,6 @@ class HybridInverter(GenericInverter):
             FUNC_EN_BIT_AC_CHARGE_EN,
             FUNC_EN_REGISTER,
             HOLD_AC_CHARGE_POWER_CMD,
-            HOLD_AC_CHARGE_SOC_LIMIT,
         )
 
         # Read the AC charge enable bit via the transport/cloud-aware helper:
@@ -153,14 +183,19 @@ class HybridInverter(GenericInverter):
 
         # Read AC charge parameters
         ac_params = await self.read_parameters(HOLD_AC_CHARGE_POWER_CMD, 8)
-        values = self._settings_from(
-            ac_params, (HOLD_AC_CHARGE_POWER_CMD, HOLD_AC_CHARGE_SOC_LIMIT)
-        )
+        power = self._settings_from(ac_params, (HOLD_AC_CHARGE_POWER_CMD,))
+        stop_register = await self._ac_charge_stop_register()
+        stop = None
+        if stop_register is not None:
+            stop_params = ac_params
+            if stop_register >= HOLD_AC_CHARGE_POWER_CMD + 8:
+                stop_params = await self.read_parameters(stop_register, 1)
+            stop = self._settings_from(stop_params, (stop_register,))[stop_register]
 
         return {
             "enabled": ac_charge_enabled,
-            "power_percent": values[HOLD_AC_CHARGE_POWER_CMD],
-            "soc_limit": _whole(values[HOLD_AC_CHARGE_SOC_LIMIT]),
+            "power_percent": power[HOLD_AC_CHARGE_POWER_CMD],
+            "soc_limit": _whole(stop),
             # Deprecated: always False with a local transport, whose keys are "reg_N".
             "schedule1_enabled": bool(ac_params.get("HOLD_AC_CHARGE_ENABLE_1", 0)),
             "schedule2_enabled": bool(ac_params.get("HOLD_AC_CHARGE_ENABLE_2", 0)),
@@ -900,33 +935,40 @@ class HybridInverter(GenericInverter):
             Dictionary with:
             - start_soc: Battery SOC (%) to start AC charging (0-90)
             - end_soc: Battery SOC (%) to stop AC charging (0-101; 101 = never
-              stop), reg 67
+              stop): register 161 on off-grid models, 67 on all others
 
-            A value that was not in the answer is None.
+            A value that was not in the answer is None. Before
+            :meth:`detect_features`, each call also reads the type code
+            (register 19), and end_soc is None if the answer lacks it.
 
         Example:
             >>> limits = await inverter.get_ac_charge_soc_limits()
             >>> limits
             {'start_soc': 20, 'end_soc': 100}
         """
-        from pylxpweb.constants import HOLD_AC_CHARGE_SOC_LIMIT, HOLD_AC_CHARGE_START_SOC
+        from pylxpweb.constants import HOLD_AC_CHARGE_START_SOC
 
         start = self._settings_from(
             await self.read_parameters(HOLD_AC_CHARGE_START_SOC, 1), (HOLD_AC_CHARGE_START_SOC,)
         )
 
-        # End SOC is register 67 (HOLD_AC_CHARGE_SOC_LIMIT), not 161
-        end = self._settings_from(
-            await self.read_parameters(HOLD_AC_CHARGE_SOC_LIMIT, 1), (HOLD_AC_CHARGE_SOC_LIMIT,)
-        )
+        stop_register = await self._ac_charge_stop_register()
+        end = None
+        if stop_register is not None:
+            end_params = await self.read_parameters(stop_register, 1)
+            end = self._settings_from(end_params, (stop_register,))[stop_register]
 
         return {
             "start_soc": _whole(start[HOLD_AC_CHARGE_START_SOC]),
-            "end_soc": _whole(end[HOLD_AC_CHARGE_SOC_LIMIT]),
+            "end_soc": _whole(end),
         }
 
     async def set_ac_charge_soc_limits(self, start_soc: int, end_soc: int) -> bool:
         """Set AC charge start/stop SOC thresholds.
+
+        The stop limit goes to register 67 on every model. The 12000XP and 6000XP
+        stop at register 161 instead, so there it has no effect, and
+        :meth:`get_ac_charge_soc_limits` doesn't return it (#474).
 
         Args:
             start_soc: Battery SOC (%) to start AC charging (0-90)
@@ -1328,8 +1370,8 @@ class HybridInverter(GenericInverter):
     # Register 179 bit 3 (FUNC_PV_SELL_TO_GRID_EN, "Export PV Only" in the EG4
     # web UI).  Bit pinned 2026-06-12 ~16:05-16:07 PT via authorized live
     # cloud toggles with raw verification (remoteRead (179,1) valueFrame,
-    # base64 LE uint16) on BOTH 12K-hybrid models: FlexBOSS21 52842P0581 and
-    # 18kPV 4512670118 each toggled raw 0x104c <-> 0x1044 (XOR 0x0008 =
+    # base64 LE uint16) on BOTH 12K-hybrid models: FlexBOSS21 52******81 and
+    # 18kPV 45******18 each toggled raw 0x104c <-> 0x1044 (XOR 0x0008 =
     # single bit 3) in lockstep with the named param, restores verified by
     # re-read.  These overrides replace the cloud-only BaseInverter
     # implementations with the same dual-path dispatch the battery

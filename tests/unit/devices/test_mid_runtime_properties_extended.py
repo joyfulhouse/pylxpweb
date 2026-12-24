@@ -141,7 +141,7 @@ def mid_device_with_energy_data() -> MIDDevice:
 
     mid_device = MIDDevice(
         client=mock_client,
-        serial_number="4524850115",
+        serial_number="0987654321",
         model="GridBOSS",
     )
 
@@ -260,7 +260,7 @@ def mid_device_without_runtime() -> MIDDevice:
 
     mid_device = MIDDevice(
         client=mock_client,
-        serial_number="4524850115",
+        serial_number="0987654321",
         model="GridBOSS",
     )
     mid_device._runtime = None
@@ -721,7 +721,7 @@ class TestSumEnergyHelper:
 
         mid_device = MIDDevice(
             client=mock_client,
-            serial_number="4524850115",
+            serial_number="0987654321",
             model="GridBOSS",
         )
 
@@ -810,7 +810,7 @@ class TestIsOffGridProperty:
         """Create a bare MID device with no runtime data."""
         return MIDDevice(
             client=MagicMock(),
-            serial_number="4524850115",
+            serial_number="0987654321",
             model="GridBOSS",
         )
 
@@ -918,7 +918,7 @@ class TestACCouplePowerLocalMode:
 
         mid_device = MIDDevice(
             client=mock_client,
-            serial_number="4524850115",
+            serial_number="0987654321",
             model="GridBOSS",
         )
 
@@ -1045,7 +1045,7 @@ class TestFrequencyPropertiesExtended:
         mock_client = MagicMock()
         mid_device = MIDDevice(
             client=mock_client,
-            serial_number="4524850115",
+            serial_number="0987654321",
             model="GridBOSS",
         )
 
@@ -1210,7 +1210,7 @@ class TestHybridPowerProperty:
         """Create a bare MID device with no runtime data."""
         return MIDDevice(
             client=MagicMock(),
-            serial_number="4524850115",
+            serial_number="0987654321",
             model="GridBOSS",
         )
 

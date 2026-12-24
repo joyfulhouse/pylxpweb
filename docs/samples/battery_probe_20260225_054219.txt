@@ -1,4 +1,4 @@
-Battery Round-Robin Probe — 4512670118
+Battery Round-Robin Probe — 45******18
 battery_count (reg 96): 3
 Delay between reads: 1.0s
 pylxpweb version: 0.9.14

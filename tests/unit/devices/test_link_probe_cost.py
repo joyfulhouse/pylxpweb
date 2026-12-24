@@ -156,7 +156,7 @@ class TestMidCheapProbe:
 
     @staticmethod
     def _make_down_mid(check_link_result: bool) -> tuple[MIDDevice, AsyncMock]:
-        mid = MIDDevice(client=None, serial_number="4524850115", model="GridBOSS")
+        mid = MIDDevice(client=None, serial_number="0987654321", model="GridBOSS")
         transport = AsyncMock(spec=["read_midbox_runtime", "check_link"])
         transport.read_midbox_runtime = AsyncMock(side_effect=OSError("link dead"))
         transport.check_link = AsyncMock(return_value=check_link_result)
@@ -199,7 +199,7 @@ class TestMidCheapProbe:
     @pytest.mark.asyncio
     async def test_transport_without_check_link_keeps_full_read_probe(self) -> None:
         """Transports lacking check_link keep the previous full-read probe."""
-        mid = MIDDevice(client=None, serial_number="4524850115", model="GridBOSS")
+        mid = MIDDevice(client=None, serial_number="0987654321", model="GridBOSS")
         transport = AsyncMock(spec=["read_midbox_runtime"])
         transport.read_midbox_runtime = AsyncMock(side_effect=OSError("link dead"))
         mid._transport = transport

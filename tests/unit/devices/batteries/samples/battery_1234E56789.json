@@ -1,6 +1,6 @@
 {
   "success": true,
-  "serialNum": "44300E0585",
+  "serialNum": "1234E56789",
   "lost": false,
   "hasRuntimeData": true,
   "statusText": "normal",
@@ -18,7 +18,7 @@
   "currentBatteryCharge": 613.1999999999999,
   "batteryArray": [
     {
-      "batteryKey": "44300E0585_Battery_ID_01",
+      "batteryKey": "1234E56789_Battery_ID_01",
       "batterySn": "Battery_ID_01",
       "batteryType": "BATT_default",
       "batteryTypeText": "",
@@ -53,7 +53,7 @@
       "noticeInfo": ""
     },
     {
-      "batteryKey": "44300E0585_Battery_ID_02",
+      "batteryKey": "1234E56789_Battery_ID_02",
       "batterySn": "Battery_ID_02",
       "batteryType": "BATT_default",
       "batteryTypeText": "",
@@ -88,7 +88,7 @@
       "noticeInfo": ""
     },
     {
-      "batteryKey": "44300E0585_Battery_ID_03",
+      "batteryKey": "1234E56789_Battery_ID_03",
       "batterySn": "Battery_ID_03",
       "batteryType": "BATT_default",
       "batteryTypeText": "",
