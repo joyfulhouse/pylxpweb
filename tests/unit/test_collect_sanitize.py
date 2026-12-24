@@ -7,7 +7,7 @@ import json
 import zipfile
 from pathlib import Path
 from typing import Any
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
@@ -237,7 +237,7 @@ async def test_no_file_of_a_run_has_a_serial(
         files(account[0], {"note": outside[0]}, {"note": f"{account[1]} {outside[1]}"}),
         files(account[1], {"masterInverterSn": outside[0]}, {"batterySn": outside[1]}),
     ]
-    monkeypatch.setattr(collect_device_data, "LuxpowerClient", AsyncMock)
+    monkeypatch.setattr(collect_device_data, "LuxpowerClient", MagicMock())
     monkeypatch.setattr(
         collect_device_data, "discover_all_devices", AsyncMock(return_value=devices)
     )
