@@ -507,6 +507,27 @@ class TestHTTPTransport:
         client.api.control.read_parameters.assert_not_awaited()
 
     @pytest.mark.asyncio
+    async def test_inverter_created_over_the_portal_knows_its_model(self) -> None:
+        """So the AC charge power can be set on an EG4 hybrid, in steps of 0.1 kW."""
+
+        async def answer(_serial: str, start_register: int, point_number: int) -> Any:
+            words = [2092 if start_register + i == 19 else 0 for i in range(point_number)]
+            return portal_answer(start_register, words)
+
+        client = MagicMock(login=AsyncMock())
+        client.api.control.read_parameters = AsyncMock(side_effect=answer)
+        client.api.control.write_parameters = AsyncMock(return_value=SuccessResponse(success=True))
+        transport = HTTPTransport(client, serial="CE12345678")
+
+        inverter = await HybridInverter.from_modbus_transport(transport)
+
+        assert inverter.model_family is InverterFamily.EG4_HYBRID
+        assert await inverter.set_ac_charge_power(5.0) is True
+        client.api.control.write_parameters.assert_awaited_once_with(
+            "CE12345678", parameters={66: 50}
+        )
+
+    @pytest.mark.asyncio
     async def test_getters_with_the_local_link_down(self) -> None:
         """A HybridTransport asks the portal then, and the getters get their values."""
         registers = {66: 55, 67: 80, 68: 21, 69: 16, 160: 5, 21: 1 << 7}

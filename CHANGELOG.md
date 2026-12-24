@@ -17,7 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Behaviour change:** if the answer doesn't hold every requested register, it raises
     `TransportReadError`. It does the same for more than 127 registers, instead of reading
     only the first 127.
-  - A device that uses only the cloud client is not affected. No write changes.
+  - `from_modbus_transport` and `MIDDevice.from_transport` now recognize the model over the
+    portal too, as over a local transport. So `set_ac_charge_power` works on an EG4 hybrid
+    created that way; it raised an error before. The two methods now also refuse the wrong
+    kind of device (a GridBOSS or an inverter).
+  - With the local link down, the quick charge status is the real one and not always "off".
+  - A device that uses only the cloud client is not affected.
 
 ## [0.10.0] - 2026-12-23
 
