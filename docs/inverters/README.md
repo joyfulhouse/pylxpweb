@@ -4,6 +4,8 @@ This directory contains human-readable register map documentation for various Lu
 
 > **These are portal dumps, not proof of what a register does.** The portal uses one shared list of names for all inverters and prints them for a GridBOSS too. A name on a page shows what the portal assumes. For example, it names H233 on a 12000XP, whose firmware rejects that register. [../registers/FAMILIES.md](../registers/FAMILIES.md) compares the models, and [../registers/REGISTERS.md](../registers/REGISTERS.md) grades the evidence.
 
+[LUXPOWER_MODELS.md](LUXPOWER_MODELS.md) lists every Luxpower model with its number of PV inputs and the type codes we know.
+
 ## Available Register Maps
 
 ### Example Register Maps (Sanitized)

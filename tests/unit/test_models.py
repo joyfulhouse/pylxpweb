@@ -490,7 +490,7 @@ class TestDatalogListResponse:
             "total": 2,
             "rows": [
                 {
-                    "datalogSn": "BC34000380",
+                    "datalogSn": "BC12345678",
                     "plantId": 19147,
                     "plantName": "Test Plant",
                     "endUserAccount": "testuser",
@@ -502,7 +502,7 @@ class TestDatalogListResponse:
                     "lastUpdateTime": "2026-01-14 17:35:16",
                 },
                 {
-                    "datalogSn": "BC42900293",
+                    "datalogSn": "BC87654321",
                     "plantId": 19147,
                     "plantName": "Test Plant",
                     "endUserAccount": "testuser",
@@ -521,13 +521,13 @@ class TestDatalogListResponse:
         assert len(model.rows) == 2
 
         # First datalog is online (lost=False)
-        assert model.rows[0].datalogSn == "BC34000380"
+        assert model.rows[0].datalogSn == "BC12345678"
         assert model.rows[0].lost is False
         assert model.rows[0].is_online is True
         assert model.rows[0].status_text == "Online"
 
         # Second datalog is offline (lost=True)
-        assert model.rows[1].datalogSn == "BC42900293"
+        assert model.rows[1].datalogSn == "BC87654321"
         assert model.rows[1].lost is True
         assert model.rows[1].is_online is False
         assert model.rows[1].status_text == "Offline"
@@ -540,7 +540,7 @@ class TestDatalogListResponse:
             "total": 2,
             "rows": [
                 {
-                    "datalogSn": "BC34000380",
+                    "datalogSn": "BC12345678",
                     "plantId": 19147,
                     "plantName": "Test",
                     "endUserAccount": "test",
@@ -552,7 +552,7 @@ class TestDatalogListResponse:
                     "lastUpdateTime": "2026-01-14 17:35:16",
                 },
                 {
-                    "datalogSn": "BC42900293",
+                    "datalogSn": "BC87654321",
                     "plantId": 19147,
                     "plantName": "Test",
                     "endUserAccount": "test",
@@ -568,8 +568,8 @@ class TestDatalogListResponse:
         model = DatalogListResponse.model_validate(data)
 
         # Known serials
-        assert model.get_status_by_serial("BC34000380") is True  # Online
-        assert model.get_status_by_serial("BC42900293") is False  # Offline
+        assert model.get_status_by_serial("BC12345678") is True  # Online
+        assert model.get_status_by_serial("BC87654321") is False  # Offline
 
         # Unknown serial
         assert model.get_status_by_serial("BC00000000") is None

@@ -27,8 +27,10 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import re
 import sys
 import zipfile
+from collections.abc import Collection
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -48,19 +50,11 @@ except ImportError:
 GITHUB_ISSUES_URL = "https://github.com/joyfulhouse/pylxpweb/issues/new"
 GITHUB_DISCUSSIONS_URL = "https://github.com/joyfulhouse/pylxpweb/discussions"
 
-# Keys in sample_values that may contain sensitive data
-SENSITIVE_PARAM_KEYS = {
-    "HOLD_SERIAL_NUM",
-    "HOLD_DATALOG_SN",
-    "HOLD_MODBUS_ADDR",
-    # Add any other parameter names that might contain sensitive data
-}
-
 
 def sanitize_serial(serial: str) -> str:
     """Mask a serial number for privacy.
 
-    Example: "4512670118" -> "45******18"
+    Example: "1234567890" -> "12******90"
     """
     if len(serial) >= 6:
         return f"{serial[:2]}{'*' * (len(serial) - 4)}{serial[-2:]}"
@@ -69,9 +63,119 @@ def sanitize_serial(serial: str) -> str:
     return "*" * len(serial)
 
 
+# Names of fields that hold serial numbers: serialNum, batterySn, inverterSns, snList, ...
+_SERIAL_KEY = re.compile(r"sn(?:s|list)?$|serial", re.IGNORECASE)
+
+# Values of such a field that only number the battery and identify nobody
+_BATTERY_POSITION = re.compile(r"Battery_ID_\d{1,3}")
+
+# A battery key starts with the serial of the inverter
+_BATTERY_KEY = re.compile(r"([A-Za-z0-9]{6,})_Battery_ID_\d")
+
+# Shorter values could match unrelated text when replaced everywhere
+_MIN_SERIAL_LENGTH = 6
+
+# Fields with the name or ID of a plant, a location or the account
+_PLANT_NAME_KEYS = {"plantname", "plant_name", "stationname", "station_name"}
+_PLANT_ID_KEYS = {"plantid", "plant_id", "stationid", "station_id"}
+_LOCATION_KEYS = {"address", "latitude", "longitude", "lat", "lng", "lon"}
+_ACCOUNT_KEYS = {"username", "realname", "email", "phone", "phonenumber", "ip"}
+
+_PLANT_PLACEHOLDER = "My Solar System"
+
+
+def add_serial(serial: str, serial_map: dict[str, str]) -> str:
+    """Put a serial number into ``serial_map`` (in upper case) and return its mask.
+
+    Two serials never get the same mask, so that two devices stay distinguishable.
+    """
+    key = serial.upper()
+    if key not in serial_map:
+        first = mask = sanitize_serial(serial)
+        number = 1
+        while mask in serial_map.values():
+            number += 1
+            mask = f"{first}_{number}"
+        serial_map[key] = mask
+    return serial_map[key]
+
+
+def _serials_in(text: str) -> list[str]:
+    """Return the serial numbers in the value of a serial field.
+
+    It can hold several. Text without a digit ("Unknown") and zeros are none.
+    """
+    parts = [part for part in re.split(r"[\s,;:|/]+", text) if len(part) >= _MIN_SERIAL_LENGTH]
+    return [
+        part
+        for part in parts or [text.strip()]
+        if len(part) >= _MIN_SERIAL_LENGTH
+        and "*" not in part
+        and re.search(r"[1-9]", part)
+        and not _BATTERY_POSITION.fullmatch(part)
+    ]
+
+
+def collect_serials(value: Any, serial_map: dict[str, str], key: str = "") -> None:
+    """Add every serial number in ``value`` to ``serial_map``.
+
+    Serials are the values of serial fields (text, a number or a list) and the
+    first part of a battery key ("1234567890_Battery_ID_01").
+    """
+    if isinstance(value, dict):
+        for name, item in value.items():
+            collect_serials(str(name), serial_map)
+            collect_serials(item, serial_map, str(name))
+    elif isinstance(value, list):
+        for item in value:
+            collect_serials(item, serial_map, key)
+    elif isinstance(value, (str, int)) and not isinstance(value, bool):
+        text = str(value)
+        found = _BATTERY_KEY.findall(text)
+        if _SERIAL_KEY.search(key):
+            found += _serials_in(text)
+        elif key.lower() == "batterykey":
+            found += _serials_in(text.split("_")[0])
+        for serial in found:
+            add_serial(serial, serial_map)
+
+
+def mask_serials(obj: Any, serial_map: dict[str, str]) -> Any:
+    """Return a copy of ``obj`` with every serial number masked.
+
+    A serial also appears inside other values, for example in a battery key, and
+    a device can name one that isn't in the account (``masterInverterSn``). So
+    this first adds all serials of ``obj`` to ``serial_map``, and then replaces
+    everything in ``serial_map`` everywhere, in upper and lower case.
+    """
+    collect_serials(obj, serial_map)
+    masks = {k.upper(): v for k, v in serial_map.items() if len(k) >= _MIN_SERIAL_LENGTH}
+    # Longest first, so that a serial inside a longer one can't leave a part of it
+    longest_first = sorted(masks, key=len, reverse=True)
+    pattern = re.compile("|".join(map(re.escape, longest_first)), re.IGNORECASE | re.ASCII)
+
+    def replace(value: Any, key: str = "") -> Any:
+        if isinstance(value, str):
+            if masks:
+                value = pattern.sub(lambda match: masks[match.group().upper()], value)
+            # Too short to be replaced everywhere
+            if _SERIAL_KEY.search(key) and 2 < len(value) < _MIN_SERIAL_LENGTH:
+                return sanitize_serial(value)
+            return value
+        if isinstance(value, int) and not isinstance(value, bool):
+            return masks.get(str(value), value)
+        if isinstance(value, dict):
+            return {replace(name): replace(item, str(name)) for name, item in value.items()}
+        if isinstance(value, list):
+            return [replace(item, key) for item in value]
+        return value
+
+    return replace(obj)
+
+
 def sanitize_plant_name(_name: str) -> str:
     """Replace plant name with generic placeholder."""
-    return "My Solar System"
+    return _PLANT_PLACEHOLDER
 
 
 def sanitize_location(value: Any) -> Any:
@@ -87,44 +191,49 @@ def sanitize_location(value: Any) -> Any:
     return value
 
 
-def sanitize_output(data: dict[str, Any], serial_map: dict[str, str]) -> dict[str, Any]:
-    """Sanitize sensitive data in the output structure.
+def sanitize_output(
+    data: dict[str, Any],
+    serial_map: dict[str, str],
+    plant_names: Collection[str] = (),
+) -> dict[str, Any]:
+    """Return a copy of a collected file without data that identifies the owner.
 
     Args:
-        data: The output data dictionary
-        serial_map: Mapping of original serial -> sanitized serial
+        data: The content of the file
+        serial_map: Serial (upper case) -> mask. Serials found in ``data`` are added
+        plant_names: Names to replace in error texts, which can quote an answer
 
     Returns:
-        Sanitized copy of the data
+        Copy with masked serial numbers, plant names and IDs, location and account
     """
-    import copy
 
-    result = copy.deepcopy(data)
+    def hide(value: Any, key: str = "") -> Any:
+        name = key.lower()
+        if isinstance(value, dict):
+            if key == "_errors":
+                return {endpoint: hide_plants(str(text)) for endpoint, text in value.items()}
+            return {item_key: hide(item, str(item_key)) for item_key, item in value.items()}
+        if isinstance(value, list):
+            return [hide(item, key) for item in value]
+        if value is None or value == "":
+            return value
+        if name in _PLANT_NAME_KEYS:
+            return sanitize_plant_name(str(value))
+        if name in _PLANT_ID_KEYS:
+            return "0" if isinstance(value, str) else 0
+        if name in _LOCATION_KEYS:
+            return sanitize_location(value)
+        if name in _ACCOUNT_KEYS:
+            return "hidden"
+        return value
 
-    # Sanitize metadata
-    if "metadata" in result:
-        meta = result["metadata"]
-        if "serial_num" in meta:
-            original = meta["serial_num"]
-            meta["serial_num"] = serial_map.get(original, sanitize_serial(original))
+    def hide_plants(text: str) -> str:
+        for plant_name in filter(None, plant_names):
+            text = text.replace(plant_name, _PLANT_PLACEHOLDER)
+        return text
 
-    # Sanitize register blocks
-    if "register_blocks" in result:
-        for block in result["register_blocks"]:
-            if "sample_values" in block:
-                samples = block["sample_values"]
-                for key in list(samples.keys()):
-                    # Sanitize known sensitive parameters
-                    if key in SENSITIVE_PARAM_KEYS:
-                        val = samples[key]
-                        if isinstance(val, str) and len(val) >= 4:
-                            # Check if it's a serial number in our map
-                            if val in serial_map:
-                                samples[key] = serial_map[val]
-                            else:
-                                samples[key] = sanitize_serial(val)
-
-    return result
+    masked: dict[str, Any] = mask_serials(hide(data), serial_map)
+    return masked
 
 
 async def _fetch_raw_endpoint(
@@ -180,7 +289,8 @@ async def collect_api_responses(
         results[name] = data
         if err:
             errors[name] = err
-            print(f"      {name}: FAILED ({err})")
+            # The text can quote the answer, so only the file gets it
+            print(f"      {name}: FAILED ({err.partition(':')[0]})")
         else:
             print(f"      {name}: OK")
 
@@ -188,53 +298,6 @@ async def collect_api_responses(
         results["_errors"] = errors
 
     return results
-
-
-def sanitize_api_responses(
-    data: dict[str, Any],
-    serial_map: dict[str, str],
-) -> dict[str, Any]:
-    """Sanitize sensitive data in API response structure.
-
-    Walks all string values and replaces known serials and plant-related fields.
-    """
-    import copy
-
-    result = copy.deepcopy(data)
-    _sanitize_recursive(result, serial_map)
-    return result
-
-
-# Keys in API responses that contain plant/station names
-_PLANT_NAME_KEYS = {"plantName", "plant_name", "stationName", "station_name"}
-
-# Keys in API responses that contain plant/station IDs
-_PLANT_ID_KEYS = {"plantId", "plant_id", "stationId", "station_id"}
-
-
-def _sanitize_recursive(obj: Any, serial_map: dict[str, str]) -> None:
-    """Recursively sanitize dicts and lists in-place."""
-    if isinstance(obj, dict):
-        for key in list(obj.keys()):
-            val = obj[key]
-            if isinstance(val, str):
-                # Replace known serials
-                if val in serial_map:
-                    obj[key] = serial_map[val]
-                # Sanitize serial-like keys
-                elif key in ("serialNum", "serial_num", "serialNumber", "sn"):
-                    obj[key] = serial_map.get(val, sanitize_serial(val))
-                # Sanitize plant names
-                elif key in _PLANT_NAME_KEYS:
-                    obj[key] = sanitize_plant_name(val)
-            elif isinstance(val, (int, float)) and key in _PLANT_ID_KEYS:
-                obj[key] = 0
-            elif isinstance(val, (dict, list)):
-                _sanitize_recursive(val, serial_map)
-    elif isinstance(obj, list):
-        for item in obj:
-            if isinstance(item, (dict, list)):
-                _sanitize_recursive(item, serial_map)
 
 
 def merge_ranges(ranges: list[tuple[int, int]]) -> list[tuple[int, int]]:
@@ -548,14 +611,13 @@ async def collect_single_device(
     client: LuxpowerClient,
     serial_num: str,
     device_type: str,
-    output_dir: Path,
-    sanitize: bool = False,
-    serial_map: dict[str, str] | None = None,
     include_api: bool = True,
-) -> tuple[Path, ...] | None:
-    """Collect data from a single device."""
-    if serial_map is None:
-        serial_map = {}
+) -> tuple[dict[str, Any], dict[str, Any] | None] | None:
+    """Collect data from a single device.
+
+    Returns:
+        The register data and the API responses, both unmasked, or None
+    """
     # Get register ranges for this device type
     ranges = get_default_ranges(device_type)
     merged_ranges = merge_ranges(ranges)
@@ -612,39 +674,13 @@ async def collect_single_device(
         "all_parameter_names": sorted(all_params),
     }
 
-    # Apply sanitization if requested
-    if sanitize:
-        output = sanitize_output(output, serial_map)
-        # Use sanitized serial for filename
-        serial_for_filename = serial_map.get(serial_num, sanitize_serial(serial_num))
-    else:
-        serial_for_filename = serial_num
-
-    # Generate filenames
-    device_type_clean = device_type.replace(" ", "").replace("-", "")
-    base_name = f"{device_type_clean}_{serial_for_filename}"
-
-    json_path = output_dir / f"{base_name}.json"
-    md_path = output_dir / f"{base_name}.md"
-
-    # Write JSON
-    print(f"    Writing {json_path.name}...")
-    with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(output, f, indent=2, default=str)
-
-    # Write Markdown
-    print(f"    Writing {md_path.name}...")
-    markdown_content = create_markdown_report(output)
-    with open(md_path, "w", encoding="utf-8") as f:
-        f.write(markdown_content)
-
     # Collect cloud API responses
-    api_path: Path | None = None
+    api_output: dict[str, Any] | None = None
     if include_api:
         print("    Collecting cloud API responses...")
         try:
             api_data = await collect_api_responses(client, serial_num)
-            api_output: dict[str, Any] = {
+            api_output = {
                 "metadata": {
                     "timestamp": datetime.now().astimezone().isoformat(),
                     "serial_num": serial_num,
@@ -653,23 +689,58 @@ async def collect_single_device(
                 },
                 **api_data,
             }
-
-            if sanitize:
-                api_output["metadata"]["serial_num"] = serial_map.get(
-                    serial_num, sanitize_serial(serial_num)
-                )
-                api_output = sanitize_api_responses(api_output, serial_map)
-
-            api_path = output_dir / f"{base_name}_api_responses.json"
-            print(f"    Writing {api_path.name}...")
-            with open(api_path, "w", encoding="utf-8") as f:
-                json.dump(api_output, f, indent=2, default=str)
         except Exception as e:
             print(f"    Warning: Failed to collect API responses: {e}")
 
-    if api_path:
-        return json_path, md_path, api_path
-    return json_path, md_path
+    return output, api_output
+
+
+def write_device_files(
+    output: dict[str, Any], api_output: dict[str, Any] | None, output_dir: Path
+) -> tuple[Path, ...]:
+    """Write the files of one device, named after the serial in the metadata."""
+    metadata = output["metadata"]
+    device_type_clean = metadata["device_type"].replace(" ", "").replace("-", "")
+    # Windows doesn't allow "*" in a file name
+    base_name = f"{device_type_clean}_{metadata['serial_num']}".replace("*", "x")
+
+    json_path = output_dir / f"{base_name}.json"
+    md_path = output_dir / f"{base_name}.md"
+    print(f"  Writing {json_path.name}...")
+    json_path.write_text(json.dumps(output, indent=2, default=str), encoding="utf-8")
+    print(f"  Writing {md_path.name}...")
+    md_path.write_text(create_markdown_report(output), encoding="utf-8")
+    if api_output is None:
+        return json_path, md_path
+
+    api_path = output_dir / f"{base_name}_api_responses.json"
+    print(f"  Writing {api_path.name}...")
+    api_path.write_text(json.dumps(api_output, indent=2, default=str), encoding="utf-8")
+    return json_path, md_path, api_path
+
+
+def write_all_files(
+    collected: list[tuple[dict[str, Any], dict[str, Any] | None]],
+    output_dir: Path,
+    serial_map: dict[str, str] | None = None,
+    plant_names: Collection[str] = (),
+) -> list[tuple[Path, ...]]:
+    """Write the files of all devices, sanitized if there is a ``serial_map``.
+
+    All serials are collected before the first file is written, because one file
+    can name a serial that only another one shows to be a serial.
+    """
+    if serial_map is not None:
+        for output, api_output in collected:
+            collect_serials([output, api_output], serial_map)
+        collected = [
+            (
+                sanitize_output(output, serial_map, plant_names),
+                api_output and sanitize_output(api_output, serial_map, plant_names),
+            )
+            for output, api_output in collected
+        ]
+    return [write_device_files(output, api, output_dir) for output, api in collected]
 
 
 def create_zip_archive(
@@ -818,8 +889,8 @@ def print_upload_instructions(
     print()
     print("-" * 70)
     if sanitized:
-        print("NOTE: Sensitive data (serial numbers, locations) has been SANITIZED.")
-        print("      The files are safe to share publicly.")
+        print("NOTE: Serial numbers, plant names and locations have been SANITIZED.")
+        print("      Please still look through the files before you share them publicly.")
     else:
         print("NOTE: Serial numbers are NOT sanitized. Re-run with --sanitize if needed.")
     print()
@@ -849,7 +920,7 @@ async def main_async(args: argparse.Namespace) -> int:
     print(f"Base URL: {base_url}")
     print(f"Output Directory: {output_dir.absolute()}")
     if sanitize:
-        print("Sanitization: ENABLED (serial numbers and locations will be masked)")
+        print("Sanitization: ENABLED (serial numbers, plant names and locations will be masked)")
     if not include_api:
         print("API Collection: DISABLED (--no-api)")
     print()
@@ -869,13 +940,12 @@ async def main_async(args: argparse.Namespace) -> int:
             serial_map: dict[str, str] = {}
             if sanitize:
                 for device in devices:
-                    original = device["serial_num"]
-                    serial_map[original] = sanitize_serial(original)
+                    add_serial(device["serial_num"], serial_map)
 
             # Add display_serial to each device for use in issue URL
             for device in devices:
                 serial = device["serial_num"]
-                device["display_serial"] = serial_map.get(serial, serial) if sanitize else serial
+                device["display_serial"] = serial_map[serial.upper()] if sanitize else serial
 
             print(f"\nFound {len(devices)} device(s):")
             for i, device in enumerate(devices, 1):
@@ -886,34 +956,34 @@ async def main_async(args: argparse.Namespace) -> int:
             print()
 
             # Collect data from each device
-            created_files: list[tuple[Path, ...]] = []
+            collected: list[tuple[dict[str, Any], dict[str, Any] | None]] = []
             for i, device in enumerate(devices, 1):
-                display_serial = (
-                    serial_map.get(device["serial_num"], device["serial_num"])
-                    if sanitize
-                    else device["serial_num"]
-                )
                 print(f"\n[{i}/{len(devices)}] Processing: {device['device_type']}")
-                print(f"  Serial: {display_serial}")
+                print(f"  Serial: {device['display_serial']}")
                 print(f"  Status: {device['status']}")
 
                 result = await collect_single_device(
                     client,
                     device["serial_num"],
                     device["device_type"],
-                    output_dir,
-                    sanitize=sanitize,
-                    serial_map=serial_map,
                     include_api=include_api,
                 )
 
                 if result:
-                    created_files.append(result)
+                    collected.append(result)
                     print("  Done!")
 
-            if not created_files:
+            if not collected:
                 print("\nNo data was collected. All devices may be offline.")
                 return 1
+
+            print("\nWriting files...")
+            created_files = write_all_files(
+                collected,
+                output_dir,
+                serial_map if sanitize else None,
+                {device["plant_name"] for device in devices},
+            )
 
             # Create zip archive
             print("\nCreating zip archive...")

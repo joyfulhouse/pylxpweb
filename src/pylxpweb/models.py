@@ -1677,7 +1677,7 @@ class DongleStatus(BaseModel):
 
     Example:
         ```python
-        status = await client.devices.get_dongle_status("BC34000380")
+        status = await client.devices.get_dongle_status("BC12345678")
         if status.is_online:
             print("Dongle is online and communicating")
         else:

@@ -174,6 +174,7 @@ if inverter.ac_couple_power > 0:
 | `model` | `str` | - | Inverter model | "" |
 | `serial_number` | `str` | - | Serial number | "" |
 | `has_data` | `bool` | - | Whether runtime data is available | False |
+| `cloud_fallback_available` | `bool` | - | Whether there is a cloud client with credentials to fall back on when the local link is down | False |
 
 **Example**:
 ```python
@@ -365,6 +366,7 @@ print(f"Port 2: {mid.smart_port2_status}")
 | `has_data` | `bool` | - | Whether runtime data is available | False |
 | `model` | `str` | - | Device model | "GridBOSS" |
 | `serial_number` | `str` | - | Serial number | "" |
+| `cloud_fallback_available` | `bool` | - | Whether there is a cloud client with credentials to fall back on when the local link is down | False |
 
 **Example**:
 ```python

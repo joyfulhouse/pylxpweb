@@ -148,7 +148,7 @@ class Capture:
         if kind == "midbox":
             path = path.with_name("midbox_0987654321.json")
         elif kind == "runtime" and self.id == "FlexBOSS21":
-            path = REPO / "tests/unit/devices/inverters/samples/runtime_44300E0585.json"
+            path = REPO / "tests/unit/devices/inverters/samples/runtime_1234E56789.json"
         reply: dict[str, Any] = json.loads(path.read_text())
         return reply | {"serialNum": self.serial}
 

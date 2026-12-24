@@ -127,6 +127,7 @@ device.ac_couple3_power = None
 device.ac_couple4_l1_power = None
 device.ac_couple4_l2_power = None
 device.ac_couple4_power = None
+device.cloud_fallback_available = False
 device.device_time = ''
 device.e_ac_couple1_today = 0.0
 device.e_ac_couple1_today_l1 = 0.0
@@ -907,7 +908,7 @@ connect = read H19 x1 [a11a0100200001c2444f4e474c4530303031120000035245475245535
 refresh with parameters = read I0 x40 [a11a0100200001c2444f4e474c4530303031120000045245475245535330313400002800c111] | read I40 x28 [a11a0100200001c2444f4e474c4530303031120000045245475245535330313428001c00de71] | read I68 x40 [a11a0100200001c2444f4e474c4530303031120000045245475245535330313444002800d5e1] | read I108 x12 [a11a0100200001c2444f4e474c453030303112000004524547524553533031346c000c00c741] | read I128 x4 [a11a0100200001c2444f4e474c4530303031120000045245475245535330313480000400f411] | read H20 x1 [a11a0100200001c2444f4e474c45303030311200000352454752455353303134140001009c73]
 
 [values/dongle]
-same as modbus = 257 of 257 values
+same as modbus = 258 of 258 values
 
 [writes/dongle]
 gridboss.disable_ac_couple(port=1) = nothing sent -> refused, LuxpowerDeviceError: REGRESS014 has no cloud connection, and this operation needs one
@@ -1150,7 +1151,8 @@ local refresh = read I0 x40 | read I40 x28 | read I68 x40 | read I108 x12 | read
 cloud refresh = nothing sent
 
 [values/hybrid]
-same as modbus = 252 of 257 values
+same as modbus = 252 of 258 values
+device.cloud_fallback_available = True
 device.device_time = '2025-09-10 09:47:45'
 device.firmware_version = 'IAAB-1300'
 device.is_local_only = False
@@ -1242,6 +1244,7 @@ device.ac_couple3_power = None
 device.ac_couple4_l1_power = None
 device.ac_couple4_l2_power = None
 device.ac_couple4_power = None
+device.cloud_fallback_available = True
 device.device_time = '2025-09-10 09:47:45'
 device.e_ac_couple1_today = 2.8
 device.e_ac_couple1_today_l1 = 2.8
