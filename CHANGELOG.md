@@ -34,6 +34,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   answer the limit is `None`. Everything else about this limit still uses register 67 on
   every model: `set_ac_charge_soc_limits`, `set_ac_charge(soc_limit=...)`,
   `set_ac_charge_soc_limit` and the property `ac_charge_soc_limit`.
+- **`get_quick_charge_status` and `get_quick_charge_detail` no longer say "off" when they
+  can't tell** (#474). If a local answer lacks register 233, they raise
+  `LuxpowerDeviceError`. If it lacks register 234, `quickChargeMinute` is `None`, not 0.
+  `remainTimeBeforeQuickChargeStop` stays 0 if the time is unknown, as documented. The
+  built-in Modbus and dongle transports already refuse such answers. A `HybridTransport`
+  whose local link is down can give one.
 
 ### Documentation
 

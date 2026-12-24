@@ -15,6 +15,7 @@ import pytest
 
 from pylxpweb import LuxpowerClient
 from pylxpweb.devices.inverters.base import BaseInverter
+from pylxpweb.exceptions import LuxpowerDeviceError
 from pylxpweb.models import QuickChargeStatus, SuccessResponse
 from pylxpweb.transports.exceptions import TransportReadError, TransportWriteError
 from pylxpweb.transports.modbus import ModbusTransport
@@ -480,6 +481,30 @@ async def test_detail_local_idle_surfaces_reg234_zero_remaining(mock_client):
     inv._transport.read_quick_charge_remaining_seconds.assert_not_awaited()
     # ...but the raw reg 234 value IS surfaced (faithful register mirror).
     assert detail.quickChargeMinute == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("method", ["get_quick_charge_status", "get_quick_charge_detail"])
+async def test_missing_enable_register_is_an_error_not_off(mock_client, method):
+    inv = _inverter(mock_client, with_transport=True)
+    inv._transport.read_parameters = AsyncMock(return_value={234: 8})
+
+    with pytest.raises(LuxpowerDeviceError, match="Register 233 was missing"):
+        await getattr(inv, method)()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("seconds", "remaining"), [(320, 320), (None, 0)])
+async def test_detail_missing_minutes_are_none_not_zero(mock_client, seconds, remaining):
+    inv = _inverter(mock_client, with_transport=True)
+    inv._transport.read_parameters = AsyncMock(return_value={233: 0x1})
+    inv._transport.read_quick_charge_remaining_seconds = AsyncMock(return_value=seconds)
+
+    detail = await inv.get_quick_charge_detail()
+
+    assert detail.hasUnclosedQuickChargeTask is True
+    assert detail.quickChargeMinute is None
+    assert detail.remainTimeBeforeQuickChargeStop == remaining
 
 
 @pytest.mark.asyncio

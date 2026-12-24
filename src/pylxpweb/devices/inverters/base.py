@@ -4895,6 +4895,14 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             return False
         return await self.write_transport_register(234, minute)
 
+    @staticmethod
+    def _quick_charge_active(values: dict[int, int]) -> bool:
+        """Read the enable bit from register 233 of a local answer."""
+        enable = values.get(233)
+        if enable is None:
+            raise LuxpowerDeviceError("Register 233 was missing from the transport response")
+        return bool(enable & 0x1)
+
     async def get_quick_charge_status(self) -> bool:
         """Get quick charge function status.
 
@@ -4904,15 +4912,16 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         Returns:
             True if quick charge is active, False otherwise
 
+        Raises:
+            LuxpowerDeviceError: The local answer lacks register 233
+
         Example:
             >>> is_active = await inverter.get_quick_charge_status()
             >>> is_active
             False
         """
         if self._transport is not None:
-            values = await self._transport.read_parameters(233, 1)
-            reg = values.get(233)
-            return bool(reg & 0x1) if reg is not None else False
+            return self._quick_charge_active(await self._transport.read_parameters(233, 1))
         status = await self._cloud.api.control.get_quick_charge_status(self.serial_number)
         return status.hasUnclosedQuickChargeTask
 
@@ -4933,8 +4942,15 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         returns the cloud getStatusInfo model, whose remaining-time value comes
         from the API (``quickChargeMinute`` stays ``None``, no such register).
 
+        If register 234 is missing from the local answer, ``quickChargeMinute`` is
+        ``None``. If register 210 gives no time either, the remaining time of an
+        active charge is unknown and stays 0.
+
         Returns:
             QuickChargeStatus: Full quick charge status
+
+        Raises:
+            LuxpowerDeviceError: The local answer lacks register 233
 
         Example:
             >>> detail = await inverter.get_quick_charge_detail()
@@ -4949,14 +4965,13 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             # cached parameter dict could report a stale/zero value right after
             # enable/set. Reg 234 doubles as the duration setpoint + remaining.
             values = await self._transport.read_parameters(233, 2)
-            enable = values.get(233)
-            active = bool(enable & 0x1) if enable is not None else False
-            minutes = int(values.get(234, 0) or 0)
+            active = self._quick_charge_active(values)
+            minutes = values.get(234)
             # Prefer input register 210 (remaining seconds, newer firmware) for
             # the live countdown; fall back to the minute-resolution holding
             # register 234 when it is unavailable. Read 210 only while a charge
             # is active (idle remaining is always 0).
-            remaining_seconds = minutes * 60 if active else 0
+            remaining_seconds = minutes * 60 if active and minutes is not None else 0
             if active:
                 read_remaining = getattr(
                     self._transport, "read_quick_charge_remaining_seconds", None
