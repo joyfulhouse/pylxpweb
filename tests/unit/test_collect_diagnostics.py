@@ -19,9 +19,9 @@ class TestSanitizeValue:
 
     def test_sanitize_serial_number_long(self) -> None:
         """Test sanitization of long serial number."""
-        result = sanitize_value("serialNum", "4512670118")
-        assert result == "45******18"
-        assert len(result) == len("4512670118")
+        result = sanitize_value("serialNum", "1234567890")
+        assert result == "12******90"
+        assert len(result) == len("1234567890")
 
     def test_sanitize_serial_number_short(self) -> None:
         """Test sanitization of short serial number."""
@@ -48,7 +48,7 @@ class TestSanitizeValue:
 
     def test_sanitize_address(self) -> None:
         """Test sanitization of street address."""
-        result = sanitize_value("address", "6245 N WILLARD AVE")
+        result = sanitize_value("address", "1234 N EXAMPLE AVE")
         assert result == "123 Example Street, City, State"
 
     def test_sanitize_various_address_keys(self) -> None:
@@ -72,7 +72,7 @@ class TestSanitizeValue:
 
     def test_sanitize_plant_name_with_address(self) -> None:
         """Test sanitization of plant name containing address."""
-        result = sanitize_value("name", "6245 N WILLARD AVE")
+        result = sanitize_value("name", "1234 N EXAMPLE AVE")
         assert result == "Example Station"
 
         result = sanitize_value("plant_name", "123 Main Street Unit 5")
@@ -138,17 +138,17 @@ class TestSanitizeDiagnostics:
             "stations": [
                 {
                     "id": 12345,
-                    "name": "6245 N WILLARD AVE",
-                    "location": "6245 N WILLARD AVE, Chicago, IL",
+                    "name": "1234 N EXAMPLE AVE",
+                    "location": "1234 N EXAMPLE AVE, Anytown, USA",
                     "parallel_groups": [
                         {
                             "mid_device": {
-                                "serial_number": "4524850115",
+                                "serial_number": "0987654321",
                                 "model": "MID-GridBOSS",
                             },
                             "inverters": [
                                 {
-                                    "serial_number": "4512670118",
+                                    "serial_number": "1234567890",
                                     "model": "EG4-18KPV",
                                     "battery_bank": {
                                         "batteries": [
@@ -175,9 +175,9 @@ class TestSanitizeDiagnostics:
         assert station["name"] == "Example Station"
         assert station["location"] == "123 Example Street, City, State"
         mid_device = station["parallel_groups"][0]["mid_device"]
-        assert mid_device["serial_number"] == "45******15"
+        assert mid_device["serial_number"] == "09******21"
         inverter = station["parallel_groups"][0]["inverters"][0]
-        assert inverter["serial_number"] == "45******18"
+        assert inverter["serial_number"] == "12******90"
 
         # Check preservation of safe data
         assert result["collection_timestamp"] == "2025-11-20T14:30:00"
@@ -208,7 +208,7 @@ class TestAddressDetection:
     def test_detect_address_with_number_and_street(self) -> None:
         """Test detection of address with number and street keyword."""
         addresses = [
-            "6245 N WILLARD AVE",
+            "1234 N EXAMPLE AVE",
             "123 Main Street",
             "456 Oak Avenue",
             "789 Pine Road",

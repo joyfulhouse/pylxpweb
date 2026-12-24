@@ -17,7 +17,7 @@ from pylxpweb.transports.protocol import BaseTransport
 
 
 def _mid_runtime(**energy: Any) -> MidboxRuntime:
-    path = Path(__file__).parents[1] / "devices/mid/samples/midbox_4524850115.json"
+    path = Path(__file__).parents[1] / "devices/mid/samples/midbox_0987654321.json"
     data = json.loads(path.read_text())
     data["midboxData"].update(energy)
     return MidboxRuntime.model_validate(data)

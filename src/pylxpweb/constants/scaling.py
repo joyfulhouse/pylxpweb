@@ -42,7 +42,7 @@ class ScaleFactor(int, Enum):
 # INVERTER RUNTIME DATA SCALING
 # ============================================================================
 # Source: InverterRuntime model from getInverterRuntime endpoint
-# Verified against: research/.../runtime_4512670118.json
+# Verified against: research/.../runtime_45******18.json
 
 INVERTER_RUNTIME_SCALING: dict[str, ScaleFactor] = {
     # PV Input Voltages (÷10: 5100 → 510.0V)

@@ -5148,7 +5148,7 @@
         "masterInverterSn"
       ],
       "sample_values": {
-        "masterInverterSn": "51862D0093"
+        "masterInverterSn": "51******93"
       },
       "boundary_validation": {
         "original_start": 2032,

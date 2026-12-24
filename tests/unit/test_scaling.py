@@ -301,10 +301,10 @@ class TestGetScalingForField:
 class TestRealWorldData:
     """Test with actual API response data from samples."""
 
-    def test_runtime_sample_4512670118(self) -> None:
+    def test_runtime_sample(self) -> None:
         """Test with real runtime data from sample file.
 
-        Sample: research/.../runtime_4512670118.json
+        Sample: research/.../runtime_45******18.json
         """
         # Voltage data
         assert scale_runtime_value("vpv1", 0) == 0.0  # No PV input
@@ -330,10 +330,10 @@ class TestRealWorldData:
         # SOC (no scaling)
         assert scale_runtime_value("soc", 71) == 71.0  # 71%
 
-    def test_battery_sample_4512670118(self) -> None:
+    def test_battery_sample(self) -> None:
         """Test with real battery data from sample file.
 
-        Sample: research/.../battery_4512670118.json
+        Sample: research/.../battery_45******18.json
         """
         # Battery 1 data (batIndex: 0)
         assert scale_battery_value("totalVoltage", 5305) == 53.05  # 53.05V

@@ -356,7 +356,7 @@ class ControlEndpoints(BaseEndpoint):
             ValueError: If any address is a bitfield register or is not mapped
                 to a single cloud parameter name.
 
-        Live validation (2026-07-07, FlexBOSS21 52842P0581):
+        Live validation (2026-07-07, FlexBOSS21 52******81):
             Named writes with these exact names were delta-tested
             (write → readback → restore): HOLD_SYSTEM_CHARGE_VOLT_LIMIT
             (reg 228, 59.5 → 59.4 → 59.5 confirmed) and

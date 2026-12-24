@@ -56,7 +56,7 @@ class DeviceEndpoints(BaseEndpoint):
             ParallelGroupDetailsResponse: Parallel group structure
 
         Example:
-            groups = await client.devices.get_parallel_group_details("4524850115")
+            groups = await client.devices.get_parallel_group_details("0987654321")
             print(f"Total devices: {groups.total}")
             for device in groups.devices:
                 print(f"  {device.serialNum}: {device.roleText}")
@@ -401,14 +401,14 @@ class DeviceEndpoints(BaseEndpoint):
         You can get the datalog serial from InverterInfo.datalogSn.
 
         Args:
-            datalog_serial: Dongle/datalog serial number (e.g., "BC34000380")
+            datalog_serial: Dongle/datalog serial number (e.g., "BC12345678")
 
         Returns:
             DongleStatus: Dongle connection status with is_online property
 
         Example:
             # Get dongle serial from inverter info
-            info = await client.devices.get_inverter_info("4512670118")
+            info = await client.devices.get_inverter_info("1234567890")
             datalog_sn = info.datalogSn
 
             # Check if dongle is online
@@ -460,7 +460,7 @@ class DeviceEndpoints(BaseEndpoint):
                 print(f"  Last update: {datalog.lastUpdateTime}")
 
             # Check status for a specific datalog
-            is_online = response.get_status_by_serial("BC34000380")
+            is_online = response.get_status_by_serial("BC12345678")
         """
         await self.client._ensure_authenticated()
 

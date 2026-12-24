@@ -50,7 +50,7 @@ def sample_runtime() -> InverterRuntime:
     from pathlib import Path
 
     # Load sample runtime data from test samples
-    sample_path = Path(__file__).parent / "samples" / "runtime_44300E0585.json"
+    sample_path = Path(__file__).parent / "samples" / "runtime_1234E56789.json"
     with open(sample_path) as f:
         data = json.load(f)
     return InverterRuntime.model_validate(data)
@@ -86,7 +86,7 @@ def sample_battery_info():
 
     from pylxpweb.models import BatteryInfo
 
-    sample_path = Path(__file__).parents[1] / "batteries" / "samples" / "battery_44300E0585.json"
+    sample_path = Path(__file__).parents[1] / "batteries" / "samples" / "battery_1234E56789.json"
     with open(sample_path) as f:
         data = json.load(f)
     return BatteryInfo.model_validate(data)
@@ -530,7 +530,7 @@ class TestInverterProperties:
         )
         inverter._runtime = sample_runtime
 
-        # runtime_44300E0585.json predates pLoad170 — field defaults to None
+        # runtime_1234E56789.json predates pLoad170 — field defaults to None
         assert sample_runtime.pLoad170 is None
         assert inverter.power_output is None
 

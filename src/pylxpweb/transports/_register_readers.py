@@ -84,7 +84,7 @@ def _is_plausible_serial(candidate: str) -> bool:
 
     Serials across every documented family are exactly 10 ASCII alphanumeric
     characters — letters can appear anywhere (e.g. "BA12345678",
-    "52842P0581"), so digits-only must not be assumed.
+    "1234P56789"), so digits-only must not be assumed.
     decode_serial_from_registers only emits printable ASCII, so a decode of
     non-serial data (e.g. GridBOSS AC-couple energy counters at input
     115-119) is rejected here as too short or as containing punctuation.

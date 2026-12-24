@@ -19,10 +19,10 @@ class TestBatteryScalingIntegration:
     def sample_battery_data(self) -> BatteryModule:
         """Create sample battery module data.
 
-        Based on real API response from research/.../battery_4512670118.json
+        Based on real API response from research/.../battery_45******18.json
         """
         return BatteryModule.model_construct(
-            batteryKey="4512670118_Battery_ID_01",
+            batteryKey="1234567890_Battery_ID_01",
             batterySn="Battery_ID_01",
             batIndex=0,
             lost=False,
