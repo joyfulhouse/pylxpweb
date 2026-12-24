@@ -107,4 +107,7 @@ This is a pattern, not a proof. One entry disagrees: [DEVICE_TYPES.md](../DEVICE
 
 ## What the code does today
 
-`DEVICE_TYPE_CODE_PV_STRING_COUNT` gives 2092 three inputs, which is **wrong for the 12kPV**. Models without an entry also get three, so every two-MPPT model above shows a PV3 that doesn't exist, except the 12000XP, which the Home Assistant integration corrects itself. The GEN-HB-US 25K would be missing three.
+- **12kPV:** two, by its type code 2092 and power rating 2 in `HOLD_MODEL` (`POWER_RATING_PV_STRING_COUNT`). If the rating can't be read, it counts as an 18kPV with three.
+- **18kPV and FlexBOSS:** three.
+- **12000XP:** the library says three, the Home Assistant integration corrects it to two.
+- **All others:** three. That is wrong for every other two-MPPT model above, which shows a PV3 that doesn't exist. The GEN-HB-US 25K would be missing three.

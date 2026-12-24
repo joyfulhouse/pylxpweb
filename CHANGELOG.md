@@ -53,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     kind of device (a GridBOSS or an inverter).
   - With the local link down, the quick charge status is the real one and not always "off".
   - A device that uses only the cloud client is not affected.
+- `pv_string_count` of a 12kPV is 2, not 3. EG4's spec sheet gives it two MPPTs. The 18kPV
+  has the same type code and keeps 3; the power rating in `HOLD_MODEL` tells them apart.
 
 ### Documentation
 

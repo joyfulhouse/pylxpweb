@@ -639,6 +639,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         # Set detected features using from_device_type_code() which applies
         # all family defaults (split_phase, three_phase_capable, etc.)
         inverter._features = InverterFeatures.from_device_type_code(device_type_code)
+        inverter._features.apply_power_rating(model_info)
         if device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
             inverter._features.model_info = model_info
         if model_family == InverterFamily.EG4_OFFGRID:
@@ -5478,6 +5479,11 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         # Layer 2: Decode model info from HOLD_MODEL_* parameters
         # The API returns individual decoded fields like HOLD_MODEL_lithiumType
         self._features.model_info = InverterModelInfo.from_parameters(self.parameters)
+        if self._features.model_info.raw_value:
+            self._features.apply_power_rating(self._features.model_info)
+        elif previous.device_type_code == device_type_code:
+            # Parameters read locally have no HOLD_MODEL; keep what it told before
+            self._features.pv_string_count = previous.pv_string_count
 
         # Shared parameter names cannot demonstrate support on this layout.
         if device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
