@@ -11,7 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `pylxpweb-collect --sanitize` left some serial numbers readable: the inverter's own in
   `batteryKey`, battery serials in `batterySn`, and the master inverter's in
-  `masterInverterSn` of a GridBOSS. All serials are now masked wherever they appear.
+  `masterInverterSn` of a GridBOSS. The serials of all devices, batteries and dongles that
+  the answers name are now masked in every file of the run. Plant names in error texts,
+  locations and account fields are hidden too.
+- With `--sanitize`, two devices whose masked serials looked the same overwrote each other's
+  files. The second one now gets `_2`. File names have `x` instead of `*`, which Windows
+  doesn't allow.
 
 ### Documentation
 

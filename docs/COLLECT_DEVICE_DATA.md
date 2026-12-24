@@ -337,7 +337,7 @@ They do **NOT** contain:
 pylxpweb-collect -u YOUR_EMAIL -p YOUR_PASSWORD --sanitize
 ```
 
-This replaces serial numbers like `1234567890` with `12******90` throughout the output files, making them safe to share publicly.
+This replaces serial numbers like `1234567890` with `12******90` throughout the output files. It also hides plant names, locations and account fields. File names have `x` instead of `*`. Please still look through the files before you share them publicly.
 
 ---
 
