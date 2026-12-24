@@ -230,6 +230,9 @@ class LuxpowerClient:
         self._authentication_generation: int = 0
         self._authentication_close_lock = asyncio.Lock()
         self._authentication_closing: bool = False
+        # Cloud reads that a device started without waiting for them.
+        # close() cancels them, so none can log in again afterwards.
+        self._background_tasks: set[asyncio.Task[None]] = set()
         self._reactive_authentication_replay: ContextVar[bool] = ContextVar(
             f"pylxpweb_reactive_authentication_replay_{id(self)}",
             default=False,
@@ -321,6 +324,8 @@ class LuxpowerClient:
     async def close(self) -> None:
         """Drain authentication work and close an owned HTTP session.
 
+        Cloud reads that devices started in the background are cancelled first.
+
         Authentication renewal tasks are always created and owned by this client,
         even when the HTTP session was injected. Authentication attempts that begin
         while this method is awaiting cleanup fail with ``LuxpowerConnectionError``.
@@ -331,6 +336,11 @@ class LuxpowerClient:
         async with self._authentication_close_lock:
             self._authentication_closing = True
             try:
+                background_tasks = self._background_tasks - {asyncio.current_task()}
+                for task in background_tasks:
+                    task.cancel()
+                await asyncio.gather(*background_tasks, return_exceptions=True)
+
                 authentication_task = self._authentication_task
                 if authentication_task is asyncio.current_task():
                     raise RuntimeError("Cannot close client from its authentication task")

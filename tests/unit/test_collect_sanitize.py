@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+import pytest
+
 from pylxpweb.cli.collect_device_data import (
     mask_serials,
     sanitize_api_responses,
@@ -66,6 +68,33 @@ def test_registers_hide_a_master_inverter_outside_the_account() -> None:
     assert values["HOLD_FW_CODE"] == "FAAB-2525"
     assert values["HOLD_DEVICE_TYPE_CODE"] == "2092"
     assert result["all_parameter_names"] == ["masterInverterSn"]
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"inverterSns": ["52123E4578"], "snList": ["BA12345678"]},
+        {"datalogSn": "52123E4578, BA12345678"},
+        {"datalogSn": " 52123E4578 ", "batterySn": "BA12345678", "note": "ba12345678_01"},
+        {"batterySn": "52123E4578", "deep": [{"dongleSn": "BA12345678"}], "BA12345678": 1},
+    ],
+)
+def test_serials_in_lists_joined_texts_keys_and_lower_case(data: dict[str, Any]) -> None:
+    text = json.dumps(sanitize_api_responses(data, {})).upper()
+
+    assert "52123E4578" not in text
+    assert "BA12345678" not in text
+
+
+def test_serial_stored_as_a_number() -> None:
+    data = {"serialNum": 1234567890, "batteryKey": "1234567890_1", "ePv": 1234567, "on": True}
+
+    assert mask_serials(data, {}) == {
+        "serialNum": "12******90",
+        "batteryKey": "12******90_1",
+        "ePv": 1234567,
+        "on": True,
+    }
 
 
 def test_input_is_not_changed() -> None:

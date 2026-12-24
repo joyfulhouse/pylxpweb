@@ -8,6 +8,7 @@ This module tests the runtime property accessors to ensure:
 
 from __future__ import annotations
 
+import time
 from unittest.mock import MagicMock
 
 import pytest
@@ -535,6 +536,7 @@ class TestSmartLoadProperties:
             gridLoadPower=0,
             epsLoadPower=365,
         )
+        inverter._cloud_runtime_monotonic = time.monotonic()
         assert inverter.smart_load_power == 2999
         assert inverter.grid_load_power == 0
         assert inverter.eps_load_power == 365
