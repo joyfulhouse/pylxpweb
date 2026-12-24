@@ -630,13 +630,18 @@ class BaseDevice(ABC):
         return self._transport_consecutive_failures >= TRANSPORT_LINK_DOWN_THRESHOLD
 
     @property
-    def _cloud_fallback_available(self) -> bool:
+    def cloud_fallback_available(self) -> bool:
         """True when a usable cloud client exists for degraded HTTP fallback.
 
         Local-only devices are constructed with ``client=None`` (or a
         credential-less placeholder), so they can never fall back to HTTP.
         """
         return self._client is not None and bool(getattr(self._client, "username", ""))
+
+    @property
+    def _cloud_fallback_available(self) -> bool:
+        """Alias of ``cloud_fallback_available``; released EG4 Web Monitor versions read it."""
+        return self.cloud_fallback_available
 
     def _link_probe_due(self) -> bool:
         """Check-and-stamp the link-down probe rate limit.
