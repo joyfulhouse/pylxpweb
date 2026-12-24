@@ -925,17 +925,20 @@ jobs:
                   return "EXTRA"
               return "COMPETING"
 
-          # An ABSENT pair of snapshots is re-taken up to ABSENT_RECHECK_MAX_ATTEMPTS
-          # times with capped backoff so routine index-propagation lag right after a
-          # publish cannot fail terminal verification. Only ABSENT retries: every
-          # other state (including UNCERTAIN) returns after one stability pair, and
-          # prepare-time classification pins the attempt budget to a single pass.
+          # A pair of snapshots is re-taken up to ABSENT_RECHECK_MAX_ATTEMPTS times
+          # with capped backoff so routine index-propagation lag right after a publish
+          # cannot fail terminal verification. Only two results retry: ABSENT, and a
+          # version that was absent in the first snapshot and has the exact sealed
+          # shape in the second. Both start absent, so a retried pair never downloads.
+          # Every other result returns after one stability pair, and prepare-time
+          # classification pins the attempt budget to a single pass.
           recheck_attempts = int(os.environ.get("ABSENT_RECHECK_MAX_ATTEMPTS", "1"))
           recheck_base = int(os.environ.get("ABSENT_RECHECK_BASE_SECONDS", "0"))
           assert recheck_attempts >= 1
           for recheck in range(1, recheck_attempts + 1):
               state = "UNCERTAIN"
               reason = "remote evidence could not be classified"
+              appearing = False
               first_kind = "unavailable"
               first_canonical = None
               second_kind = "unavailable"
@@ -969,6 +972,10 @@ jobs:
                   if first_kind != second_kind or first_canonical != second_canonical:
                       state = "UNCERTAIN"
                       reason = "PyPI snapshots were inconsistent"
+                      appearing = (
+                          first_kind == "absent"
+                          and shape_state(second_payload) == "candidate-exact"
+                      )
                   elif first_kind == "absent":
                       state = "ABSENT"
                       reason = "two clean PyPI snapshots report version absence"
@@ -996,7 +1003,8 @@ jobs:
               ) as error:
                   state = "UNCERTAIN"
                   reason = f"remote evidence error: {type(error).__name__}"
-              if state != "ABSENT" or recheck == recheck_attempts:
+              print(f"Snapshot pair {recheck}/{recheck_attempts}: {state} ({reason})")
+              if (state != "ABSENT" and not appearing) or recheck == recheck_attempts:
                   break
               time.sleep(min(recheck * recheck_base, 30))
 
@@ -1122,9 +1130,10 @@ jobs:
       - id: classify-pypi-state
         name: Reclassify PyPI from stable remote bytes
         # Same script and identity/host/deadline values as prepare-pypi, but the
-        # terminal reclassification may re-take an ABSENT snapshot pair with the
-        # TestPyPI-verifier retry envelope (12 attempts, 5s base, 30s backoff cap)
-        # so index-propagation lag after publish-pypi cannot fail the happy path.
+        # terminal reclassification may re-take an ABSENT or just-appearing snapshot
+        # pair with the TestPyPI-verifier retry envelope (12 attempts, 5s base, 30s
+        # backoff cap) so index-propagation lag after publish-pypi cannot fail the
+        # happy path.
         env:
           ABSENT_RECHECK_BASE_SECONDS: '5'
           ABSENT_RECHECK_MAX_ATTEMPTS: '12'

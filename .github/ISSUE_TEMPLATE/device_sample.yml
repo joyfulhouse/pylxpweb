@@ -1,0 +1,77 @@
+name: Device Sample
+description: Send data from your inverter so that we can recognize its model
+title: "Device sample: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! The first three answers already help, even without a file.
+        We know the models from the [data sheets](https://github.com/joyfulhouse/pylxpweb/blob/main/docs/inverters/LUXPOWER_MODELS.md), but not how each one identifies itself.
+
+        **Issues are public.** Please leave out serial numbers, passwords and addresses.
+
+  - type: input
+    id: model
+    attributes:
+      label: Model on the type label
+      description: The exact text on the sticker on the inverter, not the name in the app.
+      placeholder: "GEN2-LB-EU 10K"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mppt
+    attributes:
+      label: Number of MPPTs (independent PV inputs)
+      description: On the type label or in the data sheet. Two strings on the same MPPT count as one.
+      options:
+        - "0 (no PV input)"
+        - "1"
+        - "2"
+        - "3"
+        - "4 or more"
+        - "I don't know"
+    validations:
+      required: true
+
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version
+      description: In the app or web portal, or on the inverter's display.
+      placeholder: "FAAB-2525"
+    validations:
+      required: true
+
+  - type: input
+    id: portal_model
+    attributes:
+      label: Model name in the app or web portal
+      placeholder: "LXP-LB-EU 10K"
+
+  - type: input
+    id: type_code
+    attributes:
+      label: Device Type Code
+      description: Only if you use the EG4 Web Monitor integration in Home Assistant. It is a diagnostic sensor on the inverter's device page.
+      placeholder: "2092"
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: Data file
+      description: |
+        Drag one of these into the box:
+        - Home Assistant: the inverter's device page > ⋮ > Download diagnostics
+        - Everyone else: the zip from [`pylxpweb-collect --sanitize`](https://github.com/joyfulhouse/pylxpweb/blob/main/docs/COLLECT_DEVICE_DATA.md). It only reads. Use a version newer than 0.10.0: that one and all older ones leave some serial numbers in the file.
+
+        A file made in daylight, with all PV inputs producing, helps most.
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I looked through the file and it has no serial numbers, passwords or addresses.
+          required: true

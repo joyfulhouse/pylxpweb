@@ -1194,7 +1194,7 @@ INVERTER_HOLDING_REGISTERS: tuple[HoldingRegisterDefinition, ...] = (
         # Write name is the READ name: the server rejects
         # "HOLD_AC_CHARGE_START_VOLTAGE" for writes with HTTP 400, but accepts
         # "HOLD_AC_CHARGE_START_BATTERY_VOLTAGE" (live-validated 2026-07-07 on
-        # FlexBOSS21 52842P0581, delta write→readback→restore 40→40.5→40). The
+        # FlexBOSS21 52******81, delta write→readback→restore 40→40.5→40). The
         # legacy "_VOLTAGE" name stays reachable via PARAM_ALIASES.
         api_param_key="HOLD_AC_CHARGE_START_BATTERY_VOLTAGE",
         scale=ScaleFactor.DIV_10,

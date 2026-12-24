@@ -664,7 +664,7 @@ class TestBaseInverterFeatureDetection:
         """Create a PV Series inverter for testing."""
         inverter = ConcreteInverter(
             client=mock_client,
-            serial_number="4512670118",
+            serial_number="1234567890",
             model="18KPV",
         )
         # Pre-populate parameters with PV Series data (API-decoded fields)

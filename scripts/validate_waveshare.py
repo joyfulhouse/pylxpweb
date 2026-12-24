@@ -201,7 +201,7 @@ async def main(host: str, port: int, serial: str, num_reads: int) -> None:
 if __name__ == "__main__":
     host = sys.argv[1] if len(sys.argv) > 1 else os.getenv("MODBUS_IP", "10.100.10.184")
     port = int(sys.argv[2]) if len(sys.argv) > 2 else int(os.getenv("MODBUS_PORT", "502"))
-    serial = sys.argv[3] if len(sys.argv) > 3 else os.getenv("MODBUS_SERIAL", "52842P0581")
+    serial = sys.argv[3] if len(sys.argv) > 3 else os.environ["MODBUS_SERIAL"]
     num_reads = int(sys.argv[4]) if len(sys.argv) > 4 else 5
 
     asyncio.run(main(host, port, serial, num_reads))
