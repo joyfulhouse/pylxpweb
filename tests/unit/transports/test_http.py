@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import base64
+import struct
 from pathlib import Path
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
+from pylxpweb.devices.inverters._features import InverterFamily
+from pylxpweb.devices.inverters.hybrid import HybridInverter
 from pylxpweb.exceptions import LuxpowerAPIError, LuxpowerAuthError
-from pylxpweb.models import BatteryInfo, SuccessResponse
+from pylxpweb.models import BatteryInfo, ParameterReadResponse, SuccessResponse
 from pylxpweb.transports.exceptions import (
     TransportConnectionError,
     TransportReadError,
@@ -16,6 +21,23 @@ from pylxpweb.transports.exceptions import (
     TransportWriteError,
 )
 from pylxpweb.transports.http import HTTPTransport
+from pylxpweb.transports.hybrid import HybridTransport
+
+
+def portal_answer(start: int, words: list[int], **fields: Any) -> ParameterReadResponse:
+    """A portal answer to a register read. *fields* are named values, or replace others."""
+    frame = base64.b64encode(struct.pack(f"<{len(words)}H", *words)).decode()
+    return ParameterReadResponse.model_validate(
+        {
+            "success": True,
+            "inverterSn": "CE12345678",
+            "deviceType": 6,
+            "startRegister": start,
+            "pointNumber": len(words),
+            "valueFrame": frame,
+        }
+        | fields
+    )
 
 
 class TestHTTPTransport:
@@ -424,11 +446,9 @@ class TestHTTPTransport:
         client = MagicMock()
         client.login = AsyncMock()
 
-        # Create mock parameter response
-        mock_response = MagicMock()
-        mock_response.parameters = {"0": 100, "1": 200, "2": 300}
-
-        client.api.control.read_parameters = AsyncMock(return_value=mock_response)
+        client.api.control.read_parameters = AsyncMock(
+            return_value=portal_answer(0, [100, 200, 300])
+        )
 
         transport = HTTPTransport(client, serial="CE12345678")
         await transport.connect()
@@ -437,6 +457,82 @@ class TestHTTPTransport:
 
         assert params == {0: 100, 1: 200, 2: 300}
         client.api.control.read_parameters.assert_awaited_once()
+
+    @pytest.mark.asyncio
+    async def test_read_parameters_named_by_the_portal(self) -> None:
+        """The portal names and scales its values. The caller gets the words."""
+        client = MagicMock(login=AsyncMock())
+        client.api.control.read_parameters = AsyncMock(
+            return_value=portal_answer(
+                66, [55, 80], HOLD_AC_CHARGE_POWER_CMD="5.5", HOLD_AC_CHARGE_SOC_LIMIT="80"
+            )
+        )
+        transport = HTTPTransport(client, serial="CE12345678")
+        await transport.connect()
+
+        assert await transport.read_parameters(66, 2) == {66: 55, 67: 80}
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("answer", "message"),
+        [
+            ({"start": 66, "words": [55, 80], "valueFrame": ""}, "Unusable register frame"),
+            ({"start": 66, "words": [55, 80], "valueFrame": "NwA="}, "Unusable register frame"),
+            ({"start": 66, "words": [55, 80], "valueFrame": "?"}, "Unusable register frame"),
+            ({"start": 66, "words": [55]}, "Register 67 is missing"),
+            ({"start": 67, "words": [80, 0]}, "Register 66 is missing"),
+        ],
+        ids=["empty", "too short", "not base64", "fewer registers", "other start"],
+    )
+    async def test_read_parameters_never_returns_a_partial_answer(
+        self, answer: dict[str, Any], message: str
+    ) -> None:
+        client = MagicMock(login=AsyncMock())
+        client.api.control.read_parameters = AsyncMock(return_value=portal_answer(**answer))
+        transport = HTTPTransport(client, serial="CE12345678")
+        await transport.connect()
+
+        with pytest.raises(TransportReadError, match=message):
+            await transport.read_parameters(66, 2)
+
+    @pytest.mark.asyncio
+    async def test_read_parameters_refuses_more_than_the_portal_returns(self) -> None:
+        client = MagicMock(login=AsyncMock())
+        client.api.control.read_parameters = AsyncMock()
+        transport = HTTPTransport(client, serial="CE12345678")
+        await transport.connect()
+
+        with pytest.raises(TransportReadError, match="at most 127"):
+            await transport.read_parameters(0, 128)
+        client.api.control.read_parameters.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_getters_with_the_local_link_down(self) -> None:
+        """A HybridTransport asks the portal then, and the getters get their values."""
+        registers = {66: 55, 67: 80, 68: 21, 69: 16, 160: 5, 21: 1 << 7}
+
+        async def answer(_serial: str, start_register: int, point_number: int) -> Any:
+            addresses = range(start_register, start_register + point_number)
+            words = [registers.get(address, 0) for address in addresses]
+            return portal_answer(start_register, words, FUNC_AC_CHARGE=True)
+
+        client = MagicMock(login=AsyncMock())
+        client.api.control.read_parameters = AsyncMock(side_effect=answer)
+        local = MagicMock(serial="CE12345678")
+        local.read_parameters = AsyncMock(side_effect=TransportReadError("link down"))
+        local.read_named_parameters = AsyncMock(side_effect=TransportReadError("link down"))
+        transport = HybridTransport(local, HTTPTransport(client, serial="CE12345678"))
+        transport._connected = transport._http._connected = True
+        inverter = HybridInverter(
+            client=client, serial_number="CE12345678", model="18KPV", transport=transport
+        )
+        inverter._features.model_family = InverterFamily.EG4_HYBRID
+
+        assert await inverter.get_ac_charge_soc_limits() == {"start_soc": 5, "end_soc": 80}
+        settings = await inverter.get_ac_charge_settings()
+        assert (settings["power_percent"], settings["soc_limit"]) == (5.5, 80)
+        schedule = await inverter.get_ac_charge_schedule(0)
+        assert (schedule["start_hour"], schedule["end_hour"]) == (21, 16)
 
     @pytest.mark.asyncio
     async def test_read_parameters_not_connected(self) -> None:

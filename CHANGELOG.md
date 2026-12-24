@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`HTTPTransport.read_parameters` returns the registers that the portal sends by name**
+  (#491). It dropped them, so its answer was empty or partial. `HybridTransport` had the
+  same problem while its local link was down: the AC charge limits and settings were `None`,
+  and the schedule getters raised `LuxpowerDeviceError`. The registers now come from the raw
+  words in the portal's answer.
+  - **Behaviour change:** if the answer doesn't hold every requested register, it raises
+    `TransportReadError`. It does the same for more than 127 registers, instead of reading
+    only the first 127.
+  - A device that uses only the cloud client is not affected. No write changes.
+
 ## [0.10.0] - 2026-12-23
 
 The first stable version since 0.9.40. It contains everything from 0.10.0b1 to

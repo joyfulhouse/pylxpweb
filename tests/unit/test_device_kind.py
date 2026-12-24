@@ -58,7 +58,9 @@ def cloud(code: str | None) -> HTTPTransport:
     client = MagicMock()
     control = client.api.control
     named = {} if code is None else {"HOLD_DEVICE_TYPE_CODE": code}
-    control.read_parameters = AsyncMock(return_value=SimpleNamespace(parameters=named))
+    words = {19: int(code or 0)}
+    reply = SimpleNamespace(parameters=named, raw_registers=words)
+    control.read_parameters = AsyncMock(return_value=reply)
     control.write_parameter = AsyncMock(return_value=SimpleNamespace(success=True))
     control.control_function = AsyncMock(return_value=SimpleNamespace(success=True))
     transport = HTTPTransport(client, "TEST000001")
@@ -107,7 +109,9 @@ def test_combining_two_readings() -> None:
 async def read_code(transport: ModbusTransport | HTTPTransport, code: int, method: str) -> None:
     """Let the device report this type code once."""
     if isinstance(transport, HTTPTransport):
-        reply = SimpleNamespace(parameters={"HOLD_DEVICE_TYPE_CODE": str(code)})
+        reply = SimpleNamespace(
+            parameters={"HOLD_DEVICE_TYPE_CODE": str(code)}, raw_registers={19: code}
+        )
         transport._client.api.control.read_parameters.return_value = reply
     else:
         transport._read_holding_registers = AsyncMock(return_value=[code])
