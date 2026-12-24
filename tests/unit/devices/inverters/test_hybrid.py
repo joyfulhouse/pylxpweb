@@ -14,6 +14,9 @@ from pylxpweb.endpoints.control import ControlEndpoints
 from pylxpweb.exceptions import LuxpowerDeviceError
 from pylxpweb.models import SuccessResponse
 
+# The portal's answer to a read of register 19, from an 18KPV
+TYPE_CODE_ANSWER = Mock(parameters={"HOLD_DEVICE_TYPE_CODE": "2092"})
+
 
 @pytest.fixture
 def mock_client() -> LuxpowerClient:
@@ -67,16 +70,17 @@ class TestACChargeOperations:
         }
 
         mock_client.api.control.read_parameters = AsyncMock(
-            side_effect=[mock_func_response, mock_ac_response]
+            side_effect=[mock_func_response, mock_ac_response, TYPE_CODE_ANSWER]
         )
 
         # Get AC charge settings
         settings = await inverter.get_ac_charge_settings()
 
-        # Verify both API calls
-        assert mock_client.api.control.read_parameters.call_count == 2
+        # Verify the API calls. The model isn't detected yet, so 19 is read too
+        assert mock_client.api.control.read_parameters.call_count == 3
         mock_client.api.control.read_parameters.assert_any_call("1234567890", 21, 1)
         mock_client.api.control.read_parameters.assert_any_call("1234567890", 66, 8)
+        mock_client.api.control.read_parameters.assert_any_call("1234567890", 19, 1)
 
         # Verify returned data
         assert settings == {
@@ -141,7 +145,11 @@ class TestACChargeOperations:
             client=mock_client, serial_number="1234567890", model="FlexBOSS21"
         )
         mock_client.api.control.read_parameters = AsyncMock(
-            side_effect=[Mock(parameters={"FUNC_AC_CHARGE": True}), Mock(parameters=portal_reply)]
+            side_effect=[
+                Mock(parameters={"FUNC_AC_CHARGE": True}),
+                Mock(parameters=portal_reply),
+                TYPE_CODE_ANSWER,
+            ]
         )
 
         settings = await inverter.get_ac_charge_settings()
@@ -2728,7 +2736,9 @@ class TestACChargeSettingsCloudShape:
             "HOLD_AC_CHARGE_ENABLE_1": 0,
             "HOLD_AC_CHARGE_ENABLE_2": 0,
         }
-        mock_client.api.control.read_parameters = AsyncMock(side_effect=[func_resp, ac_resp])
+        mock_client.api.control.read_parameters = AsyncMock(
+            side_effect=[func_resp, ac_resp, TYPE_CODE_ANSWER]
+        )
 
         settings = await inverter.get_ac_charge_settings()
 

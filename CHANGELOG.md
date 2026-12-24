@@ -12,8 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`get_ac_charge_soc_limits` (`end_soc`) and `get_ac_charge_settings` (`soc_limit`) of a
   `HybridInverter` give the right stop limit for a 12000XP and 6000XP** (#474). These models
   stop AC charging at register 161. The getters read register 67, which does nothing there
-  and is 0 on a 12000XP. Other models are unchanged. `set_ac_charge_soc_limits` still writes
-  register 67 on every model, so on a 12000XP and 6000XP it has no effect on the stop limit.
+  and is 0 on a 12000XP. Other models still use register 67. If `detect_features()` hasn't
+  run yet, each call also reads the type code (register 19). Without a type code in the
+  answer the limit is `None`. Everything else about this limit still uses register 67 on
+  every model: `set_ac_charge_soc_limits`, `set_ac_charge(soc_limit=...)`,
+  `set_ac_charge_soc_limit` and the property `ac_charge_soc_limit`.
 
 ## [0.10.0] - 2026-12-23
 

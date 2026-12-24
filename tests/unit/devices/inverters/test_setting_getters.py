@@ -16,8 +16,12 @@ from pylxpweb.devices.inverters._features import InverterFamily
 from pylxpweb.devices.inverters.hybrid import HybridInverter
 from pylxpweb.exceptions import LuxpowerDeviceError
 
-WORDS = {21: 1 << 7, 66: 55, 67: 101, 74: 20, 158: 405, 159: 580, 160: 0, 161: 85, 233: 1 << 12}
+WORDS = {
+    19: 2092, 21: 1 << 7, 66: 55, 67: 101, 74: 20,
+    158: 405, 159: 580, 160: 0, 161: 85, 233: 1 << 12,
+}  # fmt: skip
 PORTAL = {
+    19: {"HOLD_DEVICE_TYPE_CODE": "2092"},
     21: {"FUNC_AC_CHARGE": True},
     66: {"HOLD_AC_CHARGE_POWER_CMD": "5.5"},
     67: {"HOLD_AC_CHARGE_SOC_LIMIT": "101"},
@@ -111,7 +115,6 @@ async def test_missing_values(route: str) -> None:
         (InverterFamily.EG4_OFFGRID, 85),
         (InverterFamily.EG4_HYBRID, 101),
         (InverterFamily.LXP, 101),
-        (InverterFamily.UNKNOWN, 101),
     ],
 )
 async def test_off_grid_models_stop_ac_charging_at_register_161(
@@ -122,6 +125,40 @@ async def test_off_grid_models_stop_ac_charging_at_register_161(
 
     assert (await inverter.get_ac_charge_soc_limits())["end_soc"] == stop
     assert (await inverter.get_ac_charge_settings())["soc_limit"] == stop
+
+
+@pytest.mark.parametrize("route", ["local", "cloud"])
+@pytest.mark.parametrize(
+    ("code", "stop"), [(54, 85), (38, 85), (2102, 85), (2092, 101), (0x4006, 101), (0, 101)]
+)
+async def test_stop_limit_before_the_model_is_detected(
+    monkeypatch: pytest.MonkeyPatch, route: str, code: int, stop: int
+) -> None:
+    """A new object doesn't know its model yet. The type code tells."""
+    monkeypatch.setitem(WORDS, 19, code)
+    monkeypatch.setitem(PORTAL, 19, {"HOLD_DEVICE_TYPE_CODE": str(code)})
+    inverter = make(route, InverterFamily.UNKNOWN)
+
+    assert (await inverter.get_ac_charge_soc_limits())["end_soc"] == stop
+    assert (await inverter.get_ac_charge_settings())["soc_limit"] == stop
+    assert inverter._features_detected is False
+
+
+@pytest.mark.parametrize("route", ["local", "cloud"])
+async def test_stop_limit_without_a_type_code_is_none(route: str) -> None:
+    inverter = make(route, InverterFamily.UNKNOWN, missing=(19,))
+
+    assert (await inverter.get_ac_charge_soc_limits())["end_soc"] is None
+    assert (await inverter.get_ac_charge_settings())["soc_limit"] is None
+
+
+@pytest.mark.parametrize("route", ["local", "cloud"])
+async def test_detected_unknown_model_uses_register_67(route: str) -> None:
+    """No second read of the type code, which is missing here."""
+    inverter = make(route, InverterFamily.UNKNOWN, missing=(19,))
+    inverter._features_detected = True
+
+    assert (await inverter.get_ac_charge_soc_limits())["end_soc"] == 101
 
 
 @pytest.mark.parametrize("route", ["local", "cloud"])
