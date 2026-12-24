@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
+from pylxpweb.devices.inverters._features import InverterFeatures
 from pylxpweb.devices.inverters.hybrid import HybridInverter
 from pylxpweb.devices.mid_device import MIDDevice
 from pylxpweb.devices.parallel_group import ParallelGroup
@@ -39,6 +40,46 @@ def inverter(client: Any = NO_CLIENT) -> HybridInverter:
 async def test_inverter(method: str, arguments: tuple[Any, ...]) -> None:
     with pytest.raises(LuxpowerDeviceError, match="1234567890 has no cloud connection"):
         await getattr(inverter(), method)(*arguments)
+
+
+@pytest.mark.parametrize("code", [2092, 10284])
+@pytest.mark.parametrize(("power_kw", "raw"), [(6, 60), (4.5, 45), (0.0, 0), (15.0, 150)])
+async def test_ac_charge_power_of_a_hybrid_goes_to_the_device(
+    code: int, power_kw: float, raw: int
+) -> None:
+    device = inverter()
+    device._features = InverterFeatures.from_device_type_code(code)
+    device._transport.write_parameters.return_value = True
+
+    assert await device.set_ac_charge_power(power_kw) is True
+
+    device._transport.write_parameters.assert_awaited_once_with({66: raw})
+
+
+@pytest.mark.parametrize("code", [54, 38, 2102, 44, 12, 0x4006, 9999])
+async def test_ac_charge_power_of_other_models_needs_the_portal(code: int) -> None:
+    """Their unit in register 66 is another one, or not known."""
+    device = inverter()
+    device._features = InverterFeatures.from_device_type_code(code)
+
+    with pytest.raises(LuxpowerDeviceError, match="1234567890 has no cloud connection"):
+        await device.set_ac_charge_power(4.5)
+
+    device._transport.write_parameters.assert_not_awaited()
+
+
+async def test_ac_charge_power_goes_to_the_portal_if_there_is_one() -> None:
+    client = Mock(username="user")
+    client.api.control.write_parameter = AsyncMock(return_value=Mock(success=True))
+    device = inverter(client)
+    device._features = InverterFeatures.from_device_type_code(2092)
+
+    assert await device.set_ac_charge_power(4.5) is True
+
+    client.api.control.write_parameter.assert_awaited_once_with(
+        "1234567890", "HOLD_AC_CHARGE_POWER_CMD", "4.5"
+    )
+    device._transport.write_parameters.assert_not_awaited()
 
 
 async def test_gridboss() -> None:

@@ -455,6 +455,8 @@ class TestInverterHttpFallback:
         inverter._transport = transport
         mock_client.api.devices.get_inverter_runtime = AsyncMock()
         mock_client.api.devices.get_inverter_energy = AsyncMock()
+        # The 5-minute read of the cloud-only values is not a fallback
+        inverter._start_hybrid_cloud_runtime_read = Mock()  # type: ignore[method-assign]
 
         await inverter.refresh(force=True)
 
@@ -509,29 +511,29 @@ class TestHybridSupplementalRuntime:
         assert inverter.transport_link_down is False
 
     @pytest.mark.asyncio
-    async def test_non_offgrid_family_stays_purely_local(self, mock_client: LuxpowerClient) -> None:
-        """EG4_HYBRID family has no cloud-only live fields → no cloud call."""
+    @pytest.mark.parametrize("code", [None, 44, 2092])
+    async def test_other_families_do_not_follow_the_runtime_ttl(
+        self, mock_client: LuxpowerClient, sample_runtime: InverterRuntime, code: int | None
+    ) -> None:
+        """Only OFFGRID reads the cloud with every refresh.
+
+        The others have a 5-minute clock, see test_issue_858_hybrid_cloud_runtime.py.
+        """
         from pylxpweb.devices.inverters._features import InverterFeatures
 
         inverter = _make_inverter(client=mock_client)
-        inverter._features = InverterFeatures.from_device_type_code(2092)
+        if code is not None:
+            inverter._features = InverterFeatures.from_device_type_code(code)
         self._healthy_transport(inverter)
-        mock_client.api.devices.get_inverter_runtime = AsyncMock()
+        mock_client.api.devices.get_inverter_runtime = AsyncMock(return_value=sample_runtime)
 
-        await inverter.refresh(force=True)
+        for _ in range(3):
+            await inverter.refresh(force=True)
+            if (task := inverter._hybrid_cloud_runtime_task) is not None:
+                await task
+                await asyncio.sleep(0)
 
-        mock_client.api.devices.get_inverter_runtime.assert_not_awaited()
-
-    @pytest.mark.asyncio
-    async def test_unknown_family_stays_purely_local(self, mock_client: LuxpowerClient) -> None:
-        """No detected features → conservative: no supplemental cloud call."""
-        inverter = _make_inverter(client=mock_client)
-        self._healthy_transport(inverter)
-        mock_client.api.devices.get_inverter_runtime = AsyncMock()
-
-        await inverter.refresh(force=True)
-
-        mock_client.api.devices.get_inverter_runtime.assert_not_awaited()
+        mock_client.api.devices.get_inverter_runtime.assert_awaited_once()
 
     @pytest.mark.asyncio
     async def test_offgrid_local_only_makes_no_cloud_call(self) -> None:
