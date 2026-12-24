@@ -53,7 +53,8 @@ The first stable version since 0.9.40. It contains everything from 0.10.0b1 to
 - `set_ac_charge_power` goes through the portal if there is a cloud connection, also with a
   local one. 0.9.40 used the local connection. Without a cloud connection it works only on
   18kPV, 12kPV and FlexBOSS. On other models it raises `LuxpowerDeviceError`, because their
-  register uses another unit or an unconfirmed one.
+  register uses another unit or an unconfirmed one. That includes an 18kPV that reports
+  type code 44.
 
 **Calls that are now refused**
 

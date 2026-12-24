@@ -183,7 +183,7 @@ async def test_read_outlasts_the_longest_backoff(
     """After a long outage the first request waits for the whole backoff.
 
     Only a successful request resets the backoff, so a read that gives up earlier
-    would never succeed again.  Times are 1000 times shorter here.
+    would never succeed again.  Times are 100 times shorter here.
     """
     limit = base_module._HYBRID_CLOUD_RUNTIME_TIMEOUT_SECONDS
     client = LuxpowerClient("user", "password")
@@ -193,9 +193,9 @@ async def test_read_outlasts_the_longest_backoff(
     for _ in range(20):
         client._handle_request_error(OSError("portal down"))
     assert client._current_backoff_delay == BACKOFF_MAX_DELAY_SECONDS
-    client._current_backoff_delay /= 1000
-    client._backoff_config["jitter"] /= 1000
-    monkeypatch.setattr(base_module, "_HYBRID_CLOUD_RUNTIME_TIMEOUT_SECONDS", limit / 1000)
+    client._current_backoff_delay /= 100
+    client._backoff_config["jitter"] /= 100
+    monkeypatch.setattr(base_module, "_HYBRID_CLOUD_RUNTIME_TIMEOUT_SECONDS", limit / 100)
 
     async def answer(_serial: str) -> InverterRuntime:
         await client._apply_backoff()
