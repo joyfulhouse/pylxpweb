@@ -7,11 +7,134 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Security: redirects to another address are not followed
+### Fixed
+
+- `pylxpweb-collect --sanitize` left some serial numbers readable: the inverter's own in
+  `batteryKey`, battery serials in `batterySn`, and the master inverter's in
+  `masterInverterSn` of a GridBOSS. The serials of all devices, batteries and dongles that
+  the answers name are now masked in every file of the run. Plant names in error texts,
+  locations and account fields are hidden too.
+- With `--sanitize`, two devices whose masked serials looked the same overwrote each other's
+  files. The second one now gets `_2`. File names have `x` instead of `*`, which Windows
+  doesn't allow.
+- `pv_string_count` of a 12kPV is 2, not 3. EG4's spec sheet gives it two MPPTs. The 18kPV
+  has the same type code and keeps 3; the power rating in `HOLD_MODEL` tells them apart.
+
+### Documentation
+
+- New `docs/inverters/LUXPOWER_MODELS.md`: every inverter on Luxpower's website, with its
+  number of PV inputs and the type codes and firmware codes known so far.
+- New "Device Sample" issue form for owners of a model that isn't recognized yet.
+- Serial numbers in three GridBOSS samples are masked, and the examples and tests no
+  longer use serial numbers of real devices or a street address. Three scripts in
+  `scripts/` now need `MODBUS_SERIAL` instead of falling back to one of them.
+
+## [0.10.0] - 2026-12-23
+
+The first stable version since 0.9.40. It contains everything from 0.10.0b1 to
+0.10.0b26; the sections of those versions below have the details. Changes since
+0.10.0b26 are listed at the end of this section.
+
+### If you update from 0.9.40
+
+**Requirements**
+
+- Python 3.13 or newer, pymodbus 3.10.0 or newer. `yarl` is a direct dependency.
+- With Home Assistant: 2026.11.0 or newer.
+- For `esphome://` serial ports, install `pylxpweb[esphome]`.
+- **WiFi dongle:** the first connection tries encryption. A dongle whose firmware ignores
+  the attempt, instead of refusing it, can't be connected that way. If your dongle worked
+  with 0.9.40 and doesn't now, set `use_ssl=False` (b7).
+
+**Values that are now `None` or an error, where a made-up value was returned before**
+
+- Settings that could not be read: `LuxpowerDeviceError` or `None`, not 0, "off" or a
+  default (b26).
+- Battery state of health that the battery doesn't report: `None`, not 100 (b5).
+- State of charge and remaining capacity of the master battery on a direct RS485
+  connection: `None`, unless you declare the list of batteries complete (b13).
+- Daily and lifetime energy of a device with a local connection: `None` until the first
+  local reading. The portal's counters no longer fill the gap (b17).
+- `smart_load_power`, `grid_load_power` and `eps_load_power` with a local connection:
+  `None` if the portal's value is more than 15 minutes old (new, see below).
+
+**Values that change**
+
+- `max_charge_current` and `max_discharge_current` in cloud mode are 10 times higher, as
+  they should be (b25).
+- `inverter.power_rating_kw` uses the right table for hybrid and LXP-LB models (new, see
+  below).
+- The old `INPUT_*` address constants for registers 6-59 were wrong and have changed.
+  `INPUT_V_BAT_LIMIT` and three entries of `PARAMETER_SCALING` are gone (b25, b26).
+
+**AC charging**
+
+- 0.9.40 got two limits that are not in this version. `set_ac_charge_power` accepts up to
+  15 kW, 0.9.40 stopped at 10 kW. `set_ac_charge_soc_limits` accepts `start_soc=0`,
+  0.9.40 required at least 1. The firmware of off-grid models refuses 0.
+- `set_ac_charge_power` goes through the portal if there is a cloud connection, also with a
+  local one. 0.9.40 used the local connection. Without a cloud connection it works only on
+  18kPV, 12kPV and FlexBOSS. On other models it raises `LuxpowerDeviceError`, because their
+  register uses another unit or an unconfirmed one. That includes an 18kPV that reports
+  type code 44.
+
+**Calls that are now refused**
+
+- Writing a setting by name to the wrong kind of device (inverter or GridBOSS) raises
+  `WrongDeviceKindError` (b26).
+- A redirect by the portal to another address raises an error (new, see below).
+
+### New since 0.9.40
+
+- **WiFi dongle:** encrypted connection for firmware V3.02, detected automatically (b7).
+  This hides the traffic but doesn't prove that the other side is your dongle. All
+  devices behind one dongle share one connection (b9).
+- **Modbus:** a second backend, `modbus_connection`, with ESPHome serial ports and links
+  shared with Home Assistant (b10, b11, b22). The default stays pymodbus.
+- **Settings:** grid peak shaving with both periods (b8), GridBOSS generator charge limits
+  (b15), on-grid discharge limit from 0 to 100 % (b7, b15).
+- **Models:** SNA PRO-EU, GEN-LB-EU and 12000XP with type code 2102 are recognized (b13, b20).
+- **For developers:** your own transports (b1), register observers (b2, b3), source and age
+  of energy values and settings (b13, b16), raw register words from the portal and writes
+  that are sent only once (b25), and the inverter's clock, which can only be read (b23).
+
+### Not tested on real hardware
+
+- **The changes since 0.10.0b26** were checked only with recorded and simulated data.
+- 0.10.0b26 itself runs in EG4 Web Monitor 3.5.2-beta.11 on a system with an 18kPV and a
+  FlexBOSS21 over Modbus TCP. That shows normal reading, not every change listed here.
+- The wrong-device check, the errors for unread settings (b26) and the fix for late dongle
+  replies (b25) were tested only with simulated devices.
+- Not confirmed on a real device: on-grid discharge limits from 0 to 4 %, the value 101 for the
+  AC couple end SOC, and the current limits of LXP-EU 12K and 12000XP in cloud mode.
+- The encrypted dongle connection doesn't protect against someone who can change the
+  traffic. See the security note under 0.10.0b7.
+
+### Known problems
+
+- `get_quick_charge_status` and `get_quick_charge_detail` report "off" when their register
+  is missing from the answer (#474).
+- `get_ac_charge_soc_limits` and `get_ac_charge_settings` return register 67 as the AC
+  charge stop limit, and `set_ac_charge_soc_limits` writes it, on every model. The 12000XP
+  and 6000XP stop at register 161 (#474).
+- In cloud mode, `write_parameters({66: raw})` (AC charge power) divides by 10 on every
+  model. Off-grid models probably need the raw number (#463).
+- With an attached `HTTPTransport`, or a `HybridTransport` whose local link is down, some
+  AC charge settings are `None` and the schedule getters raise `LuxpowerDeviceError` (#491).
+- `pv_string_count` of a 12kPV is 3. EG4's data sheet says 2 (#494).
+- **`pylxpweb-collect --sanitize` leaves some serial numbers readable:** the inverter's own
+  in `batteryKey`, battery serials in `batterySn`, and the master inverter's in
+  `masterInverterSn` of a GridBOSS. Check the file before you share it (#493).
+
+### Changes since 0.10.0b26
+
+#### Security: redirects to another address are not followed
 
 - **Behaviour change:** the cloud client follows a redirect only within the same scheme,
   host and port. Any other redirect raises `LuxpowerAPIError`, and nothing is sent to
-  the new address. While an expired session is renewed, it is `LuxpowerConnectionError`.
+  the new address. If the portal has rejected the session and the client renews it, the
+  same message arrives as `LuxpowerConnectionError`. If the client renews by itself after
+  its own 2-hour limit, it stays `LuxpowerAPIError`.
   The error names the new address, without path, query or credentials.
   This covers every request to the portal: login, renewed login, data, settings,
   firmware, exports and the command line tools.
@@ -30,22 +153,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     that page could not be reached or answered with an error.
 - `yarl` is now a direct dependency. aiohttp already installs it.
 
-### Fixed
+#### Fixed
 
-- `pylxpweb-collect --sanitize` left some serial numbers readable: the inverter's own in
-  `batteryKey`, battery serials in `batterySn`, and the master inverter's in
-  `masterInverterSn` of a GridBOSS. All serials are now masked wherever they appear.
-- `pv_string_count` of a 12kPV is 2, not 3. EG4's spec sheet gives it two MPPTs. The 18kPV
-  has the same type code and keeps 3; the power rating in `HOLD_MODEL` tells them apart.
-
-### Documentation
-
-- New `docs/inverters/LUXPOWER_MODELS.md`: every inverter on Luxpower's website, with its
-  number of PV inputs and the type codes and firmware codes known so far.
-- New "Device Sample" issue form for owners of a model that isn't recognized yet.
-- Serial numbers in three GridBOSS samples are masked, and the examples and tests no
-  longer use serial numbers of real devices or a street address. Three scripts in
-  `scripts/` now need `MODBUS_SERIAL` instead of falling back to one of them.
+- **With a local connection and the portal, `smart_load_power`, `grid_load_power` and
+  `eps_load_power` no longer stay at their first value** (joyfulhouse/eg4_web_monitor#858).
+  They exist only in the portal's answer, and that was read once. It is now read every 5
+  minutes, about 12 requests per hour and inverter. Local reads don't wait for it, and an
+  error in it doesn't affect them.
+  - `client.close()` and `detach_local_transport()` cancel a read that is still running.
+  - The off-grid models (12000XP, 6000XP) already read it with every refresh. That is
+    unchanged.
+- **Behaviour change:** with a local connection, `smart_load_power`, `grid_load_power` and
+  `eps_load_power` are `None` if the portal's last current answer is more than 15 minutes
+  old, or if there was none. If you set the runtime cache time to more than 5 minutes, the
+  limit is three times that. Before, an old value was returned as if it were current.
+  The time counts from the read. If you keep portal answers in the client's cache for more
+  than 5 minutes, a value can be older by that cache time.
+  An answer that the portal marks as old (`lost`) doesn't count. Without a local
+  connection nothing changes.
+- **Behaviour change:** `inverter.power_rating_kw` is right for the hybrid and LXP-LB
+  models (#476). It read their rating code with the table of the off-grid models: a
+  FlexBOSS21 gave 18, a FlexBOSS18 21, an 18kPV 12, a 12kPV 0 and an LXP-LB 10K 6.
+  It is 0 for a GEN-LB-EU and for any LXP-LB other than the 10K, because no rating code is
+  confirmed for them. An 18kPV that reports type code 44 counts as LXP-LB here.
+- **`set_ac_charge_power` works again without a cloud connection** on 18kPV, 12kPV and
+  FlexBOSS, as in 0.9.40. The betas raised `LuxpowerDeviceError`.
 
 ## [0.10.0b26] - 2026-12-23
 
@@ -3743,7 +3875,9 @@ ac_power = inverter.ac_charge_power_limit  # Property access (uses 1-hour cache)
 - **v0.1.1** (2025-11-15): Bug fixes and improvements
 - **v0.1.0** (2025-11-14): Initial release with core functionality
 
-[Unreleased]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b18...HEAD
+[Unreleased]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/joyfulhouse/pylxpweb/compare/v0.9.40...v0.10.0
+[0.10.0b26]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b25...v0.10.0b26
 [0.10.0b18]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b17...v0.10.0b18
 [0.10.0b17]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b16...v0.10.0b17
 [0.10.0b16]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b15...v0.10.0b16

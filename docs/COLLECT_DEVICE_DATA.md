@@ -140,7 +140,7 @@ pylxpweb-collect -u YOUR_EMAIL -p YOUR_PASSWORD -b https://us.luxpowertek.com
 
 ### Privacy Option: Sanitize Serial Numbers
 
-> **Use a version newer than 0.10.0b26.** Older ones, including 0.9.40, leave some serial numbers in the files even with `--sanitize`. The tool prints its version when it starts.
+> **Use a version newer than 0.10.0.** That one and all older ones leave some serial numbers in the files even with `--sanitize`. The tool prints its version when it starts.
 
 If you want to mask your serial numbers and other sensitive data before sharing:
 ```
@@ -337,7 +337,7 @@ They do **NOT** contain:
 pylxpweb-collect -u YOUR_EMAIL -p YOUR_PASSWORD --sanitize
 ```
 
-This replaces serial numbers like `1234567890` with `12******90` throughout the output files, making them safe to share publicly.
+This replaces serial numbers like `1234567890` with `12******90` throughout the output files. It also hides plant names, locations and account fields. File names have `x` instead of `*`. Please still look through the files before you share them publicly.
 
 ---
 

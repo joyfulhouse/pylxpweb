@@ -64,7 +64,7 @@ body:
       description: |
         Drag one of these into the box:
         - Home Assistant: the inverter's device page > ⋮ > Download diagnostics
-        - Everyone else: the zip from [`pylxpweb-collect --sanitize`](https://github.com/joyfulhouse/pylxpweb/blob/main/docs/COLLECT_DEVICE_DATA.md). It only reads. Use a version newer than 0.10.0b26: older ones, including 0.9.40, leave some serial numbers in the file.
+        - Everyone else: the zip from [`pylxpweb-collect --sanitize`](https://github.com/joyfulhouse/pylxpweb/blob/main/docs/COLLECT_DEVICE_DATA.md). It only reads. Use a version newer than 0.10.0: that one and all older ones leave some serial numbers in the file.
 
         A file made in daylight, with all PV inputs producing, helps most.
 

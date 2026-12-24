@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from abc import abstractmethod
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -19,6 +20,7 @@ from pylxpweb.constants import (
     DEVICE_TYPE_CODE_GRIDBOSS,
     DEVICE_TYPE_CODE_SNA_6000XP,
     DEVICE_TYPE_CODE_SNA_PRO_EU,
+    HOLD_AC_CHARGE_POWER_CMD,
     MAX_REGISTERS_PER_READ,
     ONGRID_DISCHARGE_CUTOFF_SOC_MAX,
     ONGRID_DISCHARGE_CUTOFF_SOC_MIN,
@@ -57,6 +59,17 @@ from ._features import (
 from ._runtime_properties import InverterRuntimePropertiesMixin
 
 _LOGGER = logging.getLogger(__name__)
+
+# Cloud runtime of an inverter with a healthy local link: only a few fields have
+# no local register (eg4_web_monitor#858), so it is read on its own
+# slow clock, and not on the runtime TTL, to keep the number of portal requests low.
+_HYBRID_CLOUD_RUNTIME_INTERVAL_SECONDS = 300.0
+
+# Upper limit for one such read, including login, retries and backoff.  It must
+# stay above the client's longest backoff (BACKOFF_MAX_DELAY_SECONDS, waited before
+# the request is sent): only a successful request ends the backoff, so a shorter
+# limit would cancel every read after a longer portal outage.
+_HYBRID_CLOUD_RUNTIME_TIMEOUT_SECONDS = 120.0
 
 # A never-evict battery accumulator (eg4_web_monitor#258) keeps re-presenting a
 # battery the firmware stopped surfacing locally, with its last_seen frozen.  In
@@ -184,6 +197,12 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         self._runtime_cache_time: datetime | None = None
         self._runtime_cache_ttl = timedelta(seconds=30)  # 30-second TTL for runtime
         self._runtime_cache_lock = asyncio.Lock()
+        # Last cloud read of _runtime with current values. _runtime_cache_time
+        # can't tell, because local reads set it too.
+        self._cloud_runtime_monotonic: float | None = None
+        # Clock and running task of the slow cloud read with a local link
+        self._hybrid_cloud_runtime_attempt: float | None = None
+        self._hybrid_cloud_runtime_task: asyncio.Task[None] | None = None
 
         # Energy data cache
         self._energy_cache_time: datetime | None = None
@@ -359,6 +378,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
     def _on_local_transport_detached(self) -> None:
         """Drop local data and restore cloud cache TTLs after detachment."""
         super()._on_local_transport_detached()
+        if self._hybrid_cloud_runtime_task is not None:
+            self._hybrid_cloud_runtime_task.cancel()
         self._on_transport_link_down()
         self._energy = None
         self._runtime_cache_ttl = timedelta(seconds=30)
@@ -695,14 +716,63 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         smart-load split (``smartLoadPower`` / ``gridLoadPower``, GH
         eg4_web_monitor#222) — that have no Modbus register, so a healthy
         transport-only refresh loop would freeze them at the setup-time
-        ``_runtime`` snapshot.  Families without cloud-only live fields
-        return False so hybrid operation stays purely local for them.
-        Extend this consciously if another family grows cloud-only fields.
+        ``_runtime`` snapshot.  Every other family reads them on a slower
+        clock instead, see :meth:`_start_hybrid_cloud_runtime_read`.
+        Extend this consciously if another family needs them more often.
         """
         features = getattr(self, "_features", None)
         if features is None:
             return False
         return features.model_family is InverterFamily.EG4_OFFGRID
+
+    def _start_hybrid_cloud_runtime_read(self) -> None:
+        """Start a cloud runtime read, at most every 5 minutes.
+
+        Smart Load Power of an 18kPV or FlexBOSS exists only in the portal's
+        answer (eg4_web_monitor#858).  The caller doesn't wait for the read, and
+        it takes no lock that a local read needs, so a slow or failing portal
+        cannot delay or fail local data.  ``force`` has no effect on the clock.
+
+        This covers every family except EG4_OFFGRID, which has its own read (see
+        :attr:`_wants_hybrid_supplemental_runtime`).  The type code can't narrow it
+        down: some 18kPVs report code 44 and count as LXP.
+        """
+        if self._features.model_family is InverterFamily.EG4_OFFGRID:
+            return
+        if self._hybrid_cloud_runtime_task is not None:
+            return
+        now = time.monotonic()
+        last = self._hybrid_cloud_runtime_attempt
+        if last is not None and now - last < _HYBRID_CLOUD_RUNTIME_INTERVAL_SECONDS:
+            return
+        self._hybrid_cloud_runtime_attempt = now
+
+        task = asyncio.create_task(self._read_hybrid_cloud_runtime())
+        self._hybrid_cloud_runtime_task = task
+        # The client cancels it on close(), detaching the transport does too
+        owned = getattr(self._client, "_background_tasks", None)
+        if isinstance(owned, set):
+            owned.add(task)
+            task.add_done_callback(owned.discard)
+        task.add_done_callback(self._on_hybrid_cloud_runtime_done)
+
+    def _on_hybrid_cloud_runtime_done(self, _task: asyncio.Task[None]) -> None:
+        self._hybrid_cloud_runtime_task = None
+
+    async def _read_hybrid_cloud_runtime(self) -> None:
+        """Read the cloud runtime without touching the local read's lock or clock."""
+        try:
+            async with asyncio.timeout(_HYBRID_CLOUD_RUNTIME_TIMEOUT_SECONDS):
+                runtime = await self._client.api.devices.get_inverter_runtime(self.serial_number)
+        except Exception as err:
+            _LOGGER.debug("Cloud runtime read failed for %s: %s", self.serial_number, err)
+            return
+        if runtime.lost:
+            # The portal has no connection to the inverter and repeats old values
+            _LOGGER.debug("Cloud runtime of %s is not current, ignored", self.serial_number)
+            return
+        self._runtime = runtime
+        self._cloud_runtime_monotonic = time.monotonic()
 
     @property
     def _wants_hybrid_supplemental_battery(self) -> bool:
@@ -892,6 +962,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         )
         if supplemental_http_runtime:
             tasks.append(self._fetch_runtime_http())
+        elif self._transport is not None and not link_down and self._cloud_fallback_available:
+            self._start_hybrid_cloud_runtime_read()
 
         # Hybrid supplemental cloud battery (eg4_web_monitor#258): mirror of the
         # supplemental runtime above.  Some firmware exposes only 4 batteries
@@ -1019,7 +1091,9 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                 )
                 self._runtime = runtime_data
                 self._runtime_cache_time = datetime.now()
-                if runtime_data.lost:
+                if not runtime_data.lost:
+                    self._cloud_runtime_monotonic = time.monotonic()
+                else:
                     # The portal says the dongle is offline and is serving a
                     # frozen register mirror — arm the energy catch-up
                     # widening for the eventual reconnect delta (#479).
@@ -3167,6 +3241,9 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         The kW scale rests on EG4 hybrids only. Off-grid models use
         another unit in register 66 (docs/registers/FAMILIES.md).
 
+        The portal writes the value. Without a cloud connection, an EG4 hybrid
+        gets it through its local connection; other models raise.
+
         Args:
             power_kw: Power limit in kilowatts (0.0 to 15.0)
 
@@ -3175,6 +3252,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
 
         Raises:
             ValueError: If power_kw is out of valid range
+            LuxpowerDeviceError: Without a cloud connection, unless this is an
+                EG4 hybrid with a local connection
 
         Example:
             >>> await inverter.set_ac_charge_power(5.0)
@@ -3182,6 +3261,16 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         """
         if not 0.0 <= power_kw <= 15.0:
             raise ValueError(f"AC charge power must be between 0.0 and 15.0 kW, got {power_kw}")
+
+        if (
+            self._transport is not None
+            and not self._cloud_fallback_available
+            and self._features.model_family is InverterFamily.EG4_HYBRID
+        ):
+            # 0.1 kW steps, confirmed for this family only
+            return await self.write_transport_register(
+                HOLD_AC_CHARGE_POWER_CMD, round(power_kw * 10)
+            )
 
         # API accepts kW values directly
         return await self._write_named_parameter("HOLD_AC_CHARGE_POWER_CMD", power_kw)
@@ -5539,14 +5628,10 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             >>> inverter.power_rating_kw
             12
         """
+        rating = self._features.model_info.get_power_rating_kw(self.device_type_code)
         if self.model_family == InverterFamily.EG4_OFFGRID:
-            return (
-                self._features.model_info.get_power_rating_kw(self.device_type_code)
-                or self._discovered_xp_rating_kw
-            )
-        if self.device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
-            return 0
-        return self._features.model_info.power_rating_kw
+            return rating or self._discovered_xp_rating_kw
+        return rating
 
     @property
     def is_us_version(self) -> bool:
