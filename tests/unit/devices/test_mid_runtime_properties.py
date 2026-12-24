@@ -94,7 +94,7 @@ def mid_device_with_runtime() -> MIDDevice:
 
     mid_device = MIDDevice(
         client=mock_client,
-        serial_number="4524850115",
+        serial_number="0987654321",
         model="GridBOSS",
     )
 
@@ -162,7 +162,7 @@ def mid_device_without_runtime() -> MIDDevice:
 
     mid_device = MIDDevice(
         client=mock_client,
-        serial_number="4524850115",
+        serial_number="0987654321",
         model="GridBOSS",
     )
     mid_device._runtime = None
@@ -453,7 +453,7 @@ class TestACCouplePowerRemapping:
 
         mid_device = MIDDevice(
             client=mock_client,
-            serial_number="4524850115",
+            serial_number="0987654321",
             model="GridBOSS",
         )
 

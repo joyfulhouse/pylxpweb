@@ -54,7 +54,7 @@ def _row(
     *,
     start_time: str,
     in_progress: bool,
-    serial: str = "4413740117",
+    serial: str = "1234567891",
 ) -> FirmwareDeviceInfo:
     """A ``remoteUpdate/info`` row, in-progress or idle.
 
@@ -94,7 +94,7 @@ class ScriptedDevice(FirmwareUpdateMixin):
         self._init_firmware_update_cache()
         # The orchestrator logs against the host's serial (issue #353 chain
         # diagnostics), so the harness must carry one like a real device.
-        self.serial_number = "4413740117"
+        self.serial_number = "1234567891"
         self._checks = checks
         self._progresses = progresses or []
         self._start_results = start_results or []
@@ -1644,7 +1644,7 @@ class _BareHost(FirmwareUpdateMixin):
 
     def __init__(self, runtime_result: object) -> None:
         self._init_firmware_update_cache()
-        self.serial_number = "4413740117"
+        self.serial_number = "1234567891"
         self._runtime_result = runtime_result
         self._client = self._build_client()
 

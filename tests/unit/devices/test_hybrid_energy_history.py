@@ -109,7 +109,7 @@ async def test_source_clocks_and_publication(
 
 async def test_mid_http_runtime_does_not_replace_local_counters() -> None:
     client = Mock()
-    sample = Path(__file__).parent / "mid/samples/midbox_4524850115.json"
+    sample = Path(__file__).parent / "mid/samples/midbox_0987654321.json"
     cloud = MidboxRuntime.model_validate_json(sample.read_bytes())
     client.api.devices.get_midbox_runtime = AsyncMock(return_value=cloud)
     mid = MIDDevice(client, "A", "GridBOSS")
@@ -154,7 +154,7 @@ async def test_mid_http_runtime_does_not_replace_local_counters() -> None:
 async def test_rejected_mid_fallback_cannot_replace_smart_port_state() -> None:
     """A failed validation must never create a fresh port observation (#641)."""
     client = Mock()
-    sample = Path(__file__).parent / "mid/samples/midbox_4524850115.json"
+    sample = Path(__file__).parent / "mid/samples/midbox_0987654321.json"
     cloud = MidboxRuntime.model_validate_json(sample.read_bytes())
     cloud.midboxData.smartPort1Status = 1
     read = client.api.devices.get_midbox_runtime = AsyncMock(return_value=cloud)
@@ -222,7 +222,7 @@ async def test_delayed_mid_fallback_cannot_replace_recovered_local() -> None:
     async def delayed(_serial: str) -> MidboxRuntime:
         started.set()
         await release.wait()
-        sample = Path(__file__).parent / "mid/samples/midbox_4524850115.json"
+        sample = Path(__file__).parent / "mid/samples/midbox_0987654321.json"
         return MidboxRuntime.model_validate_json(sample.read_bytes())
 
     client = Mock()

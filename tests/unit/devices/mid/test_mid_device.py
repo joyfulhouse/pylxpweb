@@ -34,7 +34,7 @@ def mock_client() -> LuxpowerClient:
 @pytest.fixture
 def sample_midbox_runtime() -> MidboxRuntime:
     """Load sample midbox runtime data."""
-    sample_path = Path(__file__).parent / "samples" / "midbox_4524850115.json"
+    sample_path = Path(__file__).parent / "samples" / "midbox_0987654321.json"
     with open(sample_path) as f:
         data = json.load(f)
     return MidboxRuntime.model_validate(data)

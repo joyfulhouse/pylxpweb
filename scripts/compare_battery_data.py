@@ -142,7 +142,7 @@ async def read_web_api_battery_data() -> dict:
         devices = await client.api.devices.get_devices_list()
 
         # Find the FlexBOSS21 by serial
-        modbus_serial = os.environ.get("MODBUS_SERIAL", "52842P0581")
+        modbus_serial = os.environ.get("MODBUS_SERIAL", "")
         target_device = None
         for device in devices:
             if device.serialNum == modbus_serial:

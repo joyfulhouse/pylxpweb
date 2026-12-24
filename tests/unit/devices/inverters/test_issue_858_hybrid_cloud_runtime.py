@@ -25,7 +25,7 @@ from pylxpweb.devices.inverters.generic import GenericInverter
 from pylxpweb.models import InverterRuntime
 from pylxpweb.transports.data import BatteryBankData, InverterEnergyData, InverterRuntimeData
 
-SAMPLE = Path(__file__).parent / "samples" / "runtime_44300E0585.json"
+SAMPLE = Path(__file__).parent / "samples" / "runtime_1234E56789.json"
 PV_SERIES = 2092
 FLEXBOSS = 10284
 XP_6000 = 38
