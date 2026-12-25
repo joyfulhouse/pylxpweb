@@ -34,6 +34,8 @@ make new files with this version and replace the old ones. The details are under
   model isn't detected and the type code can't be read.
 - `quickChargeMinute` is `None` if register 234 is missing, not 0.
 - An impossible AC charge energy now rejects the whole energy reading of that cycle.
+- The batteries of an inverter disappear if the portal reports none for 5 minutes. They
+  stayed until a restart before.
 - `detect_features()` keeps the model it knew if the type code (register 19) can't be read,
   and stays undetected if it knew none. It stored an unknown model before.
 
@@ -54,9 +56,10 @@ Everything in this version was checked only with recorded and simulated data.
   owner is needed before the writes can change (#474).
 - In cloud mode, `write_parameters({66: raw})` (AC charge power) divides by 10 on every
   model. Off-grid models probably need the raw number (#463).
-- If the first energy reading after a start is wrong and a lifetime counter is really below
-  1000 kWh, all later readings of that inverter can be rejected until the next restart. This
-  now includes the AC charge energy.
+- If a wrong lifetime energy value was accepted, the correct readings after it are rejected
+  for a while: at least 10 minutes if the real total is below 1000 kWh, at least 30 minutes
+  if it is 0, and 3 to 5 readings otherwise. The last accepted values stay until then, on a
+  GridBOSS also power and voltage.
 
 ### Added
 
@@ -124,6 +127,12 @@ Everything in this version was checked only with recorded and simulated data.
   reported no battery for 5 minutes. They stay if the inverter is offline, or if the list is
   empty but a battery count is still there. An inverter without batteries is asked again
   every 10 minutes; it was never asked again before.
+- **One wrong lifetime energy value no longer stops an inverter's energy values until a
+  restart** (#508). After it, correct readings were rejected for good if the real total was
+  below 1000 kWh. Now rejected readings are accepted when at least 5 in a row over 10 minutes
+  agree with each other, so that no counter falls or jumps. If a counter that had a value
+  reads 0, it takes 30 minutes. From 1000 kWh upwards the old rule stays: 3 or 5 rejections in
+  a row. This applies to every lifetime counter of inverters and GridBOSS, from the portal too.
 - `pv_string_count` of a 12kPV is 2, not 3. EG4's spec sheet gives it two MPPTs. The 18kPV
   has the same type code and keeps 3; the power rating in `HOLD_MODEL` tells them apart.
 

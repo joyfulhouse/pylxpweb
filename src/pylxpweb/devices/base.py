@@ -19,6 +19,8 @@ from pylxpweb.exceptions import LuxpowerDeviceError
 from pylxpweb.validation import (
     MAX_ELAPSED_HOURS,
     MAX_ENERGY_DELTA,
+    is_new_baseline,
+    rejected_readings_agree,
     validate_daily_energy_bounds,
     validate_energy_monotonicity,
 )
@@ -123,6 +125,11 @@ class _EnergyHistory:
     lifetime: dict[str, float | None] | None = None
     daily: dict[str, float | None] | None = None
     reject_count: int = 0
+    # Rejected readings in a row that agree with each other: the latest value of
+    # each counter, how many there are, and when they began (monotonic)
+    rejected: dict[str, float | None] | None = None
+    agreeing: int = 0
+    agreeing_since: float = 0.0
     validation_calls: int = 0
     daily_change: float | None = None
     lifetime_change: float | None = None
@@ -841,7 +848,33 @@ class BaseDevice(ABC):
             self.serial_number,
             max_delta=max_delta,
         )
-        return result != "reject"
+        if result != "reject":
+            history.rejected, history.agreeing = None, 0
+            return True
+
+        # The counter that was rejected can really be this low, so accept the
+        # readings once enough of them agree (#508)
+        now = time.monotonic()
+        if history.rejected is not None and rejected_readings_agree(
+            history.rejected, curr_values, max_delta
+        ):
+            history.agreeing += 1
+        else:
+            history.rejected, history.agreeing, history.agreeing_since = {}, 1, now
+        history.rejected.update(
+            {key: value for key, value in curr_values.items() if value is not None}
+        )
+        seconds = now - history.agreeing_since
+        if not is_new_baseline(prev_values, history.rejected, history.agreeing, seconds):
+            return False
+        _LOGGER.warning(
+            "%s energy baseline replaced: %d rejected readings in %.0f minutes agree",
+            self.serial_number,
+            history.agreeing,
+            seconds / 60,
+        )
+        history.rejected, history.agreeing, history.reject_count = None, 0, 0
+        return True
 
     def _note_energy_source_stale(self) -> None:
         """Arm the catch-up widening: served energy data is known stale.
