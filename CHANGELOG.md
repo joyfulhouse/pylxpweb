@@ -17,8 +17,9 @@ make new files with this version and replace the old ones. The details are under
 
 **Calls that now raise an error**
 
-- `get_quick_charge_status` and `get_quick_charge_detail` raise `LuxpowerDeviceError` if the
-  answer lacks register 233. They said "off" before.
+- `get_quick_charge_status` and `get_quick_charge_detail` of an inverter with a transport
+  raise `LuxpowerDeviceError` if the answer lacks register 233. They said "off" before. With
+  the built-in transports it is the transport's own error, such as `TransportReadError`.
 - `HTTPTransport.read_parameters` raises `TransportReadError` if the portal's answer lacks a
   requested register, and for more than 127 registers.
 - Over the portal, `from_modbus_transport` refuses a GridBOSS and `MIDDevice.from_transport`
@@ -26,9 +27,11 @@ make new files with this version and replace the old ones. The details are under
 
 **Values that change**
 
-- A 12kPV has two PV strings, not three, so the values of a third one are gone.
-- The AC charge stop limit of a 12000XP and 6000XP comes from register 161. It is `None` if
-  the answer lacks the type code.
+- `pv_string_count` of a 12kPV is 2, not 3. The `pv3_*` values are still there; the count
+  tells which strings exist. It stays 3 if the power rating can't be read.
+- `get_ac_charge_soc_limits` and `get_ac_charge_settings` of a `HybridInverter` take the stop
+  limit of a 12000XP and 6000XP from register 161. On every model, the limit is `None` if the
+  model isn't detected and the type code can't be read.
 - `quickChargeMinute` is `None` if register 234 is missing, not 0.
 - An impossible AC charge energy now rejects the whole energy reading of that cycle.
 - `detect_features()` keeps the model it knew if the type code (register 19) can't be read,
@@ -36,8 +39,8 @@ make new files with this version and replace the old ones. The details are under
 
 **Writes that now work**
 
-- `set_ac_charge_power` on an EG4 hybrid that was created over the portal. It raised an error
-  before.
+- `set_ac_charge_power` on an EG4 hybrid from `from_modbus_transport` with an
+  `HTTPTransport`. It raised an error before.
 
 ### Not tested on real hardware
 
@@ -45,9 +48,10 @@ Everything in this version was checked only with recorded and simulated data.
 
 ### Known problems
 
-- `set_ac_charge_soc_limits`, `set_ac_charge(soc_limit=...)`, `set_ac_charge_soc_limit` and the
-  property `ac_charge_soc_limit` use register 67 on every model. The 12000XP and 6000XP stop
-  AC charging at register 161. A test by an owner is needed first (#474).
+- `set_ac_charge_soc_limits`, `set_ac_charge(soc_limit=...)`, `set_ac_charge_soc_limit`, the
+  property `ac_charge_soc_limit` and the portal methods in `client.api.control` use register
+  67 on every model. The 12000XP and 6000XP stop AC charging at register 161. A test by an
+  owner is needed before the writes can change (#474).
 - In cloud mode, `write_parameters({66: raw})` (AC charge power) divides by 10 on every
   model. Off-grid models probably need the raw number (#463).
 - If the first energy reading after a start is wrong and a lifetime counter is really below
@@ -83,7 +87,8 @@ Everything in this version was checked only with recorded and simulated data.
   run yet, each call also reads the type code (register 19). Without a type code in the
   answer the limit is `None`. Everything else about this limit still uses register 67 on
   every model: `set_ac_charge_soc_limits`, `set_ac_charge(soc_limit=...)`,
-  `set_ac_charge_soc_limit` and the property `ac_charge_soc_limit`.
+  `set_ac_charge_soc_limit`, the property `ac_charge_soc_limit` and the portal methods in
+  `client.api.control`.
 - **`get_quick_charge_status` and `get_quick_charge_detail` no longer say "off" when they
   can't tell** (#474). If a local answer lacks register 233, they raise
   `LuxpowerDeviceError`. If it lacks register 234, `quickChargeMinute` is `None`, not 0.
