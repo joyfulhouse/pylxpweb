@@ -949,6 +949,7 @@ class InverterEnergyData:
             "eps_energy_today": self.eps_energy_today,
             "eps_l1_energy_today": self.eps_l1_energy_today,
             "eps_l2_energy_today": self.eps_l2_energy_today,
+            "ac_charge_energy_today": self.ac_charge_energy_today,
         }
 
     def lifetime_energy_values(self) -> dict[str, float | None]:
@@ -968,6 +969,7 @@ class InverterEnergyData:
             "eps_energy_total": self.eps_energy_total,
             "eps_l1_energy_total": self.eps_l1_energy_total,
             "eps_l2_energy_total": self.eps_l2_energy_total,
+            "ac_charge_energy_total": self.ac_charge_energy_total,
         }
 
     def is_corrupt(self) -> bool:
