@@ -88,6 +88,13 @@ _HYBRID_CLOUD_RUNTIME_TIMEOUT_SECONDS = 120.0
 # poll interval, which can legitimately exceed this window.
 _SUPPLEMENTAL_BATTERY_STALE_AFTER = timedelta(minutes=2)
 
+# How long the portal must report no battery at all before the known ones are dropped.
+# The client serves an answer for up to a minute, so a count of answers would not do.
+_NO_BATTERIES_AFTER = timedelta(minutes=5)
+
+# How often an inverter without batteries is asked again
+_NO_BATTERIES_RECHECK = timedelta(minutes=30)
+
 # Whole-feed staleness backstop scale factor.  The gate is evaluated while
 # refresh() builds its task list — BEFORE this cycle's transport read — so the
 # newest last_seen is always ~one poll interval old at evaluation time.  The
@@ -230,6 +237,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         # (eg4_web_monitor#258).  The combined read keeps _battery_cache_time
         # fresh on its own, so the supplemental needs its own TTL gate.
         self._supplemental_battery_http_time: datetime | None = None
+        # Since when every answer of the portal has reported no battery
+        self._no_batteries_since: datetime | None = None
 
         # ===== Firmware Update Cache =====
         # Initialize firmware update detection (from FirmwareUpdateMixin)
@@ -797,7 +806,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             return False
         cloud_count = int(getattr(bank, "battery_count", 0) or 0)
         if cloud_count <= 0:
-            return False
+            return self._wants_empty_battery_bank(self._supplemental_battery_http_time)
         transport_battery = self._transport_battery
         if transport_battery is None:
             return True
@@ -944,8 +953,10 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                 tasks.append(self._fetch_energy())
 
             if battery_expired:
-                should_fetch_battery = self._battery_bank is None or (
-                    self._battery_bank and self._battery_bank.battery_count > 0
+                should_fetch_battery = (
+                    self._battery_bank is None
+                    or self._battery_bank.battery_count > 0
+                    or self._wants_empty_battery_bank(self._battery_cache_time)
                 )
                 if should_fetch_battery:
                     tasks.append(self._fetch_battery())
@@ -1212,7 +1223,10 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
 
                 # Update individual batteries
                 if battery_data.batteryArray:
+                    self._no_batteries_since = None
                     await self._update_batteries(battery_data.batteryArray)
+                else:
+                    self._drop_batteries_when_gone()
 
                 self._battery_cache_time = datetime.now()
             except (LuxpowerAPIError, LuxpowerConnectionError, LuxpowerDeviceError) as err:
@@ -1227,6 +1241,38 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                     err,
                     type(err).__name__,
                 )
+
+    def _drop_batteries_when_gone(self) -> None:
+        """Drop the known batteries when the portal has reported none for a while (#505).
+
+        A list can also be empty although batteries are connected, for example when
+        the inverter can't talk to them. Then a count is still there, and they stay.
+        """
+        bank = self._battery_bank
+        if bank is None or bank.battery_count > 0:
+            self._no_batteries_since = None
+            return
+        now = datetime.now()
+        self._no_batteries_since = self._no_batteries_since or now
+        if bank.batteries and now - self._no_batteries_since >= _NO_BATTERIES_AFTER:
+            _LOGGER.info(
+                "The portal reports no batteries for %s any more; dropping %d",
+                self.serial_number,
+                len(bank.batteries),
+            )
+            bank.batteries = []
+
+    def _wants_empty_battery_bank(self, last_read: datetime | None) -> bool:
+        """Whether to read a battery bank whose count is 0.
+
+        At the normal pace while batteries from earlier answers are still there,
+        then only now and then, in case one is connected.
+        """
+        bank = self._battery_bank
+        return bank is not None and (
+            bool(bank.batteries)
+            or self._is_cache_expired(last_read, _NO_BATTERIES_RECHECK, force=False)
+        )
 
     async def _fetch_supplemental_battery_http(self) -> None:
         """Refresh the cloud battery bank in hybrid (eg4_web_monitor#258).

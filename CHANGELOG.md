@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Cloud batteries no longer stay for good when the portal reports none any more** (#505),
+  for example after a battery moved to another inverter. They are dropped when every answer
+  for 5 minutes has reported no battery. If the list is empty but a battery count is still
+  there, they stay, because then the inverter may only have lost the connection to them. An
+  inverter without batteries is asked again every 30 minutes; it was never asked again before.
+
 ## [0.11.0] - 2026-12-25
 
 **If you shared files made with `pylxpweb-collect --sanitize`:** versions up to 0.10.0 left
