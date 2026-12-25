@@ -3,22 +3,30 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
+import os
+import re
+import signal
 import zipfile
 from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from aioresponses import aioresponses
 
+from pylxpweb import LuxpowerClient
 from pylxpweb.cli import collect_device_data
 from pylxpweb.cli.collect_device_data import (
     add_serial,
+    collect_serials,
     main_async,
     mask_serials,
     sanitize_output,
     sanitize_serial,
 )
+from pylxpweb.exceptions import LuxpowerAPIError
 
 SERIAL = "1234567890"
 SERIAL_MAP = {SERIAL: sanitize_serial(SERIAL)}
@@ -184,6 +192,28 @@ def test_plant_location_and_account_are_hidden() -> None:
     }
 
 
+@pytest.mark.parametrize("names", [("Smith", "Smith Home"), ("Smith Home", "Smith")])
+def test_plant_name_inside_another_one(names: tuple[str, ...]) -> None:
+    """No order of the names may leave "Home" readable."""
+    data = {"_errors": {"runtime": "{'a': 'Smith Home', 'b': 'Smith'}", "energy": "Smith Home"}}
+
+    assert sanitize_output(data, {}, names) == {
+        "_errors": {
+            "runtime": "{'a': 'My Solar System', 'b': 'My Solar System'}",
+            "energy": "My Solar System",
+        }
+    }
+
+
+def test_plant_name_quoted_with_escapes() -> None:
+    name = 'Zoë\'s "Home"'
+    data = {"_errors": {"runtime": f"Full response: {{'plantName': {name!r}}}"}}
+
+    result = sanitize_output(data, {}, {name, ""})
+
+    assert result["_errors"]["runtime"] == "Full response: {'plantName': 'My Solar System'}"
+
+
 async def test_no_file_of_a_run_has_a_serial(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -265,3 +295,89 @@ async def test_no_file_of_a_run_has_a_serial(
     everything = "".join(contents.values()) + capsys.readouterr().out
     for secret in (*account, *outside, "Smith Home"):
         assert secret not in everything
+
+
+async def test_answer_quoted_in_an_error_text() -> None:
+    """An answer without a message is quoted in full, with everything it holds."""
+    answer = {
+        "success": False,
+        "batterySn": "BA12345678",
+        "note": "BA12345678 of Smith Home",
+        "address": "1 Real Road",
+        "email": None,
+    }
+    client = LuxpowerClient("user", "password")
+    with aioresponses() as mocked:
+        mocked.post(re.compile(".*"), payload=answer, repeat=True)
+        with pytest.raises(LuxpowerAPIError) as error:
+            await client._request("POST", "/x")
+    await client.close()
+    data = {"_errors": {"runtime": f"LuxpowerAPIError: {error.value}"}}
+    serial_map: dict[str, str] = {}
+    collect_serials(data, serial_map)
+    assert list(serial_map) == ["BA12345678"]
+
+    text = sanitize_output(data, {}, {"Smith Home"})["_errors"]["runtime"]
+
+    expected = {
+        **answer,
+        "batterySn": "BA******78",
+        "note": "BA******78 of My Solar System",
+        "address": "123 Example Street",
+    }
+    assert text.endswith(f"No error message. Full response: {expected}")
+
+
+def test_unreadable_quoted_answer_is_left_out() -> None:
+    data = {"_errors": {"runtime": "Error: Full response: {'address': '1 Real Road', 'a': nan}"}}
+
+    assert sanitize_output(data, {}) == {"_errors": {"runtime": "Error: Full response: left out"}}
+
+
+@pytest.mark.parametrize("finished", [1, 0])
+def test_ctrl_c_saves_the_finished_devices(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    finished: int,
+) -> None:
+    devices = [
+        {
+            "serial_num": serial,
+            "device_type": "18K PV",
+            "plant_id": 1,
+            "plant_name": "Smith Home",
+            "status": "Online",
+        }
+        for serial in ("52123E4578", "52993E4578", "4100112233")
+    ]
+    started: list[str] = []
+
+    async def collect(_client: Any, serial: str, device_type: str, include_api: bool) -> Any:
+        started.append(serial)
+        if len(started) > finished:
+            os.kill(os.getpid(), signal.SIGINT)
+            await asyncio.sleep(30)
+        return {"metadata": {"serial_num": serial, "device_type": device_type}}, None
+
+    monkeypatch.setattr(collect_device_data, "LuxpowerClient", MagicMock())
+    monkeypatch.setattr(
+        collect_device_data, "discover_all_devices", AsyncMock(return_value=devices)
+    )
+    monkeypatch.setattr(collect_device_data, "collect_single_device", collect)
+    monkeypatch.setattr(collect_device_data, "create_markdown_report", lambda data: str(data))
+    args = argparse.Namespace(
+        username="u", password="p", base_url=None, output_dir=str(tmp_path), sanitize=True,
+        no_api=True,
+    )  # fmt: skip
+
+    assert asyncio.run(main_async(args)) == 130
+
+    assert len(started) == finished + 1
+    archives = list(tmp_path.glob("*.zip"))
+    assert len(archives) == finished
+    for archive in archives:
+        with zipfile.ZipFile(archive) as zipped:
+            assert sorted(zipped.namelist()) == ["18KPV_52xxxxxx78.json", "18KPV_52xxxxxx78.md"]
+            assert b"52123E4578" not in b"".join(map(zipped.read, zipped.namelist()))
+    assert "Collection Complete" not in capsys.readouterr().out

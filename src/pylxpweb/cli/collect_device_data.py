@@ -25,6 +25,7 @@ For detailed instructions, see: https://github.com/joyfulhouse/pylxpweb/blob/mai
 from __future__ import annotations
 
 import argparse
+import ast
 import asyncio
 import json
 import re
@@ -83,6 +84,12 @@ _ACCOUNT_KEYS = {"username", "realname", "email", "phone", "phonenumber", "ip"}
 
 _PLANT_PLACEHOLDER = "My Solar System"
 
+# The client puts this before an answer that it quotes in an error text
+_QUOTED_ANSWER = "Full response: "
+
+# What a shell reports for a program stopped with Ctrl+C
+_EXIT_INTERRUPTED = 130
+
 
 def add_serial(serial: str, serial_map: dict[str, str]) -> str:
     """Put a serial number into ``serial_map`` (in upper case) and return its mask.
@@ -116,6 +123,21 @@ def _serials_in(text: str) -> list[str]:
     ]
 
 
+def _quoted_answer(text: str) -> tuple[str, Any]:
+    """Split an error text into its own words and the answer it quotes, or None.
+
+    Only as data can the answer be sanitized by its field names. If it can't be
+    read, it is left out.
+    """
+    words, marker, answer = text.partition(_QUOTED_ANSWER)
+    if not marker:
+        return text, None
+    try:
+        return words + marker, ast.literal_eval(answer)
+    except (ValueError, SyntaxError, MemoryError, RecursionError):
+        return words + marker, "left out"
+
+
 def collect_serials(value: Any, serial_map: dict[str, str], key: str = "") -> None:
     """Add every serial number in ``value`` to ``serial_map``.
 
@@ -131,6 +153,9 @@ def collect_serials(value: Any, serial_map: dict[str, str], key: str = "") -> No
             collect_serials(item, serial_map, key)
     elif isinstance(value, (str, int)) and not isinstance(value, bool):
         text = str(value)
+        answer = _quoted_answer(text)[1]
+        if answer is not None:
+            collect_serials(answer, serial_map)
         found = _BATTERY_KEY.findall(text)
         if _SERIAL_KEY.search(key):
             found += _serials_in(text)
@@ -211,7 +236,7 @@ def sanitize_output(
         name = key.lower()
         if isinstance(value, dict):
             if key == "_errors":
-                return {endpoint: hide_plants(str(text)) for endpoint, text in value.items()}
+                return {endpoint: hide_in_error(str(text)) for endpoint, text in value.items()}
             return {item_key: hide(item, str(item_key)) for item_key, item in value.items()}
         if isinstance(value, list):
             return [hide(item, key) for item in value]
@@ -227,10 +252,17 @@ def sanitize_output(
             return "hidden"
         return value
 
+    # An error text can quote an answer as Python shows it. Longest first, so that
+    # "Smith" can't leave a part of "Smith Home"
+    quoted = {form for name in plant_names if name for form in (name, repr(name)[1:-1])}
+    plants = re.compile("|".join(map(re.escape, sorted(quoted, key=len, reverse=True))))
+
     def hide_plants(text: str) -> str:
-        for plant_name in filter(None, plant_names):
-            text = text.replace(plant_name, _PLANT_PLACEHOLDER)
-        return text
+        return plants.sub(_PLANT_PLACEHOLDER, text) if quoted else text
+
+    def hide_in_error(text: str) -> str:
+        words, answer = _quoted_answer(text)
+        return hide_plants(words if answer is None else f"{words}{hide(answer)}")
 
     masked: dict[str, Any] = mask_serials(hide(data), serial_map)
     return masked
@@ -957,21 +989,31 @@ async def main_async(args: argparse.Namespace) -> int:
 
             # Collect data from each device
             collected: list[tuple[dict[str, Any], dict[str, Any] | None]] = []
-            for i, device in enumerate(devices, 1):
-                print(f"\n[{i}/{len(devices)}] Processing: {device['device_type']}")
-                print(f"  Serial: {device['display_serial']}")
-                print(f"  Status: {device['status']}")
+            interrupted = False
+            try:
+                for i, device in enumerate(devices, 1):
+                    print(f"\n[{i}/{len(devices)}] Processing: {device['device_type']}")
+                    print(f"  Serial: {device['display_serial']}")
+                    print(f"  Status: {device['status']}")
 
-                result = await collect_single_device(
-                    client,
-                    device["serial_num"],
-                    device["device_type"],
-                    include_api=include_api,
-                )
+                    result = await collect_single_device(
+                        client,
+                        device["serial_num"],
+                        device["device_type"],
+                        include_api=include_api,
+                    )
 
-                if result:
-                    collected.append(result)
-                    print("  Done!")
+                    if result:
+                        collected.append(result)
+                        print("  Done!")
+            except asyncio.CancelledError:
+                # Ctrl+C: asyncio.run() cancels this task once
+                interrupted = True
+                print("\nInterrupted.")
+                if not collected:
+                    print("No device was finished, so there is nothing to save.")
+                    return _EXIT_INTERRUPTED
+                print(f"Saving the {len(collected)} finished device(s) of {len(devices)}.")
 
             if not collected:
                 print("\nNo data was collected. All devices may be offline.")
@@ -993,7 +1035,7 @@ async def main_async(args: argparse.Namespace) -> int:
             # Print summary
             print()
             print("=" * 70)
-            print("  Collection Complete!")
+            print("  Collection Interrupted" if interrupted else "  Collection Complete!")
             print("=" * 70)
             print()
             print(f"Files created in: {output_dir.absolute()}")
@@ -1009,7 +1051,7 @@ async def main_async(args: argparse.Namespace) -> int:
             # Print upload instructions with pre-filled issue link
             print_upload_instructions(devices, created_files, zip_path, sanitize)
 
-            return 0
+            return _EXIT_INTERRUPTED if interrupted else 0
 
     except Exception as e:
         print(f"\nError: {e}")
