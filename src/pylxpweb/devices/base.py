@@ -125,9 +125,11 @@ class _EnergyHistory:
     lifetime: dict[str, float | None] | None = None
     daily: dict[str, float | None] | None = None
     reject_count: int = 0
-    # The last rejected reading, and how many in a row agree with each other
+    # Rejected readings in a row that agree with each other: the latest value of
+    # each counter, how many there are, and when they began (monotonic)
     rejected: dict[str, float | None] | None = None
     agreeing: int = 0
+    agreeing_since: float = 0.0
     validation_calls: int = 0
     daily_change: float | None = None
     lifetime_change: float | None = None
@@ -852,17 +854,24 @@ class BaseDevice(ABC):
 
         # The counter that was rejected can really be this low, so accept the
         # readings once enough of them agree (#508)
-        follows = history.rejected is not None and rejected_readings_agree(
+        now = time.monotonic()
+        if history.rejected is not None and rejected_readings_agree(
             history.rejected, curr_values, max_delta
+        ):
+            history.agreeing += 1
+        else:
+            history.rejected, history.agreeing, history.agreeing_since = {}, 1, now
+        history.rejected.update(
+            {key: value for key, value in curr_values.items() if value is not None}
         )
-        history.agreeing = history.agreeing + 1 if follows else 1
-        history.rejected = dict(curr_values)
-        if not is_new_baseline(prev_values, curr_values, history.agreeing):
+        seconds = now - history.agreeing_since
+        if not is_new_baseline(prev_values, history.rejected, history.agreeing, seconds):
             return False
         _LOGGER.warning(
-            "%s energy baseline replaced: the last %d rejected readings agree with each other",
+            "%s energy baseline replaced: %d rejected readings in %.0f minutes agree",
             self.serial_number,
             history.agreeing,
+            seconds / 60,
         )
         history.rejected, history.agreeing, history.reject_count = None, 0, 0
         return True

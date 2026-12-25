@@ -23,7 +23,7 @@ _LOGGER = logging.getLogger(__name__)
 
 # Lifetime energy (kWh) from which a value is accepted after a few rejections
 # in a row.  Below it the rejected readings must also agree with each other,
-# because a wrong value is often small (see ``AGREEING_READS``).
+# and for longer, because a wrong value is often small (``AGREEING_READS``).
 MIN_LIFETIME_KWH = 1000.0
 
 # Default maximum plausible energy increase per poll cycle (kWh).
@@ -52,14 +52,16 @@ UPWARD_SELF_HEAL_THRESHOLD = 5
 # real values return, bounding the damage to a transient.
 MAX_LIFETIME_KWH = 999_999.0
 
-# Rejected readings in a row that must agree with each other before they replace
-# a baseline whatever their size.  A counter can be below MIN_LIFETIME_KWH for
-# years, for example the AC charge energy (#508).
+# Rejected readings that agree with each other replace a baseline whatever their
+# size.  A counter can be below MIN_LIFETIME_KWH for years, for example the AC
+# charge energy (#508).  They must go on for a while and not only be many: one
+# answer can be read several times, and the portal repeats its last one.
 AGREEING_READS = 5
+AGREEING_SECONDS = 600.0
 
 # The same if a counter that had a value reads 0.  A wrong 0 would later make the
 # whole lifetime total count as new energy, so this takes longer.
-AGREEING_READS_ZERO = 20
+AGREEING_SECONDS_ZERO = 1800.0
 
 EnergyValidationResult = Literal["valid", "reject", "self_healed"]
 
@@ -168,40 +170,40 @@ def rejected_readings_agree(
     curr_values: dict[str, float | None],
     max_delta: float = MAX_ENERGY_DELTA,
 ) -> bool:
-    """Whether a rejected reading plausibly follows the rejected one before it.
+    """Whether a rejected reading plausibly follows the rejected ones before it.
 
     Real counters go on like this: none falls and none jumps. Random wrong values
-    don't.
+    don't. A counter that one of the readings lacks says nothing, because not
+    every kind of read has every counter.
     """
-    if prev_rejected.keys() != curr_values.keys():
-        return False
     for key, curr in curr_values.items():
-        prev = prev_rejected[key]
-        if prev is None and curr is None:
-            continue
-        if prev is None or curr is None or not 0 <= curr - prev <= max_delta:
+        prev = prev_rejected.get(key)
+        if prev is not None and curr is not None and not 0 <= curr - prev <= max_delta:
             return False
     return True
 
 
 def is_new_baseline(
     prev_values: dict[str, float | None],
-    curr_values: dict[str, float | None],
+    rejected: dict[str, float | None],
     agreeing: int,
+    seconds: float,
 ) -> bool:
     """Whether rejected readings that agree with each other are the real counters.
 
     Args:
         prev_values: The accepted reading that they contradict.
-        curr_values: The latest of the rejected readings.
-        agreeing: How many of them in a row agree, with this one.
+        rejected: The latest value of each counter in the rejected readings.
+        agreeing: How many of them in a row agree.
+        seconds: The time from the first to the last of them.
     """
-    values = [value for value in curr_values.values() if value is not None]
+    values = [value for value in rejected.values() if value is not None]
     if not any(values) or max(values) > MAX_LIFETIME_KWH:
         # Only zeros is an empty answer, however often it comes
         return False
-    fell_to_zero = any(curr == 0 and prev_values.get(key) for key, curr in curr_values.items())
-    return agreeing >= (AGREEING_READS_ZERO if fell_to_zero else AGREEING_READS)
+    fell_to_zero = any(curr == 0 and prev_values.get(key) for key, curr in rejected.items())
+    needed = AGREEING_SECONDS_ZERO if fell_to_zero else AGREEING_SECONDS
+    return agreeing >= AGREEING_READS and seconds >= needed
 
 
 # ============================================================================

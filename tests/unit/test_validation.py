@@ -860,12 +860,12 @@ class TestAcChargeEnergy:
         )
         return dev._accept_energy_snapshot(snapshot, dev._local_energy_history)
 
-    def _device(self, total: float | None = 2547.0) -> BaseDevice:
+    def _device(self) -> BaseDevice:
         dev = _make_device()
         dev._rated_power_kw = 12.0
         dev._max_energy_delta = 18.0
         for _ in range(WARMUP_READS + 2):
-            assert self._accept(dev, total=total)
+            assert self._accept(dev)
         return dev
 
     def test_lifetime_that_falls_or_jumps_is_rejected(self) -> None:
@@ -889,61 +889,145 @@ class TestAcChargeEnergy:
         assert self._accept(dev, today=0.0)
         assert self._accept(dev, total=None, today=None)
 
+
+class TestRecoveryAfterAWrongReading:
+    """Correct readings are accepted again without a restart (#508)."""
+
+    @pytest.fixture(autouse=True)
+    def clock(self, monkeypatch: pytest.MonkeyPatch) -> MagicMock:
+        clock = MagicMock(return_value=1000.0)
+        monkeypatch.setattr("pylxpweb.devices.base.time", MagicMock(monotonic=clock))
+        return clock
+
+    @staticmethod
+    def _poll(
+        dev: BaseDevice, clock: MagicMock, total: float, *, polls: int = 1, reads: int = 1
+    ) -> list[bool]:
+        """Read every 30 seconds; a second read of a poll lacks some counters."""
+        accepted = []
+        for _ in range(polls):
+            clock.return_value += 30
+            for read in range(reads):
+                snapshot = InverterEnergyData(
+                    grid_import_total=5000.0,
+                    ac_charge_energy_total=total,
+                    eps_l1_energy_total=None if read else 700.0,
+                )
+                accepted.append(dev._accept_energy_snapshot(snapshot, dev._local_energy_history))
+        return accepted
+
+    @staticmethod
+    def _device() -> BaseDevice:
+        dev = _make_device()
+        dev._rated_power_kw = 12.0
+        dev._max_energy_delta = 18.0
+        return dev
+
+    @pytest.mark.parametrize("reads", [1, 2])
     @pytest.mark.parametrize(
         ("wrong", "real", "rejected"),
         [
-            ([6853.6], 300.0, 4),
-            ([0.0], 300.0, 4),
-            ([300.0, 312.8], 300.0, 4),
-            ([300.0, *[6853.6] * 5], 300.0, 4),
+            ([6853.6], 300.0, 20),
+            ([0.0], 300.0, 20),
+            ([300.0, 312.8], 300.0, 20),
+            ([300.0, *[6853.6] * 5], 300.0, 20),
             ([7853.6], 1300.0, 2),
         ],
     )
-    def test_correct_readings_come_back_after_a_wrong_one(
-        self, wrong: list[float], real: float, rejected: int
+    def test_the_sequences_of_the_issue(
+        self, clock: MagicMock, wrong: list[float], real: float, rejected: int, reads: int
     ) -> None:
-        """The five sequences of #508; the real total can be below 1000 kWh."""
-        dev = self._device(None)
+        dev = self._device()
         for total in wrong:
-            self._accept(dev, total=total)
+            self._poll(dev, clock, total)
         assert dev._local_energy_history.lifetime["ac_charge_energy_total"] == wrong[-1]
 
-        readings = [self._accept(dev, total=real + step / 10) for step in range(9)]
+        accepted = self._poll(dev, clock, real, polls=30, reads=reads)
 
-        assert readings == [False] * rejected + [True] * (9 - rejected)
+        if real < 1000:
+            assert accepted.index(True) == rejected * reads
+        assert all(accepted[rejected * reads :])
+        assert dev._local_energy_history.lifetime["ac_charge_energy_total"] == real
 
-    def test_wrong_readings_that_differ_are_never_accepted(self) -> None:
-        dev = self._device(300.0)
-
-        for _ in range(10):
-            for total in (0.0, 45.1, 12.8, 999.9, 0.3):
-                assert not self._accept(dev, total=total)
-        assert self._accept(dev, total=300.1)
-
-    def test_a_correct_reading_restarts_the_count(self) -> None:
+    def test_recovery_while_the_counters_go_on(self, clock: MagicMock) -> None:
         dev = self._device()
+        self._poll(dev, clock, 6853.6)
 
-        for _ in range(3):
-            for _ in range(4):
-                assert not self._accept(dev, total=12.0)
-            assert self._accept(dev)
+        accepted = [self._poll(dev, clock, 300.0 + step / 10)[0] for step in range(25)]
 
-    def test_zero_needs_many_readings(self) -> None:
-        """An inverter that never charges from the grid stays at 0."""
+        assert accepted == [False] * 20 + [True] * 5
+
+    def test_many_reads_of_one_answer_are_not_enough(self, clock: MagicMock) -> None:
         dev = self._device()
+        self._poll(dev, clock, 2547.0)
 
-        readings = [self._accept(dev, total=0.0) for _ in range(21)]
+        assert not any(self._poll(dev, clock, 12.0, reads=50))
+        assert self._poll(dev, clock, 2547.0) == [True]
 
-        assert readings == [False] * 19 + [True] * 2
-
-    def test_only_zeros_are_never_accepted(self) -> None:
+    def test_few_reads_in_a_long_time_are_not_enough(self, clock: MagicMock) -> None:
         dev = self._device()
-        zeros = InverterEnergyData(grid_import_total=0.0, ac_charge_energy_total=0.0)
+        self._poll(dev, clock, 2547.0)
+
+        for _ in range(4):
+            clock.return_value += 1200
+            assert self._poll(dev, clock, 12.0) == [False]
+
+    def test_wrong_readings_that_differ_are_never_accepted(self, clock: MagicMock) -> None:
+        dev = self._device()
+        self._poll(dev, clock, 300.0)
 
         for _ in range(50):
+            for total in (0.0, 45.1, 12.8, 999.9, 0.3):
+                assert self._poll(dev, clock, total) == [False]
+        assert self._poll(dev, clock, 300.1) == [True]
+
+    def test_a_fall_is_seen_over_a_missing_value(self, clock: MagicMock) -> None:
+        """The counter falls again and again, but every second read lacks it."""
+        dev = self._device()
+        eps = [800.0]
+
+        def read(l1: float | None) -> bool:
+            clock.return_value += 30
+            snapshot = InverterEnergyData(ac_charge_energy_total=300.0, eps_l1_energy_total=l1)
+            return dev._accept_energy_snapshot(snapshot, dev._local_energy_history)
+
+        dev._accept_energy_snapshot(
+            InverterEnergyData(ac_charge_energy_total=6853.6, eps_l1_energy_total=900.0),
+            dev._local_energy_history,
+        )
+        for _ in range(100):
+            eps[0] -= 1
+            assert not read(eps[0])
+            assert not read(None)
+
+    def test_a_correct_reading_restarts_the_count(self, clock: MagicMock) -> None:
+        dev = self._device()
+        self._poll(dev, clock, 2547.0)
+
+        for _ in range(3):
+            assert not any(self._poll(dev, clock, 12.0, polls=20))
+            assert self._poll(dev, clock, 2547.0) == [True]
+
+    def test_zero_takes_longer(self, clock: MagicMock) -> None:
+        """An inverter that never charges from the grid stays at 0."""
+        dev = self._device()
+        self._poll(dev, clock, 6853.6)
+
+        accepted = self._poll(dev, clock, 0.0, polls=62)
+
+        assert accepted == [False] * 60 + [True] * 2
+
+    def test_only_zeros_are_never_accepted(self, clock: MagicMock) -> None:
+        dev = self._device()
+        self._poll(dev, clock, 2547.0)
+        zeros = InverterEnergyData(grid_import_total=0.0, ac_charge_energy_total=0.0)
+
+        for _ in range(200):
+            clock.return_value += 30
             assert not dev._accept_energy_snapshot(zeros, dev._local_energy_history)
 
-    def test_impossibly_high_is_never_accepted(self) -> None:
+    def test_impossibly_high_is_never_accepted(self, clock: MagicMock) -> None:
         dev = self._device()
+        self._poll(dev, clock, 2547.0)
 
-        assert not any(self._accept(dev, total=1_500_000.0) for _ in range(30))
+        assert not any(self._poll(dev, clock, 1_500_000.0, polls=100))
