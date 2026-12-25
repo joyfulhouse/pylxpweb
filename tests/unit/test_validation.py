@@ -7,6 +7,7 @@ from unittest.mock import MagicMock
 
 from pylxpweb.devices.base import WARMUP_READS, BaseDevice
 from pylxpweb.devices.models import DeviceInfo, Entity
+from pylxpweb.transports.data import InverterEnergyData
 from pylxpweb.validation import (
     DAILY_ENERGY_MARGIN,
     DEFAULT_RATED_POWER_KW,
@@ -837,3 +838,51 @@ class TestLifetimeCatchupWidening:
         assert dev._http_energy_history.stale is False
         dev._note_energy_source_stale()
         assert dev._http_energy_history.stale is True
+
+
+class TestAcChargeEnergy:
+    """A wrong AC charge counter (I32, I48-I49) rejects the whole read (#501).
+
+    EG4 Web Monitor subtracts it to get the consumption of a 12000XP, so a wrong 0
+    would count as used energy.
+    """
+
+    @staticmethod
+    def _accept(
+        dev: BaseDevice, *, total: float | None = 2547.0, today: float | None = 4.0
+    ) -> bool:
+        snapshot = InverterEnergyData(
+            grid_import_total=5000.0,
+            ac_charge_energy_total=total,
+            ac_charge_energy_today=today,
+        )
+        return dev._accept_energy_snapshot(snapshot, dev._local_energy_history)
+
+    def _device(self) -> BaseDevice:
+        dev = _make_device()
+        dev._rated_power_kw = 12.0
+        dev._max_energy_delta = 18.0
+        for _ in range(WARMUP_READS + 2):
+            assert self._accept(dev)
+        return dev
+
+    def test_lifetime_that_falls_or_jumps_is_rejected(self) -> None:
+        dev = self._device()
+
+        assert not self._accept(dev, total=0.0)
+        assert not self._accept(dev, total=9100.0)
+        assert self._accept(dev, total=2547.1)
+
+    def test_daily_that_jumps_is_rejected(self) -> None:
+        dev = self._device()
+
+        assert not self._accept(dev, today=3000.0)
+        assert not self._accept(dev, today=40.0)
+        assert self._accept(dev, today=4.1)
+
+    def test_daily_reset_and_missing_values_are_accepted(self) -> None:
+        """The daily counter may fall at any time, also apart from the others."""
+        dev = self._device()
+
+        assert self._accept(dev, today=0.0)
+        assert self._accept(dev, total=None, today=None)

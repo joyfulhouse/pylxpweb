@@ -630,6 +630,7 @@ class TestInverterEnergyLifetimeValues:
             eps_energy_total=800.0,
             eps_l1_energy_total=900.0,
             eps_l2_energy_total=1000.0,
+            ac_charge_energy_total=1100.0,
         )
         result = data.lifetime_energy_values()
         assert result == {
@@ -643,6 +644,7 @@ class TestInverterEnergyLifetimeValues:
             "eps_energy_total": 800.0,
             "eps_l1_energy_total": 900.0,
             "eps_l2_energy_total": 1000.0,
+            "ac_charge_energy_total": 1100.0,
         }
 
     def test_none_fields_preserved(self) -> None:
@@ -650,7 +652,11 @@ class TestInverterEnergyLifetimeValues:
         data = InverterEnergyData()
         result = data.lifetime_energy_values()
         assert all(v is None for v in result.values())
-        assert len(result) == 10
+        assert len(result) == 11
+
+    def test_impossible_ac_charge_energy_is_corrupt(self) -> None:
+        assert not InverterEnergyData(ac_charge_energy_total=2547.0).is_corrupt()
+        assert InverterEnergyData(ac_charge_energy_total=6_553_600.0).is_corrupt()
 
 
 class TestMidboxRuntimeLifetimeValues:
