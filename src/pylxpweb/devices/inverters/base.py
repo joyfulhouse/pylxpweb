@@ -515,6 +515,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
 
         # Read device type code from register 19 to determine model family
         device_type_code = 0
+        type_code_read = False
         model_family = InverterFamily.UNKNOWN
         detected_model = model
         model_info = InverterModelInfo()
@@ -524,6 +525,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             params = await transport.read_parameters(19, 1)
             if 19 in params:
                 device_type_code = params[19]
+                type_code_read = True
 
                 # Check for GridBOSS/MIDbox - these are not inverters
                 if device_type_code == DEVICE_TYPE_CODE_GRIDBOSS:
@@ -644,7 +646,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             inverter._features.model_info = model_info
         if model_family == InverterFamily.EG4_OFFGRID:
             inverter._discovered_xp_rating_kw = model_info.get_power_rating_kw(device_type_code)
-        inverter._features_detected = True
+        # After a failed read, detect_features() has to try again
+        inverter._features_detected = type_code_read
 
         # Propagate the model's PV (MPPT) string count to the transport so it
         # reads/parses pv4-6 registers only for >3-string models.  Residential
@@ -5435,6 +5438,9 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
            not exist on specific firmware versions
 
         Feature detection results are cached. Use `force=True` to re-detect.
+        Without a device type code in the parameters (its read failed), nothing is
+        cached: the features known before stay, and the next call tries again with
+        the parameters loaded by then.
 
         Args:
             force: If True, re-detect features even if already cached
@@ -5466,9 +5472,11 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             return self._features
 
         # Layer 1: Get device type code
-        device_type_code = self.parameters.get("HOLD_DEVICE_TYPE_CODE", 0)
-        if isinstance(device_type_code, str):
-            device_type_code = int(device_type_code)
+        raw_type_code: Any = self.parameters.get("HOLD_DEVICE_TYPE_CODE")
+        type_code_read = raw_type_code not in (None, "")
+        if not type_code_read and self.device_type_code:
+            return self._features
+        device_type_code = int(raw_type_code) if type_code_read else 0
 
         if not device_type_code and self.device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
             return self._features
@@ -5492,7 +5500,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         else:
             await self._probe_optional_features()
 
-        self._features_detected = True
+        self._features_detected = type_code_read
 
         # Keep the transport's PV string count in sync so pv4-6 registers are
         # read/parsed only for >3-string models (residential keeps default 3).

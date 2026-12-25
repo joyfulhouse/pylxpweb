@@ -113,6 +113,11 @@ class TestFromModbusTransport:
         assert inverter.model == "Unknown"
         assert inverter._features.model_family == InverterFamily.UNKNOWN
 
+        # Once the registers can be read, the model is detected
+        transport.read_named_parameters = AsyncMock(return_value={"HOLD_DEVICE_TYPE_CODE": 2092})
+        features = await inverter.detect_features()
+        assert features.model_family == InverterFamily.EG4_HYBRID
+
     @pytest.mark.asyncio
     async def test_handles_empty_device_type_response(self) -> None:
         """Test handling when device type register returns empty."""

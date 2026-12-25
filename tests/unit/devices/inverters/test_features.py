@@ -789,6 +789,41 @@ class TestBaseInverterFeatureDetection:
         features3 = await sna_inverter.detect_features(force=True)
         assert features3.device_type_code == 12  # Now LXP-EU
 
+    @pytest.mark.parametrize("missing", [{}, {"HOLD_DEVICE_TYPE_CODE": None}])
+    async def test_missing_type_code_is_not_cached(
+        self, sna_inverter: ConcreteInverter, missing: dict[str, None]
+    ) -> None:
+        """A failed read of registers 0-126 must not leave the model unknown for good."""
+        complete = dict(sna_inverter.parameters or {})
+        sna_inverter.parameters = {"SNA_HOLD_QUICK_CHARGE_MINUTE": 30, **missing}
+
+        features = await sna_inverter.detect_features()
+        assert features.model_family == InverterFamily.UNKNOWN
+        assert features.device_type_code == 0
+        assert features.quick_charge_minute is True
+
+        sna_inverter.parameters = complete
+        features = await sna_inverter.detect_features()
+        assert features.model_family == InverterFamily.EG4_OFFGRID
+        assert features.device_type_code == 54
+
+    async def test_missing_type_code_keeps_known_features(
+        self, pv_series_inverter: ConcreteInverter
+    ) -> None:
+        known = await pv_series_inverter.detect_features()
+        assert known.device_type_code == 2092
+        pv_series_inverter.parameters = {"HOLD_VW_V1": 235}
+
+        assert await pv_series_inverter.detect_features(force=True) is known
+        assert pv_series_inverter.model_family == InverterFamily.EG4_HYBRID
+
+    async def test_type_code_zero_is_cached(self, sna_inverter: ConcreteInverter) -> None:
+        """An inverter that really reports 0 is a result, not a failed read."""
+        sna_inverter.parameters = {"HOLD_DEVICE_TYPE_CODE": "0"}
+
+        assert await sna_inverter.detect_features() is await sna_inverter.detect_features()
+        assert sna_inverter._features_detected is True
+
     def test_feature_properties_sna(self, sna_inverter: ConcreteInverter) -> None:
         """Test feature properties for SNA inverter (before detection)."""
         # Before detection, features should be default
