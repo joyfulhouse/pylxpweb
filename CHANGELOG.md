@@ -55,9 +55,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - A device that uses only the cloud client is not affected.
 - **`detect_features()` no longer remembers an unknown model after a failed read.** If the
   device type code (register 19) could not be read, it stored code 0 for the rest of the
-  session and could replace a model it already knew. Now it keeps what it knew and tries
-  again on the next call, also for an inverter from `from_modbus_transport()`. A type code
-  that really reads 0 is still remembered.
+  session and could replace a model it already knew. Now it keeps what it knew, and a call
+  after the next parameter refresh tries again, also for an inverter from
+  `from_modbus_transport()`. The faulty values 65535 and 50 (a GridBOSS) count as not read.
+  A type code that really reads 0 is still remembered.
 - `pv_string_count` of a 12kPV is 2, not 3. EG4's spec sheet gives it two MPPTs. The 18kPV
   has the same type code and keeps 3; the power rating in `HOLD_MODEL` tells them apart.
 

@@ -60,6 +60,9 @@ from ._runtime_properties import InverterRuntimePropertiesMixin
 
 _LOGGER = logging.getLogger(__name__)
 
+# What a faulty read of a register can give
+_BLANK_REGISTER = 0xFFFF
+
 # Cloud runtime of an inverter with a healthy local link: only a few fields have
 # no local register (eg4_web_monitor#858), so it is read on its own
 # slow clock, and not on the runtime TTL, to keep the number of portal requests low.
@@ -523,7 +526,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         try:
             # Read holding register 19 (HOLD_DEVICE_TYPE_CODE)
             params = await transport.read_parameters(19, 1)
-            if 19 in params:
+            if params.get(19, _BLANK_REGISTER) != _BLANK_REGISTER:
                 device_type_code = params[19]
                 type_code_read = True
 
@@ -5438,9 +5441,9 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
            not exist on specific firmware versions
 
         Feature detection results are cached. Use `force=True` to re-detect.
-        Without a device type code in the parameters (its read failed), nothing is
-        cached: the features known before stay, and the next call tries again with
-        the parameters loaded by then.
+        Without a usable device type code in the parameters (its read failed, or gave
+        65535 or the code of a GridBOSS), nothing is cached: the features known before
+        stay, and a call after the next parameter refresh tries again.
 
         Args:
             force: If True, re-detect features even if already cached
@@ -5473,10 +5476,13 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
 
         # Layer 1: Get device type code
         raw_type_code: Any = self.parameters.get("HOLD_DEVICE_TYPE_CODE")
+        device_type_code = 0 if raw_type_code in (None, "") else int(raw_type_code)
         type_code_read = raw_type_code not in (None, "")
+        if device_type_code in (_BLANK_REGISTER, DEVICE_TYPE_CODE_GRIDBOSS):
+            # A faulty answer: no inverter has these
+            device_type_code, type_code_read = 0, False
         if not type_code_read and self.device_type_code:
             return self._features
-        device_type_code = int(raw_type_code) if type_code_read else 0
 
         if not device_type_code and self.device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
             return self._features

@@ -118,17 +118,19 @@ class TestFromModbusTransport:
         features = await inverter.detect_features()
         assert features.model_family == InverterFamily.EG4_HYBRID
 
-    @pytest.mark.asyncio
-    async def test_handles_empty_device_type_response(self) -> None:
+    @pytest.mark.parametrize("answer", [{}, {19: 65535}])
+    async def test_handles_empty_device_type_response(self, answer: dict[int, int]) -> None:
         """Test handling when device type register returns empty."""
         transport = MagicMock()
         transport.serial = "CE12345678"
         transport.is_connected = True
-        transport.read_parameters = AsyncMock(return_value={})  # No register 19
+        transport.read_parameters = AsyncMock(return_value=answer)
 
         inverter = await BaseInverter.from_modbus_transport(transport)
 
         assert inverter.model == "Unknown"
+        assert inverter.device_type_code == 0
+        assert inverter._features_detected is False
 
 
 class TestFromDongleTransport:

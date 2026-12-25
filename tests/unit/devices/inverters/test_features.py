@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from typing import Any
 from unittest.mock import AsyncMock, Mock
 
 import pytest
@@ -789,9 +790,11 @@ class TestBaseInverterFeatureDetection:
         features3 = await sna_inverter.detect_features(force=True)
         assert features3.device_type_code == 12  # Now LXP-EU
 
-    @pytest.mark.parametrize("missing", [{}, {"HOLD_DEVICE_TYPE_CODE": None}])
+    @pytest.mark.parametrize(
+        "missing", [{}, *({"HOLD_DEVICE_TYPE_CODE": code} for code in (None, "", 65535, "50"))]
+    )
     async def test_missing_type_code_is_not_cached(
-        self, sna_inverter: ConcreteInverter, missing: dict[str, None]
+        self, sna_inverter: ConcreteInverter, missing: dict[str, Any]
     ) -> None:
         """A failed read of registers 0-126 must not leave the model unknown for good."""
         complete = dict(sna_inverter.parameters or {})
