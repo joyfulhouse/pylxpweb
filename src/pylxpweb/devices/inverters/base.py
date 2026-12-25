@@ -90,10 +90,11 @@ _SUPPLEMENTAL_BATTERY_STALE_AFTER = timedelta(minutes=2)
 
 # How long the portal must report no battery at all before the known ones are dropped.
 # The client serves an answer for up to a minute, so a count of answers would not do.
-_NO_BATTERIES_AFTER = timedelta(minutes=5)
+_NO_BATTERIES_AFTER_SECONDS = 300.0
 
-# How often an inverter without batteries is asked again
-_NO_BATTERIES_RECHECK = timedelta(minutes=30)
+# How often an inverter without batteries is asked again.  EG4 Web Monitor counts a
+# battery read as current for 30 minutes, so one failed read must not exceed that.
+_NO_BATTERIES_RECHECK = timedelta(minutes=10)
 
 # Whole-feed staleness backstop scale factor.  The gate is evaluated while
 # refresh() builds its task list — BEFORE this cycle's transport read — so the
@@ -237,8 +238,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         # (eg4_web_monitor#258).  The combined read keeps _battery_cache_time
         # fresh on its own, so the supplemental needs its own TTL gate.
         self._supplemental_battery_http_time: datetime | None = None
-        # Since when every answer of the portal has reported no battery
-        self._no_batteries_since: datetime | None = None
+        # Since when (monotonic) every read has reported no battery
+        self._no_batteries_since: float | None = None
 
         # ===== Firmware Update Cache =====
         # Initialize firmware update detection (from FirmwareUpdateMixin)
@@ -1226,15 +1227,17 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                     self._no_batteries_since = None
                     await self._update_batteries(battery_data.batteryArray)
                 else:
-                    self._drop_batteries_when_gone()
+                    self._drop_batteries_when_gone(offline=bool(battery_data.lost))
 
                 self._battery_cache_time = datetime.now()
             except (LuxpowerAPIError, LuxpowerConnectionError, LuxpowerDeviceError) as err:
                 # Keep existing cached data on API/connection errors
+                self._no_batteries_since = None
                 _LOGGER.debug("Failed to fetch battery data for %s: %s", self.serial_number, err)
             except Exception as err:
                 # Catch any other exceptions (e.g., ValidationError from unexpected API response)
                 # Log at warning level since this indicates an unexpected issue
+                self._no_batteries_since = None
                 _LOGGER.warning(
                     "Unexpected error fetching battery data for %s: %s (%s)",
                     self.serial_number,
@@ -1242,19 +1245,20 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                     type(err).__name__,
                 )
 
-    def _drop_batteries_when_gone(self) -> None:
+    def _drop_batteries_when_gone(self, *, offline: bool) -> None:
         """Drop the known batteries when the portal has reported none for a while (#505).
 
-        A list can also be empty although batteries are connected, for example when
-        the inverter can't talk to them. Then a count is still there, and they stay.
+        A list can also be empty although batteries are connected: while the inverter
+        is offline, or when it can't talk to them, but then a count is still there.
         """
         bank = self._battery_bank
-        if bank is None or bank.battery_count > 0:
+        if bank is None or offline or bank.battery_count > 0:
             self._no_batteries_since = None
             return
-        now = datetime.now()
-        self._no_batteries_since = self._no_batteries_since or now
-        if bank.batteries and now - self._no_batteries_since >= _NO_BATTERIES_AFTER:
+        now = time.monotonic()
+        if self._no_batteries_since is None:
+            self._no_batteries_since = now
+        if bank.batteries and now - self._no_batteries_since >= _NO_BATTERIES_AFTER_SECONDS:
             _LOGGER.info(
                 "The portal reports no batteries for %s any more; dropping %d",
                 self.serial_number,
