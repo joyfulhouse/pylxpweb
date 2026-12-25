@@ -24,7 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   files. The second one now gets `_2`. File names have `x` instead of `*`, which Windows
   doesn't allow.
 - With `--sanitize`, an error text could keep a part of a plant name if the account has a
-  second plant whose name is contained in it ("Smith" and "Smith Home").
+  second plant whose name is contained in it ("Smith" and "Smith Home"). If an error text
+  quotes a whole answer, the serial numbers, addresses and account fields in it are hidden
+  too.
 - `pylxpweb-collect` stopped with Ctrl+C saves the devices it has finished, sanitized if
   asked for. The exit code is then 130. Before, all collected data was lost.
 - Release workflow: the last check after an upload no longer fails when PyPI publishes the

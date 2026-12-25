@@ -6,6 +6,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import signal
 import zipfile
 from pathlib import Path
@@ -13,15 +14,19 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from aioresponses import aioresponses
 
+from pylxpweb import LuxpowerClient
 from pylxpweb.cli import collect_device_data
 from pylxpweb.cli.collect_device_data import (
     add_serial,
+    collect_serials,
     main_async,
     mask_serials,
     sanitize_output,
     sanitize_serial,
 )
+from pylxpweb.exceptions import LuxpowerAPIError
 
 SERIAL = "1234567890"
 SERIAL_MAP = {SERIAL: sanitize_serial(SERIAL)}
@@ -290,6 +295,43 @@ async def test_no_file_of_a_run_has_a_serial(
     everything = "".join(contents.values()) + capsys.readouterr().out
     for secret in (*account, *outside, "Smith Home"):
         assert secret not in everything
+
+
+async def test_answer_quoted_in_an_error_text() -> None:
+    """An answer without a message is quoted in full, with everything it holds."""
+    answer = {
+        "success": False,
+        "batterySn": "BA12345678",
+        "note": "BA12345678 of Smith Home",
+        "address": "1 Real Road",
+        "email": None,
+    }
+    client = LuxpowerClient("user", "password")
+    with aioresponses() as mocked:
+        mocked.post(re.compile(".*"), payload=answer, repeat=True)
+        with pytest.raises(LuxpowerAPIError) as error:
+            await client._request("POST", "/x")
+    await client.close()
+    data = {"_errors": {"runtime": f"LuxpowerAPIError: {error.value}"}}
+    serial_map: dict[str, str] = {}
+    collect_serials(data, serial_map)
+    assert list(serial_map) == ["BA12345678"]
+
+    text = sanitize_output(data, {}, {"Smith Home"})["_errors"]["runtime"]
+
+    expected = {
+        **answer,
+        "batterySn": "BA******78",
+        "note": "BA******78 of My Solar System",
+        "address": "123 Example Street",
+    }
+    assert text.endswith(f"No error message. Full response: {expected}")
+
+
+def test_unreadable_quoted_answer_is_left_out() -> None:
+    data = {"_errors": {"runtime": "Error: Full response: {'address': '1 Real Road', 'a': nan}"}}
+
+    assert sanitize_output(data, {}) == {"_errors": {"runtime": "Error: Full response: left out"}}
 
 
 @pytest.mark.parametrize("finished", [1, 0])

@@ -25,6 +25,7 @@ For detailed instructions, see: https://github.com/joyfulhouse/pylxpweb/blob/mai
 from __future__ import annotations
 
 import argparse
+import ast
 import asyncio
 import json
 import re
@@ -83,6 +84,9 @@ _ACCOUNT_KEYS = {"username", "realname", "email", "phone", "phonenumber", "ip"}
 
 _PLANT_PLACEHOLDER = "My Solar System"
 
+# The client puts this before an answer that it quotes in an error text
+_QUOTED_ANSWER = "Full response: "
+
 # What a shell reports for a program stopped with Ctrl+C
 _EXIT_INTERRUPTED = 130
 
@@ -119,6 +123,21 @@ def _serials_in(text: str) -> list[str]:
     ]
 
 
+def _quoted_answer(text: str) -> tuple[str, Any]:
+    """Split an error text into its own words and the answer it quotes, or None.
+
+    Only as data can the answer be sanitized by its field names. If it can't be
+    read, it is left out.
+    """
+    words, marker, answer = text.partition(_QUOTED_ANSWER)
+    if not marker:
+        return text, None
+    try:
+        return words + marker, ast.literal_eval(answer)
+    except (ValueError, SyntaxError, MemoryError, RecursionError):
+        return words + marker, "left out"
+
+
 def collect_serials(value: Any, serial_map: dict[str, str], key: str = "") -> None:
     """Add every serial number in ``value`` to ``serial_map``.
 
@@ -134,6 +153,9 @@ def collect_serials(value: Any, serial_map: dict[str, str], key: str = "") -> No
             collect_serials(item, serial_map, key)
     elif isinstance(value, (str, int)) and not isinstance(value, bool):
         text = str(value)
+        answer = _quoted_answer(text)[1]
+        if answer is not None:
+            collect_serials(answer, serial_map)
         found = _BATTERY_KEY.findall(text)
         if _SERIAL_KEY.search(key):
             found += _serials_in(text)
@@ -214,7 +236,7 @@ def sanitize_output(
         name = key.lower()
         if isinstance(value, dict):
             if key == "_errors":
-                return {endpoint: hide_plants(str(text)) for endpoint, text in value.items()}
+                return {endpoint: hide_in_error(str(text)) for endpoint, text in value.items()}
             return {item_key: hide(item, str(item_key)) for item_key, item in value.items()}
         if isinstance(value, list):
             return [hide(item, key) for item in value]
@@ -237,6 +259,10 @@ def sanitize_output(
 
     def hide_plants(text: str) -> str:
         return plants.sub(_PLANT_PLACEHOLDER, text) if quoted else text
+
+    def hide_in_error(text: str) -> str:
+        words, answer = _quoted_answer(text)
+        return hide_plants(words if answer is None else f"{words}{hide(answer)}")
 
     masked: dict[str, Any] = mask_serials(hide(data), serial_map)
     return masked
