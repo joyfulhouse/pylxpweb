@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With `--sanitize`, two devices whose masked serials looked the same overwrote each other's
   files. The second one now gets `_2`. File names have `x` instead of `*`, which Windows
   doesn't allow.
+- With `--sanitize`, an error text could keep a part of a plant name if the account has a
+  second plant whose name is contained in it ("Smith" and "Smith Home").
+- `pylxpweb-collect` stopped with Ctrl+C saves the devices it has finished, sanitized if
+  asked for. The exit code is then 130. Before, all collected data was lost.
 - Release workflow: the last check after an upload no longer fails when PyPI publishes the
   version between its two snapshots. It takes the snapshots again, within the same limits
   as before. The check before the upload has not changed (#467).

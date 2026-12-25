@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
+import os
+import signal
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -184,6 +187,28 @@ def test_plant_location_and_account_are_hidden() -> None:
     }
 
 
+@pytest.mark.parametrize("names", [("Smith", "Smith Home"), ("Smith Home", "Smith")])
+def test_plant_name_inside_another_one(names: tuple[str, ...]) -> None:
+    """No order of the names may leave "Home" readable."""
+    data = {"_errors": {"runtime": "{'a': 'Smith Home', 'b': 'Smith'}", "energy": "Smith Home"}}
+
+    assert sanitize_output(data, {}, names) == {
+        "_errors": {
+            "runtime": "{'a': 'My Solar System', 'b': 'My Solar System'}",
+            "energy": "My Solar System",
+        }
+    }
+
+
+def test_plant_name_quoted_with_escapes() -> None:
+    name = 'Zoë\'s "Home"'
+    data = {"_errors": {"runtime": f"Full response: {{'plantName': {name!r}}}"}}
+
+    result = sanitize_output(data, {}, {name, ""})
+
+    assert result["_errors"]["runtime"] == "Full response: {'plantName': 'My Solar System'}"
+
+
 async def test_no_file_of_a_run_has_a_serial(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -265,3 +290,52 @@ async def test_no_file_of_a_run_has_a_serial(
     everything = "".join(contents.values()) + capsys.readouterr().out
     for secret in (*account, *outside, "Smith Home"):
         assert secret not in everything
+
+
+@pytest.mark.parametrize("finished", [1, 0])
+def test_ctrl_c_saves_the_finished_devices(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    finished: int,
+) -> None:
+    devices = [
+        {
+            "serial_num": serial,
+            "device_type": "18K PV",
+            "plant_id": 1,
+            "plant_name": "Smith Home",
+            "status": "Online",
+        }
+        for serial in ("52123E4578", "52993E4578", "4100112233")
+    ]
+    started: list[str] = []
+
+    async def collect(_client: Any, serial: str, device_type: str, include_api: bool) -> Any:
+        started.append(serial)
+        if len(started) > finished:
+            os.kill(os.getpid(), signal.SIGINT)
+            await asyncio.sleep(30)
+        return {"metadata": {"serial_num": serial, "device_type": device_type}}, None
+
+    monkeypatch.setattr(collect_device_data, "LuxpowerClient", MagicMock())
+    monkeypatch.setattr(
+        collect_device_data, "discover_all_devices", AsyncMock(return_value=devices)
+    )
+    monkeypatch.setattr(collect_device_data, "collect_single_device", collect)
+    monkeypatch.setattr(collect_device_data, "create_markdown_report", lambda data: str(data))
+    args = argparse.Namespace(
+        username="u", password="p", base_url=None, output_dir=str(tmp_path), sanitize=True,
+        no_api=True,
+    )  # fmt: skip
+
+    assert asyncio.run(main_async(args)) == 130
+
+    assert len(started) == finished + 1
+    archives = list(tmp_path.glob("*.zip"))
+    assert len(archives) == finished
+    for archive in archives:
+        with zipfile.ZipFile(archive) as zipped:
+            assert sorted(zipped.namelist()) == ["18KPV_52xxxxxx78.json", "18KPV_52xxxxxx78.md"]
+            assert b"52123E4578" not in b"".join(map(zipped.read, zipped.namelist()))
+    assert "Collection Complete" not in capsys.readouterr().out
