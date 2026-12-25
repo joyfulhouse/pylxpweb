@@ -7,6 +7,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-25
+
+**If you shared files made with `pylxpweb-collect --sanitize`:** versions up to 0.10.0 left
+some serial numbers in them, and an address or account name if the portal sent one. Please
+make new files with this version and replace the old ones. The details are under "Fixed".
+
+### If you update from 0.10.0
+
+**Calls that now raise an error**
+
+- `get_quick_charge_status` and `get_quick_charge_detail` raise `LuxpowerDeviceError` if the
+  answer lacks register 233. They said "off" before.
+- `HTTPTransport.read_parameters` raises `TransportReadError` if the portal's answer lacks a
+  requested register, and for more than 127 registers.
+- Over the portal, `from_modbus_transport` refuses a GridBOSS and `MIDDevice.from_transport`
+  refuses an inverter with `LuxpowerDeviceError`, as they already did locally.
+
+**Values that change**
+
+- A 12kPV has two PV strings, not three, so the values of a third one are gone.
+- The AC charge stop limit of a 12000XP and 6000XP comes from register 161. It is `None` if
+  the answer lacks the type code.
+- `quickChargeMinute` is `None` if register 234 is missing, not 0.
+- An impossible AC charge energy now rejects the whole energy reading of that cycle.
+- `detect_features()` keeps the model it knew if the type code (register 19) can't be read,
+  and stays undetected if it knew none. It stored an unknown model before.
+
+**Writes that now work**
+
+- `set_ac_charge_power` on an EG4 hybrid that was created over the portal. It raised an error
+  before.
+
+### Not tested on real hardware
+
+Everything in this version was checked only with recorded and simulated data.
+
+### Known problems
+
+- `set_ac_charge_soc_limits`, `set_ac_charge(soc_limit=...)`, `set_ac_charge_soc_limit` and the
+  property `ac_charge_soc_limit` use register 67 on every model. The 12000XP and 6000XP stop
+  AC charging at register 161. A test by an owner is needed first (#474).
+- In cloud mode, `write_parameters({66: raw})` (AC charge power) divides by 10 on every
+  model. Off-grid models probably need the raw number (#463).
+- If the first energy reading after a start is wrong and a lifetime counter is really below
+  1000 kWh, all later readings of that inverter can be rejected until the next restart. This
+  now includes the AC charge energy.
+
 ### Added
 
 - `cloud_fallback_available` on every device: whether it has a cloud client with
@@ -18,17 +65,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `pylxpweb-collect --sanitize` left some serial numbers readable: the inverter's own in
   `batteryKey`, battery serials in `batterySn`, and the master inverter's in
   `masterInverterSn` of a GridBOSS. The serials of all devices, batteries and dongles that
-  the answers name are now masked in every file of the run. Plant names in error texts,
-  locations and account fields are hidden too.
+  the answers name are now masked in every file of the run. Locations and account fields are
+  hidden too, and so are plant names in error texts. An answer that an error text quotes is
+  sanitized like any other.
 - With `--sanitize`, two devices whose masked serials looked the same overwrote each other's
   files. The second one now gets `_2`. File names have `x` instead of `*`, which Windows
   doesn't allow.
-- With `--sanitize`, an error text could keep a part of a plant name if the account has a
-  second plant whose name is contained in it ("Smith" and "Smith Home"). If an error text
-  quotes a whole answer, the serial numbers, addresses and account fields in it are hidden
-  too.
-- `pylxpweb-collect` stopped with Ctrl+C saves the devices it has finished, sanitized if
-  asked for. The exit code is then 130. Before, all collected data was lost.
+- `pylxpweb-collect` stopped with Ctrl+C also puts the devices it has finished into the zip
+  and exits with code 130. It now writes all files at the end of the run.
 - Release workflow: the last check after an upload no longer fails when PyPI publishes the
   version between its two snapshots. It takes the snapshots again, within the same limits
   as before. The check before the upload has not changed (#467).
@@ -3928,7 +3972,8 @@ ac_power = inverter.ac_charge_power_limit  # Property access (uses 1-hour cache)
 - **v0.1.1** (2025-11-15): Bug fixes and improvements
 - **v0.1.0** (2025-11-14): Initial release with core functionality
 
-[Unreleased]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/joyfulhouse/pylxpweb/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/joyfulhouse/pylxpweb/compare/v0.9.40...v0.10.0
 [0.10.0b26]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b25...v0.10.0b26
 [0.10.0b18]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b17...v0.10.0b18
