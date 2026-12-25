@@ -329,7 +329,9 @@ if TYPE_CHECKING:
 
         async def _read_holding_registers(self, start: int, count: int) -> list[int]: ...
 
-        async def _write_holding_registers(self, start: int, values: list[int]) -> bool: ...
+        async def _write_holding_registers(
+            self, start: int, values: list[int], *, single_attempt: bool = False
+        ) -> bool: ...
 
         async def _notify_register_observer(
             self,
@@ -1824,6 +1826,50 @@ class RegisterDataMixin(_DataMixinBase):
             self._last_hold_110 = parameters[110]
 
         return True
+
+    async def send_write_once(self, address: int, values: list[int]) -> None:
+        """Send one write frame, once. Returning does NOT mean it was applied.
+
+        One FC06 frame for one value, one FC16 frame for more. Neither this
+        library nor its Modbus backend resends it, whatever ``retries`` or
+        ``pymodbus_retries`` say, or sends it after this call has ended, so a
+        caller can check the current value first and know that nothing is sent
+        later than that one frame. :meth:`write_parameters` makes no such
+        promise on Modbus TCP/serial, where an unanswered frame may be resent.
+
+        This returns once something shaped like the acknowledgement arrives.
+        It may belong to an EARLIER write that went unanswered: Modbus does
+        not reliably say which request a reply answers. An error reply is just
+        as ambiguous. So only a later read of the registers can show whether
+        the write was applied, whether this returns or raises. That read can
+        in turn be given the late answer to an earlier read, so choose one
+        whose answer can be told apart.
+
+        Only ``ValueError`` and ``SingleAttemptWriteUnsupportedError`` always
+        mean that nothing was sent.
+
+        Args:
+            address: First register address.
+            values: 1 to 123 register words (0-65535).
+
+        Raises:
+            ValueError: ``address`` or ``values`` do not fit in one frame.
+            TransportWriteError: An error reply, or no usable acknowledgement.
+            SingleAttemptWriteUnsupportedError: The Modbus backend or unit cannot
+                promise a single acknowledged frame. Nothing was sent.
+            TransportTimeoutError: No acknowledgement in time.
+            TransportConnectionError: Not connected, or disconnected meanwhile.
+        """
+        if (
+            not 1 <= len(values) <= 123
+            or type(address) is not int
+            or not 0 <= address <= 0x10000 - len(values)
+            or any(type(value) is not int or not 0 <= value <= 0xFFFF for value in values)
+        ):
+            raise ValueError(f"Not one Modbus write frame: address={address!r}, values={values!r}")
+        if address <= 110 < address + len(values):
+            self._last_hold_110 = None  # unknown until it is read again
+        await self._write_holding_registers(address, list(values), single_attempt=True)
 
     # ------------------------------------------------------------------
     # Device info / discovery (delegates to _register_readers.py)

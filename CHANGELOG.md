@@ -485,6 +485,17 @@ with recorded and simulated data for all product lines.
 
 ### Added
 
+- `send_write_once(address, values)` on the Modbus TCP, Modbus serial and
+  dongle transports sends exactly one FC06 or FC16 frame. Nothing in the stack
+  resends it: not pymodbus (which otherwise resends an unanswered frame up to
+  `pymodbus_retries` times, and again whenever an unrelated reply arrives),
+  and not tmodbus (which otherwise resends after a "device busy" reply). It
+  returns nothing on purpose: the acknowledgement may be a late one for an
+  earlier, unanswered write, so only reading the registers back can show
+  whether the write was applied. A host-injected unit that cannot promise a
+  single frame is refused before anything is sent. `write_parameters()` keeps
+  its existing resend behaviour, which is now documented and tested
+  (eg4_web_monitor#799).
 - `ParameterReadResponse.raw_registers` decodes a portal parameter read's
   `valueFrame` into the register words the inverter returned. The named
   parameters are the portal's own decoding and can hide bits it does not know.
