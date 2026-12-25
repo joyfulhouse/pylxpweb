@@ -53,6 +53,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     kind of device (a GridBOSS or an inverter).
   - With the local link down, the quick charge status is the real one and not always "off".
   - A device that uses only the cloud client is not affected.
+- **`detect_features()` no longer remembers an unknown model after a failed read.** If the
+  device type code (register 19) could not be read, it stored code 0 for the rest of the
+  session and could replace a model it already knew. Now it keeps what it knew, and a call
+  after the next parameter refresh tries again, also for an inverter from
+  `from_modbus_transport()`. The faulty values 65535 and 50 (a GridBOSS) count as not read.
+  A type code that really reads 0 is still remembered.
 - **The checks for wrong energy readings now include the AC charge energy**
   (`ac_charge_energy_today` and `ac_charge_energy_total`, input registers 32 and 48-49)
   (#501). A lifetime value that falls, or a value that jumps too far, rejects the whole

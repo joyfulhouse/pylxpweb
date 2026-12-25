@@ -60,6 +60,9 @@ from ._runtime_properties import InverterRuntimePropertiesMixin
 
 _LOGGER = logging.getLogger(__name__)
 
+# What a faulty read of a register can give
+_BLANK_REGISTER = 0xFFFF
+
 # Cloud runtime of an inverter with a healthy local link: only a few fields have
 # no local register (eg4_web_monitor#858), so it is read on its own
 # slow clock, and not on the runtime TTL, to keep the number of portal requests low.
@@ -515,6 +518,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
 
         # Read device type code from register 19 to determine model family
         device_type_code = 0
+        type_code_read = False
         model_family = InverterFamily.UNKNOWN
         detected_model = model
         model_info = InverterModelInfo()
@@ -522,8 +526,9 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         try:
             # Read holding register 19 (HOLD_DEVICE_TYPE_CODE)
             params = await transport.read_parameters(19, 1)
-            if 19 in params:
+            if params.get(19, _BLANK_REGISTER) != _BLANK_REGISTER:
                 device_type_code = params[19]
+                type_code_read = True
 
                 # Check for GridBOSS/MIDbox - these are not inverters
                 if device_type_code == DEVICE_TYPE_CODE_GRIDBOSS:
@@ -644,7 +649,8 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             inverter._features.model_info = model_info
         if model_family == InverterFamily.EG4_OFFGRID:
             inverter._discovered_xp_rating_kw = model_info.get_power_rating_kw(device_type_code)
-        inverter._features_detected = True
+        # After a failed read, detect_features() has to try again
+        inverter._features_detected = type_code_read
 
         # Propagate the model's PV (MPPT) string count to the transport so it
         # reads/parses pv4-6 registers only for >3-string models.  Residential
@@ -5435,6 +5441,9 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
            not exist on specific firmware versions
 
         Feature detection results are cached. Use `force=True` to re-detect.
+        Without a usable device type code in the parameters (its read failed, or gave
+        65535 or the code of a GridBOSS), nothing is cached: the features known before
+        stay, and a call after the next parameter refresh tries again.
 
         Args:
             force: If True, re-detect features even if already cached
@@ -5466,9 +5475,14 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             return self._features
 
         # Layer 1: Get device type code
-        device_type_code = self.parameters.get("HOLD_DEVICE_TYPE_CODE", 0)
-        if isinstance(device_type_code, str):
-            device_type_code = int(device_type_code)
+        raw_type_code: Any = self.parameters.get("HOLD_DEVICE_TYPE_CODE")
+        device_type_code = 0 if raw_type_code in (None, "") else int(raw_type_code)
+        type_code_read = raw_type_code not in (None, "")
+        if device_type_code in (_BLANK_REGISTER, DEVICE_TYPE_CODE_GRIDBOSS):
+            # A faulty answer: no inverter has these
+            device_type_code, type_code_read = 0, False
+        if not type_code_read and self.device_type_code:
+            return self._features
 
         if not device_type_code and self.device_type_code == DEVICE_TYPE_CODE_SNA_PRO_EU:
             return self._features
@@ -5492,7 +5506,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         else:
             await self._probe_optional_features()
 
-        self._features_detected = True
+        self._features_detected = type_code_read
 
         # Keep the transport's PV string count in sync so pv4-6 registers are
         # read/parsed only for >3-string models (residential keeps default 3).
