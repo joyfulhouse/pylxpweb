@@ -34,6 +34,8 @@ make new files with this version and replace the old ones. The details are under
   model isn't detected and the type code can't be read.
 - `quickChargeMinute` is `None` if register 234 is missing, not 0.
 - An impossible AC charge energy now rejects the whole energy reading of that cycle.
+- The batteries of an inverter disappear if the portal reports none for 5 minutes. They
+  stayed until a restart before.
 - `detect_features()` keeps the model it knew if the type code (register 19) can't be read,
   and stays undetected if it knew none. It stored an unknown model before.
 
@@ -55,8 +57,9 @@ Everything in this version was checked only with recorded and simulated data.
 - In cloud mode, `write_parameters({66: raw})` (AC charge power) divides by 10 on every
   model. Off-grid models probably need the raw number (#463).
 - If a wrong lifetime energy value was accepted, the correct readings after it are rejected
-  for a while: about 10 minutes if the real total is below 1000 kWh, 30 minutes if it is 0,
-  and 3 to 5 readings otherwise. The last accepted values stay until then.
+  for a while: at least 10 minutes if the real total is below 1000 kWh, at least 30 minutes
+  if it is 0, and 3 to 5 readings otherwise. The last accepted values stay until then, on a
+  GridBOSS also power and voltage.
 
 ### Added
 
@@ -119,6 +122,11 @@ Everything in this version was checked only with recorded and simulated data.
   (#501). A lifetime value that falls, or a value that jumps too far, rejects the whole
   reading, as for the other energy counters. EG4 Web Monitor uses this counter for the
   consumption of a 12000XP.
+- **Cloud batteries no longer stay for good when the portal reports none any more** (#505),
+  for example after a battery moved to another inverter. They are dropped when the portal has
+  reported no battery for 5 minutes. They stay if the inverter is offline, or if the list is
+  empty but a battery count is still there. An inverter without batteries is asked again
+  every 10 minutes; it was never asked again before.
 - **One wrong lifetime energy value no longer stops an inverter's energy values until a
   restart** (#508). After it, correct readings were rejected for good if the real total was
   below 1000 kWh. Now rejected readings are accepted when at least 5 in a row over 10 minutes
