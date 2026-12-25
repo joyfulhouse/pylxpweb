@@ -5,6 +5,8 @@ from __future__ import annotations
 import time
 from unittest.mock import MagicMock
 
+import pytest
+
 from pylxpweb.devices.base import WARMUP_READS, BaseDevice
 from pylxpweb.devices.models import DeviceInfo, Entity
 from pylxpweb.transports.data import InverterEnergyData
@@ -858,12 +860,12 @@ class TestAcChargeEnergy:
         )
         return dev._accept_energy_snapshot(snapshot, dev._local_energy_history)
 
-    def _device(self) -> BaseDevice:
+    def _device(self, total: float | None = 2547.0) -> BaseDevice:
         dev = _make_device()
         dev._rated_power_kw = 12.0
         dev._max_energy_delta = 18.0
         for _ in range(WARMUP_READS + 2):
-            assert self._accept(dev)
+            assert self._accept(dev, total=total)
         return dev
 
     def test_lifetime_that_falls_or_jumps_is_rejected(self) -> None:
@@ -886,3 +888,62 @@ class TestAcChargeEnergy:
 
         assert self._accept(dev, today=0.0)
         assert self._accept(dev, total=None, today=None)
+
+    @pytest.mark.parametrize(
+        ("wrong", "real", "rejected"),
+        [
+            ([6853.6], 300.0, 4),
+            ([0.0], 300.0, 4),
+            ([300.0, 312.8], 300.0, 4),
+            ([300.0, *[6853.6] * 5], 300.0, 4),
+            ([7853.6], 1300.0, 2),
+        ],
+    )
+    def test_correct_readings_come_back_after_a_wrong_one(
+        self, wrong: list[float], real: float, rejected: int
+    ) -> None:
+        """The five sequences of #508; the real total can be below 1000 kWh."""
+        dev = self._device(None)
+        for total in wrong:
+            self._accept(dev, total=total)
+        assert dev._local_energy_history.lifetime["ac_charge_energy_total"] == wrong[-1]
+
+        readings = [self._accept(dev, total=real + step / 10) for step in range(9)]
+
+        assert readings == [False] * rejected + [True] * (9 - rejected)
+
+    def test_wrong_readings_that_differ_are_never_accepted(self) -> None:
+        dev = self._device(300.0)
+
+        for _ in range(10):
+            for total in (0.0, 45.1, 12.8, 999.9, 0.3):
+                assert not self._accept(dev, total=total)
+        assert self._accept(dev, total=300.1)
+
+    def test_a_correct_reading_restarts_the_count(self) -> None:
+        dev = self._device()
+
+        for _ in range(3):
+            for _ in range(4):
+                assert not self._accept(dev, total=12.0)
+            assert self._accept(dev)
+
+    def test_zero_needs_many_readings(self) -> None:
+        """An inverter that never charges from the grid stays at 0."""
+        dev = self._device()
+
+        readings = [self._accept(dev, total=0.0) for _ in range(21)]
+
+        assert readings == [False] * 19 + [True] * 2
+
+    def test_only_zeros_are_never_accepted(self) -> None:
+        dev = self._device()
+        zeros = InverterEnergyData(grid_import_total=0.0, ac_charge_energy_total=0.0)
+
+        for _ in range(50):
+            assert not dev._accept_energy_snapshot(zeros, dev._local_energy_history)
+
+    def test_impossibly_high_is_never_accepted(self) -> None:
+        dev = self._device()
+
+        assert not any(self._accept(dev, total=1_500_000.0) for _ in range(30))

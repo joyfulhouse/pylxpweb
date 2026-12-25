@@ -54,9 +54,9 @@ Everything in this version was checked only with recorded and simulated data.
   owner is needed before the writes can change (#474).
 - In cloud mode, `write_parameters({66: raw})` (AC charge power) divides by 10 on every
   model. Off-grid models probably need the raw number (#463).
-- If the first energy reading after a start is wrong and a lifetime counter is really below
-  1000 kWh, all later readings of that inverter can be rejected until the next restart. This
-  now includes the AC charge energy.
+- If a wrong lifetime energy value was accepted, the next correct readings are rejected until
+  enough of them agree: usually 3 or 5, or 20 if a counter is really 0. The last accepted
+  values stay until then.
 
 ### Added
 
@@ -119,6 +119,12 @@ Everything in this version was checked only with recorded and simulated data.
   (#501). A lifetime value that falls, or a value that jumps too far, rejects the whole
   reading, as for the other energy counters. EG4 Web Monitor uses this counter for the
   consumption of a 12000XP.
+- **One wrong lifetime energy value no longer stops an inverter's energy values until a
+  restart** (#508). After it, correct readings were rejected for good if the real total was
+  below 1000 kWh. Now rejected readings are accepted once 5 in a row agree with each other,
+  so that no counter falls or jumps. If a counter that had a value reads 0, it takes 20. A
+  reading with nothing but zeros is never accepted. This applies to every lifetime counter of
+  inverters and GridBOSS, from the portal too.
 - `pv_string_count` of a 12kPV is 2, not 3. EG4's spec sheet gives it two MPPTs. The 18kPV
   has the same type code and keeps 3; the power rating in `HOLD_MODEL` tells them apart.
 

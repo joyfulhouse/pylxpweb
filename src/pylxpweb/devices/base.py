@@ -19,6 +19,8 @@ from pylxpweb.exceptions import LuxpowerDeviceError
 from pylxpweb.validation import (
     MAX_ELAPSED_HOURS,
     MAX_ENERGY_DELTA,
+    is_new_baseline,
+    rejected_readings_agree,
     validate_daily_energy_bounds,
     validate_energy_monotonicity,
 )
@@ -123,6 +125,9 @@ class _EnergyHistory:
     lifetime: dict[str, float | None] | None = None
     daily: dict[str, float | None] | None = None
     reject_count: int = 0
+    # The last rejected reading, and how many in a row agree with each other
+    rejected: dict[str, float | None] | None = None
+    agreeing: int = 0
     validation_calls: int = 0
     daily_change: float | None = None
     lifetime_change: float | None = None
@@ -841,7 +846,26 @@ class BaseDevice(ABC):
             self.serial_number,
             max_delta=max_delta,
         )
-        return result != "reject"
+        if result != "reject":
+            history.rejected, history.agreeing = None, 0
+            return True
+
+        # The counter that was rejected can really be this low, so accept the
+        # readings once enough of them agree (#508)
+        follows = history.rejected is not None and rejected_readings_agree(
+            history.rejected, curr_values, max_delta
+        )
+        history.agreeing = history.agreeing + 1 if follows else 1
+        history.rejected = dict(curr_values)
+        if not is_new_baseline(prev_values, curr_values, history.agreeing):
+            return False
+        _LOGGER.warning(
+            "%s energy baseline replaced: the last %d rejected readings agree with each other",
+            self.serial_number,
+            history.agreeing,
+        )
+        history.rejected, history.agreeing, history.reject_count = None, 0, 0
+        return True
 
     def _note_energy_source_stale(self) -> None:
         """Arm the catch-up widening: served energy data is known stale.
