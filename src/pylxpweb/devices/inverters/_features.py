@@ -22,6 +22,7 @@ from pylxpweb.constants import (
     DEVICE_TYPE_CODE_LXP_EU,
     DEVICE_TYPE_CODE_LXP_GEN2,
     DEVICE_TYPE_CODE_LXP_LB,
+    DEVICE_TYPE_CODE_LXP_LB_EU_12K,
     DEVICE_TYPE_CODE_PV_SERIES,
     DEVICE_TYPE_CODE_SNA,
     DEVICE_TYPE_CODE_SNA_6000XP,
@@ -61,8 +62,8 @@ class InverterFamily(StrEnum):
     EG4_HYBRID = "EG4_HYBRID"
 
     # Luxpower Series - All Luxpower branded inverters (same register maps)
-    # Models: LXP-EU 12K, LXP-LB-BR 10K, LXP-LV 6048
-    # Device type codes: 12, 44, and others
+    # Models: LXP-EU 12K, LXP-LB-EU 12K, LXP-LB-BR 10K, LXP-LV 6048
+    # Device type codes: 12, 20, 44, 2060, and others
     LXP = "LXP"
 
     # Unknown model family
@@ -156,6 +157,7 @@ DEVICE_TYPE_CODE_TO_FAMILY: dict[int, InverterFamily] = {
     DEVICE_TYPE_CODE_LXP_GEN2: InverterFamily.LXP,  # GEN-LB-EU (GH #612)
     DEVICE_TYPE_CODE_LXP_EU: InverterFamily.LXP,  # LXP-EU 12K
     DEVICE_TYPE_CODE_LXP_LB: InverterFamily.LXP,  # LXP-LB Series (US, Brazil)
+    DEVICE_TYPE_CODE_LXP_LB_EU_12K: InverterFamily.LXP,  # LXP-LB-EU 12K (FAAB-2A2B)
     # Add more mappings as devices are discovered
     # Note: GridBOSS (DEVICE_TYPE_CODE_GRIDBOSS=50) uses API deviceType=9 and is
     # handled separately as a MID (Main Interconnect Device) controller
@@ -265,6 +267,7 @@ FAMILY_DEFAULT_FEATURES: dict[InverterFamily, dict[str, bool]] = {
 DEVICE_TYPE_CODE_PV_STRING_COUNT: dict[int, int] = {
     DEVICE_TYPE_CODE_PV_SERIES: 3,  # 18kPV (live-confirmed); 12kPV: see below
     DEVICE_TYPE_CODE_FLEXBOSS: 3,  # FlexBOSS21, FlexBOSS18 (live-confirmed)
+    DEVICE_TYPE_CODE_LXP_LB_EU_12K: 3,  # PV_STRING_COUNT from portal and Modbus data
     # TODO(confirm): DEVICE_TYPE_CODE_SNA pv_string_count (EG4 12000XP/6000XP).
     # TODO(confirm): DEVICE_TYPE_CODE_LXP_EU / DEVICE_TYPE_CODE_LXP_LB counts.
     # Until confirmed, these use the register-derived fallback (currently 3).
@@ -453,6 +456,11 @@ class InverterModelInfo:
             # No verified powerRating encoding for the reported 3.6K model.
             return 0
 
+        if device_type_code == DEVICE_TYPE_CODE_LXP_LB_EU_12K:
+            # EG4 portal reports 16 kW for code 8; this conflicts with the
+            # owner's identification of the unit as an EG4 18kPV.
+            return 16 if self.power_rating == 8 else 0
+
         # EG4 PV Series (12KPV, 18KPV)
         if device_type_code == DEVICE_TYPE_CODE_PV_SERIES:
             pv_rating_map = {2: 12, 6: 18}
@@ -535,6 +543,9 @@ class InverterModelInfo:
 
         if device_type_code == DEVICE_TYPE_CODE_LXP_GEN2:
             return "GEN-LB-EU"
+
+        if device_type_code == DEVICE_TYPE_CODE_LXP_LB_EU_12K:
+            return "LXP-LB-EU 12K"
 
         # Luxpower EU Series
         if device_type_code == DEVICE_TYPE_CODE_LXP_EU:
@@ -652,7 +663,11 @@ class InverterFeatures:
             # EG4 inverters in US markets use split-phase (120V/240V)
             features.grid_type = GridType.SPLIT_PHASE
         elif family == InverterFamily.LXP:
-            if device_type_code == DEVICE_TYPE_CODE_LXP_LB:  # 44 - Americas
+            if device_type_code in (
+                DEVICE_TYPE_CODE_LXP_LB,
+                DEVICE_TYPE_CODE_LXP_LB_EU_12K,
+            ):
+                # Both codes have split-phase L1/L2 voltage readings.
                 features.grid_type = GridType.SPLIT_PHASE
                 features.split_phase = True
                 features.three_phase_capable = False

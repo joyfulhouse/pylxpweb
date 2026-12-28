@@ -1651,6 +1651,8 @@ DEVICE_TYPE_CODE_LXP_EU = 12  # LXP-EU Series (e.g., LXP-EU 12K)
 # GEN-LB-EU 3.6K, reported on the EU cloud portal (eg4_web_monitor#612).
 DEVICE_TYPE_CODE_LXP_GEN2 = 20
 DEVICE_TYPE_CODE_LXP_LB = 44  # LXP-LB Low-voltage Battery (LXP-US 8-10K)
+# LXP-LB-EU 12K with FAAB-2A2B firmware.
+DEVICE_TYPE_CODE_LXP_LB_EU_12K = 2060
 DEVICE_TYPE_CODE_FLEXBOSS = 10284  # FlexBOSS Series (e.g., FlexBOSS21, FlexBOSS18)
 DEVICE_TYPE_CODE_GRIDBOSS = 50  # GridBOSS/MIDbox (parallel group controller)
 

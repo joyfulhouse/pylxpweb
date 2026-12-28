@@ -307,7 +307,11 @@ def public_names() -> dict[str, Section]:
             ):
                 section[name] = _constant(value)
             elif origin is not None or is_dataclass(value):
-                section[name] = f"instance of {type(value).__name__}"
+                instance_type = type(value).__name__
+                # Python 3.14 names the runtime union type ``Union``.
+                if instance_type == "Union":
+                    instance_type = "UnionType"
+                section[name] = f"instance of {instance_type}"
         if exported is not None:
             section["__all__"] = " ".join(sorted(exported))
         sections[module.__name__] = section
