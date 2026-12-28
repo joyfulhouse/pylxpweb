@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Recognize device type code 2060, including `PV_STRING_COUNT=3` and
+  split-phase readings.
+- Expose EPS L1/L2 power and AC charge start SOC in the register metadata.
+
 ## [0.11.0] - 2026-12-25
 
 **If you shared files made with `pylxpweb-collect --sanitize`:** versions up to 0.10.0 left

@@ -22,7 +22,7 @@ Checked against pylxpweb `be02b99`, eg4_web_monitor `bd9b6f2`, the family compar
 | code | Read in the source, or seen by running it. |
 | inferred | Our conclusion from the above. |
 
-## The ten type codes
+## The type codes
 
 Register 19 holds the type code. Firmware codes that differ only in letter case (`fAAB`, `FAAB`) are treated as one line here. What the case means is unknown.
 
@@ -36,6 +36,7 @@ Register 19 holds the type code. Firmware codes that differ only in letter case 
 | 2092 | 12KPV | EG4_HYBRID | EAAB-2525 | one portal dump | No raw read. No EAAB image. |
 | 10284 | FlexBOSS18, FlexBOSS21 | EG4_HYBRID | FAAB-2525; FAAB-2725 and FAAB-2727 (21 only) | portal dumps, eg4 #593, #454 (live), image FAAB-27 | - |
 | 12 | LXP-EU 12K (portal: also "LXP-LB-EU 12K") | LXP | FAAB-2525 | two portal dumps, eg4 #129, #668 (raw settings of two units) | Raw inputs. Scales of several settings. |
+| 2060 | LXP-LB-EU 12K | LXP | FAAB-2A2B | portal data and 400-input/300-holding Modbus dump | Input words beyond I232 and the 12K vs 16kW rating labels. |
 | 20 | GEN-LB-EU 3.6K | LXP | ACAB-0C0A | eg4 #612 | Nearly everything. The family was assigned by name. |
 | 44 | LXP-LB 8-10K, LXP-LB-BR | LXP | EAAB-2626, EAAB-2728, EAAB-2A2B | portal dump, eg4 #603 and #798 (raw settings of the same two units) | No EAAB image. No confirmed US unit. |
 | 44 | 18kPV units | LXP | FAAB-2525, FAAB-2727 | eg4 #159, #728 | Raw reads, model words |
@@ -53,6 +54,7 @@ Outside the ten: an LXP 3.6K on AAAA-221D reads **0** in register 19 (eg4 #767),
 | 10284 | 0x282C | 1 | 4 | 0x2C |
 | 44 | 0x002C | 0 | 0 | 0x2C |
 | 12 | 0x000C | 0 | 0 | 0x0C |
+| 2060 | 0x080C | 0 | 4 | 0x0C |
 
 - FAAB-27 builds register 19 as `machine << 13 | ODM << 9 | base`, with base 0x2C or 0x0C depending on bit 3 of H1 (firmware).
 - That bit agrees with the portal's `usVersion` in all 13 dumps (portal), and in the raw values of #603 and #668. Only LXP-EU 12K units show the value 0. `docs/DEVICE_TYPES.md` says bit 0, which is wrong.
@@ -247,7 +249,7 @@ The question: treat it like a hybrid? Computed by running eg4's own rules for co
 
 **How reliably can it be recognised?**
 
-- The *firmware image*: reliably, from code 44 and `FAAB-27`. The LXP-LB units with code 44 in our evidence run EAAB (2626, 2728, 2A2B), so they do not match. The "LXP-LB-EU 12K" units on FAAB-2525 report code 12 (#668).
+- The *firmware image*: reliably, from code 44 and `FAAB-27`. The LXP-LB units with code 44 in our evidence run EAAB (2626, 2728, 2A2B), so they do not match. The "LXP-LB-EU 12K" on FAAB-2525 reports code 12 (#668); the FAAB-2A2B unit reports 2060.
 - The *model*: not reliably. A real LXP-LB-US 12K could run FAAB too; the portal files the FAAB-27 image under `LXP_LB_8_12K`. The rating code may not separate them either, because an LXP-EU 12K has the same code 6 as an 18KPV.
 - That is acceptable for removing the two sensors, because their registers follow the image. It is not enough for new writes: the FAAB image has at least one rule that depends on ODM (H226), and ODM is what differs here.
 - The FAAB-2525 unit in #159 is not covered. The evidence is from FAAB-27.

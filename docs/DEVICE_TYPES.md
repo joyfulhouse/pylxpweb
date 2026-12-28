@@ -31,6 +31,7 @@ This is the firmware-level model identifier stored in register 19. It identifies
 | **12** | Luxpower | LXP-EU 12K |
 | **20** | Luxpower | GEN-LB-EU 3.6K (#612) |
 | **44** | Luxpower | LXP-LB-BR 10K |
+| **2060** | Luxpower | LXP-LB-EU 12K |
 | **50** | GridBOSS (MID) | GridBOSS |
 
 Codes 20 and 2102 are exact identifications from
@@ -39,6 +40,11 @@ and [#659](https://github.com/joyfulhouse/eg4_web_monitor/issues/659). The raw
 register word is retained; these reports do not establish a general high-byte
 mask. In particular, 2092 (`0x082c`, EG4 Hybrid) and 44 (`0x002c`, Luxpower)
 share a low byte but belong to different families. Unknown variants stay unknown.
+The FAAB-2A2B unit reporting code 2060 is labeled LXP-LB-EU 12K by the portal;
+its owner identifies it as a US EG4 18kPV. Its input registers include split-phase
+readings. The EG4 monitor portal pairs rating code 8 with `16kW`; this conflicts
+with the owner's identification of the unit as an EG4 18kPV. pylxpweb uses the
+portal's 16 kW rating for code 2060 with rating code 8.
 The code-20 power-rating encoding is unverified, so no numeric rating is inferred.
 Identification reuses existing family behavior and is not new local-write validation.
 
@@ -144,7 +150,7 @@ A family says which features and defaults the library uses. **It does not mean t
 
 ### Luxpower Series (LXP)
 
-**Device Type Codes:** 12, 44, and others
+**Device Type Codes:** 12, 20, 44, 2060, and others
 
 **Target Markets:** Europe (LXP-EU), Brazil (LXP-LB-BR), Low-voltage DC (LXP-LV)
 
@@ -167,11 +173,13 @@ Luxpower-branded inverters are grouped into a single `LXP` family. Their registe
 | Model | Device Type Code | Target Market | Notes |
 |-------|------------------|---------------|-------|
 | LXP-EU 12K | 12 | Europe | 230V/400V, 50Hz |
+| LXP-LB-EU 12K | 2060 | Europe | FAAB-2A2B; `PV_STRING_COUNT=3` |
 | LXP-LB-BR 10K | 44 | Brazil | 48V battery bus, firmware `EAAB-*` seen |
 | LXP-LV 6048 | TBD | Global | Low-voltage DC (48V nominal) |
 
 **Sample Models:**
 - LXP-EU 12K: 12kW, device type code 12, HOLD_MODEL 0x19AC0 (reg0=0x9AC0, reg1=0x0001)
+- Code 2060: HOLD_MODEL 0x917A900, firmware FAAB-2A2B; the portal labels the unit LXP-LB-EU 12K and `powerRatingText` says 16kW, while its owner identifies it as an EG4 18kPV
 - "LXP-US 10K": 10kW, device type code 44, HOLD_MODEL 0x99A85 (reg0=0x9A85, reg1=0x0009). The portal uses this label, but the unit behind this sample is probably an LXP-LB-BR 10K; there is no register dump from a confirmed US unit.
 
 > **Note**: The LXP-LV 6048 and similar low-voltage models have not had their device type code discovered yet. When connected, they will use `LXP` family register maps but may show as `UNKNOWN` family until mapped.
