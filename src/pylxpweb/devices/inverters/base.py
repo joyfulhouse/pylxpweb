@@ -792,15 +792,19 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
 
     @property
     def _wants_hybrid_supplemental_battery(self) -> bool:
-        """True when the cloud reports more batteries than the transport surfaces.
+        """True when the cloud battery bank needs a supplemental refresh.
 
         Some firmware pins <=4 batteries to the 4 Modbus battery slots and never
         rotates the rest into view (eg4_web_monitor#258), so a healthy
         transport-only battery refresh leaves those extra batteries frozen at
         their setup-time ``_battery_bank`` snapshot.  When the cloud knows more
         batteries than the transport currently surfaces, a supplemental HTTP
-        refresh keeps them live.  Returns False once the transport surfaces them
-        all, so systems whose batteries are fully local make no extra cloud call.
+        refresh keeps them live.  Also returns True when the local transport
+        surfaces a fresh battery with a serial number not yet in the cached
+        cloud bank (eg4_web_monitor#885), such as a battery connected or moved
+        onto this inverter while running.  Returns False once the transport and
+        cached cloud bank agree, so steady-state hybrid systems make no extra
+        cloud call.
         """
         bank = self._battery_bank
         if bank is None:
@@ -836,7 +840,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         if not seen:
             # No timestamps (legacy transport): keep the count-only gate rather
             # than over-fetching cloud data.
-            surfaced = len(candidates)
+            fresh_candidates = candidates
         elif datetime.now(UTC) - max(seen) > self._supplemental_feed_stale_after():
             # The WHOLE local battery feed is stale — block reads failing for a
             # stretch, or every page pinned/frozen.  The relative check below
@@ -852,16 +856,39 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             # cutoff would fire on EVERY healthy cycle for the UI-supported
             # intervals above 2 minutes, silently turning the supplement into
             # an every-poll cloud fetch.
-            surfaced = 0
+            fresh_candidates = []
         else:
             newest = max(seen)
-            surfaced = sum(
-                1
+            fresh_candidates = [
+                batt
                 for batt in candidates
                 if getattr(batt, "last_seen", None) is not None
                 and newest - batt.last_seen <= _SUPPLEMENTAL_BATTERY_STALE_AFTER
-            )
-        return cloud_count > surfaced
+            ]
+        if cloud_count > len(fresh_candidates):
+            return True
+        cloud_batteries = getattr(bank, "batteries", None)
+        if isinstance(cloud_batteries, (list, tuple)):
+            cloud_serials = {
+                sn
+                for batt in cloud_batteries
+                if isinstance(
+                    (
+                        sn := getattr(batt, "battery_sn", None)
+                        or getattr(batt, "serial_number", None)
+                    ),
+                    str,
+                )
+                and sn
+            }
+            if any(
+                isinstance((sn := getattr(batt, "serial_number", None)), str)
+                and sn
+                and sn not in cloud_serials
+                for batt in fresh_candidates
+            ):
+                return True
+        return False
 
     def _supplemental_feed_stale_after(self) -> timedelta:
         """Whole-feed staleness threshold for the supplemental battery gate.

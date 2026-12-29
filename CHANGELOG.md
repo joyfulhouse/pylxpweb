@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Hybrid inverters now trigger a supplemental cloud battery refresh when the local transport
+  surfaces a fresh battery serial not yet present in the cached cloud battery bank, allowing
+  newly connected or moved batteries to appear at runtime without a restart
+  (eg4_web_monitor#885).
+
 ## [0.11.0] - 2026-12-25
 
 **If you shared files made with `pylxpweb-collect --sanitize`:** versions up to 0.10.0 left
