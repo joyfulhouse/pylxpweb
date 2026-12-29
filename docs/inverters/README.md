@@ -60,6 +60,14 @@ Real device data contributed by users (serial numbers masked):
 - **Device Type Code**: 12
 - **Register Ranges**: 0-274
 
+#### LXP-LB-EU 12K
+- **Files**: [`LXPLBEU12K_44XXXXXX01.md`](LXPLBEU12K_44XXXXXX01.md), [`LXPLBEU12K_44XXXXXX01.json`](LXPLBEU12K_44XXXXXX01.json), [`modbus/LXPLBEU12K_44XXXXXX01_modbus.json`](modbus/LXPLBEU12K_44XXXXXX01_modbus.json)
+- **Device Type Code**: 2060
+- **Firmware**: FAAB-2A2B
+- **Register Ranges**: 0-366
+- **Total Parameters**: 531
+- **Modbus capture**: 400 input and 300 holding words; holding serial words 2-6 and input serial words 115-119 are redacted in the checked-in copy
+
 #### LXPUS810K
 - **Files**: [`LXPUS810K_43XXXXXX94.md`](LXPUS810K_43XXXXXX94.md), [`LXPUS810K_43XXXXXX94.json`](LXPUS810K_43XXXXXX94.json)
 - **Device Type Code**: 44

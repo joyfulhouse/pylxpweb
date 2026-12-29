@@ -10,6 +10,7 @@ which contains a unique code identifying the hardware:
 - 2092: PV Series (18KPV)
 - 10284: FlexBOSS Series (FlexBOSS21, FlexBOSS18)
 - 12: LXP-EU Series
+- 2060: LXP-LB-EU 12K
 
 Example:
     >>> transport = create_modbus_transport(host="192.168.1.100", serial="CE12345678")

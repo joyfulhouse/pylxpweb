@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Support device type code 2060 (LXP-LB-EU 12K / FAAB-2A2B) with LXP family mapping,
+  power rating decoding for HOLD_MODEL 0xA900/0x0917, and sanitized register captures
+  (#512, #513).
+
 ### Fixed
 
 - Hybrid inverters now trigger a supplemental cloud battery refresh when the local transport

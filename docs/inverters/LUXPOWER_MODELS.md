@@ -24,7 +24,7 @@ The inverter measures each **MPPT** (tracker), not each string. Two strings on o
 | [GEN2-LB-EU 3-6K](https://luxpowertek.com/gen2-lb-eu-3-6k/) | 3, 3.6, 4, 4.6, 5, 6K | 2 (1:1) | 20, see note 1 | ACAB |
 | [GEN-LB-EU 3-6K](https://luxpowertek.com/hybrid-single-phase-inverter-gen-lb-eu-3-6k/) | 3, 3.6, 4, 4.6, 5, 6K | 2 (1:1) | 20, see note 1 | ACAB |
 | [GEN-LB-EU 7-10K](https://luxpowertek.com/hybrid-single-phase-inverter-gen-lb-eu-7-10k/) | 7, 8, 10K | 2 (2:2) | - | HAAA or EAAB (other projects) |
-| [LXP-LB-EU 12K](https://luxpowertek.com/hybrid-inverter-single-phase-lxp-lb-eu-12k/) | 12K | 3 (2:1:1) | 12 | FAAB |
+| [LXP-LB-EU 12K](https://luxpowertek.com/hybrid-inverter-single-phase-lxp-lb-eu-12k/) | 12K | 3 (2:1:1) | 12 (FAAB-2525), 2060 (FAAB-2A2B; note 6) | FAAB |
 | [LXP 3-6K](https://luxpowertek.com/lxp-3-6k-hybrid-solar-inverter/) | 3, 3.6, 4, 4.6, 5, 6K | 2 | **0**, see note 2 | AAAA |
 
 ### Hybrid, split-phase
@@ -89,6 +89,7 @@ Not an inverter: the LSP 100K is a DC converter.
 3. Luxpower and EG4 publish the same firmware for the LXP-LB-US 12K and the EG4 18kPV ([lxp-firmware](https://github.com/jsharkey/lxp-firmware/blob/main/docs/54-luxpower-vs-eg4-firmware.md)). 18kPVs that report 44 instead of 2092 exist (eg4 #728).
 4. The data sheet contradicts itself: "2 (2:2)" in one row, one string per MPPT in another. The MPPT count is the same in both.
 5. The LiteStor sheet says "3 MPPTs with 6 strings" on page 1 and 1:1:1 in the table.
+6. LXP-LB-EU 12K units with FAAB-2525 report code 12; a unit with FAAB-2A2B reports 2060 (`0x080C`). The owner of the latter identifies it as a US EG4 18kPV, while the EG4 monitor portal labels it LXP-LB-EU 12K and reports 16kW. The available data does not establish a general high-byte mask.
 
 "Other projects" are the tables in [luxmodbus](https://github.com/totaldebug/luxmodbus/blob/main/src/luxmodbus/registers.py), [LuxPower-Advanced](https://github.com/andrew867/LuxPower-Advanced/blob/master/custom_components/luxpower/const.py) and lxp-firmware. We have no unit of our own that confirms them.
 
