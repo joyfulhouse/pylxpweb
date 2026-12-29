@@ -928,6 +928,83 @@ class TestHybridSupplementalBattery:
 
         inverter._fetch_battery_http.assert_awaited_once()
 
+    @pytest.mark.asyncio
+    async def test_new_local_battery_serial_triggers_cloud_refresh(
+        self, mock_client: LuxpowerClient
+    ) -> None:
+        """A battery added locally while running triggers supplemental cloud refresh (#885)."""
+        inverter = _make_inverter(client=mock_client)
+        self._healthy_transport(inverter)
+
+        cloud_existing = Mock(battery_sn="BAT0000001")
+        bank = Mock()
+        bank.battery_count = 1
+        bank.batteries = [cloud_existing]
+        inverter._battery_bank = bank
+
+        fresh = datetime.now(UTC)
+        transport_battery = Mock(spec=BatteryBankData)
+        transport_battery.batteries = [
+            BatteryData(voltage=53.0, soc=80, serial_number="BAT0000001", last_seen=fresh),
+            BatteryData(voltage=53.1, soc=81, serial_number="BAT0000002", last_seen=fresh),
+        ]
+        inverter._transport_battery = transport_battery
+        inverter._fetch_battery_http = AsyncMock()  # type: ignore[method-assign]
+
+        assert inverter._wants_hybrid_supplemental_battery is True
+        await inverter.refresh(force=True)
+        inverter._fetch_battery_http.assert_awaited_once()
+
+        # Once the cloud bank includes the new serial, steady-state makes no extra cloud call.
+        bank.battery_count = 2
+        bank.batteries = [cloud_existing, Mock(battery_sn="BAT0000002")]
+        inverter._transport_battery = transport_battery
+        inverter._fetch_battery_http.reset_mock()
+        assert inverter._wants_hybrid_supplemental_battery is False
+        await inverter.refresh(force=True)
+        inverter._fetch_battery_http.assert_not_awaited()
+
+    def test_swapped_local_battery_serial_triggers_cloud_refresh(
+        self, mock_client: LuxpowerClient
+    ) -> None:
+        """A 1-for-1 battery swap (same count, new serial) triggers supplemental refresh (#885)."""
+        inverter = _make_inverter(client=mock_client)
+        bank = Mock()
+        bank.battery_count = 1
+        bank.batteries = [Mock(battery_sn="BAT0000001")]
+        inverter._battery_bank = bank
+
+        fresh = datetime.now(UTC)
+        inverter._transport_battery = BatteryBankData(
+            batteries=[
+                BatteryData(voltage=53.0, soc=80, serial_number="BAT0000002", last_seen=fresh)
+            ]
+        )
+
+        assert inverter._wants_hybrid_supplemental_battery is True
+
+    def test_stale_or_unnamed_local_battery_does_not_trigger_extra_refresh(
+        self, mock_client: LuxpowerClient
+    ) -> None:
+        """Frozen unknown serials and serial-less batteries do not trigger spurious cloud calls."""
+        inverter = _make_inverter(client=mock_client)
+        bank = Mock()
+        bank.battery_count = 1
+        bank.batteries = [Mock(battery_sn="BAT0000001")]
+        inverter._battery_bank = bank
+
+        fresh = datetime.now(UTC)
+        frozen = fresh - timedelta(minutes=10)
+        inverter._transport_battery = BatteryBankData(
+            batteries=[
+                BatteryData(voltage=53.0, soc=80, serial_number="BAT0000001", last_seen=fresh),
+                BatteryData(voltage=53.0, soc=80, serial_number="BAT_STALE_01", last_seen=frozen),
+                BatteryData(voltage=53.0, soc=80, serial_number="", last_seen=fresh),
+            ]
+        )
+
+        assert inverter._wants_hybrid_supplemental_battery is False
+
 
 class TestMIDDeviceLinkHealth:
     """Failure counter, fallback, and recovery on MIDDevice."""
