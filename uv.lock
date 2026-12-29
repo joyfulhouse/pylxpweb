@@ -10,44 +10,15 @@ resolution-markers = [
 
 [[package]]
 name = "aioesphomeapi"
-version = "45.6.2"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.15' and platform_machine == 'x86_64' and sys_platform == 'darwin'",
-    "python_full_version < '3.15' and platform_machine == 'x86_64' and sys_platform == 'darwin'",
-]
-dependencies = [
-    { name = "aiohappyeyeballs" },
-    { name = "async-interrupt" },
-    { name = "chacha20poly1305-reuseable" },
-    { name = "cryptography" },
-    { name = "noiseprotocol" },
-    { name = "protobuf" },
-    { name = "tzdata" },
-    { name = "tzlocal" },
-    { name = "zeroconf" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/9a/a5/83619d21e0e9850251dafb8731b6c15b6fd4615d9a50fd3979d36f0e3932/aioesphomeapi-45.6.2.tar.gz", hash = "sha256:d09d89101d46cddb6ed07e4f038fc85d2e20038f041c098141c4f8f051c1567d", size = 227981, upload-time = "2026-07-17T22:22:47.954Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/b4/93/1f088b708127a542b2d5c7761bbf0516bb16322bd87315f8eef2d33410ac/aioesphomeapi-45.6.2-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:4167791d37518afca085012dfa4093875ecf7244feca25e9092640879971b961", size = 601197, upload-time = "2026-07-17T22:21:40.244Z" },
-    { url = "https://files.pythonhosted.org/packages/aa/b9/cf336b2fb98e0af7373aa3446bf9104765941cadbb598707fc2d27eca941/aioesphomeapi-45.6.2-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:d9409c84e8f9a47e512815f3e82d59baacf8fb4831d70f109962dabebc567f76", size = 604449, upload-time = "2026-07-17T22:22:01.557Z" },
-    { url = "https://files.pythonhosted.org/packages/d1/8b/f3624153f134dc5e0c571c5294dd6dc3aa0c15d5b06fc41d2443aaa5434e/aioesphomeapi-45.6.2-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:02239e55f360420f01fa43c3de07cb3dadf898ec6219c57281e83611f096634b", size = 643485, upload-time = "2026-07-17T22:22:24.621Z" },
-]
-
-[[package]]
-name = "aioesphomeapi"
 version = "46.25.1"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "(python_full_version >= '3.15' and platform_machine != 'x86_64') or (python_full_version >= '3.15' and sys_platform != 'darwin')",
-    "(python_full_version < '3.15' and platform_machine != 'x86_64') or (python_full_version < '3.15' and sys_platform != 'darwin')",
-]
 dependencies = [
     { name = "aiohappyeyeballs" },
     { name = "async-interrupt" },
     { name = "backports-zstd", marker = "python_full_version < '3.14'" },
     { name = "chacha20poly1305-reuseable" },
-    { name = "cryptography" },
+    { name = "cryptography", version = "48.0.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
+    { name = "cryptography", version = "50.0.0", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
     { name = "noiseprotocol" },
     { name = "protobuf" },
     { name = "tzdata" },
@@ -464,7 +435,8 @@ name = "chacha20poly1305-reuseable"
 version = "0.13.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cryptography" },
+    { name = "cryptography", version = "48.0.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
+    { name = "cryptography", version = "50.0.0", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c1/ff/6ca12ab8f4d804cfe423e67d7e5de168130b106a0cb749a1043943c23b6b/chacha20poly1305_reuseable-0.13.2.tar.gz", hash = "sha256:dd8be876e25dfc51909eb35602b77a76e0d01a364584756ab3fa848e2407e4ec", size = 8892, upload-time = "2024-07-21T20:11:59.098Z" }
 wheels = [
@@ -584,8 +556,30 @@ wheels = [
 
 [[package]]
 name = "cryptography"
+version = "48.0.1"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.15' and platform_machine == 'x86_64' and sys_platform == 'darwin'",
+    "python_full_version < '3.15' and platform_machine == 'x86_64' and sys_platform == 'darwin'",
+]
+dependencies = [
+    { name = "cffi", marker = "platform_python_implementation != 'PyPy'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/12/45/870e7f4bef50e5f53b9f51d4428aee5290eedf58ba443f16b1ebb7ab8e66/cryptography-48.0.1.tar.gz", hash = "sha256:266f4ee051abb2f725b74ef8072b521ce1feacf685a3364fa6a6b45548db791a", size = 832989, upload-time = "2026-06-09T22:32:31.8Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1b/bc/ee4137cbbe105652c0ee4252792b78fc8e7afa4b8e61d9d5dc05a7f45731/cryptography-48.0.1-cp311-abi3-macosx_10_9_universal2.whl", hash = "sha256:3e4a1a3232eef2e6c732827d5722db29a0cc8b27af2a4d865b094cf954be9ca1", size = 8008324, upload-time = "2026-06-09T22:31:00.702Z" },
+    { url = "https://files.pythonhosted.org/packages/42/06/3e768b4c3bc78201583fa35a0e18f640dd782ff41afba88f8545481a8874/cryptography-48.0.1-cp314-cp314t-macosx_10_9_universal2.whl", hash = "sha256:f817adc181390bd54f2f700107a7419040fb7c1bdf2fc26f36551a06a68c3345", size = 7989830, upload-time = "2026-06-09T22:31:07.8Z" },
+    { url = "https://files.pythonhosted.org/packages/ca/6c/00fa2a95997164c8b2072ce327c23d4ab20809ccc323ea5fab91e53a4bba/cryptography-48.0.1-cp39-abi3-macosx_10_9_universal2.whl", hash = "sha256:4fdc69f8e4316bcf0c8c8ec1f26f285d12e8142d88d96c876a59a03be3f6ae67", size = 7987408, upload-time = "2026-06-09T22:32:20.777Z" },
+]
+
+[[package]]
+name = "cryptography"
 version = "50.0.0"
 source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "(python_full_version >= '3.15' and platform_machine != 'x86_64') or (python_full_version >= '3.15' and sys_platform != 'darwin')",
+    "(python_full_version < '3.15' and platform_machine != 'x86_64') or (python_full_version < '3.15' and sys_platform != 'darwin')",
+]
 dependencies = [
     { name = "cffi", marker = "platform_python_implementation != 'PyPy'" },
 ]
@@ -1170,7 +1164,8 @@ name = "noiseprotocol"
 version = "0.3.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cryptography" },
+    { name = "cryptography", version = "48.0.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
+    { name = "cryptography", version = "50.0.0", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/76/17/fcf8a90dcf36fe00b475e395f34d92f42c41379c77b25a16066f63002f95/noiseprotocol-0.3.1.tar.gz", hash = "sha256:b092a871b60f6a8f07f17950dc9f7098c8fe7d715b049bd4c24ee3752b90d645", size = 16890, upload-time = "2020-11-25T19:06:48.938Z" }
 wheels = [
@@ -1480,22 +1475,19 @@ dev = [
     { name = "pytest-asyncio" },
     { name = "pytest-cov" },
     { name = "ruff" },
-    { name = "serialx", version = "1.8.2", source = { registry = "https://pypi.org/simple" }, extra = ["esphome"], marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
-    { name = "serialx", version = "1.15.1", source = { registry = "https://pypi.org/simple" }, extra = ["esphome"], marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
+    { name = "serialx", extra = ["esphome"] },
     { name = "types-xlrd" },
     { name = "xlrd" },
     { name = "xlwt" },
 ]
 esphome = [
     { name = "modbus-connection", extra = ["tmodbus"] },
-    { name = "serialx", version = "1.8.2", source = { registry = "https://pypi.org/simple" }, extra = ["esphome"], marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
-    { name = "serialx", version = "1.15.1", source = { registry = "https://pypi.org/simple" }, extra = ["esphome"], marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
+    { name = "serialx", extra = ["esphome"] },
     { name = "tmodbus" },
 ]
 modbus-connection = [
     { name = "modbus-connection", extra = ["tmodbus"] },
-    { name = "serialx", version = "1.8.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
-    { name = "serialx", version = "1.15.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
+    { name = "serialx" },
     { name = "tmodbus" },
 ]
 parse = [
@@ -1516,8 +1508,7 @@ dev = [
     { name = "pytest-timeout" },
     { name = "python-dotenv" },
     { name = "pyyaml" },
-    { name = "serialx", version = "1.8.2", source = { registry = "https://pypi.org/simple" }, extra = ["esphome"], marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
-    { name = "serialx", version = "1.15.1", source = { registry = "https://pypi.org/simple" }, extra = ["esphome"], marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
+    { name = "serialx", extra = ["esphome"] },
     { name = "twine" },
 ]
 
@@ -1565,11 +1556,11 @@ dev = [
 
 [[package]]
 name = "pymodbus"
-version = "3.16.3"
+version = "3.17.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a8/47/968782f74b2c7aaaddd36c42d72a91fa820f764fff26444856926af14fb8/pymodbus-3.16.3.tar.gz", hash = "sha256:4f1c36b764304356e13a74732f85175c5f661aceaa25b7e7dd0faa340ac03a15", size = 172217, upload-time = "2026-12-04T21:36:56.093Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/51/f8/085783694ff4a5b0142755ecf7645b44cfe04403ed30b5f1e3c9c58fb123/pymodbus-3.17.0.tar.gz", hash = "sha256:7dbfcd85672f062b5482c843c08d5b351400605e08f7cbd3d63dbc122c530a01", size = 175896, upload-time = "2026-12-23T20:39:24.192Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6a/18/f4abca80dcede5cdf23a5d43a57b1c33b3c744b4280be83fd433d820da6a/pymodbus-3.16.3-py3-none-any.whl", hash = "sha256:d749cd0638cc0c61e52f798cbba992725a4597e4a1717ec9776393fdc9b05f8e", size = 169883, upload-time = "2026-12-04T21:36:54.419Z" },
+    { url = "https://files.pythonhosted.org/packages/b6/aa/3bae44d65dfec9dd547ff31da6ae5f86867b717c6b0ebb49a5c71562bb67/pymodbus-3.17.0-py3-none-any.whl", hash = "sha256:92f26f6e7b3a1322b37e15c0a824e5a5d3eb193a146ca7314c354b3ac777e090", size = 168423, upload-time = "2026-12-23T20:39:22.62Z" },
 ]
 
 [[package]]
@@ -1820,7 +1811,7 @@ name = "secretstorage"
 version = "3.4.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cryptography" },
+    { name = "cryptography", version = "50.0.0", source = { registry = "https://pypi.org/simple" } },
     { name = "jeepney" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/32/8a/ed6747b1cc723c81f526d4c12c1b1d43d07190e1e8258dbf934392fc850e/secretstorage-3.4.1.tar.gz", hash = "sha256:a799acf5be9fb93db609ebaa4ab6e8f1f3ed5ae640e0fa732bfea59e9c3b50e8", size = 19871, upload-time = "2025-11-11T11:30:23.798Z" }
@@ -1830,34 +1821,8 @@ wheels = [
 
 [[package]]
 name = "serialx"
-version = "1.8.2"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.15' and platform_machine == 'x86_64' and sys_platform == 'darwin'",
-    "python_full_version < '3.15' and platform_machine == 'x86_64' and sys_platform == 'darwin'",
-]
-dependencies = [
-    { name = "typing-extensions" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/cf/80/778c6da23924b718c282024bcde331cf8e417ec1274d2f198f65cff7503a/serialx-1.8.2.tar.gz", hash = "sha256:90c912ec8ceb4ae26a7dca158ca21e5bd8d73ddfc93c5e8d8b101a22ddccbb9a", size = 695526, upload-time = "2026-06-12T16:06:57.055Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/4f/4b/b4c05bfbe7021874f4f8b007d0057bf50e92854d63bb1dab07fd3677e376/serialx-1.8.2-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:d2904605e59357b9815aaa70828f28429767821638fceef228f32b8fca9ffb5c", size = 285301, upload-time = "2026-06-12T16:06:48.23Z" },
-    { url = "https://files.pythonhosted.org/packages/f0/90/9cd83042a221756e41ed8c018344e8833788c16e9bac144dab3292f9fa3c/serialx-1.8.2-py3-none-any.whl", hash = "sha256:6e6cffc1caec242fb06d8e16dd7880c8ba53c366ee2c43045fc38e8935ac8a6d", size = 66674, upload-time = "2026-06-12T16:06:55.724Z" },
-]
-
-[package.optional-dependencies]
-esphome = [
-    { name = "aioesphomeapi", version = "45.6.2", source = { registry = "https://pypi.org/simple" } },
-]
-
-[[package]]
-name = "serialx"
 version = "1.15.1"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "(python_full_version >= '3.15' and platform_machine != 'x86_64') or (python_full_version >= '3.15' and sys_platform != 'darwin')",
-    "(python_full_version < '3.15' and platform_machine != 'x86_64') or (python_full_version < '3.15' and sys_platform != 'darwin')",
-]
 dependencies = [
     { name = "pywin32", marker = "sys_platform == 'win32'" },
     { name = "typing-extensions" },
@@ -1874,7 +1839,7 @@ wheels = [
 
 [package.optional-dependencies]
 esphome = [
-    { name = "aioesphomeapi", version = "46.25.1", source = { registry = "https://pypi.org/simple" } },
+    { name = "aioesphomeapi" },
 ]
 
 [[package]]
@@ -1909,8 +1874,7 @@ wheels = [
 
 [package.optional-dependencies]
 async-serial = [
-    { name = "serialx", version = "1.8.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
-    { name = "serialx", version = "1.15.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
+    { name = "serialx" },
 ]
 
 [[package]]
