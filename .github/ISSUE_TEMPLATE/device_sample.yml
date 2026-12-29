@@ -60,9 +60,15 @@ body:
   - type: textarea
     id: sample
     attributes:
+      label: Details from Home Assistant
+      description: Filled in automatically when you open this form from Home Assistant. Leave blank otherwise.
+
+  - type: textarea
+    id: diagnostics
+    attributes:
       label: Data file
       description: |
-        Drag one of these into the box:
+        Drag one of these into this box:
         - Home Assistant: the inverter's device page > ⋮ > Download diagnostics
         - Everyone else: the zip from [`pylxpweb-collect --sanitize`](https://github.com/joyfulhouse/pylxpweb/blob/main/docs/COLLECT_DEVICE_DATA.md). It only reads. Use a version newer than 0.10.0: that one and all older ones leave some serial numbers in the file.
 
