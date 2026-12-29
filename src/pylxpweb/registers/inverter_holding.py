@@ -1222,7 +1222,6 @@ INVERTER_HOLDING_REGISTERS: tuple[HoldingRegisterDefinition, ...] = (
         address=160,
         canonical_name="ac_charge_start_soc",
         api_param_key="HOLD_AC_CHARGE_START_BATTERY_SOC",  # verified
-        ha_entity_key="ac_charge_start_soc",
         unit="%",
         min_value=1,
         max_value=90,

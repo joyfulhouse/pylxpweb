@@ -9,9 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Recognize device type code 2060, including `PV_STRING_COUNT=3` and
-  split-phase readings.
-- Expose EPS L1/L2 power and AC charge start SOC in the register metadata.
+- Recognize device type code 2060 (`LXP-LB-EU 12K` on `FAAB-2A2B`), including
+  `PV_STRING_COUNT=3` and split-phase readings (#512, #513). Thanks to @jdanders.
 
 ## [0.11.0] - 2026-12-25
 

@@ -138,8 +138,8 @@ UNKNOWN = {split_phase: False, off_grid_capable: True, discharge_recovery_hyster
 125 generator_energy_total = canonical_name='generator_energy_total' bit_width=32 scale=10 unit='kWh' category=energy_lifetime models='EG4_HYBRID+LXP'
 127 eps_l1_voltage = canonical_name='eps_l1_voltage' ha_sensor_key='eps_voltage_l1' scale=10 unit='V'
 128 eps_l2_voltage = canonical_name='eps_l2_voltage' ha_sensor_key='eps_voltage_l2' scale=10 unit='V'
-129 eps_l1_power = canonical_name='eps_l1_power' cloud_api_field='pEpsL1N' ha_sensor_key='eps_l1_power' unit='W'
-130 eps_l2_power = canonical_name='eps_l2_power' cloud_api_field='pEpsL2N' ha_sensor_key='eps_l2_power' unit='W'
+129 eps_l1_power = canonical_name='eps_l1_power' cloud_api_field='pEpsL1N' unit='W'
+130 eps_l2_power = canonical_name='eps_l2_power' cloud_api_field='pEpsL2N' unit='W'
 131 eps_l1_apparent_power = canonical_name='eps_l1_apparent_power' unit='VA'
 132 eps_l2_apparent_power = canonical_name='eps_l2_apparent_power' unit='VA'
 133 eps_l1_energy_today = canonical_name='eps_l1_energy_today' scale=10 unit='kWh' category=energy_daily
@@ -285,7 +285,7 @@ UNKNOWN = {split_phase: False, off_grid_capable: True, discharge_recovery_hyster
 146 line_mode = canonical_name='line_mode' api_param_key='HOLD_LINE_MODE' min_value=0 max_value=2 category=output
 158 ac_charge_start_voltage = canonical_name='ac_charge_start_voltage' api_param_key='HOLD_AC_CHARGE_START_BATTERY_VOLTAGE' scale=10 unit='V' min_value=38.4 max_value=52.0 category=battery
 159 ac_charge_end_voltage = canonical_name='ac_charge_end_voltage' api_param_key='HOLD_AC_CHARGE_END_BATTERY_VOLTAGE' scale=10 unit='V' min_value=48.0 max_value=59.0 category=battery
-160 ac_charge_start_soc = canonical_name='ac_charge_start_soc' api_param_key='HOLD_AC_CHARGE_START_BATTERY_SOC' ha_entity_key='ac_charge_start_soc' unit='%' min_value=1 max_value=90 category=battery
+160 ac_charge_start_soc = canonical_name='ac_charge_start_soc' api_param_key='HOLD_AC_CHARGE_START_BATTERY_SOC' unit='%' min_value=1 max_value=90 category=battery
 161 ac_charge_end_soc = canonical_name='ac_charge_end_soc' api_param_key='HOLD_AC_CHARGE_END_BATTERY_SOC' unit='%' min_value=20 max_value=100 category=battery
 162 battery_low_voltage = canonical_name='battery_low_voltage' api_param_key='HOLD_BATTERY_LOW_VOLTAGE' scale=10 unit='V' min_value=40.0 max_value=50.0 category=battery
 163 battery_low_back_voltage = canonical_name='battery_low_back_voltage' api_param_key='HOLD_BATTERY_LOW_BACK_VOLTAGE' scale=10 unit='V' min_value=42.0 max_value=52.0 category=battery

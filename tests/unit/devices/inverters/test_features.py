@@ -453,6 +453,31 @@ class TestInverterFeatures:
         assert features.three_phase_capable is False
         assert features.parallel_support is True
 
+    def test_from_device_type_code_lxp_lb_eu_12k(self) -> None:
+        """Device type code 2060 (LXP-LB-EU 12K / FAAB-2A2B, #512/#513)."""
+        from pylxpweb.device_kind import DeviceKind, device_kind_from_type_code
+
+        features = InverterFeatures.from_device_type_code(2060)
+
+        assert features.device_type_code == 2060
+        assert features.model_family == InverterFamily.LXP
+        assert features.grid_type == GridType.SPLIT_PHASE
+        assert features.split_phase is True
+        assert features.three_phase_capable is False
+        assert features.parallel_support is True
+        assert features.pv_string_count == 3
+        assert device_kind_from_type_code(2060) is DeviceKind.INVERTER
+
+        # Reported HOLD_MODEL 0x0917A900 (H0=0xA900, H1=0x0917): rating 8 -> 16 kW.
+        model = InverterModelInfo.from_registers(0xA900, 0x0917)
+        assert model.raw_value == 0x0917A900
+        assert model.power_rating == 8
+        assert model.get_power_rating_kw(2060) == 16
+        assert model.get_model_name(2060) == "LXP-LB-EU 12K"
+        # Unknown power_rating values for code 2060 must not infer a numeric rating.
+        other = InverterModelInfo(power_rating=6)
+        assert other.get_power_rating_kw(2060) == 0
+
     def test_from_device_type_code_unknown(self) -> None:
         """Test creating features from unknown device type code."""
         features = InverterFeatures.from_device_type_code(9999)

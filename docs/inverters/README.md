@@ -61,7 +61,7 @@ Real device data contributed by users (serial numbers masked):
 - **Register Ranges**: 0-274
 
 #### LXP-LB-EU 12K
-- **Files**: [`LXPLBEU12K_44XXXXXX01.md`](LXPLBEU12K_44XXXXXX01.md), [`LXPLBEU12K_44XXXXXX01.json`](LXPLBEU12K_44XXXXXX01.json), [`LXPLBEU12K_44XXXXXX01_modbus.json`](LXPLBEU12K_44XXXXXX01_modbus.json)
+- **Files**: [`LXPLBEU12K_44XXXXXX01.md`](LXPLBEU12K_44XXXXXX01.md), [`LXPLBEU12K_44XXXXXX01.json`](LXPLBEU12K_44XXXXXX01.json), [`modbus/LXPLBEU12K_44XXXXXX01_modbus.json`](modbus/LXPLBEU12K_44XXXXXX01_modbus.json)
 - **Device Type Code**: 2060
 - **Firmware**: FAAB-2A2B
 - **Register Ranges**: 0-366
