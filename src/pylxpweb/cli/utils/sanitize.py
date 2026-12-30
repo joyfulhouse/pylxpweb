@@ -7,6 +7,44 @@ with realistic-looking characters while preserving format validity.
 from __future__ import annotations
 
 import hashlib
+from typing import Literal
+
+from pylxpweb.registers.battery import (
+    BATTERY_BASE_ADDRESS,
+    BATTERY_MAX_COUNT,
+    BATTERY_REGISTER_COUNT,
+)
+from pylxpweb.transports._register_readers import (
+    SERIAL_NUMBER_HOLDING_START_REGISTER,
+    SERIAL_NUMBER_REGISTER_COUNT,
+    SERIAL_NUMBER_START_REGISTER,
+)
+
+# Battery serial number occupies offsets 17-24 (8 registers, 2 ASCII chars each)
+# within each 30-register battery slot starting at BATTERY_BASE_ADDRESS (5002).
+_BATTERY_SERIAL_OFFSET_START = 17
+_BATTERY_SERIAL_REGISTER_COUNT = 8
+
+SENSITIVE_HOLDING_REGISTERS: frozenset[int] = frozenset(
+    range(
+        SERIAL_NUMBER_HOLDING_START_REGISTER,
+        SERIAL_NUMBER_HOLDING_START_REGISTER + SERIAL_NUMBER_REGISTER_COUNT,
+    )
+)
+
+SENSITIVE_INPUT_REGISTERS: frozenset[int] = frozenset(
+    range(
+        SERIAL_NUMBER_START_REGISTER,
+        SERIAL_NUMBER_START_REGISTER + SERIAL_NUMBER_REGISTER_COUNT,
+    )
+) | frozenset(
+    BATTERY_BASE_ADDRESS + slot * BATTERY_REGISTER_COUNT + offset
+    for slot in range(BATTERY_MAX_COUNT)
+    for offset in range(
+        _BATTERY_SERIAL_OFFSET_START,
+        _BATTERY_SERIAL_OFFSET_START + _BATTERY_SERIAL_REGISTER_COUNT,
+    )
+)
 
 
 def sanitize_serial(serial: str, enabled: bool = True) -> str:
@@ -96,3 +134,55 @@ def _generate_replacement(original: str, length: int) -> str:
         result.append(charset[char_idx])
 
     return "".join(result)
+
+
+def sanitize_register_value(
+    address: int,
+    value: int,
+    register_type: Literal["input", "holding"],
+    enabled: bool = True,
+) -> int:
+    """Zero a raw Modbus register word if it holds serial number characters.
+
+    Redacts inverter serial words (holding 2-6, input 115-119) and individual
+    battery module serial words (input 5002+ slot offsets 17-24) when
+    sanitization is enabled.
+
+    Args:
+        address: Modbus register address
+        value: Raw 16-bit register word
+        register_type: Register bank ("input" or "holding")
+        enabled: Whether sanitization is enabled
+
+    Returns:
+        0 if the register is sensitive and sanitization is enabled, else value
+    """
+    if not enabled:
+        return value
+    sensitive = (
+        SENSITIVE_INPUT_REGISTERS if register_type == "input" else SENSITIVE_HOLDING_REGISTERS
+    )
+    return 0 if address in sensitive else value
+
+
+def sanitize_registers(
+    registers: dict[int, int],
+    register_type: Literal["input", "holding"],
+    enabled: bool = True,
+) -> dict[int, int]:
+    """Return register mapping with raw serial number register words zeroed.
+
+    Args:
+        registers: Mapping of Modbus register address to raw 16-bit word
+        register_type: Register bank ("input" or "holding")
+        enabled: Whether sanitization is enabled
+
+    Returns:
+        Sanitized copy of registers (or original mapping if disabled)
+    """
+    if not enabled:
+        return registers
+    sensitive = (
+        SENSITIVE_INPUT_REGISTERS if register_type == "input" else SENSITIVE_HOLDING_REGISTERS
+    )
+    return {addr: (0 if addr in sensitive else val) for addr, val in registers.items()}

@@ -11,7 +11,12 @@ from datetime import datetime
 
 from pylxpweb import __version__
 from pylxpweb.cli.collectors.base import CollectionResult, ComparisonResult
-from pylxpweb.cli.utils.sanitize import sanitize_serial, sanitize_username
+from pylxpweb.cli.utils.sanitize import (
+    sanitize_register_value,
+    sanitize_registers,
+    sanitize_serial,
+    sanitize_username,
+)
 
 from .base import DiagnosticData
 
@@ -110,10 +115,20 @@ class JSONFormatter:
             ),
             "connection_params": self._sanitize_params(collection.connection_params),
             "input_registers": {
-                str(addr): val for addr, val in sorted(collection.input_registers.items())
+                str(addr): val
+                for addr, val in sorted(
+                    sanitize_registers(
+                        collection.input_registers, "input", enabled=self._sanitize
+                    ).items()
+                )
             },
             "holding_registers": {
-                str(addr): val for addr, val in sorted(collection.holding_registers.items())
+                str(addr): val
+                for addr, val in sorted(
+                    sanitize_registers(
+                        collection.holding_registers, "holding", enabled=self._sanitize
+                    ).items()
+                )
             },
             "errors": collection.errors,
             "duration_seconds": round(collection.duration_seconds, 2),
@@ -135,9 +150,21 @@ class JSONFormatter:
                 {
                     "address": m.address,
                     "source_a": m.source_a,
-                    "value_a": m.value_a,
+                    "value_a": (
+                        sanitize_register_value(
+                            m.address, m.value_a, "input", enabled=self._sanitize
+                        )
+                        if m.value_a is not None
+                        else None
+                    ),
                     "source_b": m.source_b,
-                    "value_b": m.value_b,
+                    "value_b": (
+                        sanitize_register_value(
+                            m.address, m.value_b, "input", enabled=self._sanitize
+                        )
+                        if m.value_b is not None
+                        else None
+                    ),
                 }
                 for m in comparison.input_mismatches
             ],
@@ -145,9 +172,21 @@ class JSONFormatter:
                 {
                     "address": m.address,
                     "source_a": m.source_a,
-                    "value_a": m.value_a,
+                    "value_a": (
+                        sanitize_register_value(
+                            m.address, m.value_a, "holding", enabled=self._sanitize
+                        )
+                        if m.value_a is not None
+                        else None
+                    ),
                     "source_b": m.source_b,
-                    "value_b": m.value_b,
+                    "value_b": (
+                        sanitize_register_value(
+                            m.address, m.value_b, "holding", enabled=self._sanitize
+                        )
+                        if m.value_b is not None
+                        else None
+                    ),
                 }
                 for m in comparison.holding_mismatches
             ],
