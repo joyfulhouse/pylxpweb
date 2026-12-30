@@ -7,18 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-29
+
+Tested with unit tests, recorded register captures, and simulated devices, not on live
+hardware. Hybrid runtime battery discovery is noticed on the next refresh cycle plus up
+to one cloud cache interval and any portal sync delay.
+
 ### Added
 
 - Support device type code 2060 (LXP-LB-EU 12K / FAAB-2A2B) with LXP family mapping,
   power rating decoding for HOLD_MODEL 0xA900/0x0917, and sanitized register captures
-  (#512, #513).
+  (#512, #513, #519).
 
 ### Fixed
 
 - Hybrid inverters now trigger a supplemental cloud battery refresh when the local transport
   surfaces a fresh battery serial not yet present in the cached cloud battery bank, allowing
   newly connected or moved batteries to appear at runtime without a restart
-  (eg4_web_monitor#885).
+  (#516, eg4_web_monitor#885).
+- Separate the un-prefilled **Data file** box from the URL-prefilled **Details from Home
+  Assistant** box in the Device Sample issue form so drag-and-drop attachments are not
+  reverted by GitHub (#515, eg4_web_monitor#886).
 
 ## [0.11.0] - 2026-12-25
 
@@ -4004,7 +4013,8 @@ ac_power = inverter.ac_charge_power_limit  # Property access (uses 1-hour cache)
 - **v0.1.1** (2025-11-15): Bug fixes and improvements
 - **v0.1.0** (2025-11-14): Initial release with core functionality
 
-[Unreleased]: https://github.com/joyfulhouse/pylxpweb/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/joyfulhouse/pylxpweb/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/joyfulhouse/pylxpweb/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/joyfulhouse/pylxpweb/compare/v0.9.40...v0.10.0
 [0.10.0b26]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0b25...v0.10.0b26
