@@ -6,13 +6,19 @@ comparison results, and summary statistics.
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pylxpweb import __version__
 from pylxpweb.cli.collectors.base import (
     CollectionResult,
     ComparisonResult,
     RegisterMismatch,
 )
-from pylxpweb.cli.utils.sanitize import sanitize_serial
+from pylxpweb.cli.utils.sanitize import (
+    sanitize_register_value,
+    sanitize_registers,
+    sanitize_serial,
+)
 
 from .base import DiagnosticData
 
@@ -157,13 +163,13 @@ class MarkdownFormatter:
         if comparison.input_mismatches:
             lines.append("### Input Register Mismatches")
             lines.append("")
-            lines.extend(self._format_mismatch_table(comparison.input_mismatches))
+            lines.extend(self._format_mismatch_table(comparison.input_mismatches, "input"))
             lines.append("")
 
         if comparison.holding_mismatches:
             lines.append("### Holding Register Mismatches")
             lines.append("")
-            lines.extend(self._format_mismatch_table(comparison.holding_mismatches))
+            lines.extend(self._format_mismatch_table(comparison.holding_mismatches, "holding"))
             lines.append("")
 
         return lines
@@ -171,6 +177,7 @@ class MarkdownFormatter:
     def _format_mismatch_table(
         self,
         mismatches: list[RegisterMismatch],
+        reg_type: Literal["input", "holding"],
     ) -> list[str]:
         """Format mismatch table."""
 
@@ -187,13 +194,23 @@ class MarkdownFormatter:
         ]
 
         for m in mismatches[:50]:  # Limit to 50 rows
-            val_a = str(m.value_a) if m.value_a is not None else "N/A"
-            val_b = str(m.value_b) if m.value_b is not None else "N/A"
+            san_a = (
+                sanitize_register_value(m.address, m.value_a, reg_type, enabled=self._sanitize)
+                if m.value_a is not None
+                else None
+            )
+            san_b = (
+                sanitize_register_value(m.address, m.value_b, reg_type, enabled=self._sanitize)
+                if m.value_b is not None
+                else None
+            )
+            val_a = str(san_a) if san_a is not None else "N/A"
+            val_b = str(san_b) if san_b is not None else "N/A"
 
             # Calculate diff if both are numeric
             diff = ""
-            if m.value_a is not None and m.value_b is not None:
-                diff = str(m.value_a - m.value_b)
+            if san_a is not None and san_b is not None:
+                diff = str(san_a - san_b)
 
             lines.append(f"| {m.address} | {val_a} | {val_b} | {diff} |")
 
@@ -242,13 +259,16 @@ class MarkdownFormatter:
             ]
         )
 
-        for count, addr in enumerate(sorted(registers.keys())):
+        bank: Literal["input", "holding"] = "input" if reg_type.lower() == "input" else "holding"
+        sanitized = sanitize_registers(registers, bank, enabled=self._sanitize)
+
+        for count, addr in enumerate(sorted(sanitized.keys())):
             if count >= self._max_registers:
                 lines.append("| ... | ... | ... |")
-                lines.append(f"*Showing first {self._max_registers} of {len(registers)} registers*")
+                lines.append(f"*Showing first {self._max_registers} of {len(sanitized)} registers*")
                 break
 
-            val = registers[addr]
+            val = sanitized[addr]
             lines.append(f"| {addr} | {val} | 0x{val:04X} |")
 
         return lines
@@ -257,7 +277,7 @@ class MarkdownFormatter:
         self,
         reg_type: str,
         collections: list[CollectionResult],
-        attr: str,
+        attr: Literal["input", "holding"],
     ) -> list[str]:
         """Format multi-source register comparison table."""
 
@@ -289,7 +309,12 @@ class MarkdownFormatter:
             values = []
             for c in collections:
                 regs = c.input_registers if attr == "input" else c.holding_registers
-                val = regs.get(addr)
+                raw_val = regs.get(addr)
+                val = (
+                    sanitize_register_value(addr, raw_val, attr, enabled=self._sanitize)
+                    if raw_val is not None
+                    else None
+                )
                 values.append(str(val) if val is not None else "N/A")
 
             # Check if all match

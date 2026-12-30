@@ -10,7 +10,7 @@ import struct
 from datetime import datetime
 
 from pylxpweb.cli.collectors.base import CollectionResult
-from pylxpweb.cli.utils.sanitize import sanitize_serial
+from pylxpweb.cli.utils.sanitize import sanitize_registers, sanitize_serial
 
 from .base import DiagnosticData
 
@@ -125,14 +125,16 @@ class BinaryFormatter:
         output.extend(struct.pack("<d", collection.timestamp.timestamp()))
 
         # Input registers
-        input_regs = collection.input_registers
+        input_regs = sanitize_registers(collection.input_registers, "input", enabled=self._sanitize)
         output.extend(struct.pack("<H", len(input_regs)))
         for addr in sorted(input_regs.keys()):
             val = input_regs[addr]
             output.extend(struct.pack("<HH", addr, val & 0xFFFF))
 
         # Holding registers
-        holding_regs = collection.holding_registers
+        holding_regs = sanitize_registers(
+            collection.holding_registers, "holding", enabled=self._sanitize
+        )
         output.extend(struct.pack("<H", len(holding_regs)))
         for addr in sorted(holding_regs.keys()):
             val = holding_regs[addr]

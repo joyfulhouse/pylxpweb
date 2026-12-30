@@ -10,7 +10,14 @@ from .prompts import (
     prompt_serial,
     prompt_transport,
 )
-from .sanitize import sanitize_serial, sanitize_username
+from .sanitize import (
+    SENSITIVE_HOLDING_REGISTERS,
+    SENSITIVE_INPUT_REGISTERS,
+    sanitize_register_value,
+    sanitize_registers,
+    sanitize_serial,
+    sanitize_username,
+)
 from .serial_detect import detect_serial_from_registers, parse_firmware_version
 
 __all__ = [
@@ -29,6 +36,10 @@ __all__ = [
     "detect_serial_from_registers",
     "parse_firmware_version",
     # Sanitization
+    "SENSITIVE_HOLDING_REGISTERS",
+    "SENSITIVE_INPUT_REGISTERS",
+    "sanitize_register_value",
+    "sanitize_registers",
     "sanitize_serial",
     "sanitize_username",
 ]
