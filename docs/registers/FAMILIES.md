@@ -79,7 +79,10 @@ Not settled:
 
 ## LXP
 
-LXP names and addresses agree with the hybrids wherever both have a table, and none of the three LXP portal dumps moves a key. There is little live evidence, so nearly all of this is `documented` only.
+LXP names and addresses agree with the hybrids wherever both have a table, and the portal dumps do not show a key moving. There is little live evidence, so nearly all of this is `documented` only.
+
+- **Type code 2060:** the FAAB-2A2B portal data labels the unit LXP-LB-EU 12K; the owner identifies it as a US EG4 18kPV. The live dump has three PV inputs and split-phase readings at I127-I130. Input values decode with the LXP map. The capture does not establish new meanings for input addresses above I232; many I233-I299 values match holding registers at the same addresses.
+- The portal labels this unit **LXP-LB-EU 12K**, while its owner identifies it as an **EG4 18kPV**. The portal's `powerRatingText` is **16kW** and `HOLD_MODEL_powerRating` is 8. pylxpweb reports 16 kW for this code and rating value; the model labels conflict.
 
 - **Scales that match the hybrids, not the LXP table:** H74, H103, H115, H134, H176 and H177. An LXP-EU 12K portal and raw words from the same model ([#668](https://github.com/joyfulhouse/eg4_web_monitor/issues/668)) agree: H177 shows 12 for raw 120, H176 6553.5 for raw 65535, and H115 50.25 for raw 50250. An LXP-LB 10K gives the same scale for H115, H134, H176 and H177 ([#603](https://github.com/joyfulhouse/eg4_web_monitor/issues/603)). The portal values and the raw words were not read at the same time.
 - **LXP is not uniform:** an LXP 3.6K reads 100 in H66, H74, H82 and H103 ([#767](https://github.com/joyfulhouse/eg4_web_monitor/issues/767)), which fits percent, as in the LXP table.

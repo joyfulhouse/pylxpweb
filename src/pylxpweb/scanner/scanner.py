@@ -212,6 +212,7 @@ class NetworkScanner:
             DEVICE_TYPE_CODE_LXP_EU,
             DEVICE_TYPE_CODE_LXP_GEN2,
             DEVICE_TYPE_CODE_LXP_LB,
+            DEVICE_TYPE_CODE_LXP_LB_EU_12K,
             DEVICE_TYPE_CODE_PV_SERIES,
             DEVICE_TYPE_CODE_SNA,
             DEVICE_TYPE_CODE_SNA_6000XP,
@@ -232,6 +233,7 @@ class NetworkScanner:
             DEVICE_TYPE_CODE_LXP_EU,
             DEVICE_TYPE_CODE_LXP_GEN2,
             DEVICE_TYPE_CODE_LXP_LB,
+            DEVICE_TYPE_CODE_LXP_LB_EU_12K,
         }
 
         try:
