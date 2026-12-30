@@ -121,6 +121,11 @@ class FakeDongleServer:
             while self.open_connections != count:
                 await asyncio.sleep(0.005)
 
+    async def wait_for_dials(self, count: int, timeout: float = 5.0) -> None:
+        async with asyncio.timeout(timeout):
+            while self.dials < count:
+                await asyncio.sleep(0.005)
+
     async def _handle(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         self.dials += 1
         self.open_connections += 1
@@ -993,6 +998,21 @@ async def test_write_ack_timeout_is_never_resent(server: tuple[FakeDongleServer,
 
         assert fake.frames == [(SERIAL_A, MODBUS_WRITE_SINGLE, 21)]
         assert a.is_connected is False
+        assert fake.dials == 1
+    finally:
+        await _shutdown_all(a)
+
+
+@pytest.mark.asyncio
+async def test_consecutive_single_writes_share_one_stream(
+    server: tuple[FakeDongleServer, int],
+) -> None:
+    fake, port = server
+    a = _make(port, SERIAL_A, write_step_delay=0)
+    try:
+        await a.connect()
+        await a.send_write_once(20, [4])
+        await a.send_write_once(20, [5])
         assert fake.dials == 1
     finally:
         await _shutdown_all(a)

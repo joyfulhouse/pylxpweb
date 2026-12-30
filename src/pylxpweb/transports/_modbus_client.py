@@ -20,8 +20,11 @@ backend-agnostic.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
+import struct
 import time
+from collections.abc import Callable
 from typing import Any, Literal, Protocol, runtime_checkable
 
 _LOGGER = logging.getLogger(__name__)
@@ -94,6 +97,29 @@ class RegisterInvalidResponse(RegisterLinkError):
     """An unusable response object, rather than a backend-thrown exception."""
 
 
+class RegisterUnconfirmedWrite(RegisterLinkError):
+    """A single-attempt write was sent once and got no matching acknowledgement.
+
+    The device may or may not have applied it. The frame was not resent.
+    """
+
+
+class RegisterSingleAttemptUnsupported(RegisterClientError):
+    """The backend cannot guarantee one frame per call; nothing was sent."""
+
+
+class _ResendBlocked(Exception):
+    """A backend tried to send a single-attempt frame again, or too late."""
+
+
+class _UnrelatedRefusal(Exception):
+    """An exception reply names another function than the write's."""
+
+
+class _BroadcastRefused(Exception):
+    """A single-attempt write was addressed to every unit; nothing was sent."""
+
+
 # ----------------------------------------------------------------------
 # Protocols
 # ----------------------------------------------------------------------
@@ -145,6 +171,17 @@ class RegisterClient(Protocol):
     async def write_register(self, address: int, value: int) -> None: ...
 
     async def write_registers(self, address: int, values: list[int]) -> None: ...
+
+    async def write_once(self, address: int, values: list[int]) -> None:
+        """Write with exactly one FC06 (one value) or FC16 frame, never resent.
+
+        Returning is not proof that the device applied it: the acknowledgement
+        may be a late one for an earlier write. Raises
+        :class:`RegisterUnconfirmedWrite` when the frame went out without a
+        matching acknowledgement, and :class:`RegisterSingleAttemptUnsupported`,
+        before sending anything, when the backend cannot promise one frame.
+        """
+        ...
 
     async def recycle(self) -> None:
         """Drop a wedged link so the next request re-dials (error recycle)."""
@@ -280,6 +317,7 @@ class PymodbusUnit:
         self._client = client
         self._unit_id = unit_id
         self._closed = False
+        self._received = b""  # what the current request has received so far
 
     async def read_holding_registers(self, address: int, count: int) -> list[int]:
         result = await self._call(
@@ -317,6 +355,51 @@ class PymodbusUnit:
         )
         self._check_write(result, address)
 
+    async def write_once(self, address: int, values: list[int]) -> None:
+        # Not ``retries=0``: pymodbus also resends, without counting a retry,
+        # whenever a reply with another function code or unit arrives. The
+        # request object itself refuses a second encoding instead, and pymodbus
+        # encodes on every send, so no loop inside it can repeat the frame.
+        try:
+            from pymodbus.framer import FramerSocket
+
+            context = self._client.ctx
+            is_tcp = isinstance(context.framer, FramerSocket)
+            encode_frame = context.framer.encode
+            _ = context.trace_packet  # _call() records the reply through it
+            request = _pymodbus_one_shot(address, values, self._unit_id)
+            execute = self._client.execute
+        except (ImportError, AttributeError, TypeError) as err:
+            raise RegisterSingleAttemptUnsupported(
+                f"this pymodbus version has no usable single-attempt write: {err}"
+            ) from err
+        if not is_tcp and self._unit_id == 0:
+            raise RegisterSingleAttemptUnsupported(_BROADCAST)
+
+        # pymodbus decodes replies leniently: it ignores surplus bytes, older
+        # versions ignore the function code, unit 0 matches any unit, and TCP
+        # transaction IDs are not checked (gateway workaround, see
+        # patch_pymodbus_tid_validation). So compare the received bytes.
+        def is_reply(pdu: bytes) -> bool:
+            expected = encode_frame(pdu, self._unit_id, 0)
+            skip = 2 if is_tcp else 0  # the transaction ID
+            return self._received[skip:] == bytes(expected[skip:])
+
+        try:
+            result = await self._call(execute, no_response_expected=False, request=request)
+        except _ResendBlocked:
+            raise RegisterUnconfirmedWrite(_unconfirmed(address)) from None
+        except RegisterLinkError as err:
+            raise _after_send(err, address, request) from err.__cause__
+
+        function = request.function_code
+        code = getattr(result, "exception_code", None)
+        if code is not None and is_reply(bytes([function | 0x80, code])):
+            self._check_write(result, address)
+        echo = values[0] if len(values) == 1 else len(values)
+        if not is_reply(struct.pack(">BHH", function, address, echo)):
+            raise RegisterUnconfirmedWrite(_unconfirmed(address))
+
     async def recycle(self) -> None:
         """pymodbus links are owned: the transport recycles by close + dial."""
         return None
@@ -332,13 +415,28 @@ class PymodbusUnit:
 
     # -- helpers -------------------------------------------------------------
 
-    @staticmethod
-    async def _call(func: Any, **kwargs: Any) -> Any:
+    async def _call(self, func: Any, **kwargs: Any) -> Any:
         from pymodbus.exceptions import ModbusException
 
+        context = getattr(self._client, "ctx", None)
+        trace = getattr(context, "trace_packet", None)
+        self._received = b""
+
+        def record(sending: bool, data: bytes) -> bytes:
+            if not sending:
+                self._received = bytes(data)
+            traced: bytes = trace(sending, data)  # type: ignore[misc]
+            return traced
+
+        if trace is not None:
+            context.trace_packet = record  # type: ignore[union-attr]
         try:
             return await func(**kwargs)
         except ModbusException as err:
+            if isinstance(err.__cause__, asyncio.CancelledError):
+                # pymodbus before 3.14 reports its caller's cancellation as an
+                # I/O error. It is not one: let the cancellation through.
+                raise err.__cause__ from None
             # Catch the pymodbus BASE class: ConnectionException ("Not
             # connected") is a SIBLING of ModbusIOException, not a subclass
             # (eg4-57g, eg4-1cxn).
@@ -349,6 +447,9 @@ class PymodbusUnit:
             raise RegisterTimeoutError(str(err)) from err
         except OSError as err:
             raise RegisterLinkError(str(err)) from err
+        finally:
+            if trace is not None:
+                context.trace_packet = trace  # type: ignore[union-attr]
 
     @staticmethod
     def _registers(result: Any, address: int) -> list[int]:
@@ -453,6 +554,13 @@ class RequestSettler:
         self._deadline = None
         return True
 
+    async def drain(self) -> None:
+        """Wait (bounded) for running requests, even if cancelled again meanwhile."""
+        deadline = time.monotonic() + self.bound
+        while (pending := self.pending) and time.monotonic() < deadline:
+            with contextlib.suppress(asyncio.CancelledError):
+                await _wait_until(list(pending), deadline)
+
     async def run(self, func: Any, *args: Any) -> Any:
         """Run ``func(*args)`` after earlier requests settle; survive caller cancellation."""
         if not await self.settled():
@@ -505,6 +613,7 @@ class ModbusConnectionUnit:
         self._close_deadline: float | None = None
         # Set once a bounded teardown wait has expired with the link held.
         self._release_wait_expired = False
+        self._closed = False
 
     @property
     def owns_link(self) -> bool:
@@ -533,6 +642,54 @@ class ModbusConnectionUnit:
     async def write_registers(self, address: int, values: list[int]) -> None:
         await self._call(self._unit.write_registers, address, values)
 
+    async def write_once(self, address: int, values: list[int]) -> None:
+        # modbus-connection turns off tmodbus's reconnect and response retries
+        # but not its resend on a "device busy" reply (up to 60 s), so the
+        # request object refuses a second encoding here too. That needs the
+        # tmodbus unit; any other injected unit gives no such promise.
+        try:
+            send, request = _tmodbus_one_shot(
+                self._unit, address, values, may_send=lambda: not self._closed
+            )
+        except (ImportError, AttributeError, TypeError) as err:
+            raise RegisterSingleAttemptUnsupported(
+                f"this Modbus unit has no single-attempt write: {err}"
+            ) from err
+        try:
+            await self._call(send, self._unit, request)
+        except _BroadcastRefused:
+            raise RegisterSingleAttemptUnsupported(_BROADCAST) from None
+        except _ResendBlocked:
+            if request.sends == 0:
+                raise RegisterLinkError("the connection was closed before the write") from None
+            # The only resend left enabled follows a "device busy" exception
+            # that tmodbus matched to this request (by transaction ID on TCP,
+            # by function code on RTU), so the device refused; nothing was
+            # applied.
+            raise RegisterExceptionResponse(
+                f"Modbus write error at address {address}: the device is busy", code=6
+            ) from None
+        except _UnrelatedRefusal:
+            raise RegisterUnconfirmedWrite(_unconfirmed(address)) from None
+        except RegisterExceptionResponse as err:
+            raise RegisterExceptionResponse(
+                f"Modbus write error at address {address}: exception code {err.code}",
+                code=err.code,
+            ) from err.__cause__
+        except RegisterLinkError as err:
+            raise _after_send(err, address, request) from err.__cause__
+        except asyncio.CancelledError:
+            # On an owned link the request outlives its caller (RequestSettler).
+            # If it is still waiting for its turn it must not start now. Once
+            # encoded it may be waiting out the serial inter-frame gap, so stay,
+            # holding the caller's lease, until nothing more can be sent.
+            request.abandoned = True
+            if request.sends and self._settler is not None:
+                await self._settler.drain()
+            raise
+        if not request.acknowledged:
+            raise RegisterUnconfirmedWrite(_unconfirmed(address))
+
     async def recycle(self) -> None:
         """Drop the link (shared or owned); the next request re-dials."""
         try:
@@ -551,6 +708,7 @@ class ModbusConnectionUnit:
         :meth:`aclose` can await it and so it is not garbage-collected
         mid-flight. Shared units are never closed.
         """
+        self._closed = True
         connection = self._connection
         if connection is None or self._close_task is not None:
             return
@@ -611,6 +769,100 @@ class ModbusConnectionUnit:
             raise RegisterTimeoutError(str(err)) from err
         except OSError as err:
             raise RegisterLinkError(str(err)) from err
+
+
+_BROADCAST = "a write to unit 0 is a broadcast, which no device acknowledges"
+
+
+def _unconfirmed(address: int) -> str:
+    return (
+        f"write at address {address} was sent once and not acknowledged; "
+        "it was not resent and may have been applied"
+    )
+
+
+def _after_send(err: RegisterLinkError, address: int, request: Any) -> RegisterLinkError:
+    """``err`` itself if it struck before the frame went out, else "unconfirmed"."""
+    if request.sends == 0:
+        return err
+    return RegisterUnconfirmedWrite(f"{_unconfirmed(address)}: {err}")
+
+
+def _pymodbus_one_shot(address: int, values: list[int], unit_id: int) -> Any:
+    """A pymodbus write request that can be put on the wire only once."""
+    from pymodbus.pdu.register_message import (
+        WriteMultipleRegistersRequest,
+        WriteSingleRegisterRequest,
+    )
+
+    base: Any = WriteSingleRegisterRequest if len(values) == 1 else WriteMultipleRegistersRequest
+    # pymodbus 3.14 renamed the encoder; guard whichever one this version has.
+    encoder = "x_encode" if hasattr(base, "x_encode") else "encode"
+    encode = getattr(base, encoder)
+
+    def encode_once(self: Any) -> Any:
+        if self.sends:
+            raise _ResendBlocked
+        self.sends += 1
+        return encode(self)
+
+    one_shot: Any = type(base.__name__, (base,), {"sends": 0, encoder: encode_once})
+    request = one_shot(address=address, registers=list(values), dev_id=unit_id)
+    if len(values) > 1:
+        request.count = len(values)
+    return request
+
+
+def _tmodbus_one_shot(
+    unit: Any, address: int, values: list[int], *, may_send: Callable[[], bool]
+) -> tuple[Any, Any]:
+    """A sender and a tmodbus write PDU that can be put on the wire only once."""
+    from modbus_connection.tmodbus import TmodbusUnit, _map_errors
+    from tmodbus.exceptions import ModbusResponseError
+    from tmodbus.pdu.holding_registers import WriteMultipleRegistersPDU, WriteSingleRegisterPDU
+
+    if not isinstance(unit, TmodbusUnit):
+        raise TypeError(f"unsupported unit type {type(unit).__name__}")
+
+    base: Any = WriteSingleRegisterPDU if len(values) == 1 else WriteMultipleRegistersPDU
+
+    class OneShot(base):  # type: ignore[misc]
+        sends = 0
+        acknowledged = False
+        abandoned = False
+        _decoding = False
+
+        def get_broadcast_response(self) -> int:
+            # tmodbus asks for this before sending to unit 0 on a serial link,
+            # and would return it as if a device had answered.
+            raise _BroadcastRefused
+
+        def encode_request(self) -> bytes:
+            # tmodbus re-encodes to compare an acknowledgement with its request.
+            if not self._decoding:
+                if self.sends or self.abandoned or not may_send():
+                    raise _ResendBlocked
+                self.sends += 1
+            return bytes(super().encode_request())
+
+        def decode_response(self, response: bytes) -> int:
+            self._decoding = True
+            try:
+                value = int(super().decode_response(response))
+            finally:
+                self._decoding = False
+            self.acknowledged = True
+            return value
+
+    async def write_once(self: Any, pdu: Any) -> None:
+        try:
+            await self._client.execute(pdu)
+        except ModbusResponseError as err:
+            if err.function_code != pdu.function_code:
+                raise _UnrelatedRefusal from err
+            raise
+
+    return _map_errors(write_once), OneShot(address, values[0] if len(values) == 1 else values)
 
 
 async def _wait_until(steps: list[asyncio.Future[Any]], deadline: float) -> None:

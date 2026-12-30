@@ -97,6 +97,10 @@ class TransportWriteError(TransportError):
     pass
 
 
+class SingleAttemptWriteUnsupportedError(TransportWriteError):
+    """This connection cannot promise one acknowledged write frame; nothing was sent."""
+
+
 class UnsupportedOperationError(TransportError):
     """Operation not supported by this transport.
 
