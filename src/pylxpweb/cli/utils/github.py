@@ -7,10 +7,12 @@ from __future__ import annotations
 
 import shlex
 from pathlib import Path
+from typing import Literal
 
+from pylxpweb.cli.collectors.base import RegisterMismatch
 from pylxpweb.cli.formatters.base import DiagnosticData
+from pylxpweb.cli.utils.sanitize import sanitize_register_value, sanitize_text
 from pylxpweb.cli.utils.sanitize import sanitize_serial as _sanitize_serial_impl
-from pylxpweb.cli.utils.sanitize import sanitize_text
 
 
 def generate_issue_body(
@@ -71,7 +73,7 @@ def generate_issue_body(
         if collection.errors:
             lines.append(f"- **Errors**: {len(collection.errors)}")
             for error in collection.errors[:3]:
-                text = sanitize_text(error, [collection.serial_number], enabled=sanitize)
+                text = sanitize_text(error, collection.known_serials(), enabled=sanitize)
                 lines.append(f"  - `{text}`")
             if len(collection.errors) > 3:
                 lines.append(f"  - _...and {len(collection.errors) - 3} more_")
@@ -103,17 +105,22 @@ def generate_issue_body(
                 lines.append("| Type | Address | Source A | Value A | Source B | Value B |")
                 lines.append("|------|---------|----------|---------|----------|---------|")
 
-                for m in data.comparison.input_mismatches[:3]:
-                    lines.append(
-                        f"| Input | {m.address} | {m.source_a} | {m.value_a} | "
-                        f"{m.source_b} | {m.value_b} |"
-                    )
-
-                for m in data.comparison.holding_mismatches[:3]:
-                    lines.append(
-                        f"| Hold | {m.address} | {m.source_a} | {m.value_a} | "
-                        f"{m.source_b} | {m.value_b} |"
-                    )
+                banks: list[tuple[str, Literal["input", "holding"], list[RegisterMismatch]]] = [
+                    ("Input", "input", data.comparison.input_mismatches),
+                    ("Hold", "holding", data.comparison.holding_mismatches),
+                ]
+                for label, bank, mismatches in banks:
+                    for m in mismatches[:3]:
+                        value_a, value_b = (
+                            None
+                            if value is None
+                            else sanitize_register_value(m.address, value, bank, enabled=sanitize)
+                            for value in (m.value_a, m.value_b)
+                        )
+                        lines.append(
+                            f"| {label} | {m.address} | {m.source_a} | {value_a} | "
+                            f"{m.source_b} | {value_b} |"
+                        )
 
                 total = len(data.comparison.input_mismatches) + len(
                     data.comparison.holding_mismatches

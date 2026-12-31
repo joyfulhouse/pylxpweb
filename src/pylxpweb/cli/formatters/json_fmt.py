@@ -101,7 +101,12 @@ class JSONFormatter:
             "serial_number": self._sanitize_serial(data.serial_number),
             "firmware_version": data.firmware_version,
             "sanitized": self._sanitize,
-            **data.metadata,
+            **{
+                key: self._sanitize_text(value, data.serial_number)
+                if isinstance(value, str)
+                else value
+                for key, value in data.metadata.items()
+            },
         }
 
     def _format_collection(self, collection: CollectionResult) -> dict[str, object]:
@@ -132,7 +137,7 @@ class JSONFormatter:
                 )
             },
             "errors": [
-                sanitize_text(error, [collection.serial_number], enabled=self._sanitize)
+                self._sanitize_text(error, *collection.known_serials())
                 for error in collection.errors
             ],
             "duration_seconds": round(collection.duration_seconds, 2),
@@ -216,6 +221,10 @@ class JSONFormatter:
         """Mask serial number if sanitization is enabled."""
         return sanitize_serial(serial, enabled=self._sanitize)
 
+    def _sanitize_text(self, text: str, *serials: str) -> str:
+        """Mask serial numbers inside free text if sanitization is enabled."""
+        return sanitize_text(text, serials, enabled=self._sanitize)
+
     def _sanitize_params(self, params: dict[str, str | int]) -> dict[str, str | int]:
         """Sanitize connection parameters."""
         if not self._sanitize:
@@ -229,6 +238,8 @@ class JSONFormatter:
                 result[key] = sanitize_username(str(value), enabled=self._sanitize)
             elif "serial" in key.lower():
                 result[key] = self._sanitize_serial(str(value))
+            elif isinstance(value, str):
+                result[key] = self._sanitize_text(value)
             else:
                 result[key] = value
         return result

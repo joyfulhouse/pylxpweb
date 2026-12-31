@@ -19,6 +19,7 @@ from pylxpweb.cli.utils.sanitize import (
     sanitize_registers,
     sanitize_serial,
     sanitize_text,
+    sanitize_username,
 )
 
 from .base import DiagnosticData
@@ -130,7 +131,7 @@ class MarkdownFormatter:
         if collection.errors:
             lines.append(f"- **Errors:** {len(collection.errors)}")
             for error in collection.errors[:5]:  # Show first 5
-                text = sanitize_text(error, [collection.serial_number], enabled=self._sanitize)
+                text = sanitize_text(error, collection.known_serials(), enabled=self._sanitize)
                 lines.append(f"  - {text}")
             if len(collection.errors) > 5:
                 lines.append(f"  - ... and {len(collection.errors) - 5} more")
@@ -212,7 +213,8 @@ class MarkdownFormatter:
             # Calculate diff if both are numeric
             diff = ""
             if san_a is not None and san_b is not None:
-                diff = str(san_a - san_b)
+                masked = (san_a, san_b) != (m.value_a, m.value_b)
+                diff = "masked" if masked else str(san_a - san_b)
 
             lines.append(f"| {m.address} | {val_a} | {val_b} | {diff} |")
 
@@ -309,6 +311,7 @@ class MarkdownFormatter:
                 break
 
             values = []
+            raw_values = set()
             for c in collections:
                 regs = c.input_registers if attr == "input" else c.holding_registers
                 raw_val = regs.get(addr)
@@ -318,10 +321,11 @@ class MarkdownFormatter:
                     else None
                 )
                 values.append(str(val) if val is not None else "N/A")
+                if raw_val is not None:
+                    raw_values.add(raw_val)
 
-            # Check if all match
-            unique_values = {v for v in values if v != "N/A"}
-            match = "Yes" if len(unique_values) <= 1 else "**No**"
+            # Check if all match, also where the values are masked
+            match = "Yes" if len(raw_values) <= 1 else "**No**"
 
             row = f"| {addr} | " + " | ".join(values) + f" | {match} |"
             lines.append(row)
@@ -341,4 +345,6 @@ class MarkdownFormatter:
             return "***"
         if "serial" in key.lower():
             return self._sanitize_serial(str(value))
-        return str(value)
+        if key == "username":
+            return sanitize_username(str(value))
+        return sanitize_text(str(value))

@@ -45,6 +45,11 @@ class CollectionResult:
     errors: list[str] = field(default_factory=list)
     duration_seconds: float = 0.0
 
+    def known_serials(self) -> list[str]:
+        """Return the serial numbers that this source's error messages may contain."""
+        dongle = self.connection_params.get("dongle_serial")
+        return [serial for serial in (self.serial_number, str(dongle or "")) if serial]
+
     def input_register_count(self) -> int:
         """Return count of input registers read."""
         return len(self.input_registers)

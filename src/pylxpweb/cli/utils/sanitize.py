@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import secrets
 from collections.abc import Iterable
 from typing import Literal
 
@@ -49,17 +50,33 @@ SENSITIVE_INPUT_REGISTERS: frozenset[int] = frozenset(
 )
 
 
-# Inverter and dongle serial numbers have 10 characters, mostly digits.
-_SERIAL_IN_TEXT = re.compile(r"(?<![0-9A-Za-z])(?=[0-9A-Z]*[0-9]{4})[0-9A-Z]{10}(?![0-9A-Za-z])")
+# The replacement of a serial number differs in each run. Without this, anyone could try
+# all serial numbers with the visible characters until one gives the same replacement.
+_SALT = secrets.token_bytes(16)
+
+# What an error message may contain besides a serial number that is spelled out.
+_HIDDEN_IN_TEXT = (
+    # The portal's whole answer
+    (re.compile(r"\{.*\}", re.DOTALL), "{...}"),
+    # A serial number that was damaged on the way
+    (
+        re.compile(r"((?:Unparseable response serial|Response serial mismatch:) ).*?(?= \(|$)"),
+        r"\1***",
+    ),
+    # Raw frames, as hex or base64
+    (re.compile(r"(?<![0-9A-Za-z+=])(?=[A-Za-z+=]*[0-9])[0-9A-Za-z+=]{24,}"), "..."),
+)
+# Serial numbers have 10 characters or more, with some digits.
+_SERIAL_IN_TEXT = r"(?<![0-9A-Za-z])(?=(?:[A-Za-z]*[0-9]){2})[0-9A-Za-z]{10,}(?![0-9A-Za-z])"
 
 
 def sanitize_serial(serial: str, enabled: bool = True) -> str:
     """Mask serial number with realistic-looking replacement characters.
 
-    Replaces the middle portion of a serial number with deterministic
+    Replaces the middle portion of a serial number with
     pseudo-random alphanumeric characters, keeping the first 2 and last 2
-    characters. The replacement is deterministic (same input = same output)
-    so sanitized values remain consistent across outputs.
+    characters. In one run, the same input gives the same output, so sanitized
+    values remain consistent across outputs. Another run gives another output.
 
     Args:
         serial: Serial number to sanitize
@@ -129,7 +146,7 @@ def _generate_replacement(original: str, length: int) -> str:
     charset = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ"  # Excluding I, O to avoid confusion
 
     # Hash the original serial to get deterministic bytes
-    hash_bytes = hashlib.sha256(original.encode("utf-8")).digest()
+    hash_bytes = hashlib.sha256(_SALT + original.encode("utf-8")).digest()
 
     # Convert hash bytes to replacement characters
     result = []
@@ -195,7 +212,7 @@ def sanitize_registers(
 
 
 def sanitize_text(text: str, serials: Iterable[str] = (), enabled: bool = True) -> str:
-    """Mask serial numbers inside free text, such as a transport's error message.
+    """Mask serial numbers inside free text, such as an error message or a host name.
 
     Args:
         text: Text that may contain serial numbers
@@ -203,12 +220,14 @@ def sanitize_text(text: str, serials: Iterable[str] = (), enabled: bool = True) 
         enabled: Whether sanitization is enabled
 
     Returns:
-        Text in which the known serials, and anything else shaped like an inverter
-        or dongle serial, are masked as sanitize_serial() does
+        Text without raw data. The known serials, and anything else that looks like a
+        serial number, are masked as sanitize_serial() does.
     """
     if not enabled:
         return text
+    for pattern, replacement in _HIDDEN_IN_TEXT:
+        text = pattern.sub(replacement, text)
     # One pass, so that a masked serial is not masked again.
     known = sorted({serial for serial in serials if len(serial) > 4}, key=len, reverse=True)
-    pattern = "|".join([*(re.escape(serial) for serial in known), _SERIAL_IN_TEXT.pattern])
-    return re.sub(pattern, lambda match: sanitize_serial(match.group()), text)
+    either = "|".join([*(re.escape(serial) for serial in known), _SERIAL_IN_TEXT])
+    return re.sub(either, lambda match: sanitize_serial(match.group()), text)

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import logging
 import sys
 import time
 from datetime import datetime
@@ -29,6 +30,8 @@ from pylxpweb import __version__
 from pylxpweb.cli.utils.sanitize import sanitize_registers, sanitize_serial, sanitize_text
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from pylxpweb.cli.collectors import DongleCollector, ModbusCollector
 
 # Default register ranges based on known mappings
@@ -318,6 +321,32 @@ async def run_interactive(args: argparse.Namespace) -> int:
     return await run_collection(args)
 
 
+class _MaskingFormatter(logging.Formatter):
+    """Mask serial numbers in log messages; the transports write them into warnings."""
+
+    def __init__(self, serials: Sequence[str]) -> None:
+        super().__init__()
+        self._serials = serials
+
+    def format(self, record: logging.LogRecord) -> str:
+        return sanitize_text(super().format(record), self._serials)
+
+
+def _mask_log_output(args: argparse.Namespace) -> None:
+    """Send warnings to the console as before, but without serial numbers."""
+    if args.no_sanitize:
+        return
+    handler = logging.StreamHandler()
+    handler.setLevel(logging.WARNING)
+    handler.setFormatter(_MaskingFormatter(_entered_serials(args)))
+    logging.basicConfig(handlers=[handler])
+
+
+def _entered_serials(args: argparse.Namespace) -> list[str]:
+    """Return the serial numbers from the command line."""
+    return [serial for serial in (args.serial, args.dongle_serial) if serial]
+
+
 async def run_collection(args: argparse.Namespace) -> int:
     """Run the data collection process."""
     from pylxpweb.cli.collectors import (
@@ -337,6 +366,11 @@ async def run_collection(args: argparse.Namespace) -> int:
 
     collections: list[CollectionResult] = []
     errors: list[str] = []
+    sanitize = not args.no_sanitize
+    known_serials = _entered_serials(args)
+
+    def masked(error: Exception) -> str:
+        return sanitize_text(str(error), known_serials, enabled=sanitize)
 
     # Prepare register ranges
     input_ranges = [(args.input_start, args.input_count)]
@@ -360,8 +394,9 @@ async def run_collection(args: argparse.Namespace) -> int:
 
             # Auto-detect serial if not provided
             serial = args.serial or await collector.detect_serial()
+            known_serials.append(serial or "")
             if serial and not args.quiet:
-                print(f"  Detected serial: {serial}")
+                print(f"  Detected serial: {sanitize_serial(serial, enabled=sanitize)}")
 
             result = await collector.collect(
                 input_ranges=input_ranges,
@@ -375,7 +410,7 @@ async def run_collection(args: argparse.Namespace) -> int:
                 f"{result.holding_register_count()} holding registers"
             )
         except Exception as e:
-            error_msg = f"Modbus collection failed: {e}"
+            error_msg = f"Modbus collection failed: {masked(e)}"
             errors.append(error_msg)
             print(f"  ✗ {error_msg}")
 
@@ -398,8 +433,9 @@ async def run_collection(args: argparse.Namespace) -> int:
                 await dongle_collector.connect()
 
                 serial = args.serial or await dongle_collector.detect_serial()
+                known_serials.append(serial or "")
                 if serial and not args.quiet:
-                    print(f"  Detected serial: {serial}")
+                    print(f"  Detected serial: {sanitize_serial(serial, enabled=sanitize)}")
 
                 result = await dongle_collector.collect(
                     input_ranges=input_ranges,
@@ -413,7 +449,7 @@ async def run_collection(args: argparse.Namespace) -> int:
                     f"{result.holding_register_count()} holding registers"
                 )
             except Exception as e:
-                error_msg = f"Dongle collection failed: {e}"
+                error_msg = f"Dongle collection failed: {masked(e)}"
                 errors.append(error_msg)
                 print(f"  ✗ {error_msg}")
 
@@ -448,7 +484,7 @@ async def run_collection(args: argparse.Namespace) -> int:
                     f"holding registers"
                 )
         except Exception as e:
-            error_msg = f"Cloud collection failed: {e}"
+            error_msg = f"Cloud collection failed: {masked(e)}"
             errors.append(error_msg)
             print(f"  ✗ {error_msg}")
     else:
@@ -489,7 +525,6 @@ async def run_collection(args: argparse.Namespace) -> int:
 
     # Generate output
     print("\n[4/4] Generating output files...")
-    sanitize = not args.no_sanitize
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -539,7 +574,7 @@ async def run_collection(args: argparse.Namespace) -> int:
 
     # Device info
     device_info = format_device_info(
-        serial=primary.serial_number,
+        serial=sanitize_serial(primary.serial_number, enabled=sanitize),
         firmware=primary.firmware_version,
         model_code=primary.holding_registers.get(19),
     )
@@ -588,12 +623,14 @@ async def _read_input_regs(
 def _parse_battery_slot(
     bat_regs: dict[int, int],
     slot_base: int,
-    sanitize: bool = True,
+    labels: dict[str, str] | None = None,
 ) -> tuple[str, str, int, str]:
     """Parse one battery slot.
 
-    With ``sanitize``, the serial number is masked in every returned value, and its
-    raw words are 0. The position is still in ``pos``.
+    With ``labels``, each serial number is replaced by a label such as "battery 1", and
+    its raw words are 0. The position is still in ``pos``. Masking the middle is not
+    enough here: if some reads return only a part of the serial number, the visible ends
+    would add up to all of it.
 
     Returns:
         detail: Formatted summary string for console/file output.
@@ -618,8 +655,12 @@ def _parse_battery_slot(
             serial_chars.append(chr(lo))
         if 32 <= hi <= 126:
             serial_chars.append(chr(hi))
-    slot_serial = sanitize_serial("".join(serial_chars).strip(), enabled=sanitize)
-    bat_regs = sanitize_registers(bat_regs, "input", enabled=sanitize)
+    slot_serial = "".join(serial_chars).strip()
+    if labels is not None:
+        if slot_serial:
+            label = f"battery {len(labels) + 1} ({len(slot_serial)} characters)"
+            slot_serial = labels.setdefault(slot_serial, label)
+        bat_regs = sanitize_registers(bat_regs, "input")
 
     # Raw words for serial regs (for debugging truncation)
     serial_raw = " ".join(f"0x{bat_regs.get(slot_base + 17 + i, 0):04X}" for i in range(8))
@@ -649,6 +690,7 @@ async def _run_battery_probe_iterations(
     lines: list[str],
     all_serials: set[str],
     sanitize: bool = True,
+    known_serials: Sequence[str] = (),
 ) -> list[dict[str, object]]:
     """Read all 4 battery slots (120 registers) repeatedly with timing.
 
@@ -663,6 +705,7 @@ async def _run_battery_probe_iterations(
         lines: Output lines buffer
         all_serials: Set to accumulate unique serials seen
         sanitize: Whether to mask serial numbers in the output
+        known_serials: Serial numbers of the inverter and the dongle
 
     Returns:
         List of iteration records for rotation analysis.
@@ -688,6 +731,7 @@ async def _run_battery_probe_iterations(
     start_time = time.monotonic()
     prev_time = start_time
     iteration_records: list[dict[str, object]] = []
+    labels: dict[str, str] | None = {} if sanitize else None
 
     for iteration in range(iterations):
         now = time.monotonic()
@@ -718,7 +762,7 @@ async def _run_battery_probe_iterations(
             for offset, val in enumerate(vals):
                 bat_regs[bat_base + offset] = val
         except Exception as e:
-            error = sanitize_text(str(e), enabled=sanitize)
+            error = sanitize_text(str(e), known_serials, enabled=sanitize)
             lines.append(
                 f"  [iter {iteration}] t={elapsed:7.2f}s Read failed at reg {bat_base}: {error}"
             )
@@ -746,7 +790,7 @@ async def _run_battery_probe_iterations(
         slot_positions: list[int] = []
         for slot_idx in range(num_slots):
             slot_base = bat_base + (slot_idx * 30)
-            detail, slot_serial, pos, full_dump = _parse_battery_slot(bat_regs, slot_base, sanitize)
+            detail, slot_serial, pos, full_dump = _parse_battery_slot(bat_regs, slot_base, labels)
             slot_details.append(f"slot{slot_idx}: {detail}")
             slot_serials.append(slot_serial or "(empty)")
             slot_full_dumps.append(full_dump)
@@ -954,6 +998,8 @@ async def run_battery_probe(args: argparse.Namespace) -> int:
 
     from pylxpweb.cli.collectors import DongleCollector, ModbusCollector
 
+    sanitize = not args.no_sanitize
+    known_serials = _entered_serials(args)
     transport_type: str = args.transport
     # Dongle transport needs longer delays — the WiFi serial bridge can't
     # handle back-to-back requests.  Default to 15s for dongle, 1s for TCP.
@@ -964,7 +1010,7 @@ async def run_battery_probe(args: argparse.Namespace) -> int:
     print(f"\n{'=' * 70}")
     print("  Battery Round-Robin Probe")
     print(f"{'=' * 70}")
-    print(f"  Host: {args.host}:{args.port}")
+    print(f"  Host: {sanitize_text(args.host, enabled=sanitize)}:{args.port}")
     print(f"  Transport: {transport_type}")
     print(f"  Delay: {delay}s between reads")
     print(f"{'=' * 70}")
@@ -996,11 +1042,12 @@ async def run_battery_probe(args: argparse.Namespace) -> int:
     try:
         await collector.connect()
     except Exception as e:
-        print(f"  ✗ Connection failed: {e}")
+        print(f"  ✗ Connection failed: {sanitize_text(str(e), known_serials, enabled=sanitize)}")
         return 1
 
-    sanitize = not args.no_sanitize
     serial = args.serial or await collector.detect_serial()
+    if serial:
+        known_serials.append(serial)
     serial = sanitize_serial(serial, enabled=sanitize) if serial else "UNKNOWN"
     print(f"\n  Inverter serial: {serial}")
 
@@ -1042,6 +1089,7 @@ async def run_battery_probe(args: argparse.Namespace) -> int:
         lines=lines,
         all_serials=all_serials_seen,
         sanitize=sanitize,
+        known_serials=known_serials,
     )
 
     await collector.disconnect()
@@ -1075,6 +1123,7 @@ def main() -> int:
     """Main entry point."""
     parser = create_parser()
     args = parser.parse_args()
+    _mask_log_output(args)
 
     # Determine run mode
     if getattr(args, "battery_probe", False):

@@ -128,7 +128,7 @@ class CSVFormatter:
                 if raw_val is not None
                 else None
             )
-            values.append(val)
+            values.append(raw_val)
 
             # Add decimal and hex values
             if val is not None:
@@ -138,7 +138,7 @@ class CSVFormatter:
                 row.append("")
                 row.append("")
 
-        # Check match
+        # Check match, also where the values are masked
         non_null = [v for v in values if v is not None]
         if len(non_null) <= 1:
             match = ""  # Not enough values to compare

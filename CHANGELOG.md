@@ -18,10 +18,17 @@ this version and replace the old ones.
   was masked as text before, but could still be read from these registers. On a GridBOSS,
   input registers 115-119 are energy counters; they are `0` too. `--no-sanitize` still
   writes everything (#517, #520, thanks to @DBrotkatze).
-- `pylxpweb-modbus-diag --battery-probe` masks serial numbers in its file, the file name and
-  the console. It ignored the setting before.
-- Serial numbers in error messages are masked in the JSON and Markdown files and in the
-  suggested issue text.
+- `pylxpweb-modbus-diag --battery-probe` writes "battery 1", "battery 2" and so on instead of
+  the battery serial numbers, and masks the inverter's. It ignored the setting before.
+- `pylxpweb-modbus-diag` also masks serial numbers in the suggested issue text, error messages,
+  host names, warnings and the rest of the console output. Raw answers in error messages are
+  left out.
+- The CSV and Markdown files still show whether two sources differ in a masked register.
+
+### Changed
+
+- The replacement characters of a masked serial number are different in each run of
+  `pylxpweb-modbus-diag`. Before, the original could be found by trying all serial numbers.
 
 ## [0.12.0] - 2026-12-29
 
