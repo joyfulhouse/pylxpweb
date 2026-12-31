@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import logging
+import time
+import zipfile
+from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 
@@ -14,11 +17,14 @@ from pylxpweb.cli.formatters.base import DiagnosticData
 from pylxpweb.cli.formatters.csv_fmt import CSVFormatter
 from pylxpweb.cli.formatters.json_fmt import JSONFormatter
 from pylxpweb.cli.formatters.markdown import MarkdownFormatter
+from pylxpweb.cli.utils import sanitize
 from pylxpweb.cli.utils.github import generate_issue_body
-from pylxpweb.cli.utils.sanitize import sanitize_text
+from pylxpweb.cli.utils.sanitize import remember_serials, sanitize_text
 
 INVERTER_SERIAL = "CE12345678"
 OTHER_SERIAL = "43940T9876"
+ONE_DIGIT = "ABCDEFGH1J"
+ONE_DIGIT_DONGLE = "DJKLMNPQR7"
 BATTERY_SERIAL = "BAT9876543210001"
 SERIAL_WORDS = [
     BATTERY_SERIAL.encode()[i] | (BATTERY_SERIAL.encode()[i + 1] << 8) for i in range(0, 16, 2)
@@ -137,7 +143,7 @@ def test_error_messages_are_masked(
         ("batterySn=BAT9876543210001", BATTERY_SERIAL),
         # Damaged on the way, so it doesn't look like one
         ("Unparseable response serial 'CE1234567\\x01' (func=0x04)", "CE1234567"),
-        ("Response serial mismatch: expected CE12345678, got CE1234 56 (func=0x04)", "CE1234"),
+        ("Response serial mismatch: expected CE12345678, got CE1234\n56 (func=0x04)", "CE1234"),
         # Raw data
         ("Raw response: a11a05000d0043453132333435363738ffff", "43453132333435363738"),
         ("Full response: {'success': False, 'valueFrame': 'Q0UxMjM0NTY3OA=='}", "Q0UxMjM0"),
@@ -160,7 +166,8 @@ def test_sanitize_text_leaves_other_words() -> None:
         "https://monitor.eg4electronics.com/WManage/api/inverter/getInverterRuntime",
     ):
         assert sanitize_text(text) == text
-    assert "abc-12345" not in sanitize_text("no answer from abc-12345", ["abc-12345"])
+    remember_serials("abc-12345")
+    assert "abc-12345" not in sanitize_text("no answer from abc-12345")
 
 
 def test_partial_battery_serials_do_not_add_up() -> None:
@@ -176,29 +183,166 @@ def test_partial_battery_serials_do_not_add_up() -> None:
         assert BATTERY_SERIAL[start : start + 3] not in shown.replace("0x0000", "")
 
 
-def test_log_messages_are_masked(capsys: pytest.CaptureFixture[str]) -> None:
-    """The dongle transport logs a damaged answer with both serials."""
-    options = ["--host", "192.0.2.1", "--serial", INVERTER_SERIAL]
-    root = logging.getLogger()
-    before = root.handlers[:]
-    frame = f"\x01{OTHER_SERIAL}{INVERTER_SERIAL}".encode().hex()
-    try:
-        root.handlers.clear()
-        modbus_diag._mask_log_output(modbus_diag.create_parser().parse_args(options))
-        logging.getLogger("pylxpweb.transports.dongle").warning(
-            "[%s] CRC mismatch. Raw response: %s", INVERTER_SERIAL, frame
-        )
-        output = capsys.readouterr().err
-        assert "CRC mismatch" in output
-        assert INVERTER_SERIAL not in output
-        assert INVERTER_SERIAL.encode().hex() not in output
+@pytest.fixture(autouse=True)
+def _forget() -> Iterator[None]:
+    """What one test makes known must not help another one."""
+    yield
+    sanitize._KNOWN_SERIALS.clear()
+    sanitize._KNOWN_SECRETS.clear()
 
-        root.handlers.clear()
-        options.append("--no-sanitize")
-        modbus_diag._mask_log_output(modbus_diag.create_parser().parse_args(options))
-        assert not root.handlers  # Python's own output, as before
+
+def _run_main(monkeypatch: pytest.MonkeyPatch, *options: str) -> int:
+    monkeypatch.setattr("sys.argv", ["pylxpweb-modbus-diag", "--host", "192.0.2.1", *options])
+    return modbus_diag.main()
+
+
+class _DetectsAnotherSerial(_FakeCollector):
+    """Its serial has one digit and no known format; it logs before and after it knows it."""
+
+    async def detect_serial(self) -> str:
+        frame = ONE_DIGIT.encode().hex()
+        log = logging.getLogger("pylxpweb.transports.dongle")
+        log.warning("[%s] CRC mismatch: received 0x%04X. Raw: %s", ONE_DIGIT, 0xAB, frame)
+        log.warning(f"Error reading for {ONE_DIGIT}")
+        try:
+            raise RuntimeError(f"no answer from {ONE_DIGIT}")
+        except RuntimeError as err:
+            log.exception("Failed %(name)s: %(err)s", {"name": ONE_DIGIT, "err": err})
+        return ONE_DIGIT
+
+    async def collect(self, **_: object) -> CollectionResult:
+        raise RuntimeError(f"[{ONE_DIGIT}] Socket error at {ONE_DIGIT.lower()}.lan")
+
+
+@pytest.mark.parametrize("sanitizes", [True, False])
+@pytest.mark.parametrize("own_handler", [True, False])
+def test_log_messages_are_masked(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    own_handler: bool,
+    sanitizes: bool,
+) -> None:
+    """The dongle transport logs a damaged answer with both serials."""
+    monkeypatch.setattr(collectors, "ModbusCollector", _DetectsAnotherSerial)
+    root = logging.getLogger()
+    before, factory = root.handlers[:], logging.getLogRecordFactory()
+    try:
+        # With its own handler, the root logger was set up before the tool started.
+        root.handlers[:] = [logging.StreamHandler()] if own_handler else []
+        _run_main(monkeypatch, *([] if sanitizes else ["--no-sanitize"]))
     finally:
         root.handlers[:] = before
+    assert logging.getLogRecordFactory() is factory
+    captured = capsys.readouterr()
+    output = captured.out + captured.err
+    assert "CRC mismatch: received 0x00AB" in output
+    assert "RuntimeError" in captured.err
+    for text in (ONE_DIGIT, ONE_DIGIT.lower(), ONE_DIGIT.encode().hex()):
+        assert (text in output) is not sanitizes
+
+
+def test_an_unexpected_error_is_masked(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    async def fail(_: object) -> int:
+        raise RuntimeError(f"[{INVERTER_SERIAL}] broken")
+
+    monkeypatch.setattr(modbus_diag, "run_collection", fail)
+    assert _run_main(monkeypatch) == 1
+    captured = capsys.readouterr()
+    assert "RuntimeError" in captured.err
+    assert INVERTER_SERIAL not in captured.out + captured.err
+    with pytest.raises(RuntimeError, match=INVERTER_SERIAL):
+        _run_main(monkeypatch, "--no-sanitize")
+
+
+FRAME = "QUJDREVGR0hJSktM"  # Five words in base64, without a digit
+PROXY = "https://proxyuser:proxypass@proxy.example/WManage?token=abcdef"
+
+
+@pytest.mark.parametrize(
+    ("text", "shown"),
+    [
+        (f"API error (HTTP 200): {FRAME}", "API error (HTTP 200): (other message, not shown)"),
+        (f"HTTP 500: {FRAME}", "HTTP 500: (other message, not shown)"),
+        (f"API error (HTTP 200): DEVICE_BUSY {FRAME}", "DEVICE_BUSY"),
+        ("API error (HTTP 200): apiBlocked", "API error (HTTP 200): apiBlocked"),
+        ("HTTP 502: Bad Gateway", "HTTP 502: Bad Gateway"),
+        ("HTTP 302: redirect not followed", "HTTP 302: redirect not followed"),
+        (PROXY, "https://***@proxy.example/WManage?..."),
+        (f"Cannot reach URL('{PROXY}')", "https://***@proxy.example"),
+        ("https://user:pass/word@proxy.example", "https://***@proxy.example"),
+        ("https://a.example/x;jsessionid=ABCDEF", "https://a.example/x?..."),
+    ],
+)
+def test_foreign_text_is_hidden(text: str, shown: str) -> None:
+    """The portal's own words and the private parts of a URL are not shown."""
+    masked = sanitize_text(text)
+    assert shown in masked
+    for hidden in (FRAME, "user", "pass", "abcdef", "ABCDEF"):
+        assert hidden not in masked
+
+
+def test_masking_long_text_is_fast() -> None:
+    start = time.perf_counter()
+    for part in ("{", "a:", "://", "a1+", "@", "HTTP 1: ", "Unparseable response serial "):
+        sanitize_text(part * 40_000)
+    assert time.perf_counter() - start < 5
+
+
+async def test_cloud_run_hides_credentials_and_answers(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """In all files, their names, the issue text and the console."""
+
+    class Cloud(_FakeCollector):
+        async def collect(self, **_: object) -> CollectionResult:
+            return CollectionResult(
+                source="cloud",
+                timestamp=datetime(2026, 1, 25),
+                serial_number=ONE_DIGIT,
+                connection_params={"base_url": PROXY, "username": "som***er"},
+                errors=[f"Error: API error (HTTP 200): {FRAME}", "wrong password: s3cr3t!"],
+            )
+
+    class Dongle(_FakeCollector):
+        async def detect_serial(self) -> str:
+            return ONE_DIGIT
+
+        async def collect(self, **_: object) -> CollectionResult:
+            return CollectionResult(
+                source="dongle",
+                timestamp=datetime(2026, 1, 25),
+                serial_number=ONE_DIGIT,
+                connection_params={"host": f"{ONE_DIGIT_DONGLE}.lan"},
+            )
+
+    monkeypatch.setattr(collectors, "DongleCollector", Dongle)
+    monkeypatch.setattr(collectors, "CloudCollector", Cloud)
+    folder = tmp_path / ONE_DIGIT
+    args = modbus_diag.create_parser().parse_args(
+        ["--host", f"{ONE_DIGIT_DONGLE.lower()}.lan", "--transport", "dongle", "--cloud"]
+        + ["--dongle-serial", ONE_DIGIT_DONGLE, "--username", "someuser", "--password", "s3cr3t!"]
+        + ["--base-url", PROXY, "--output-dir", str(folder)]
+    )
+    args.port = 8000
+    assert await modbus_diag.run_collection(args) == 0
+    args.no_archive = True
+    assert await modbus_diag.run_collection(args) == 0
+
+    output = capsys.readouterr().out
+    assert "Attach the diagnostic file" in output.replace("4. Attach", "Attach")
+    for path in folder.iterdir():
+        output += path.name
+        if path.suffix == ".zip":
+            with zipfile.ZipFile(path) as archive:
+                output += "".join(archive.read(n).decode("latin-1") for n in archive.namelist())
+        else:
+            output += path.read_bytes().decode("latin-1")
+    assert "not shown" in output
+    for hidden in (ONE_DIGIT, ONE_DIGIT_DONGLE, FRAME, "proxyuser", "proxypass", "s3cr3t"):
+        assert hidden.lower() not in output.lower()
+    assert "someuser" not in output
 
 
 @pytest.mark.parametrize("formatter", [JSONFormatter, MarkdownFormatter])
@@ -285,23 +429,23 @@ class _FailingCollector(_FakeCollector):
         raise RuntimeError(f"[{INVERTER_SERIAL}] Socket error")
 
 
-@pytest.mark.parametrize("sanitize", [True, False])
+@pytest.mark.parametrize("sanitizes", [True, False])
 async def test_a_normal_run_masks_the_console(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
-    sanitize: bool,
+    sanitizes: bool,
 ) -> None:
     """People paste the console output into issues."""
     monkeypatch.setattr(collectors, "ModbusCollector", _FullCollector)
     monkeypatch.setattr(collectors, "DongleCollector", _FailingCollector)
     args = modbus_diag.create_parser().parse_args(
         ["--host", "192.0.2.1", "--transport", "both", "--dongle-serial", OTHER_SERIAL]
-        + ["--output-dir", str(tmp_path), *([] if sanitize else ["--no-sanitize"])]
+        + ["--output-dir", str(tmp_path), *([] if sanitizes else ["--no-sanitize"])]
     )
     args.port = 502
     assert await modbus_diag.run_collection(args) == 0
     output = capsys.readouterr().out + "".join(path.name for path in tmp_path.iterdir())
     assert "Dongle collection failed" in output
     assert "Detected serial" in output
-    assert (INVERTER_SERIAL in output) is not sanitize
+    assert (INVERTER_SERIAL in output) is not sanitizes

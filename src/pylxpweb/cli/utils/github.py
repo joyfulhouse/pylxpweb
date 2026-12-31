@@ -11,7 +11,7 @@ from typing import Literal
 
 from pylxpweb.cli.collectors.base import RegisterMismatch
 from pylxpweb.cli.formatters.base import DiagnosticData
-from pylxpweb.cli.utils.sanitize import sanitize_register_value, sanitize_text
+from pylxpweb.cli.utils.sanitize import remember_serials, sanitize_register_value, sanitize_text
 from pylxpweb.cli.utils.sanitize import sanitize_serial as _sanitize_serial_impl
 
 
@@ -38,6 +38,8 @@ def generate_issue_body(
         "## Environment",
         "",
     ]
+
+    remember_serials(*data.known_serials())
 
     # Device info
     serial = _sanitize_serial(data.serial_number, sanitize)
@@ -73,7 +75,7 @@ def generate_issue_body(
         if collection.errors:
             lines.append(f"- **Errors**: {len(collection.errors)}")
             for error in collection.errors[:3]:
-                text = sanitize_text(error, collection.known_serials(), enabled=sanitize)
+                text = sanitize_text(error, enabled=sanitize)
                 lines.append(f"  - `{text}`")
             if len(collection.errors) > 3:
                 lines.append(f"  - _...and {len(collection.errors) - 3} more_")
@@ -215,6 +217,9 @@ def generate_full_instructions(
         Formatted instructions string
     """
     archive_path = Path(archive_path)
+    if sanitize:
+        # The name of a folder can contain anything.
+        archive_path = Path(archive_path.name)
     serial = _sanitize_serial(data.serial_number, sanitize)
 
     # Suggested title

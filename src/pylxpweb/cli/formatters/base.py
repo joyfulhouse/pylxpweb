@@ -66,6 +66,10 @@ class DiagnosticData:
             return self.primary_collection.firmware_version
         return ""
 
+    def known_serials(self) -> list[str]:
+        """Return the serial numbers that error messages and host names may contain."""
+        return [serial for source in self.collections for serial in source.known_serials()]
+
     def total_input_registers(self) -> int:
         """Return total unique input registers across all collections."""
         all_addrs: set[int] = set()

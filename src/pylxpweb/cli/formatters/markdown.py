@@ -15,6 +15,7 @@ from pylxpweb.cli.collectors.base import (
     RegisterMismatch,
 )
 from pylxpweb.cli.utils.sanitize import (
+    remember_serials,
     sanitize_register_value,
     sanitize_registers,
     sanitize_serial,
@@ -70,6 +71,7 @@ class MarkdownFormatter:
         Returns:
             Markdown string
         """
+        remember_serials(*data.known_serials())
         lines: list[str] = []
 
         # Title
@@ -131,7 +133,7 @@ class MarkdownFormatter:
         if collection.errors:
             lines.append(f"- **Errors:** {len(collection.errors)}")
             for error in collection.errors[:5]:  # Show first 5
-                text = sanitize_text(error, collection.known_serials(), enabled=self._sanitize)
+                text = sanitize_text(error, enabled=self._sanitize)
                 lines.append(f"  - {text}")
             if len(collection.errors) > 5:
                 lines.append(f"  - ... and {len(collection.errors) - 5} more")

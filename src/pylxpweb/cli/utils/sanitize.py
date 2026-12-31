@@ -9,9 +9,10 @@ from __future__ import annotations
 import hashlib
 import re
 import secrets
-from collections.abc import Iterable
+from http import HTTPStatus
 from typing import Literal
 
+from pylxpweb.constants import TRANSIENT_ERROR_MESSAGES
 from pylxpweb.registers.battery import (
     BATTERY_BASE_ADDRESS,
     BATTERY_MAX_COUNT,
@@ -54,20 +55,48 @@ SENSITIVE_INPUT_REGISTERS: frozenset[int] = frozenset(
 # all serial numbers with the visible characters until one gives the same replacement.
 _SALT = secrets.token_bytes(16)
 
-# What an error message may contain besides a serial number that is spelled out.
-_HIDDEN_IN_TEXT = (
-    # The portal's whole answer
-    (re.compile(r"\{.*\}", re.DOTALL), "{...}"),
-    # A serial number that was damaged on the way
-    (
-        re.compile(r"((?:Unparseable response serial|Response serial mismatch:) ).*?(?= \(|$)"),
-        r"\1***",
-    ),
-    # Raw frames, as hex or base64
-    (re.compile(r"(?<![0-9A-Za-z+=])(?=[A-Za-z+=]*[0-9])[0-9A-Za-z+=]{24,}"), "..."),
+# Serial numbers and passwords that this run has seen. Every output shares them, because a
+# warning or a host name can contain a serial number that another part has detected.
+_KNOWN_SERIALS: set[str] = set()
+_KNOWN_SECRETS: set[str] = set()
+
+# What the portal's server wrote can contain anything, so only these texts are kept.
+_KNOWN_PORTAL_TEXTS = sorted(
+    {
+        *TRANSIENT_ERROR_MESSAGES,
+        *(status.phrase for status in HTTPStatus),
+        "apiBlocked",
+        "redirect not followed",
+        "unexpected reply",
+    }
 )
-# Serial numbers have 10 characters or more, with some digits.
-_SERIAL_IN_TEXT = r"(?<![0-9A-Za-z])(?=(?:[A-Za-z]*[0-9]){2})[0-9A-Za-z]{10,}(?![0-9A-Za-z])"
+_PORTAL_TEXT = re.compile(
+    r"((?:API error \(HTTP \d+\)|HTTP \d+|Unusable register frame in the portal's answer[^:]*): )"
+    r"(.*)",
+    re.DOTALL,
+)
+# A serial number that was damaged on the way
+_DAMAGED_SERIAL = re.compile(
+    r"((?:Unparseable response serial|Response serial mismatch:) ).*?(?= \(|$)", re.DOTALL
+)
+# Raw frames, as hex or base64
+_RAW_FRAME = re.compile(r"(?<![0-9A-Za-z+=])(?=[A-Za-z+=]*[0-9])[0-9A-Za-z+=]{24,}")
+# Serial numbers have 10 characters or more, with a digit. The name of EG4's server also does.
+_SERIAL_IN_TEXT = (
+    r"(?<![0-9A-Za-z])(?!eg4electronics\b)(?=[A-Za-z]*[0-9])[0-9A-Za-z]{10,}(?![0-9A-Za-z])"
+)
+
+
+def remember_serials(*serials: str | None) -> None:
+    """Mask these serial numbers in all text from now on, whatever their format."""
+    _KNOWN_SERIALS.update(
+        serial for serial in serials if serial and len(serial) > 4 and serial != "UNKNOWN"
+    )
+
+
+def remember_secrets(*secrets_: str | None) -> None:
+    """Replace these user names and passwords in all text from now on."""
+    _KNOWN_SECRETS.update(secret for secret in secrets_ if secret and len(secret) > 3)
 
 
 def sanitize_serial(serial: str, enabled: bool = True) -> str:
@@ -211,23 +240,48 @@ def sanitize_registers(
     return {addr: (0 if addr in sensitive else val) for addr, val in registers.items()}
 
 
-def sanitize_text(text: str, serials: Iterable[str] = (), enabled: bool = True) -> str:
+def _hide_in_url(match: re.Match[str]) -> str:
+    """Remove the user name, password, query and session ID of a URL."""
+    word = match.group()
+    before, at, address = word.rpartition("@")
+    if at and ":" in before:
+        scheme, separator, _ = before.partition("://")
+        word = f"{scheme if separator else ''}{separator}***@{address}"
+    start, separator, rest = word.partition("://")
+    if separator and (parts := re.split(r"[?#;]", rest, maxsplit=1))[1:]:
+        word = f"{start}{separator}{parts[0]}?..."
+    return word
+
+
+def _hide_portal_text(match: re.Match[str]) -> str:
+    known = [text for text in _KNOWN_PORTAL_TEXTS if text in match.group(2)]
+    return match.group(1) + (", ".join(known) or "(other message, not shown)")
+
+
+def sanitize_text(text: str, enabled: bool = True) -> str:
     """Mask serial numbers inside free text, such as an error message or a host name.
 
     Args:
         text: Text that may contain serial numbers
-        serials: Known serial numbers, masked whatever their format
         enabled: Whether sanitization is enabled
 
     Returns:
-        Text without raw data. The known serials, and anything else that looks like a
-        serial number, are masked as sanitize_serial() does.
+        Text without raw data, passwords and unknown messages of the portal. Remembered
+        serial numbers, and anything else that looks like one, are masked as
+        sanitize_serial() does.
     """
     if not enabled:
         return text
-    for pattern, replacement in _HIDDEN_IN_TEXT:
-        text = pattern.sub(replacement, text)
+    for secret in sorted(_KNOWN_SECRETS, key=len, reverse=True):
+        text = text.replace(secret, "***")
+    text = _PORTAL_TEXT.sub(_hide_portal_text, text)
+    start, end = text.find("{"), text.rfind("}")
+    if 0 <= start < end:
+        text = f"{text[:start]}{{...}}{text[end + 1 :]}"
+    text = re.sub(r"\S+", _hide_in_url, text)
+    text = _DAMAGED_SERIAL.sub(r"\1***", text)
+    text = _RAW_FRAME.sub("...", text)
     # One pass, so that a masked serial is not masked again.
-    known = sorted({serial for serial in serials if len(serial) > 4}, key=len, reverse=True)
+    known = sorted(_KNOWN_SERIALS, key=len, reverse=True)
     either = "|".join([*(re.escape(serial) for serial in known), _SERIAL_IN_TEXT])
-    return re.sub(either, lambda match: sanitize_serial(match.group()), text)
+    return re.sub(either, lambda match: sanitize_serial(match.group()), text, flags=re.IGNORECASE)

@@ -12,6 +12,7 @@ from datetime import datetime
 from pylxpweb import __version__
 from pylxpweb.cli.collectors.base import CollectionResult, ComparisonResult
 from pylxpweb.cli.utils.sanitize import (
+    remember_serials,
     sanitize_register_value,
     sanitize_registers,
     sanitize_serial,
@@ -84,6 +85,7 @@ class JSONFormatter:
         Returns:
             JSON string
         """
+        remember_serials(*data.known_serials())
         output = {
             "metadata": self._format_metadata(data),
             "collections": [self._format_collection(c) for c in data.collections],
@@ -102,9 +104,7 @@ class JSONFormatter:
             "firmware_version": data.firmware_version,
             "sanitized": self._sanitize,
             **{
-                key: self._sanitize_text(value, data.serial_number)
-                if isinstance(value, str)
-                else value
+                key: self._sanitize_text(value) if isinstance(value, str) else value
                 for key, value in data.metadata.items()
             },
         }
@@ -136,10 +136,7 @@ class JSONFormatter:
                     ).items()
                 )
             },
-            "errors": [
-                self._sanitize_text(error, *collection.known_serials())
-                for error in collection.errors
-            ],
+            "errors": [self._sanitize_text(error) for error in collection.errors],
             "duration_seconds": round(collection.duration_seconds, 2),
             "statistics": {
                 "input_count": collection.input_register_count(),
@@ -221,9 +218,9 @@ class JSONFormatter:
         """Mask serial number if sanitization is enabled."""
         return sanitize_serial(serial, enabled=self._sanitize)
 
-    def _sanitize_text(self, text: str, *serials: str) -> str:
+    def _sanitize_text(self, text: str) -> str:
         """Mask serial numbers inside free text if sanitization is enabled."""
-        return sanitize_text(text, serials, enabled=self._sanitize)
+        return sanitize_text(text, enabled=self._sanitize)
 
     def _sanitize_params(self, params: dict[str, str | int]) -> dict[str, str | int]:
         """Sanitize connection parameters."""
