@@ -19,15 +19,28 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import logging
 import sys
 import time
+from contextlib import contextmanager, suppress
 from datetime import datetime
+from numbers import Number
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
+from urllib.parse import urlsplit
 
 from pylxpweb import __version__
+from pylxpweb.cli.utils.sanitize import (
+    remember_secrets,
+    remember_serials,
+    sanitize_registers,
+    sanitize_serial,
+    sanitize_text,
+)
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from pylxpweb.cli.collectors import DongleCollector, ModbusCollector
 
 # Default register ranges based on known mappings
@@ -293,21 +306,26 @@ async def run_interactive(args: argparse.Namespace) -> int:
 
     args.cloud = include_cloud
 
+    _remember_entered(args)
+
+    def shown(value: object) -> str:
+        return sanitize_text(str(value), enabled=not args.no_sanitize)
+
     # Confirm before proceeding
     print("\n" + "-" * 40)
     print("Configuration Summary:")
     print("-" * 40)
     print(f"  Transport: {args.transport}")
-    print(f"  Host: {args.host}:{args.port}")
+    print(f"  Host: {shown(args.host)}:{args.port}")
     input_end = args.input_start + args.input_count - 1
     holding_end = args.holding_start + args.holding_count - 1
     print(f"  Input registers: {args.input_start}-{input_end}")
     print(f"  Holding registers: {args.holding_start}-{holding_end}")
     if args.cloud:
-        print(f"  Cloud API: Yes ({args.base_url})")
+        print(f"  Cloud API: Yes ({shown(args.base_url)})")
     else:
         print("  Cloud API: No")
-    print(f"  Output: {args.output_dir}")
+    print(f"  Output: {shown(args.output_dir)}")
     print("-" * 40)
 
     if not prompt_confirm("\nProceed with collection?", default=True):
@@ -315,6 +333,55 @@ async def run_interactive(args: argparse.Namespace) -> int:
         return 0
 
     return await run_collection(args)
+
+
+@contextmanager
+def _masked_logs(enabled: bool) -> Iterator[None]:
+    """Mask log messages when they are made, so for every handler.
+
+    The transports log raw answers and serial numbers. Only numbers and the names of
+    exceptions are kept from the arguments. Messages of other libraries are not shown at
+    all: pymodbus adds the last raw answers to its own.
+    """
+    create = logging.getLogRecordFactory()
+
+    def visible(value: object) -> object:
+        if isinstance(value, Number):
+            return value
+        return type(value).__name__ if isinstance(value, BaseException) else "..."
+
+    def create_masked(*args: Any, **kwargs: Any) -> logging.LogRecord:
+        record = create(*args, **kwargs)
+        if record.name.partition(".")[0] != "pylxpweb":
+            record.msg, record.args = f"Message from {record.name} (not shown)", ()
+        if isinstance(record.args, tuple):
+            record.args = tuple(visible(value) for value in record.args)
+        elif record.args:
+            record.args = {key: visible(value) for key, value in record.args.items()}
+        try:
+            message = record.getMessage()
+        except (KeyError, TypeError, ValueError):
+            message = str(record.msg)
+        if record.exc_info and record.exc_info[0]:
+            message = f"{message} ({record.exc_info[0].__name__})"
+        record.msg, record.args, record.exc_info = sanitize_text(message), (), None
+        return record
+
+    if enabled:
+        logging.setLogRecordFactory(create_masked)
+    try:
+        yield
+    finally:
+        logging.setLogRecordFactory(create)
+
+
+def _remember_entered(args: argparse.Namespace) -> None:
+    """Remember what must be masked from the options and the answers to the questions."""
+    remember_serials(args.serial, args.dongle_serial)
+    remember_secrets(args.username, args.password)
+    with suppress(ValueError):
+        url = urlsplit(args.base_url)
+        remember_secrets(url.username, url.password)
 
 
 async def run_collection(args: argparse.Namespace) -> int:
@@ -336,6 +403,11 @@ async def run_collection(args: argparse.Namespace) -> int:
 
     collections: list[CollectionResult] = []
     errors: list[str] = []
+    sanitize = not args.no_sanitize
+    _remember_entered(args)
+
+    def masked(error: Exception) -> str:
+        return sanitize_text(str(error), enabled=sanitize)
 
     # Prepare register ranges
     input_ranges = [(args.input_start, args.input_count)]
@@ -359,8 +431,9 @@ async def run_collection(args: argparse.Namespace) -> int:
 
             # Auto-detect serial if not provided
             serial = args.serial or await collector.detect_serial()
+            remember_serials(serial)
             if serial and not args.quiet:
-                print(f"  Detected serial: {serial}")
+                print(f"  Detected serial: {sanitize_serial(serial, enabled=sanitize)}")
 
             result = await collector.collect(
                 input_ranges=input_ranges,
@@ -374,7 +447,7 @@ async def run_collection(args: argparse.Namespace) -> int:
                 f"{result.holding_register_count()} holding registers"
             )
         except Exception as e:
-            error_msg = f"Modbus collection failed: {e}"
+            error_msg = f"Modbus collection failed: {masked(e)}"
             errors.append(error_msg)
             print(f"  ✗ {error_msg}")
 
@@ -397,8 +470,9 @@ async def run_collection(args: argparse.Namespace) -> int:
                 await dongle_collector.connect()
 
                 serial = args.serial or await dongle_collector.detect_serial()
+                remember_serials(serial)
                 if serial and not args.quiet:
-                    print(f"  Detected serial: {serial}")
+                    print(f"  Detected serial: {sanitize_serial(serial, enabled=sanitize)}")
 
                 result = await dongle_collector.collect(
                     input_ranges=input_ranges,
@@ -412,7 +486,7 @@ async def run_collection(args: argparse.Namespace) -> int:
                     f"{result.holding_register_count()} holding registers"
                 )
             except Exception as e:
-                error_msg = f"Dongle collection failed: {e}"
+                error_msg = f"Dongle collection failed: {masked(e)}"
                 errors.append(error_msg)
                 print(f"  ✗ {error_msg}")
 
@@ -447,7 +521,7 @@ async def run_collection(args: argparse.Namespace) -> int:
                     f"holding registers"
                 )
         except Exception as e:
-            error_msg = f"Cloud collection failed: {e}"
+            error_msg = f"Cloud collection failed: {masked(e)}"
             errors.append(error_msg)
             print(f"  ✗ {error_msg}")
     else:
@@ -488,7 +562,6 @@ async def run_collection(args: argparse.Namespace) -> int:
 
     # Generate output
     print("\n[4/4] Generating output files...")
-    sanitize = not args.no_sanitize
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -506,22 +579,22 @@ async def run_collection(args: argparse.Namespace) -> int:
         json_fmt = JSONFormatter(sanitize=sanitize)
         json_path = output_dir / f"{base_name}.json"
         json_path.write_text(json_fmt.format(data))
-        print(f"  ✓ {json_path}")
+        print(f"  ✓ {json_path.name if sanitize else json_path}")
 
         md_fmt = MarkdownFormatter(sanitize=sanitize)
         md_path = output_dir / f"{base_name}.md"
         md_path.write_text(md_fmt.format(data))
-        print(f"  ✓ {md_path}")
+        print(f"  ✓ {md_path.name if sanitize else md_path}")
 
         csv_fmt = CSVFormatter(sanitize=sanitize)
         csv_path = output_dir / f"{base_name}.csv"
         csv_path.write_text(csv_fmt.format(data))
-        print(f"  ✓ {csv_path}")
+        print(f"  ✓ {csv_path.name if sanitize else csv_path}")
 
         bin_fmt = BinaryFormatter(sanitize=sanitize)
         bin_path = output_dir / f"{base_name}.bin"
         bin_path.write_bytes(bin_fmt.format(data))
-        print(f"  ✓ {bin_path}")
+        print(f"  ✓ {bin_path.name if sanitize else bin_path}")
 
         archive_path = None
     else:
@@ -529,7 +602,7 @@ async def run_collection(args: argparse.Namespace) -> int:
         archive = ArchiveCreator(sanitize=sanitize)
         filename = generate_filename(primary.serial_number, sanitize)
         archive_path = archive.create_file(data, output_dir / filename)
-        print(f"  ✓ {archive_path}")
+        print(f"  ✓ {archive_path.name if sanitize else archive_path}")
 
     # Summary
     print("\n" + "=" * 60)
@@ -538,7 +611,7 @@ async def run_collection(args: argparse.Namespace) -> int:
 
     # Device info
     device_info = format_device_info(
-        serial=primary.serial_number,
+        serial=sanitize_serial(primary.serial_number, enabled=sanitize),
         firmware=primary.firmware_version,
         model_code=primary.holding_registers.get(19),
     )
@@ -587,8 +660,14 @@ async def _read_input_regs(
 def _parse_battery_slot(
     bat_regs: dict[int, int],
     slot_base: int,
+    labels: dict[str, str] | None = None,
 ) -> tuple[str, str, int, str]:
     """Parse one battery slot.
+
+    With ``labels``, each serial number is replaced by a label such as "battery 1", and
+    its raw words are 0. The position is still in ``pos``. Masking the middle is not
+    enough here: if some reads return only a part of the serial number, the visible ends
+    would add up to all of it.
 
     Returns:
         detail: Formatted summary string for console/file output.
@@ -614,6 +693,11 @@ def _parse_battery_slot(
         if 32 <= hi <= 126:
             serial_chars.append(chr(hi))
     slot_serial = "".join(serial_chars).strip()
+    if labels is not None:
+        if slot_serial:
+            label = f"battery {len(labels) + 1} ({len(slot_serial)} characters)"
+            slot_serial = labels.setdefault(slot_serial, label)
+        bat_regs = sanitize_registers(bat_regs, "input")
 
     # Raw words for serial regs (for debugging truncation)
     serial_raw = " ".join(f"0x{bat_regs.get(slot_base + 17 + i, 0):04X}" for i in range(8))
@@ -642,6 +726,7 @@ async def _run_battery_probe_iterations(
     delay: float,
     lines: list[str],
     all_serials: set[str],
+    sanitize: bool = True,
 ) -> list[dict[str, object]]:
     """Read all 4 battery slots (120 registers) repeatedly with timing.
 
@@ -655,6 +740,7 @@ async def _run_battery_probe_iterations(
         delay: Delay in seconds between iterations
         lines: Output lines buffer
         all_serials: Set to accumulate unique serials seen
+        sanitize: Whether to mask serial numbers in the output
 
     Returns:
         List of iteration records for rotation analysis.
@@ -680,6 +766,7 @@ async def _run_battery_probe_iterations(
     start_time = time.monotonic()
     prev_time = start_time
     iteration_records: list[dict[str, object]] = []
+    labels: dict[str, str] | None = {} if sanitize else None
 
     for iteration in range(iterations):
         now = time.monotonic()
@@ -710,10 +797,11 @@ async def _run_battery_probe_iterations(
             for offset, val in enumerate(vals):
                 bat_regs[bat_base + offset] = val
         except Exception as e:
+            error = sanitize_text(str(e), enabled=sanitize)
             lines.append(
-                f"  [iter {iteration}] t={elapsed:7.2f}s Read failed at reg {bat_base}: {e}"
+                f"  [iter {iteration}] t={elapsed:7.2f}s Read failed at reg {bat_base}: {error}"
             )
-            print(f"  [{iteration:3d}] t={elapsed:6.1f}s Δ={delta:5.2f}s  READ FAILED: {e}")
+            print(f"  [{iteration:3d}] t={elapsed:6.1f}s Δ={delta:5.2f}s  READ FAILED: {error}")
             iteration_records.append(
                 {
                     "index": iteration,
@@ -737,7 +825,7 @@ async def _run_battery_probe_iterations(
         slot_positions: list[int] = []
         for slot_idx in range(num_slots):
             slot_base = bat_base + (slot_idx * 30)
-            detail, slot_serial, pos, full_dump = _parse_battery_slot(bat_regs, slot_base)
+            detail, slot_serial, pos, full_dump = _parse_battery_slot(bat_regs, slot_base, labels)
             slot_details.append(f"slot{slot_idx}: {detail}")
             slot_serials.append(slot_serial or "(empty)")
             slot_full_dumps.append(full_dump)
@@ -945,6 +1033,8 @@ async def run_battery_probe(args: argparse.Namespace) -> int:
 
     from pylxpweb.cli.collectors import DongleCollector, ModbusCollector
 
+    sanitize = not args.no_sanitize
+    _remember_entered(args)
     transport_type: str = args.transport
     # Dongle transport needs longer delays — the WiFi serial bridge can't
     # handle back-to-back requests.  Default to 15s for dongle, 1s for TCP.
@@ -955,7 +1045,7 @@ async def run_battery_probe(args: argparse.Namespace) -> int:
     print(f"\n{'=' * 70}")
     print("  Battery Round-Robin Probe")
     print(f"{'=' * 70}")
-    print(f"  Host: {args.host}:{args.port}")
+    print(f"  Host: {sanitize_text(args.host, enabled=sanitize)}:{args.port}")
     print(f"  Transport: {transport_type}")
     print(f"  Delay: {delay}s between reads")
     print(f"{'=' * 70}")
@@ -987,10 +1077,12 @@ async def run_battery_probe(args: argparse.Namespace) -> int:
     try:
         await collector.connect()
     except Exception as e:
-        print(f"  ✗ Connection failed: {e}")
+        print(f"  ✗ Connection failed: {sanitize_text(str(e), enabled=sanitize)}")
         return 1
 
-    serial = args.serial or await collector.detect_serial() or "UNKNOWN"
+    serial = args.serial or await collector.detect_serial()
+    remember_serials(serial)
+    serial = sanitize_serial(serial, enabled=sanitize) if serial else "UNKNOWN"
     print(f"\n  Inverter serial: {serial}")
 
     # Read battery_count from reg 96
@@ -1030,6 +1122,7 @@ async def run_battery_probe(args: argparse.Namespace) -> int:
         delay=delay,
         lines=lines,
         all_serials=all_serials_seen,
+        sanitize=sanitize,
     )
 
     await collector.disconnect()
@@ -1054,7 +1147,7 @@ async def run_battery_probe(args: argparse.Namespace) -> int:
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     output_file = output_dir / f"battery_probe_{serial}_{ts}.txt"
     output_file.write_text("\n".join(lines) + "\n")
-    print(f"\n  ✓ Saved to {output_file}")
+    print(f"\n  ✓ Saved to {output_file.name if sanitize else output_file}")
 
     return 0
 
@@ -1063,7 +1156,19 @@ def main() -> int:
     """Main entry point."""
     parser = create_parser()
     args = parser.parse_args()
+    with _masked_logs(enabled=not args.no_sanitize):
+        try:
+            return _run(parser, args)
+        except Exception as err:
+            if args.no_sanitize:
+                raise
+            print(f"\n✗ {type(err).__name__}: {sanitize_text(str(err))}", file=sys.stderr)
+            print("  Use --no-sanitize to see the details.", file=sys.stderr)
+            return 1
 
+
+def _run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
+    """Start the mode that the options ask for."""
     # Determine run mode
     if getattr(args, "battery_probe", False):
         # Battery probe mode — needs host

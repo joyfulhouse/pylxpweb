@@ -11,7 +11,14 @@ from datetime import datetime
 
 from pylxpweb import __version__
 from pylxpweb.cli.collectors.base import CollectionResult, ComparisonResult
-from pylxpweb.cli.utils.sanitize import sanitize_serial, sanitize_username
+from pylxpweb.cli.utils.sanitize import (
+    remember_serials,
+    sanitize_register_value,
+    sanitize_registers,
+    sanitize_serial,
+    sanitize_text,
+    sanitize_username,
+)
 
 from .base import DiagnosticData
 
@@ -78,6 +85,7 @@ class JSONFormatter:
         Returns:
             JSON string
         """
+        remember_serials(*data.known_serials())
         output = {
             "metadata": self._format_metadata(data),
             "collections": [self._format_collection(c) for c in data.collections],
@@ -95,7 +103,10 @@ class JSONFormatter:
             "serial_number": self._sanitize_serial(data.serial_number),
             "firmware_version": data.firmware_version,
             "sanitized": self._sanitize,
-            **data.metadata,
+            **{
+                key: self._sanitize_text(value) if isinstance(value, str) else value
+                for key, value in data.metadata.items()
+            },
         }
 
     def _format_collection(self, collection: CollectionResult) -> dict[str, object]:
@@ -110,12 +121,22 @@ class JSONFormatter:
             ),
             "connection_params": self._sanitize_params(collection.connection_params),
             "input_registers": {
-                str(addr): val for addr, val in sorted(collection.input_registers.items())
+                str(addr): val
+                for addr, val in sorted(
+                    sanitize_registers(
+                        collection.input_registers, "input", enabled=self._sanitize
+                    ).items()
+                )
             },
             "holding_registers": {
-                str(addr): val for addr, val in sorted(collection.holding_registers.items())
+                str(addr): val
+                for addr, val in sorted(
+                    sanitize_registers(
+                        collection.holding_registers, "holding", enabled=self._sanitize
+                    ).items()
+                )
             },
-            "errors": collection.errors,
+            "errors": [self._sanitize_text(error) for error in collection.errors],
             "duration_seconds": round(collection.duration_seconds, 2),
             "statistics": {
                 "input_count": collection.input_register_count(),
@@ -135,9 +156,21 @@ class JSONFormatter:
                 {
                     "address": m.address,
                     "source_a": m.source_a,
-                    "value_a": m.value_a,
+                    "value_a": (
+                        sanitize_register_value(
+                            m.address, m.value_a, "input", enabled=self._sanitize
+                        )
+                        if m.value_a is not None
+                        else None
+                    ),
                     "source_b": m.source_b,
-                    "value_b": m.value_b,
+                    "value_b": (
+                        sanitize_register_value(
+                            m.address, m.value_b, "input", enabled=self._sanitize
+                        )
+                        if m.value_b is not None
+                        else None
+                    ),
                 }
                 for m in comparison.input_mismatches
             ],
@@ -145,9 +178,21 @@ class JSONFormatter:
                 {
                     "address": m.address,
                     "source_a": m.source_a,
-                    "value_a": m.value_a,
+                    "value_a": (
+                        sanitize_register_value(
+                            m.address, m.value_a, "holding", enabled=self._sanitize
+                        )
+                        if m.value_a is not None
+                        else None
+                    ),
                     "source_b": m.source_b,
-                    "value_b": m.value_b,
+                    "value_b": (
+                        sanitize_register_value(
+                            m.address, m.value_b, "holding", enabled=self._sanitize
+                        )
+                        if m.value_b is not None
+                        else None
+                    ),
                 }
                 for m in comparison.holding_mismatches
             ],
@@ -173,6 +218,10 @@ class JSONFormatter:
         """Mask serial number if sanitization is enabled."""
         return sanitize_serial(serial, enabled=self._sanitize)
 
+    def _sanitize_text(self, text: str) -> str:
+        """Mask serial numbers inside free text if sanitization is enabled."""
+        return sanitize_text(text, enabled=self._sanitize)
+
     def _sanitize_params(self, params: dict[str, str | int]) -> dict[str, str | int]:
         """Sanitize connection parameters."""
         if not self._sanitize:
@@ -186,6 +235,8 @@ class JSONFormatter:
                 result[key] = sanitize_username(str(value), enabled=self._sanitize)
             elif "serial" in key.lower():
                 result[key] = self._sanitize_serial(str(value))
+            elif isinstance(value, str):
+                result[key] = self._sanitize_text(value)
             else:
                 result[key] = value
         return result

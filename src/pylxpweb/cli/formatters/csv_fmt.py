@@ -8,9 +8,10 @@ from __future__ import annotations
 
 import csv
 import io
+from typing import Literal
 
 from pylxpweb.cli.collectors.base import CollectionResult
-from pylxpweb.cli.utils.sanitize import sanitize_serial
+from pylxpweb.cli.utils.sanitize import sanitize_register_value, sanitize_serial
 
 from .base import DiagnosticData
 
@@ -112,7 +113,7 @@ class CSVFormatter:
     def _format_register_row(
         self,
         collections: list[CollectionResult],
-        reg_type: str,
+        reg_type: Literal["input", "holding"],
         address: int,
     ) -> list[str]:
         """Format a single register row."""
@@ -121,8 +122,13 @@ class CSVFormatter:
         values: list[int | None] = []
         for c in collections:
             regs = c.input_registers if reg_type == "input" else c.holding_registers
-            val = regs.get(address)
-            values.append(val)
+            raw_val = regs.get(address)
+            val = (
+                sanitize_register_value(address, raw_val, reg_type, enabled=self._sanitize)
+                if raw_val is not None
+                else None
+            )
+            values.append(raw_val)
 
             # Add decimal and hex values
             if val is not None:
@@ -132,7 +138,7 @@ class CSVFormatter:
                 row.append("")
                 row.append("")
 
-        # Check match
+        # Check match, also where the values are masked
         non_null = [v for v in values if v is not None]
         if len(non_null) <= 1:
             match = ""  # Not enough values to compare
