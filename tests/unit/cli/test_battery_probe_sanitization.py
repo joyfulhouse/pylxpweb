@@ -10,7 +10,6 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
-from pymodbus.logging import Log as PymodbusLog
 
 from pylxpweb.cli import collectors, modbus_diag
 from pylxpweb.cli.collectors.base import CollectionResult, compare_collections
@@ -249,12 +248,11 @@ def test_messages_of_other_libraries_are_not_shown(
     frame = " ".join(hex(byte) for byte in INVERTER_SERIAL.encode())
 
     async def log(_: object) -> int:
-        PymodbusLog.transport_dump("recv", INVERTER_SERIAL.encode(), None)
-        PymodbusLog.error("wrong protocol")
+        # Older versions of pymodbus have no frame history; this is the text of 3.17.0.
+        logging.getLogger("pymodbus.logging").error(f"wrong protocol\n>>>>> recv: {frame}")
         return 0
 
     monkeypatch.setattr(modbus_diag, "run_collection", log)
-    monkeypatch.setattr(PymodbusLog, "frame_dump", [])
     monkeypatch.setattr(logging.getLogger(), "handlers", [logging.StreamHandler()])
     assert _run_main(monkeypatch, "--no-sanitize") == 0
     assert frame in capsys.readouterr().err
