@@ -1,0 +1,3108 @@
+{
+ "source": "https://github.com/joyfulhouse/eg4_web_monitor/blob/ae33680f5c58fa49f7381db94159e227a77a081e/llmwiki/40-hardware/registers.md",
+ "rows": [
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    0
+   ],
+   "bits": null,
+   "claim": "Device status / operating-state code",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 177
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    1,
+    2,
+    3
+   ],
+   "bits": null,
+   "claim": "PV1/PV2/PV3 voltage, 0.1 V",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 178
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    4
+   ],
+   "bits": null,
+   "claim": "Battery voltage, 0.1 V",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 179
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    5
+   ],
+   "bits": null,
+   "claim": "SOC / SOH, 1% bytes",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 180
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    7,
+    8,
+    9
+   ],
+   "bits": null,
+   "claim": "PV1/PV2/PV3 power, W",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 181
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    10,
+    11
+   ],
+   "bits": null,
+   "claim": "Battery charge/discharge power, W",
+   "scope": "all; I11 entity off-grid-gated",
+   "keeper_grade": "lineage-inferred",
+   "line": 182
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    12,
+    13,
+    14
+   ],
+   "bits": null,
+   "claim": "Grid R/S/T voltage, 0.1 V",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 183
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    15
+   ],
+   "bits": null,
+   "claim": "Grid frequency, 0.01 Hz",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 184
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    16
+   ],
+   "bits": null,
+   "claim": "Inverter power, W",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 185
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    17
+   ],
+   "bits": null,
+   "claim": "Rectifier power, not grid power, W",
+   "scope": "all",
+   "keeper_grade": "portal-correlated",
+   "line": 186
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    18
+   ],
+   "bits": null,
+   "claim": "Inverter RMS current R/L1, 0.01 A",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 187
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    19
+   ],
+   "bits": null,
+   "claim": "Power factor, special encoded-negative representation, 0.001",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 188
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    20
+   ],
+   "bits": null,
+   "claim": "EPS R/aggregate voltage, 0.1 V",
+   "scope": "decoded off-grid and hybrid images",
+   "keeper_grade": "firmware-proven",
+   "line": 189
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    21,
+    22
+   ],
+   "bits": null,
+   "claim": "Decoded quantities whose physical meanings remain unknown",
+   "scope": "observed US split-phase images",
+   "keeper_grade": "firmware-proven",
+   "line": 190
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    23
+   ],
+   "bits": null,
+   "claim": "EPS frequency, 0.01 Hz",
+   "scope": "decoded hybrid image",
+   "keeper_grade": "firmware-proven",
+   "line": 191
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    23
+   ],
+   "bits": null,
+   "claim": "EPS frequency, 0.01 Hz",
+   "scope": "other families",
+   "keeper_grade": "lineage-inferred",
+   "line": 192
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    24
+   ],
+   "bits": null,
+   "claim": "EPS active power, wire W; internal deciwatts ÷10",
+   "scope": "decoded off-grid and hybrid images",
+   "keeper_grade": "firmware-proven",
+   "line": 193
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    25
+   ],
+   "bits": null,
+   "claim": "EPS apparent power; whole VA off-grid, computed/clamped hybrid",
+   "scope": "decoded off-grid and hybrid images",
+   "keeper_grade": "firmware-proven",
+   "line": 194
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    26,
+    27
+   ],
+   "bits": null,
+   "claim": "Export/import power, W",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 195
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    28,
+    29,
+    30
+   ],
+   "bits": null,
+   "claim": "PV1/PV2/PV3 energy today, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 196
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    31
+   ],
+   "bits": null,
+   "claim": "Inverter output energy today, not PV yield, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "portal-correlated",
+   "line": 197
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    32
+   ],
+   "bits": null,
+   "claim": "AC/grid charge energy today, Erec_day, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 198
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    33,
+    34
+   ],
+   "bits": null,
+   "claim": "Battery charge/discharge energy today, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 199
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    35
+   ],
+   "bits": null,
+   "claim": "EPS energy today, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 200
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    36,
+    37
+   ],
+   "bits": null,
+   "claim": "Grid export/import energy today, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 201
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    38,
+    39
+   ],
+   "bits": null,
+   "claim": "Bus voltage 1/2, 0.1 V",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 202
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45
+   ],
+   "bits": null,
+   "claim": "PV1/PV2/PV3 lifetime-energy U32 pairs, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 203
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    46,
+    47
+   ],
+   "bits": null,
+   "claim": "Inverter output energy lifetime, U32, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 204
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    48,
+    49
+   ],
+   "bits": null,
+   "claim": "AC/grid charge energy lifetime, Erec_all, U32, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 205
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    50,
+    51
+   ],
+   "bits": null,
+   "claim": "Charge energy lifetime, U32, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 206
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    52,
+    53
+   ],
+   "bits": null,
+   "claim": "Discharge energy lifetime, U32, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 207
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    54,
+    55
+   ],
+   "bits": null,
+   "claim": "EPS lifetime energy, U32, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 208
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    56,
+    57
+   ],
+   "bits": null,
+   "claim": "Grid export energy lifetime, U32, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 209
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    58,
+    59
+   ],
+   "bits": null,
+   "claim": "Grid import energy lifetime, U32, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 210
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    60,
+    61
+   ],
+   "bits": null,
+   "claim": "Inverter fault bitmap, U32",
+   "scope": "all; LOCAL/HYBRID sensor",
+   "keeper_grade": "lineage-inferred",
+   "line": 211
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    62,
+    63
+   ],
+   "bits": null,
+   "claim": "Inverter warning bitmap, U32",
+   "scope": "all; LOCAL/HYBRID sensor",
+   "keeper_grade": "lineage-inferred",
+   "line": 212
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    64
+   ],
+   "bits": null,
+   "claim": "Internal temperature, signed two’s-complement °C",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 213
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    65,
+    66
+   ],
+   "bits": null,
+   "claim": "Radiator temperature 1/2, °C",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 214
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    67
+   ],
+   "bits": null,
+   "claim": "Battery temperature; raw 0x007f is the no-reading sentinel",
+   "scope": "all canonical families",
+   "keeper_grade": "portal-correlated",
+   "line": 215
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    68
+   ],
+   "bits": null,
+   "claim": "Battery-control temperature, 0.1 °C",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 216
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    69,
+    70
+   ],
+   "bits": null,
+   "claim": "Running time, U32 seconds",
+   "scope": "all",
+   "keeper_grade": "portal-correlated",
+   "line": 217
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    72,
+    73,
+    74
+   ],
+   "bits": null,
+   "claim": "Asserted direct PV1/PV2/PV3 current, 0.01 A",
+   "scope": "all",
+   "keeper_grade": "asserted-unverified",
+   "line": 218
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    75
+   ],
+   "bits": null,
+   "claim": "Inverter-measured battery current, 0.01 A",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 219
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    77
+   ],
+   "bits": [
+    0,
+    0
+   ],
+   "claim": "AC source: 0 grid, 1 generator",
+   "scope": "all",
+   "keeper_grade": "portal-correlated",
+   "line": 220
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    80
+   ],
+   "bits": null,
+   "claim": "BMS communication/battery type, asserted 0 CAN / 1 RS485",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 221
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    81,
+    82
+   ],
+   "bits": null,
+   "claim": "BMS charge/discharge current limits, 0.1 A",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 222
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    83,
+    84
+   ],
+   "bits": null,
+   "claim": "BMS charge-voltage reference / discharge cutoff, 0.1 V",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 223
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94
+   ],
+   "bits": null,
+   "claim": "Opaque BMS status words",
+   "scope": "all",
+   "keeper_grade": "asserted-unverified",
+   "line": 224
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    95
+   ],
+   "bits": null,
+   "claim": "Packed BMS charge/discharge-permission and force-charge-request bitmap",
+   "scope": "all",
+   "keeper_grade": "portal-correlated",
+   "line": 225
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    96
+   ],
+   "bits": null,
+   "claim": "Battery parallel count",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 226
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    97
+   ],
+   "bits": null,
+   "claim": "BMS-reported capacity, Ah",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 227
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    98
+   ],
+   "bits": null,
+   "claim": "BMS battery current, signed 0.1 A",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 228
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    99,
+    100
+   ],
+   "bits": null,
+   "claim": "BMS fault/warning fallback enums",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 229
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    101,
+    102
+   ],
+   "bits": null,
+   "claim": "Maximum/minimum cell voltage, 0.001 V",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 230
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    103,
+    104
+   ],
+   "bits": null,
+   "claim": "Maximum/minimum cell temperature, signed 0.1 °C",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 231
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    105
+   ],
+   "bits": null,
+   "claim": "BMS update-state enum and b4 generator dry-contact indication",
+   "scope": "inverter scope",
+   "keeper_grade": "lineage-inferred",
+   "line": 232
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    106
+   ],
+   "bits": null,
+   "claim": "BMS cycle count",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 233
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    107
+   ],
+   "bits": null,
+   "claim": "Inverter-sampled battery voltage, 0.1 V",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 234
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    108
+   ],
+   "bits": null,
+   "claim": "T1/BT board temperature, 0.1 °C",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 235
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    109,
+    110,
+    111,
+    112
+   ],
+   "bits": null,
+   "claim": "Reserved T2-T5 temperature slots",
+   "scope": "all",
+   "keeper_grade": "asserted-unverified",
+   "line": 236
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    113
+   ],
+   "bits": null,
+   "claim": "Packed parallel-configuration word",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 237
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    121,
+    122
+   ],
+   "bits": null,
+   "claim": "Generator voltage/frequency, 0.1 V / 0.01 Hz",
+   "scope": "decoded 12000XP/off-grid image",
+   "keeper_grade": "firmware-proven",
+   "line": 238
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    121,
+    122
+   ],
+   "bits": null,
+   "claim": "Generator voltage/frequency",
+   "scope": "other families",
+   "keeper_grade": "lineage-inferred",
+   "line": 239
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    123
+   ],
+   "bits": null,
+   "claim": "ARM-initialization counter modulo 65,536, nominal ~1 Hz",
+   "scope": "decoded 12000XP/off-grid image",
+   "keeper_grade": "firmware-proven",
+   "line": 240
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    123
+   ],
+   "bits": null,
+   "claim": "Timer-structure field; exact writer/meaning unknown",
+   "scope": "6000XP/off-grid",
+   "keeper_grade": "asserted-unverified",
+   "line": 241
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    123
+   ],
+   "bits": null,
+   "claim": "Multiplexed GEN-port power, low16 of signed DSP difference",
+   "scope": "decoded 18kPV/FlexBOSS hybrid image",
+   "keeper_grade": "firmware-proven",
+   "line": 242
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    124
+   ],
+   "bits": null,
+   "claim": "High DSP metadata byte plus low ARM status byte",
+   "scope": "decoded 12000XP/off-grid image",
+   "keeper_grade": "firmware-proven",
+   "line": 243
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    125,
+    126
+   ],
+   "bits": null,
+   "claim": "One ARM-maintained U32 status word",
+   "scope": "decoded 12000XP/off-grid image",
+   "keeper_grade": "firmware-proven",
+   "line": 244
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    124
+   ],
+   "bits": null,
+   "claim": "Generator daily energy, 0.1 kWh",
+   "scope": "hybrid/LXP",
+   "keeper_grade": "lineage-inferred",
+   "line": 245
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    125,
+    126
+   ],
+   "bits": null,
+   "claim": "Generator lifetime energy, U32, 0.1 kWh",
+   "scope": "hybrid/LXP",
+   "keeper_grade": "lineage-inferred",
+   "line": 246
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    127,
+    128
+   ],
+   "bits": null,
+   "claim": "EPS L1/L2 voltage, 0.1 V",
+   "scope": "hybrid and off-grid",
+   "keeper_grade": "portal-correlated",
+   "line": 247
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    129,
+    130
+   ],
+   "bits": null,
+   "claim": "EPS L1/L2 active power, combined backup-path legs, W",
+   "scope": "decoded off-grid image",
+   "keeper_grade": "firmware-proven",
+   "line": 248
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    129,
+    130
+   ],
+   "bits": null,
+   "claim": "EPS L1/L2 active power, W",
+   "scope": "decoded hybrid image",
+   "keeper_grade": "firmware-proven",
+   "line": 249
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    131,
+    132
+   ],
+   "bits": null,
+   "claim": "EPS L1/L2 apparent power, VA",
+   "scope": "decoded off-grid image",
+   "keeper_grade": "firmware-proven",
+   "line": 250
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    131
+   ],
+   "bits": null,
+   "claim": "Sign-split directional DSP quantity, 0.1 power unit",
+   "scope": "decoded hybrid image",
+   "keeper_grade": "firmware-proven",
+   "line": 251
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    132
+   ],
+   "bits": null,
+   "claim": "Thresholded persistent event counter",
+   "scope": "decoded hybrid image",
+   "keeper_grade": "firmware-proven",
+   "line": 252
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    133,
+    134
+   ],
+   "bits": null,
+   "claim": "EPS L1/L2 energy today, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 253
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    135,
+    136,
+    137,
+    138
+   ],
+   "bits": null,
+   "claim": "EPS L1/L2 lifetime-energy U32 pairs, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 254
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    153
+   ],
+   "bits": null,
+   "claim": "AC-couple power, W; signedness unresolved",
+   "scope": "decoded off-grid image",
+   "keeper_grade": "firmware-proven",
+   "line": 255
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    153
+   ],
+   "bits": null,
+   "claim": "AC-couple power, W",
+   "scope": "other families",
+   "keeper_grade": "lineage-inferred",
+   "line": 256
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    170
+   ],
+   "bits": null,
+   "claim": "Total output/load power, signed W",
+   "scope": "decoded 12000XP/off-grid image",
+   "keeper_grade": "firmware-proven",
+   "line": 257
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    170
+   ],
+   "bits": null,
+   "claim": "Total output/load power, signed W",
+   "scope": "6000XP, 12kPV, and other unreviewed images",
+   "keeper_grade": "lineage-inferred",
+   "line": 258
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    171
+   ],
+   "bits": null,
+   "claim": "Inverter-served Eload_day, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "portal-correlated",
+   "line": 259
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    172,
+    173
+   ],
+   "bits": null,
+   "claim": "Inverter-served Eload_all, U32, 0.1 kWh",
+   "scope": "all",
+   "keeper_grade": "portal-correlated",
+   "line": 260
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    188,
+    189
+   ],
+   "bits": null,
+   "claim": "Unimplemented/reserved dispatcher slots",
+   "scope": "decoded 12000XP/off-grid image",
+   "keeper_grade": "firmware-proven",
+   "line": 261
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    190,
+    191
+   ],
+   "bits": null,
+   "claim": "Inverter RMS current S/T, 0.01 A",
+   "scope": "LXP three-phase",
+   "keeper_grade": "lineage-inferred",
+   "line": 262
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    193,
+    194
+   ],
+   "bits": null,
+   "claim": "Inverter grid L1/L2 voltage, 0.1 V; zero on tested US hybrids",
+   "scope": "nominal all; observed 18kPV/FlexBOSS zero",
+   "keeper_grade": "portal-correlated",
+   "line": 263
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    195,
+    196
+   ],
+   "bits": null,
+   "claim": "Generator L1/L2 voltage, 0.1 V",
+   "scope": "decoded 12000XP/off-grid image",
+   "keeper_grade": "firmware-proven",
+   "line": 264
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    195,
+    196
+   ],
+   "bits": null,
+   "claim": "Generator L1/L2 voltage, 0.1 V",
+   "scope": "other families",
+   "keeper_grade": "lineage-inferred",
+   "line": 265
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    197,
+    198,
+    199,
+    200,
+    201,
+    202,
+    203,
+    204
+   ],
+   "bits": null,
+   "claim": "Firmware-proven DSP source-block provenance; portable per-field semantics remain weaker",
+   "scope": "decoded 12000XP block",
+   "keeper_grade": "firmware-proven",
+   "line": 266
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    210
+   ],
+   "bits": null,
+   "claim": "Quick-charge remaining; unit asserted as seconds",
+   "scope": "supporting inverters",
+   "keeper_grade": "lineage-inferred",
+   "line": 267
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    217,
+    218,
+    219,
+    220,
+    221,
+    222
+   ],
+   "bits": null,
+   "claim": "PV4/PV5/PV6 voltage and power",
+   "scope": "models with detected strings",
+   "keeper_grade": "lineage-inferred",
+   "line": 268
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    229,
+    230,
+    231
+   ],
+   "bits": null,
+   "claim": "PV4/PV5/PV6 daily and lifetime yield",
+   "scope": "models with detected strings",
+   "keeper_grade": "lineage-inferred",
+   "line": 269
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "addresses": [
+    232
+   ],
+   "bits": null,
+   "claim": "Smart-load power candidate, W",
+   "scope": "nominal all",
+   "keeper_grade": "asserted-unverified",
+   "line": 270
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    0,
+    1
+   ],
+   "bits": null,
+   "claim": "Model rating bits and FlexBOSS offset bit",
+   "scope": "inverters",
+   "keeper_grade": "lineage-inferred",
+   "line": 278
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    12,
+    13,
+    14
+   ],
+   "bits": null,
+   "claim": "Inverter wall clock: one 3-register HOLD_TIME field, in station-local wall time",
+   "scope": "the families in the cited dumps (EG4 hybrid, LXP and SNA inverters; GridBOSS)",
+   "keeper_grade": "portal-correlated",
+   "line": 279
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    12,
+    13,
+    14
+   ],
+   "bits": null,
+   "claim": "Byte packing, high byte then low byte: H12 month, year − 2000; H13 hour, day; H14 second, minute",
+   "scope": "the units in the cited captures (component firmware FAAB-2727; CHAA-0606)",
+   "keeper_grade": "inferred",
+   "line": 280
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    19
+   ],
+   "bits": null,
+   "claim": "Device-type code",
+   "scope": "inverter/MID/GridBOSS discovery",
+   "keeper_grade": "portal-correlated",
+   "line": 281
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    21
+   ],
+   "bits": null,
+   "claim": "Function-enable bitmap",
+   "scope": "lineage-wide, feature-gated",
+   "keeper_grade": "lineage-inferred",
+   "line": 282
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    21
+   ],
+   "bits": [
+    7,
+    7
+   ],
+   "claim": "Stored and readback-visible but never consumed — inert as the off-grid AC-charge gate: the ARM→DSP function mapper enumerates bits 1, 4, 6, 9–13, 15, 16, 19, 23, 26, 30, 31 and skips b7; the charge decision combines the H68–H73 schedule eva",
+   "scope": "decoded CEAA/CCAA off-grid images",
+   "keeper_grade": "firmware-proven",
+   "line": 283
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    22
+   ],
+   "bits": null,
+   "claim": "PV start voltage (MPPT activation floor), raw 0.1 V; cloud name HOLD_START_PV_VOLT returns/accepts already-scaled volts",
+   "scope": "supported inverters (shipped pv_start_voltage control)",
+   "keeper_grade": "portal-correlated",
+   "line": 284
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    64
+   ],
+   "bits": null,
+   "claim": "Legacy charge-power-percent command",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 285
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    65
+   ],
+   "bits": null,
+   "claim": "Discharge power limit, 0-100%",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 286
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    66
+   ],
+   "bits": null,
+   "claim": "AC charge power: writable raw 0..100 (≥101 → exception 03) and DSP-propagated, but no charge-power consumer traceable — semantics NOT verifiable from firmware",
+   "scope": "decoded CEAA/CCAA off-grid images",
+   "keeper_grade": "firmware-proven",
+   "line": 287
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    66
+   ],
+   "bits": null,
+   "claim": "AC charge power, raw ×100 W / UI kW",
+   "scope": "all",
+   "keeper_grade": "portal-correlated",
+   "line": 288
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    67
+   ],
+   "bits": null,
+   "claim": "AC-charge stop SOC, including 101 where supported",
+   "scope": "grid-tied only",
+   "keeper_grade": "portal-correlated",
+   "line": 289
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    68,
+    69,
+    70,
+    71,
+    72,
+    73
+   ],
+   "bits": null,
+   "claim": "AC-charge window 1-3 start/end packed times",
+   "scope": "control-capable",
+   "keeper_grade": "portal-correlated",
+   "line": 290
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    68
+   ],
+   "bits": null,
+   "claim": "AC-charge window 1 start, the setting the unit's own display edits as AC charge start time 1: low byte hour (24 h), high byte minute",
+   "scope": "one 12000XP, 15 kW revision: EG4_OFFGRID, H19 type 54, shown in HA as EG4-15KXP, firmware string ceaa-0709 (reporter-stated scope metadata; claim limited to the",
+   "keeper_grade": "hardware-toggle-proven",
+   "line": 291
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    74
+   ],
+   "bits": null,
+   "claim": "Forced/PV-charge-priority power, raw ×100 W / UI kW",
+   "scope": "supported",
+   "keeper_grade": "portal-correlated",
+   "line": 292
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    75
+   ],
+   "bits": null,
+   "claim": "Forced-charge stop SOC",
+   "scope": "grid-tied controls",
+   "keeper_grade": "lineage-inferred",
+   "line": 293
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    76,
+    77,
+    78,
+    79,
+    80,
+    81
+   ],
+   "bits": null,
+   "claim": "Forced-charge window 1-3 packed times",
+   "scope": "grid-tied",
+   "keeper_grade": "portal-correlated",
+   "line": 294
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    82
+   ],
+   "bits": null,
+   "claim": "Forced-discharge power, raw ×100 W / UI kW",
+   "scope": "grid-tied",
+   "keeper_grade": "portal-correlated",
+   "line": 295
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    83
+   ],
+   "bits": null,
+   "claim": "Forced-discharge SOC stop",
+   "scope": "grid-tied",
+   "keeper_grade": "portal-correlated",
+   "line": 296
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    84,
+    85,
+    86,
+    87,
+    88,
+    89
+   ],
+   "bits": null,
+   "claim": "Forced-discharge window 1-3 packed times",
+   "scope": "grid-tied",
+   "keeper_grade": "portal-correlated",
+   "line": 297
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    99
+   ],
+   "bits": null,
+   "claim": "Charge voltage reference per pylxpweb's canonical definition (charge_voltage_ref, cloud name HOLD_LEAD_ACID_CHARGE_VOLTAGE_REF, raw 0.1 V). Exposed only as the read-only, disabled-by-default register_99_charge_voltage_reference diagnostic s",
+   "scope": "inverters (sensor created on every inverter; value only where reported)",
+   "keeper_grade": "asserted-unverified",
+   "line": 298
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    100
+   ],
+   "bits": null,
+   "claim": "EPS/off-grid voltage cutoff, 0.1 V",
+   "scope": "voltage-control devices",
+   "keeper_grade": "lineage-inferred",
+   "line": 299
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    101,
+    102
+   ],
+   "bits": null,
+   "claim": "Charge/discharge current limits, A",
+   "scope": "all",
+   "keeper_grade": "lineage-inferred",
+   "line": 300
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    103
+   ],
+   "bits": null,
+   "claim": "Maximum grid sell-back power, raw ×100 W / UI kW",
+   "scope": "grid-tied",
+   "keeper_grade": "portal-correlated",
+   "line": 301
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    105
+   ],
+   "bits": null,
+   "claim": "On-grid discharge SOC cutoff",
+   "scope": "grid-tied",
+   "keeper_grade": "lineage-inferred",
+   "line": 302
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    105
+   ],
+   "bits": null,
+   "claim": "A portal-typed 95 is stored and read back (the 90 was the portal arrow-button hint, copied into pylxpweb and — beta.13, PR #600 round 2 — into the entity)",
+   "scope": "LXP-LB-US 10K (reporter unit, hybrid)",
+   "keeper_grade": "portal-correlated",
+   "line": 303
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    105
+   ],
+   "bits": null,
+   "claim": "Write range 0-100% adopted by the entity; 5% stored and read back through the EG4 portal; 0-4% untested",
+   "scope": "FlexBOSS21 (5% reporter unit); LXP-LB-US 10K (ceiling report)",
+   "keeper_grade": "inferred",
+   "line": 304
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    110
+   ],
+   "bits": null,
+   "claim": "Shared system-function word; individual meanings below",
+   "scope": "all",
+   "keeper_grade": "verified-against-code",
+   "line": 305
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    116
+   ],
+   "bits": null,
+   "claim": "Import threshold to start discharge, W",
+   "scope": "grid-tied; CT required",
+   "keeper_grade": "portal-correlated",
+   "line": 306
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    117
+   ],
+   "bits": null,
+   "claim": "Start-charge threshold, signed W",
+   "scope": "LOCAL/HYBRID",
+   "keeper_grade": "asserted-unverified",
+   "line": 307
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    120
+   ],
+   "bits": null,
+   "claim": "Compound charge/discharge-mode control word",
+   "scope": "supporting inverters",
+   "keeper_grade": "lineage-inferred",
+   "line": 308
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    125
+   ],
+   "bits": null,
+   "claim": "EPS/off-grid discharge SOC cutoff",
+   "scope": "relevant devices",
+   "keeper_grade": "lineage-inferred",
+   "line": 309
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    152,
+    153,
+    154,
+    155,
+    156,
+    157
+   ],
+   "bits": null,
+   "claim": "AC-first window 1-3 packed times",
+   "scope": "EG4_OFFGRID/SNA portal page",
+   "keeper_grade": "portal-correlated",
+   "line": 310
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    158
+   ],
+   "bits": null,
+   "claim": "AC-charge start voltage, 0.1 V; FC06/FC16 writer enforces raw 384..570 and ≤H159; consumed by the charge state machine",
+   "scope": "decoded CEAA (12000XP) and CCAA (6000XP) off-grid images",
+   "keeper_grade": "firmware-proven",
+   "line": 311
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    158
+   ],
+   "bits": null,
+   "claim": "AC-charge start voltage — named cloud write path, storage and restoration",
+   "scope": "tested FlexBOSS21 and 18kPV units (component firmware unrecorded — scope limited to the tested units)",
+   "keeper_grade": "hardware-toggle-proven",
+   "line": 312
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    158
+   ],
+   "bits": null,
+   "claim": "AC-charge start voltage, 0.1 V",
+   "scope": "other families",
+   "keeper_grade": "portal-correlated",
+   "line": 313
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    159
+   ],
+   "bits": null,
+   "claim": "AC-charge end voltage, 0.1 V; FC06/FC16 writer enforces raw 480..590 and ≥H158; consumed by the charge state machine",
+   "scope": "decoded CEAA/CCAA off-grid images",
+   "keeper_grade": "firmware-proven",
+   "line": 314
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    159
+   ],
+   "bits": null,
+   "claim": "AC-charge end voltage — named cloud write path, storage and restoration",
+   "scope": "tested FlexBOSS21 and 18kPV units (component firmware unrecorded — scope limited to the tested units)",
+   "keeper_grade": "hardware-toggle-proven",
+   "line": 315
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    159
+   ],
+   "bits": null,
+   "claim": "AC-charge end voltage, 0.1 V",
+   "scope": "other families",
+   "keeper_grade": "portal-correlated",
+   "line": 316
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    160
+   ],
+   "bits": null,
+   "claim": "AC-charge start SOC; FC06/FC16 writer rejects 0 and ≥91 (exception 03) — raw minimum is 1, not 0",
+   "scope": "decoded CEAA/CCAA off-grid images",
+   "keeper_grade": "firmware-proven",
+   "line": 317
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    160
+   ],
+   "bits": null,
+   "claim": "AC-charge start SOC — named cloud write path, storage and restoration",
+   "scope": "tested FlexBOSS21 and 18kPV units (component firmware unrecorded — scope limited to the tested units)",
+   "keeper_grade": "hardware-toggle-proven",
+   "line": 318
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    160
+   ],
+   "bits": null,
+   "claim": "AC-charge start SOC",
+   "scope": "other families",
+   "keeper_grade": "portal-correlated",
+   "line": 319
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    161
+   ],
+   "bits": null,
+   "claim": "AC-charge end SOC; FC06/FC16 writer enforces raw 20..100 and ≥H160; consumed by the charge state machine",
+   "scope": "decoded CEAA/CCAA off-grid images",
+   "keeper_grade": "firmware-proven",
+   "line": 320
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    161
+   ],
+   "bits": null,
+   "claim": "AC-charge end SOC mapping; LOCAL writability unresolved; inert on the tested grid-tied hybrids",
+   "scope": "family behavior conflicts across tested grid-tied and off-grid paths",
+   "keeper_grade": "portal-correlated",
+   "line": 321
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    169
+   ],
+   "bits": null,
+   "claim": "On-grid end-of-discharge voltage, 0.1 V",
+   "scope": "grid-tied voltage regime",
+   "keeper_grade": "lineage-inferred",
+   "line": 322
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    179
+   ],
+   "bits": null,
+   "claim": "Shared extended-function word; individual meanings below",
+   "scope": "all",
+   "keeper_grade": "verified-against-code",
+   "line": 323
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    202
+   ],
+   "bits": null,
+   "claim": "Stop-discharge voltage, 0.1 V",
+   "scope": "grid-tied forced-discharge voltage mode",
+   "keeper_grade": "portal-correlated",
+   "line": 324
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    206
+   ],
+   "bits": null,
+   "claim": "Peak-shaving period-1 power, 0.1 kW",
+   "scope": "EG4_HYBRID",
+   "keeper_grade": "portal-correlated",
+   "line": 325
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    207
+   ],
+   "bits": null,
+   "claim": "Peak-shaving period-1 SOC, %",
+   "scope": "EG4_HYBRID",
+   "keeper_grade": "portal-correlated",
+   "line": 326
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    208
+   ],
+   "bits": null,
+   "claim": "Peak-shaving period-1 voltage, 0.1 V",
+   "scope": "EG4_HYBRID",
+   "keeper_grade": "portal-correlated",
+   "line": 327
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    209,
+    210,
+    211,
+    212
+   ],
+   "bits": null,
+   "claim": "Peak-shaving window 1-2 packed times",
+   "scope": "EG4_HYBRID",
+   "keeper_grade": "portal-correlated",
+   "line": 328
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    218
+   ],
+   "bits": null,
+   "claim": "Peak-shaving period-2 SOC, %",
+   "scope": "EG4_HYBRID",
+   "keeper_grade": "portal-correlated",
+   "line": 329
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    219
+   ],
+   "bits": null,
+   "claim": "Peak-shaving period-2 voltage, 0.1 V",
+   "scope": "EG4_HYBRID",
+   "keeper_grade": "portal-correlated",
+   "line": 330
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    227
+   ],
+   "bits": null,
+   "claim": "System charge SOC limit; the 101 top-balance end is the proven part (0–101 is the pinned library range — the 0 floor is untested)",
+   "scope": "tested 18kPV",
+   "keeper_grade": "hardware-toggle-proven",
+   "line": 331
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    228
+   ],
+   "bits": null,
+   "claim": "System charge voltage limit, 0.1 V",
+   "scope": "voltage-control units",
+   "keeper_grade": "portal-correlated",
+   "line": 332
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    231
+   ],
+   "bits": null,
+   "claim": "Unknown field; historic peak-shaving/high-word label false",
+   "scope": "tested hybrid",
+   "keeper_grade": "portal-correlated",
+   "line": 333
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    232
+   ],
+   "bits": null,
+   "claim": "Peak-shaving period-2 power, 0.1 kW",
+   "scope": "EG4_HYBRID",
+   "keeper_grade": "portal-correlated",
+   "line": 334
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    233
+   ],
+   "bits": null,
+   "claim": "Shared quick-charge/extended word; individual meanings below",
+   "scope": "hybrid/LXP local; off-grid boundary below",
+   "keeper_grade": "verified-against-code",
+   "line": 335
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    234
+   ],
+   "bits": null,
+   "claim": "Quick-charge duration and remaining minutes",
+   "scope": "paired start",
+   "keeper_grade": "portal-correlated",
+   "line": 336
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    256,
+    257,
+    258,
+    259
+   ],
+   "bits": null,
+   "claim": "Generator-charge window 1-2 packed times",
+   "scope": "hybrid plus off-grid",
+   "keeper_grade": "portal-correlated",
+   "line": 337
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    269,
+    270,
+    271,
+    272,
+    273,
+    274
+   ],
+   "bits": null,
+   "claim": "Off-grid schedule window 1-3 packed times",
+   "scope": "EG4_HYBRID",
+   "keeper_grade": "portal-correlated",
+   "line": 338
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    110
+   ],
+   "bits": [
+    0,
+    0
+   ],
+   "claim": "PV grid-off enable",
+   "scope": "lineage-wide",
+   "keeper_grade": "lineage-inferred",
+   "line": 344
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    110
+   ],
+   "bits": [
+    1,
+    1
+   ],
+   "claim": "Fast Zero Export",
+   "scope": "grid-tied",
+   "keeper_grade": "portal-correlated",
+   "line": 345
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    110
+   ],
+   "bits": [
+    2,
+    2
+   ],
+   "claim": "Micro-grid enable",
+   "scope": "lineage-wide",
+   "keeper_grade": "lineage-inferred",
+   "line": 346
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    110
+   ],
+   "bits": [
+    3,
+    3
+   ],
+   "claim": "Shared battery",
+   "scope": "lineage-wide",
+   "keeper_grade": "lineage-inferred",
+   "line": 347
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    110
+   ],
+   "bits": [
+    4,
+    4
+   ],
+   "claim": "Charge last",
+   "scope": "lineage-wide",
+   "keeper_grade": "lineage-inferred",
+   "line": 348
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    110
+   ],
+   "bits": [
+    5,
+    5
+   ],
+   "claim": "Function unknown",
+   "scope": "tested 18kPV disproof; wider applicability unresolved",
+   "keeper_grade": "asserted-unverified",
+   "line": 349
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    110
+   ],
+   "bits": [
+    6,
+    6
+   ],
+   "claim": "Function unknown",
+   "scope": "all",
+   "keeper_grade": "asserted-unverified",
+   "line": 350
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    110
+   ],
+   "bits": [
+    7,
+    7
+   ],
+   "claim": "Buzzer enable",
+   "scope": "tested portal scope",
+   "keeper_grade": "portal-correlated",
+   "line": 351
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    110
+   ],
+   "bits": [
+    8,
+    8
+   ],
+   "claim": "Function unknown",
+   "scope": "all",
+   "keeper_grade": "asserted-unverified",
+   "line": 352
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    110
+   ],
+   "bits": [
+    9,
+    9
+   ],
+   "claim": "Function unknown",
+   "scope": "all",
+   "keeper_grade": "asserted-unverified",
+   "line": 353
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    110
+   ],
+   "bits": [
+    10,
+    10
+   ],
+   "claim": "Take Load Together",
+   "scope": "tested 18kPV (SYNTH10003)",
+   "keeper_grade": "hardware-toggle-proven",
+   "line": 354
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    110
+   ],
+   "bits": [
+    11,
+    13
+   ],
+   "claim": "Functions unknown",
+   "scope": "all",
+   "keeper_grade": "asserted-unverified",
+   "line": 355
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    110
+   ],
+   "bits": [
+    14,
+    14
+   ],
+   "claim": "Green/Off-Grid Mode",
+   "scope": "tested 18kPV hybrid",
+   "keeper_grade": "hardware-toggle-proven",
+   "line": 356
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    110
+   ],
+   "bits": [
+    14,
+    14
+   ],
+   "claim": "Green/Off-Grid Mode candidate",
+   "scope": "12000XP/6000XP",
+   "keeper_grade": "lineage-inferred",
+   "line": 357
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    110
+   ],
+   "bits": [
+    15,
+    15
+   ],
+   "claim": "Battery ECO",
+   "scope": "tested portal scope",
+   "keeper_grade": "portal-correlated",
+   "line": 358
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    179
+   ],
+   "bits": [
+    0,
+    2
+   ],
+   "claim": "Functions unknown",
+   "scope": "all",
+   "keeper_grade": "asserted-unverified",
+   "line": 364
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    179
+   ],
+   "bits": [
+    3,
+    3
+   ],
+   "claim": "Export PV Only / FUNC_PV_SELL_TO_GRID_EN",
+   "scope": "tested 18kPV and FlexBOSS21 units",
+   "keeper_grade": "hardware-toggle-proven",
+   "line": 365
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    179
+   ],
+   "bits": [
+    4,
+    6
+   ],
+   "claim": "Functions unknown",
+   "scope": "all",
+   "keeper_grade": "asserted-unverified",
+   "line": 366
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    179
+   ],
+   "bits": [
+    7,
+    7
+   ],
+   "claim": "Grid peak-shaving enable",
+   "scope": "tested EG4 hybrid scope",
+   "keeper_grade": "portal-correlated",
+   "line": 367
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    179
+   ],
+   "bits": [
+    8,
+    8
+   ],
+   "claim": "Function unknown",
+   "scope": "all",
+   "keeper_grade": "asserted-unverified",
+   "line": 368
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    179
+   ],
+   "bits": [
+    9,
+    9
+   ],
+   "claim": "Battery charge control: 0 SOC, 1 voltage",
+   "scope": "tested scope",
+   "keeper_grade": "portal-correlated",
+   "line": 369
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    179
+   ],
+   "bits": [
+    10,
+    10
+   ],
+   "claim": "Battery discharge control: 0 SOC, 1 voltage",
+   "scope": "tested scope",
+   "keeper_grade": "portal-correlated",
+   "line": 370
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    179
+   ],
+   "bits": [
+    11,
+    11
+   ],
+   "claim": "AC coupling function; LOCAL writability unresolved",
+   "scope": "lineage-wide",
+   "keeper_grade": "lineage-inferred",
+   "line": 371
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    179
+   ],
+   "bits": [
+    12,
+    14
+   ],
+   "claim": "Functions unknown",
+   "scope": "all",
+   "keeper_grade": "asserted-unverified",
+   "line": 372
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    179
+   ],
+   "bits": [
+    15,
+    15
+   ],
+   "claim": "Grid Always On / FUNC_ON_GRID_ALWAYS_ON",
+   "scope": "toggle-proven FlexBOSS21; family-wide extension rests on the app resolver (no per-model branch; SNA-US 12K / deviceTypeCode 54 membership corroborated by pylxpw",
+   "keeper_grade": "hardware-toggle-proven",
+   "line": 373
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    233
+   ],
+   "bits": [
+    0,
+    0
+   ],
+   "claim": "Quick-charge start enable",
+   "scope": "FlexBOSS21 local",
+   "keeper_grade": "portal-correlated",
+   "line": 379
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    233
+   ],
+   "bits": [
+    1,
+    1
+   ],
+   "claim": "Battery-backup control, distinct from H21 b0 EPS",
+   "scope": "tested hybrid scope",
+   "keeper_grade": "portal-correlated",
+   "line": 380
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    233
+   ],
+   "bits": [
+    2,
+    11
+   ],
+   "claim": "Functions unknown",
+   "scope": "all",
+   "keeper_grade": "asserted-unverified",
+   "line": 381
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    233
+   ],
+   "bits": [
+    12,
+    12
+   ],
+   "claim": "Sporadic charge",
+   "scope": "tested portal scope",
+   "keeper_grade": "portal-correlated",
+   "line": 382
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    233
+   ],
+   "bits": [
+    13,
+    15
+   ],
+   "claim": "Functions unknown",
+   "scope": "all",
+   "keeper_grade": "asserted-unverified",
+   "line": 383
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "addresses": [
+    233
+   ],
+   "bits": null,
+   "claim": "current integration",
+   "scope": "verified-against-code",
+   "keeper_grade": null,
+   "line": 392
+  },
+  {
+   "device": "gridboss",
+   "space": "input",
+   "addresses": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "bits": null,
+   "claim": "Aggregate/L1/L2 grid, UPS, and generator voltages",
+   "scope": "GridBOSS",
+   "keeper_grade": "portal-correlated",
+   "line": 407
+  },
+  {
+   "device": "gridboss",
+   "space": "input",
+   "addresses": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+   ],
+   "bits": null,
+   "claim": "Grid/load/generator/UPS L1/L2 currents",
+   "scope": "GridBOSS",
+   "keeper_grade": "portal-correlated",
+   "line": 408
+  },
+  {
+   "device": "gridboss",
+   "space": "input",
+   "addresses": [
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25
+   ],
+   "bits": null,
+   "claim": "Smart-port 1-4 L1/L2 currents",
+   "scope": "GridBOSS",
+   "keeper_grade": "lineage-inferred",
+   "line": 409
+  },
+  {
+   "device": "gridboss",
+   "space": "input",
+   "addresses": [
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33
+   ],
+   "bits": null,
+   "claim": "Grid/load/generator/UPS L1/L2 active power",
+   "scope": "GridBOSS",
+   "keeper_grade": "portal-correlated",
+   "line": 410
+  },
+  {
+   "device": "gridboss",
+   "space": "input",
+   "addresses": [
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41
+   ],
+   "bits": null,
+   "claim": "Smart-port 1-4 L1/L2 active power",
+   "scope": "GridBOSS",
+   "keeper_grade": "portal-correlated",
+   "line": 411
+  },
+  {
+   "device": "gridboss",
+   "space": "input",
+   "addresses": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+   ],
+   "bits": null,
+   "claim": "Daily load/UPS/export/import L1/L2 energy",
+   "scope": "GridBOSS",
+   "keeper_grade": "portal-correlated",
+   "line": 412
+  },
+  {
+   "device": "gridboss",
+   "space": "input",
+   "addresses": [
+    50,
+    51
+   ],
+   "bits": null,
+   "claim": "Asserted generator daily-energy L1/L2",
+   "scope": "GridBOSS",
+   "keeper_grade": "asserted-unverified",
+   "line": 413
+  },
+  {
+   "device": "gridboss",
+   "space": "input",
+   "addresses": [
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+   ],
+   "bits": null,
+   "claim": "Smart-load ports 1-4 L1/L2 daily energy",
+   "scope": "GridBOSS",
+   "keeper_grade": "portal-correlated",
+   "line": 414
+  },
+  {
+   "device": "gridboss",
+   "space": "input",
+   "addresses": [
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67
+   ],
+   "bits": null,
+   "claim": "AC-couple ports 1-4 L1/L2 daily energy",
+   "scope": "GridBOSS",
+   "keeper_grade": "portal-correlated",
+   "line": 415
+  },
+  {
+   "device": "gridboss",
+   "space": "input",
+   "addresses": [
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83
+   ],
+   "bits": null,
+   "claim": "Load/UPS/export/import L1/L2 lifetime-energy U32 pairs",
+   "scope": "GridBOSS",
+   "keeper_grade": "portal-correlated",
+   "line": 416
+  },
+  {
+   "device": "gridboss",
+   "space": "input",
+   "addresses": [
+    84,
+    85,
+    86,
+    87
+   ],
+   "bits": null,
+   "claim": "Asserted generator L1/L2 lifetime-energy U32 pairs",
+   "scope": "GridBOSS",
+   "keeper_grade": "asserted-unverified",
+   "line": 417
+  },
+  {
+   "device": "gridboss",
+   "space": "input",
+   "addresses": [
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103
+   ],
+   "bits": null,
+   "claim": "Smart-load ports 1-4 L1/L2 lifetime-energy U32 pairs",
+   "scope": "GridBOSS",
+   "keeper_grade": "portal-correlated",
+   "line": 418
+  },
+  {
+   "device": "gridboss",
+   "space": "input",
+   "addresses": [
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119
+   ],
+   "bits": null,
+   "claim": "AC-couple ports 1-4 L1/L2 lifetime-energy U32 pairs",
+   "scope": "GridBOSS",
+   "keeper_grade": "portal-correlated",
+   "line": 419
+  },
+  {
+   "device": "gridboss",
+   "space": "input",
+   "addresses": [
+    128,
+    129,
+    130
+   ],
+   "bits": null,
+   "claim": "Phase-lock/grid/generator frequency",
+   "scope": "GridBOSS",
+   "keeper_grade": "portal-correlated",
+   "line": 420
+  },
+  {
+   "device": "gridboss",
+   "space": "input",
+   "addresses": [
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187,
+    188,
+    189,
+    190,
+    191,
+    192,
+    193,
+    194,
+    195,
+    196,
+    197,
+    198,
+    199,
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    229,
+    230,
+    231,
+    232,
+    233,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241,
+    242,
+    243,
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    251,
+    252,
+    253
+   ],
+   "bits": null,
+   "claim": "Exact mirror of GB-H134-H253",
+   "scope": "GridBOSS",
+   "keeper_grade": "lineage-inferred",
+   "line": 421
+  },
+  {
+   "device": "gridboss",
+   "space": "holding",
+   "addresses": [
+    20
+   ],
+   "bits": null,
+   "claim": "Four-port 2-bit smart-port-mode packing contract",
+   "scope": "GridBOSS",
+   "keeper_grade": "portal-correlated",
+   "line": 422
+  },
+  {
+   "device": "gridboss",
+   "space": "holding",
+   "addresses": [
+    194,
+    195,
+    196,
+    197,
+    198
+   ],
+   "bits": null,
+   "claim": "GridBOSS generator charge settings, SOC/Vbat enable, remote on/off (H225), and warm-up, cool-down and remote auto turn-off times",
+   "scope": "GridBOSS",
+   "keeper_grade": "asserted-unverified",
+   "line": 423
+  },
+  {
+   "device": "gridboss",
+   "space": "holding",
+   "addresses": [
+    224,
+    225,
+    226,
+    227,
+    228
+   ],
+   "bits": null,
+   "claim": "GridBOSS generator charge settings, SOC/Vbat enable, remote on/off (H225), and warm-up, cool-down and remote auto turn-off times",
+   "scope": "GridBOSS",
+   "keeper_grade": "asserted-unverified",
+   "line": 423
+  },
+  {
+   "device": "gridboss",
+   "space": "holding",
+   "addresses": [
+    229
+   ],
+   "bits": [
+    13,
+    13
+   ],
+   "claim": "Port 2 Use Shedding Mode enable; port 2 Smart Load \"based on\" (1 = SOC/Volt)",
+   "scope": "one GridBOSS, fw IAAB-1300",
+   "keeper_grade": "hardware-toggle-proven",
+   "line": 424
+  },
+  {
+   "device": "gridboss",
+   "space": "holding",
+   "addresses": [
+    2101
+   ],
+   "bits": [
+    2,
+    2
+   ],
+   "claim": "Port 2 Use Shedding Mode enable; port 2 Smart Load \"based on\" (1 = SOC/Volt)",
+   "scope": "one GridBOSS, fw IAAB-1300",
+   "keeper_grade": "hardware-toggle-proven",
+   "line": 424
+  },
+  {
+   "device": "gridboss",
+   "space": "holding",
+   "addresses": [
+    229
+   ],
+   "bits": [
+    0,
+    12
+   ],
+   "claim": "Smart Load enable, Grid Always On, AC Couple enable, shedding enable (ports 1 and 3), 4-bit groups, bit = base + port - 1",
+   "scope": "GridBOSS",
+   "keeper_grade": "portal-correlated",
+   "line": 425
+  },
+  {
+   "device": "gridboss",
+   "space": "holding",
+   "addresses": [
+    229
+   ],
+   "bits": [
+    15,
+    15
+   ],
+   "claim": "Port 4 shedding enable",
+   "scope": "one GridBOSS, fw IAAB-1300",
+   "keeper_grade": "portal-correlated",
+   "line": 426
+  },
+  {
+   "device": "gridboss",
+   "space": "holding",
+   "addresses": [
+    230,
+    231,
+    232,
+    233,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241,
+    242,
+    243,
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    251,
+    252,
+    253,
+    254,
+    255,
+    256,
+    257,
+    258,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    268,
+    269
+   ],
+   "bits": null,
+   "claim": "Smart Load / AC Couple / shedding start-end SOC (lo byte start, hi byte end), start-end voltage (÷10 V), shedding start PV power (÷10 kW)",
+   "scope": "GridBOSS",
+   "keeper_grade": "portal-correlated",
+   "line": 427
+  },
+  {
+   "device": "gridboss",
+   "space": "holding",
+   "addresses": [
+    270,
+    271,
+    272,
+    273,
+    274,
+    275,
+    276,
+    277,
+    278,
+    279,
+    280,
+    281,
+    282,
+    283,
+    284,
+    285,
+    286,
+    287,
+    288,
+    289,
+    290,
+    291,
+    292,
+    293,
+    294,
+    295,
+    296,
+    297,
+    298,
+    299,
+    300,
+    301,
+    302,
+    303,
+    304,
+    305,
+    306,
+    307,
+    308,
+    309,
+    310,
+    311,
+    312,
+    313,
+    314,
+    315,
+    316,
+    317
+   ],
+   "bits": null,
+   "claim": "Smart Load (270-293) and AC Couple (294-317) time windows, 6 words per port, lo byte hour, hi byte minute",
+   "scope": "GridBOSS",
+   "keeper_grade": "portal-correlated",
+   "line": 428
+  },
+  {
+   "device": "gridboss",
+   "space": "holding",
+   "addresses": [
+    2101
+   ],
+   "bits": [
+    1,
+    1
+   ],
+   "claim": "Ports 1 and 3 Smart Load \"based on\"",
+   "scope": "GridBOSS",
+   "keeper_grade": "portal-correlated",
+   "line": 429
+  },
+  {
+   "device": "gridboss",
+   "space": "holding",
+   "addresses": [
+    2101
+   ],
+   "bits": [
+    4,
+    4
+   ],
+   "claim": "Port 4 Smart Load \"based on\" (1 = SOC/Volt)",
+   "scope": "one GridBOSS, fw IAAB-1300",
+   "keeper_grade": "hardware-toggle-proven",
+   "line": 430
+  }
+ ]
+}

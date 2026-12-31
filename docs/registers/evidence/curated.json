@@ -1,0 +1,18 @@
+{
+ "claims": [
+  {
+   "device": "inverter", "space": "holding", "address": 20, "families": ["LXP"],
+   "name": "PVInputModel", "grade": "vendor-documented",
+   "source": "https://github.com/joyfulhouse/eg4_web_monitor/pull/799#issuecomment-7921755601",
+   "scope": "same table as luxpower-modbus-rtu-2024-04-26",
+   "note": "Partial: enum 0-4 in general, 0-7 for \"12KHybrid\", a third enum 0-4 for \"TriP 6-20k\". The text does not say which enum applies to an LXP-LB-BR, and says nothing about bits above the enum."
+  },
+  {
+   "device": "inverter", "space": "holding", "address": 20, "families": ["LXP"], "bits": [8, 15],
+   "name": null, "grade": "unknown",
+   "source": "https://github.com/joyfulhouse/eg4_web_monitor/issues/798",
+   "scope": "LXP-LB-BR, device type code 44, firmware EAAB-2A2B, two units, local reads",
+   "note": "Reads 0x0200 while the portal shows No PV, and still 0x0200 after an acknowledged write of 0. That fits a mode in the low byte with a set or read-only bit 9, but no capture shows the low byte changing under the same high byte."
+  }
+ ]
+}

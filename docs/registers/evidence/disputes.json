@@ -1,0 +1,359 @@
+{
+ "about": "Claims contradicted by better evidence. The claim stays in the map, marked disputed, and does not count towards a grade.",
+ "disputes": [
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 66,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "eg4-18kpv",
+   "unit": "%",
+   "reason": "Raw steps are 0.1 kW, not percent.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 74,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "eg4-18kpv",
+   "unit": "%",
+   "reason": "Raw steps are 0.1 kW, not percent.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 82,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "eg4-18kpv",
+   "unit": "%",
+   "reason": "Raw steps are 0.1 kW, not percent.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 103,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "eg4-18kpv",
+   "unit": "%",
+   "reason": "Raw steps are 0.1 kW, not percent.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 115,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "eg4-18kpv",
+   "unit": "0.01Hz",
+   "reason": "60040 reads as 60.04 Hz: the step is 0.001 Hz.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 134,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "eg4-18kpv",
+   "unit": "0.01Hz",
+   "reason": "60040 reads as 60.04 Hz: the step is 0.001 Hz.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 176,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "eg4-18kpv",
+   "unit": "W",
+   "reason": "Raw steps are 0.1 kW, not W.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 177,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "eg4-18kpv",
+   "unit": "W",
+   "reason": "Raw steps are 0.1 kW, not W.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 176,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "pylxpweb",
+   "unit": "W",
+   "reason": "Raw steps are 0.1 kW, not W.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 177,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "pylxpweb",
+   "unit": "W",
+   "reason": "Raw steps are 0.1 kW, not W.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 68,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "pylxpweb",
+   "reason": "Each word is one packed time, hour low and minute high; these flat names are wrong.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 69,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "pylxpweb",
+   "reason": "Each word is one packed time, hour low and minute high; these flat names are wrong.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 70,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "pylxpweb",
+   "reason": "Each word is one packed time, hour low and minute high; these flat names are wrong.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 71,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "pylxpweb",
+   "reason": "Each word is one packed time, hour low and minute high; these flat names are wrong.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 72,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "pylxpweb",
+   "reason": "Each word is one packed time, hour low and minute high; these flat names are wrong.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "holding",
+   "address": 73,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "pylxpweb",
+   "reason": "Each word is one packed time, hour low and minute high; these flat names are wrong.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "address": 81,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "eg4-18kpv",
+   "unit": "0.01A",
+   "reason": "5000 reads as 500 A: the step is 0.1 A.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "address": 82,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "eg4-18kpv",
+   "unit": "0.01A",
+   "reason": "5000 reads as 500 A: the step is 0.1 A.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "address": 98,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "eg4-18kpv",
+   "unit": "0.01A",
+   "reason": "The local register steps are 0.1 A, signed.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "address": 21,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "eg4-18kpv",
+   "reason": "Not a phase voltage on split-phase US units.",
+   "evidence": "llmwiki register keeper"
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "address": 22,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "eg4-18kpv",
+   "reason": "Not a phase voltage on split-phase US units.",
+   "evidence": "llmwiki register keeper"
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "address": 21,
+   "families": [
+    "EG4_OFFGRID"
+   ],
+   "source": "6kxp",
+   "reason": "Not a phase voltage on split-phase US units.",
+   "evidence": "llmwiki register keeper"
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "address": 22,
+   "families": [
+    "EG4_OFFGRID"
+   ],
+   "source": "6kxp",
+   "reason": "Not a phase voltage on split-phase US units.",
+   "evidence": "llmwiki register keeper"
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "address": 13,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "eg4-18kpv",
+   "reason": "Constant on split-phase US units; no S or T voltage.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "address": 14,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "eg4-18kpv",
+   "reason": "Constant on split-phase US units; no S or T voltage.",
+   "evidence": "live observation 2026-12-21 (#454)"
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "address": 123,
+   "families": [
+    "EG4_OFFGRID"
+   ],
+   "source": "6kxp",
+   "reason": "A counter (123) or status words (124-126) in the decoded off-grid firmware, not generator values.",
+   "evidence": "llmwiki register keeper"
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "address": 124,
+   "families": [
+    "EG4_OFFGRID"
+   ],
+   "source": "6kxp",
+   "reason": "A counter (123) or status words (124-126) in the decoded off-grid firmware, not generator values.",
+   "evidence": "llmwiki register keeper"
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "address": 125,
+   "families": [
+    "EG4_OFFGRID"
+   ],
+   "source": "6kxp",
+   "reason": "A counter (123) or status words (124-126) in the decoded off-grid firmware, not generator values.",
+   "evidence": "llmwiki register keeper"
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "address": 126,
+   "families": [
+    "EG4_OFFGRID"
+   ],
+   "source": "6kxp",
+   "reason": "A counter (123) or status words (124-126) in the decoded off-grid firmware, not generator values.",
+   "evidence": "llmwiki register keeper"
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "address": 131,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "pylxpweb",
+   "reason": "Not apparent power in the decoded hybrid firmware.",
+   "evidence": "llmwiki register keeper"
+  },
+  {
+   "device": "inverter",
+   "space": "input",
+   "address": 132,
+   "families": [
+    "EG4_HYBRID"
+   ],
+   "source": "pylxpweb",
+   "reason": "Not apparent power in the decoded hybrid firmware.",
+   "evidence": "llmwiki register keeper"
+  }
+ ]
+}

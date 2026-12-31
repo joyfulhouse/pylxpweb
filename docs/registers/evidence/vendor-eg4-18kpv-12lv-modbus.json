@@ -1,0 +1,3379 @@
+{
+ "id": "eg4-18kpv-12lv-modbus",
+ "title": "EG4-18KPV-12LV Modbus Protocol (mirror dated 2023-07-09)",
+ "url": "https://www.dth.net/solar/luxpower/modbus/EG4-18KPV-12LV-Modbus-Protocol.pdf",
+ "sha256": "21d4d2083d4fce97e43e614dbe9ce73039b83e8bb5a604debc47f62425536fb5",
+ "families": [
+  "EG4_HYBRID"
+ ],
+ "facts": [
+  {
+   "space": "holding",
+   "address": 2,
+   "name": "SN[0]-Year",
+   "page": 13,
+   "range": "'0'-'9''A'-'Z'",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 2,
+   "name": "SN[1]-week",
+   "page": 13,
+   "range": "'0'-'9''A'-'Z'",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 3,
+   "name": "SN[2]-week",
+   "page": 13,
+   "range": "'0'-'9''A'-'Z'",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 3,
+   "name": "SN[3]-factory",
+   "page": 13,
+   "range": "'0'-'9''A'-'Z'",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 4,
+   "name": "SN[4]-Productcode",
+   "page": 13,
+   "range": "'0'-'9''A'-'Z'",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 4,
+   "name": "SN[5]-Productcode",
+   "page": 13,
+   "range": "'0'-'9''A'-'Z'",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 5,
+   "name": "SN[6]-Productcode",
+   "page": 13,
+   "range": "'0'-'9''A'-'Z'",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 5,
+   "name": "SN[7]-batchnumber",
+   "page": 13,
+   "range": "'0'-'9''A'-'Z'",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 6,
+   "name": "SN[8]-batchnumber",
+   "page": 13,
+   "range": "'0'-'9''A'-'Z'",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 6,
+   "name": "SN[9]-batchnumber",
+   "page": 13,
+   "range": "'0'-'9''A'-'Z'",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 9,
+   "name": "SlaveVer",
+   "page": 13,
+   "range": "0-255",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 9,
+   "name": "ComVer",
+   "page": 13,
+   "range": "0-255",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 10,
+   "name": "CntlVer",
+   "page": 13,
+   "range": "0-255",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 10,
+   "name": "FWVer",
+   "page": 13,
+   "range": "0-255",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 11,
+   "name": "ResetSetting.EnergyRecordClr",
+   "page": 13,
+   "bits": [
+    0,
+    0
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 11,
+   "name": "ResetSetting.AlltoDefault",
+   "page": 13,
+   "bits": [
+    1,
+    1
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 11,
+   "name": "ResetSetting.AdjRatioClr",
+   "page": 13,
+   "bits": [
+    2,
+    2
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 11,
+   "name": "ResetSetting.FaultRecordClr",
+   "page": 13,
+   "bits": [
+    3,
+    3
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 11,
+   "name": "ResetSetting.MonitorData",
+   "page": 13,
+   "bits": [
+    4,
+    4
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 11,
+   "name": "ResetSetting.BMSChgSWOn",
+   "page": 13,
+   "bits": [
+    5,
+    5
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 11,
+   "name": "ResetSetting.BMSDischgSWOn",
+   "page": 13,
+   "bits": [
+    6,
+    6
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 11,
+   "name": "ResetSetting.InvReboot",
+   "page": 13,
+   "bits": [
+    7,
+    7
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 12,
+   "name": "Time_Year",
+   "page": 14,
+   "range": "17-255",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 12,
+   "name": "Time_Month",
+   "page": 14,
+   "range": "1-12",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 13,
+   "name": "Time_Date",
+   "page": 14,
+   "range": "1-31",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 13,
+   "name": "Time_Hour",
+   "page": 14,
+   "range": "0-23",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 14,
+   "name": "Time_Minute",
+   "page": 14,
+   "range": "0-59",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 14,
+   "name": "Time_Second",
+   "page": 14,
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 15,
+   "name": "ComAddr",
+   "page": 14,
+   "range": "0-150"
+  },
+  {
+   "space": "holding",
+   "address": 16,
+   "name": "Language",
+   "page": 14,
+   "range": "0-1"
+  },
+  {
+   "space": "holding",
+   "address": 20,
+   "name": "PVInputModel",
+   "page": 14,
+   "range": "0-4For12KHybrid:0-7"
+  },
+  {
+   "space": "holding",
+   "address": 21,
+   "name": "FuncEn.EPSEn",
+   "page": 14,
+   "bits": [
+    0,
+    0
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 21,
+   "name": "FuncEn.OVFLoadDerateEn",
+   "page": 14,
+   "bits": [
+    1,
+    1
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 21,
+   "name": "FuncEn.DRMSEn",
+   "page": 14,
+   "bits": [
+    2,
+    2
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 21,
+   "name": "FuncEn.LVRTEn",
+   "page": 14,
+   "bits": [
+    3,
+    3
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 21,
+   "name": "FuncEn.AntiIslandEn",
+   "page": 14,
+   "bits": [
+    4,
+    4
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 21,
+   "name": "FuncEn.NeutralDetectEn",
+   "page": 14,
+   "bits": [
+    5,
+    5
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 21,
+   "name": "FuncEn.GridOnPowerSSEn",
+   "page": 14,
+   "bits": [
+    6,
+    6
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 21,
+   "name": "FuncEn.ACChargeEn",
+   "page": 14,
+   "bits": [
+    7,
+    7
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 21,
+   "name": "FuncEn.SWSeamlesslyEn",
+   "page": 14,
+   "bits": [
+    8,
+    8
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 21,
+   "name": "FuncEn.SetToStandby",
+   "page": 14,
+   "bits": [
+    9,
+    9
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 21,
+   "name": "FuncEn.ForcedChgEn",
+   "page": 15,
+   "bits": [
+    11,
+    11
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 21,
+   "name": "FuncEn.ISOEn",
+   "page": 15,
+   "bits": [
+    12,
+    12
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 21,
+   "name": "FuncEn.GFCIEn",
+   "page": 15,
+   "bits": [
+    13,
+    13
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 21,
+   "name": "FuncEn.DCIEn",
+   "page": 15,
+   "bits": [
+    14,
+    14
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 21,
+   "name": "FuncEn.FeedInGridEn",
+   "page": 15,
+   "bits": [
+    15,
+    15
+   ],
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 22,
+   "name": "StartPVVolt",
+   "page": 15,
+   "unit": "0.1V",
+   "range": "900-5000"
+  },
+  {
+   "space": "holding",
+   "address": 23,
+   "name": "ConnectTime",
+   "page": 15,
+   "unit": "s",
+   "range": "30-600"
+  },
+  {
+   "space": "holding",
+   "address": 24,
+   "name": "ReconnectTime",
+   "page": 15,
+   "unit": "s",
+   "range": "0-900"
+  },
+  {
+   "space": "holding",
+   "address": 25,
+   "name": "GridVoltConnLow",
+   "page": 15,
+   "unit": "0.1V"
+  },
+  {
+   "space": "holding",
+   "address": 26,
+   "name": "GridVoltConnHigh",
+   "page": 15,
+   "unit": "0.1V"
+  },
+  {
+   "space": "holding",
+   "address": 27,
+   "name": "GridFreqConnLow",
+   "page": 15,
+   "unit": "0.01Hz"
+  },
+  {
+   "space": "holding",
+   "address": 28,
+   "name": "GridFreqConnHigh",
+   "page": 15,
+   "unit": "0.01Hz"
+  },
+  {
+   "space": "holding",
+   "address": 29,
+   "name": "GridVoltLimit1Low",
+   "page": 15,
+   "unit": "0.1V"
+  },
+  {
+   "space": "holding",
+   "address": 30,
+   "name": "GridVoltLimit1High",
+   "page": 15,
+   "unit": "0.1V"
+  },
+  {
+   "space": "holding",
+   "address": 31,
+   "name": "GridVoltLimit1LowTime",
+   "page": 15,
+   "unit": "Mainperiod"
+  },
+  {
+   "space": "holding",
+   "address": 32,
+   "name": "GridVoltLimit1HighTime",
+   "page": 15,
+   "unit": "Mainperiod"
+  },
+  {
+   "space": "holding",
+   "address": 33,
+   "name": "GridVoltLimit2Low",
+   "page": 15,
+   "unit": "0.1V"
+  },
+  {
+   "space": "holding",
+   "address": 34,
+   "name": "GridVoltLimit2High",
+   "page": 15,
+   "unit": "0.1V"
+  },
+  {
+   "space": "holding",
+   "address": 35,
+   "name": "GridVoltLimit2LowTime",
+   "page": 15,
+   "unit": "Mainperiod"
+  },
+  {
+   "space": "holding",
+   "address": 36,
+   "name": "GridVoltLimit2HighTime",
+   "page": 16,
+   "unit": "Mainperiod"
+  },
+  {
+   "space": "holding",
+   "address": 37,
+   "name": "GridVoltLimit3Low",
+   "page": 16,
+   "unit": "0.1V"
+  },
+  {
+   "space": "holding",
+   "address": 38,
+   "name": "GridVoltLimit3High",
+   "page": 16,
+   "unit": "0.1V"
+  },
+  {
+   "space": "holding",
+   "address": 39,
+   "name": "GridVoltLimit3LowTime",
+   "page": 16,
+   "unit": "Mainperiod"
+  },
+  {
+   "space": "holding",
+   "address": 40,
+   "name": "GridVoltLimit3HighTime",
+   "page": 16,
+   "unit": "Mainperiod"
+  },
+  {
+   "space": "holding",
+   "address": 41,
+   "name": "GridVoltMovAvgHigh",
+   "page": 16,
+   "unit": "0.1V"
+  },
+  {
+   "space": "holding",
+   "address": 42,
+   "name": "GridFreqLimit1Low",
+   "page": 16,
+   "unit": "0.01Hz"
+  },
+  {
+   "space": "holding",
+   "address": 43,
+   "name": "GridFreqLimit1High",
+   "page": 16,
+   "unit": "0.01Hz"
+  },
+  {
+   "space": "holding",
+   "address": 44,
+   "name": "GridFreqLimit1LowTime",
+   "page": 16,
+   "unit": "Mainperiod"
+  },
+  {
+   "space": "holding",
+   "address": 45,
+   "name": "GridFreqLimit1HighTime",
+   "page": 16,
+   "unit": "Mainperiod"
+  },
+  {
+   "space": "holding",
+   "address": 46,
+   "name": "GridFreqLimit2Low",
+   "page": 16,
+   "unit": "0.01Hz"
+  },
+  {
+   "space": "holding",
+   "address": 47,
+   "name": "GridFreqLimit2High",
+   "page": 16,
+   "unit": "0.01Hz"
+  },
+  {
+   "space": "holding",
+   "address": 48,
+   "name": "GridFreqLimit2LowTime",
+   "page": 16,
+   "unit": "Mainperiod"
+  },
+  {
+   "space": "holding",
+   "address": 49,
+   "name": "GridFreqLimit2HighTime",
+   "page": 16,
+   "unit": "Mainperiod"
+  },
+  {
+   "space": "holding",
+   "address": 50,
+   "name": "GridFreqLimit3Low",
+   "page": 17,
+   "unit": "0.01Hz"
+  },
+  {
+   "space": "holding",
+   "address": 51,
+   "name": "GridFreqLimit3High",
+   "page": 17,
+   "unit": "0.01Hz"
+  },
+  {
+   "space": "holding",
+   "address": 52,
+   "name": "GridFreqLimit3LowTime",
+   "page": 17,
+   "unit": "Mainperiod"
+  },
+  {
+   "space": "holding",
+   "address": 53,
+   "name": "GridFreqLimit3HighTime",
+   "page": 17,
+   "unit": "Mainperiod"
+  },
+  {
+   "space": "holding",
+   "address": 54,
+   "name": "MaxQPercentForQV",
+   "page": 17,
+   "unit": "%"
+  },
+  {
+   "space": "holding",
+   "address": 55,
+   "name": "V1L",
+   "page": 17,
+   "unit": "0.1V"
+  },
+  {
+   "space": "holding",
+   "address": 56,
+   "name": "V2L",
+   "page": 17,
+   "unit": "0.1V"
+  },
+  {
+   "space": "holding",
+   "address": 57,
+   "name": "V1H",
+   "page": 17,
+   "unit": "0.1V"
+  },
+  {
+   "space": "holding",
+   "address": 58,
+   "name": "V2H",
+   "page": 17,
+   "unit": "0.1V"
+  },
+  {
+   "space": "holding",
+   "address": 59,
+   "name": "ReactivePowerCMDType",
+   "page": 17,
+   "range": "0-7"
+  },
+  {
+   "space": "holding",
+   "address": 60,
+   "name": "ActivePowerPercentCMD",
+   "page": 17,
+   "unit": "%",
+   "range": "0-100"
+  },
+  {
+   "space": "holding",
+   "address": 61,
+   "name": "ReactivePowerPercentCMD",
+   "page": 17,
+   "unit": "%",
+   "range": "0-60"
+  },
+  {
+   "space": "holding",
+   "address": 62,
+   "name": "PFCMD",
+   "page": 17,
+   "unit": "0.001",
+   "range": "750-1000,1750-2000"
+  },
+  {
+   "space": "holding",
+   "address": 64,
+   "name": "ChargePowerPercentCMD",
+   "page": 18,
+   "unit": "%",
+   "range": "0-100"
+  },
+  {
+   "space": "holding",
+   "address": 65,
+   "name": "DischgPowerPercentCMD",
+   "page": 18,
+   "unit": "%",
+   "range": "0-100"
+  },
+  {
+   "space": "holding",
+   "address": 66,
+   "name": "ACChgPowerCMD",
+   "page": 18,
+   "unit": "%",
+   "range": "0-100"
+  },
+  {
+   "space": "holding",
+   "address": 67,
+   "name": "ACChgSOCLimit",
+   "page": 18,
+   "unit": "%",
+   "range": "0-100"
+  },
+  {
+   "space": "holding",
+   "address": 68,
+   "name": "ACChgStartHour",
+   "page": 18,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 68,
+   "name": "ACChgStartMinute",
+   "page": 18,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 69,
+   "name": "ACChgEndHour",
+   "page": 18,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 69,
+   "name": "ACChgEndMinute",
+   "page": 18,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 70,
+   "name": "ACChgStartHour1",
+   "page": 18,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 70,
+   "name": "ACChgStartMinute1",
+   "page": 18,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 71,
+   "name": "ACChgEndHour1",
+   "page": 18,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 71,
+   "name": "ACChgEndMinute1",
+   "page": 18,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 72,
+   "name": "ACChgStartHour2",
+   "page": 18,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 72,
+   "name": "ACChgStartMinute2",
+   "page": 18,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 73,
+   "name": "ACChgEndHour2",
+   "page": 18,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 73,
+   "name": "ACChgEndMinute2",
+   "page": 18,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 74,
+   "name": "ChgFirstPowerCMD",
+   "page": 18,
+   "unit": "%",
+   "range": "0-100"
+  },
+  {
+   "space": "holding",
+   "address": 75,
+   "name": "ChgFirstSOCLimit",
+   "page": 18,
+   "unit": "%",
+   "range": "0-100"
+  },
+  {
+   "space": "holding",
+   "address": 76,
+   "name": "ChgFirstStartHour",
+   "page": 18,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 76,
+   "name": "ChgFirstStartMinute",
+   "page": 18,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 77,
+   "name": "ChgFirstEndHour",
+   "page": 18,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 77,
+   "name": "ChgFirstEndMinute",
+   "page": 18,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 78,
+   "name": "ChgFirstStartHour1",
+   "page": 18,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 78,
+   "name": "ChgFirstStartMinute1",
+   "page": 18,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 79,
+   "name": "ChgFirstEndHour1",
+   "page": 19,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 79,
+   "name": "ChgFirstEndMinute1",
+   "page": 19,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 80,
+   "name": "ChgFirstStartHour2",
+   "page": 19,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 80,
+   "name": "ChgFirstStartMinute2",
+   "page": 19,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 81,
+   "name": "ChgFirstEndHour2",
+   "page": 19,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 81,
+   "name": "ChgFirstEndMinute2",
+   "page": 19,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 82,
+   "name": "ForcedDischgPowerCMD",
+   "page": 19,
+   "unit": "%",
+   "range": "0-100"
+  },
+  {
+   "space": "holding",
+   "address": 83,
+   "name": "ForcedDischgSOCLimit",
+   "page": 19,
+   "unit": "%",
+   "range": "0-100"
+  },
+  {
+   "space": "holding",
+   "address": 84,
+   "name": "ForcedDischgStartHour",
+   "page": 19,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 84,
+   "name": "ForcedDischgStartMinute",
+   "page": 19,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 85,
+   "name": "ForcedDischgEndHour",
+   "page": 19,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 85,
+   "name": "ForcedDischgEndMinute",
+   "page": 19,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 86,
+   "name": "ForcedDischgStartHour1",
+   "page": 19,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 86,
+   "name": "ForcedDischgStartMinute1",
+   "page": 19,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 87,
+   "name": "ForcedDischgEndHour1",
+   "page": 19,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 87,
+   "name": "ForcedDischgEndMinute1",
+   "page": 19,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 88,
+   "name": "ForcedDischgStartHour2",
+   "page": 19,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 88,
+   "name": "ForcedDischgStartMinute2",
+   "page": 19,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 89,
+   "name": "ForcedDischgEndHour2",
+   "page": 19,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 89,
+   "name": "ForcedDischgEndMinute2",
+   "page": 19,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 90,
+   "name": "EPSVoltageSet",
+   "page": 19,
+   "unit": "1V",
+   "range": "230,240,277,208"
+  },
+  {
+   "space": "holding",
+   "address": 91,
+   "name": "EPSFreqSet",
+   "page": 19,
+   "unit": "1Hz",
+   "range": "50,60"
+  },
+  {
+   "space": "holding",
+   "address": 92,
+   "name": "LockInGridVForPFCurve",
+   "page": 19,
+   "unit": "0.1V",
+   "range": "2300-3000"
+  },
+  {
+   "space": "holding",
+   "address": 93,
+   "name": "LockOutGridVForPFCurve",
+   "page": 19,
+   "unit": "0.1V",
+   "range": "1500-3000"
+  },
+  {
+   "space": "holding",
+   "address": 94,
+   "name": "LockInPowerForQVCurve",
+   "page": 19,
+   "unit": "%",
+   "range": "0-100"
+  },
+  {
+   "space": "holding",
+   "address": 95,
+   "name": "LockOutPowerForQVCurve",
+   "page": 20,
+   "unit": "%",
+   "range": "0-100"
+  },
+  {
+   "space": "holding",
+   "address": 96,
+   "name": "DelayTimeForQVCurve",
+   "page": 20,
+   "unit": "Mainperiod",
+   "range": "0-2000"
+  },
+  {
+   "space": "holding",
+   "address": 97,
+   "name": "DelayTimeForOverFDerate",
+   "page": 20,
+   "unit": "Mainperiod",
+   "range": "0-1000"
+  },
+  {
+   "space": "holding",
+   "address": 98,
+   "name": "AutoTestStart",
+   "page": 20,
+   "range": "0/1"
+  },
+  {
+   "space": "holding",
+   "address": 99,
+   "name": "ChargeVoltRef",
+   "page": 20,
+   "unit": "0.1V",
+   "range": "500-590"
+  },
+  {
+   "space": "holding",
+   "address": 100,
+   "name": "CutVoltForDischg",
+   "page": 20,
+   "unit": "0.1V",
+   "range": "400-500"
+  },
+  {
+   "space": "holding",
+   "address": 101,
+   "name": "ChargeCurr",
+   "page": 20,
+   "unit": "%A",
+   "range": "0-140"
+  },
+  {
+   "space": "holding",
+   "address": 102,
+   "name": "DischgCurr",
+   "page": 20,
+   "unit": "%A",
+   "range": "0-140"
+  },
+  {
+   "space": "holding",
+   "address": 103,
+   "name": "MaxBackFlow",
+   "page": 20,
+   "unit": "%",
+   "range": "0-100"
+  },
+  {
+   "space": "holding",
+   "address": 104,
+   "name": "DischgChgSWCMD",
+   "page": 20,
+   "range": "0-2"
+  },
+  {
+   "space": "holding",
+   "address": 105,
+   "name": "EOD",
+   "page": 20,
+   "unit": "%",
+   "range": "10%-90%"
+  },
+  {
+   "space": "holding",
+   "address": 106,
+   "name": "TemprLowerLimitDischg",
+   "page": 20,
+   "unit": "0.1℃",
+   "range": "0-65536"
+  },
+  {
+   "space": "holding",
+   "address": 107,
+   "name": "TemprUpperLimitDischg",
+   "page": 20,
+   "unit": "0.1℃",
+   "range": "0-65536"
+  },
+  {
+   "space": "holding",
+   "address": 108,
+   "name": "TemprLowerLimitChg",
+   "page": 20,
+   "unit": "0.1℃",
+   "range": "0-65536"
+  },
+  {
+   "space": "holding",
+   "address": 109,
+   "name": "TemprUpperLimitChg",
+   "page": 20,
+   "unit": "0.1℃",
+   "range": "0-65536"
+  },
+  {
+   "space": "holding",
+   "address": 110,
+   "name": "FunctionEn1.ubPVGridOffEn",
+   "page": 20,
+   "bits": [
+    0,
+    0
+   ],
+   "range": "0,1"
+  },
+  {
+   "space": "holding",
+   "address": 110,
+   "name": "FunctionEn1.ubFastZeroExport",
+   "page": 20,
+   "bits": [
+    1,
+    1
+   ],
+   "range": "0-disable1-enable"
+  },
+  {
+   "space": "holding",
+   "address": 110,
+   "name": "FunctionEn1.ubMicroGridEn",
+   "page": 20,
+   "bits": [
+    2,
+    2
+   ],
+   "range": "0-disable,1-enable"
+  },
+  {
+   "space": "holding",
+   "address": 110,
+   "name": "FunctionEn1.ubBatShared",
+   "page": 20,
+   "bits": [
+    3,
+    3
+   ],
+   "range": "0-disable,1-enable"
+  },
+  {
+   "space": "holding",
+   "address": 110,
+   "name": "FunctionEn1.ubChgLastEn",
+   "page": 20,
+   "bits": [
+    4,
+    4
+   ],
+   "range": "0-disable,1-enable"
+  },
+  {
+   "space": "holding",
+   "address": 110,
+   "name": "FunctionEn1.CTSampleRatio",
+   "page": 20,
+   "bits": [
+    5,
+    6
+   ],
+   "range": "0:1/10001-1/3000"
+  },
+  {
+   "space": "holding",
+   "address": 110,
+   "name": "FunctionEn1.PVCTSampleRatio",
+   "page": 20,
+   "bits": [
+    12,
+    13
+   ],
+   "range": "0:1/10001-1/3000"
+  },
+  {
+   "space": "holding",
+   "address": 112,
+   "name": "SetSystemType",
+   "page": 20,
+   "range": "0,1,2"
+  },
+  {
+   "space": "holding",
+   "address": 113,
+   "name": "SetComposedPhase",
+   "page": 21,
+   "range": "1-3"
+  },
+  {
+   "space": "holding",
+   "address": 114,
+   "name": "ClearFunction",
+   "page": 21,
+   "range": "1"
+  },
+  {
+   "space": "holding",
+   "address": 115,
+   "name": "OVFDerateStartPoint",
+   "page": 21,
+   "unit": "0.01Hz",
+   "range": "5000-5200"
+  },
+  {
+   "space": "holding",
+   "address": 116,
+   "name": "PtoUserStartdischg",
+   "page": 21,
+   "unit": "1W",
+   "range": "50W-"
+  },
+  {
+   "space": "holding",
+   "address": 118,
+   "name": "VbatStartDerating",
+   "page": 21,
+   "unit": "0.1V",
+   "range": ">CutVoltForDischg+2V"
+  },
+  {
+   "space": "holding",
+   "address": 119,
+   "name": "wCT_PowerOffset",
+   "page": 21,
+   "unit": "1W",
+   "range": "±1000W"
+  },
+  {
+   "space": "holding",
+   "address": 120,
+   "name": "stSysEnable.bit.HalfHourACChrStartEn",
+   "page": 21,
+   "bits": [
+    0,
+    0
+   ],
+   "range": "0,1"
+  },
+  {
+   "space": "holding",
+   "address": 120,
+   "name": "stSysEnable.bit.ACChargeType",
+   "page": 21,
+   "bits": [
+    1,
+    3
+   ],
+   "range": "0-3"
+  },
+  {
+   "space": "holding",
+   "address": 120,
+   "name": "stSysEnable.bit.DischgCtrlType",
+   "page": 21,
+   "bits": [
+    4,
+    5
+   ],
+   "range": "0-2"
+  },
+  {
+   "space": "holding",
+   "address": 120,
+   "name": "stSysEnable.bit.OnGridEODType",
+   "page": 21,
+   "bits": [
+    6,
+    6
+   ],
+   "range": "0-1"
+  },
+  {
+   "space": "holding",
+   "address": 120,
+   "name": "stSysEnable.bit.GenChargeType",
+   "page": 21,
+   "bits": [
+    7,
+    7
+   ],
+   "range": "0-1"
+  },
+  {
+   "space": "holding",
+   "address": 121,
+   "name": "BusVoltHighEEQ2_QV",
+   "page": 21,
+   "unit": "0.1V%",
+   "range": "4500-5500"
+  },
+  {
+   "space": "holding",
+   "address": 124,
+   "name": "OVFDerateEndPoint",
+   "page": 21,
+   "unit": "0.01Hz",
+   "range": "5000-5200"
+  },
+  {
+   "space": "holding",
+   "address": 125,
+   "name": "SOCLowLimitForEPSDischg",
+   "page": 21,
+   "unit": "%",
+   "range": "0-EOD"
+  },
+  {
+   "space": "holding",
+   "address": 126,
+   "name": "OptimalChg_DisChg.Time0",
+   "page": 21,
+   "bits": [
+    0,
+    1
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 126,
+   "name": "OptimalChg_DisChg.Time1",
+   "page": 21,
+   "bits": [
+    2,
+    3
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 126,
+   "name": "OptimalChg_DisChg.Time2",
+   "page": 21,
+   "bits": [
+    4,
+    5
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 126,
+   "name": "OptimalChg_DisChg.Time7",
+   "page": 21,
+   "bits": [
+    14,
+    15
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 127,
+   "name": "OptimalChg_DisChg.Time8",
+   "page": 21,
+   "bits": [
+    0,
+    1
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 127,
+   "name": "OptimalChg_DisChg.Time9",
+   "page": 22,
+   "bits": [
+    2,
+    3
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 127,
+   "name": "OptimalChg_DisChg.Time10",
+   "page": 22,
+   "bits": [
+    4,
+    5
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 127,
+   "name": "OptimalChg_DisChg.Time15",
+   "page": 22,
+   "bits": [
+    14,
+    15
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 128,
+   "name": "OptimalChg_DisChg.Time16",
+   "page": 22,
+   "bits": [
+    0,
+    1
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 128,
+   "name": "OptimalChg_DisChg.Time17",
+   "page": 22,
+   "bits": [
+    2,
+    3
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 128,
+   "name": "OptimalChg_DisChg.Time18",
+   "page": 22,
+   "bits": [
+    4,
+    5
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 128,
+   "name": "OptimalChg_DisChg.Time23",
+   "page": 22,
+   "bits": [
+    14,
+    15
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 129,
+   "name": "OptimalChg_DisChg.Time24",
+   "page": 22,
+   "bits": [
+    0,
+    1
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 129,
+   "name": "OptimalChg_DisChg.Time25",
+   "page": 22,
+   "bits": [
+    2,
+    3
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 129,
+   "name": "OptimalChg_DisChg.Time26",
+   "page": 22,
+   "bits": [
+    4,
+    5
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 129,
+   "name": "OptimalChg_DisChg.Time31",
+   "page": 22,
+   "bits": [
+    14,
+    15
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 130,
+   "name": "OptimalChg_DisChg.Time32",
+   "page": 22,
+   "bits": [
+    0,
+    1
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 130,
+   "name": "OptimalChg_DisChg.Time33",
+   "page": 22,
+   "bits": [
+    2,
+    3
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 130,
+   "name": "OptimalChg_DisChg.Time34",
+   "page": 22,
+   "bits": [
+    4,
+    5
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 130,
+   "name": "OptimalChg_DisChg.Time39",
+   "page": 22,
+   "bits": [
+    14,
+    15
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 131,
+   "name": "OptimalChg_DisChg.Time40",
+   "page": 22,
+   "bits": [
+    0,
+    1
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 131,
+   "name": "OptimalChg_DisChg.Time41",
+   "page": 22,
+   "bits": [
+    2,
+    3
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 131,
+   "name": "OptimalChg_DisChg.Time42",
+   "page": 22,
+   "bits": [
+    4,
+    5
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 131,
+   "name": "OptimalChg_DisChg.Time47",
+   "page": 22,
+   "bits": [
+    14,
+    15
+   ],
+   "range": "0~2"
+  },
+  {
+   "space": "holding",
+   "address": 132,
+   "name": "BatCellVoltLow",
+   "page": 22,
+   "unit": "0.1V",
+   "range": "0-200",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 132,
+   "name": "BatCellVoltHigh",
+   "page": 22,
+   "unit": "0.1V",
+   "range": "0-200",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 133,
+   "name": "BatCellSerialNum",
+   "page": 23,
+   "unit": "1",
+   "range": "0-200",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 133,
+   "name": "BatCellParaNum",
+   "page": 23,
+   "unit": "1",
+   "range": "0-200",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 134,
+   "name": "UVFDerateStartPoint",
+   "page": 23,
+   "unit": "0.01Hz",
+   "range": "4500-5000"
+  },
+  {
+   "space": "holding",
+   "address": 135,
+   "name": "UVFDerateEndPoint",
+   "page": 23,
+   "unit": "0.01Hz",
+   "range": "4500-5000"
+  },
+  {
+   "space": "holding",
+   "address": 136,
+   "name": "OVFDerateRatio",
+   "page": 23,
+   "unit": "%Pm/Hz",
+   "range": "1-100"
+  },
+  {
+   "space": "holding",
+   "address": 137,
+   "name": "SpecLoadCompensate",
+   "page": 23,
+   "unit": "w",
+   "range": "0-65535"
+  },
+  {
+   "space": "holding",
+   "address": 138,
+   "name": "ChargePowerPercentCMD",
+   "page": 23,
+   "unit": "0.1%",
+   "range": "0-1000"
+  },
+  {
+   "space": "holding",
+   "address": 139,
+   "name": "DischgPowerPercentCMD",
+   "page": 23,
+   "unit": "0.1%",
+   "range": "0-1000"
+  },
+  {
+   "space": "holding",
+   "address": 140,
+   "name": "ACChgPowerCMD",
+   "page": 23,
+   "unit": "0.1%",
+   "range": "0-1000"
+  },
+  {
+   "space": "holding",
+   "address": 141,
+   "name": "ChgFirstPowerCMD",
+   "page": 23,
+   "unit": "0.1%",
+   "range": "0-1000"
+  },
+  {
+   "space": "holding",
+   "address": 142,
+   "name": "ForcedDischgPowerCMD",
+   "page": 23,
+   "unit": "0.1%",
+   "range": "0-1000"
+  },
+  {
+   "space": "holding",
+   "address": 143,
+   "name": "ActivePowerPercentCMD",
+   "page": 23,
+   "unit": "0.1%",
+   "range": "0-1000"
+  },
+  {
+   "space": "holding",
+   "address": 144,
+   "name": "FloatChargeVolt",
+   "page": 23,
+   "unit": "0.1V",
+   "range": "500-560"
+  },
+  {
+   "space": "holding",
+   "address": 145,
+   "name": "OutputPrioConfig",
+   "page": 23,
+   "range": "0-3"
+  },
+  {
+   "space": "holding",
+   "address": 146,
+   "name": "LineMode",
+   "page": 23,
+   "range": "0-2"
+  },
+  {
+   "space": "holding",
+   "address": 147,
+   "name": "Batterycapacity",
+   "page": 23,
+   "unit": "Ah",
+   "range": "0-10000"
+  },
+  {
+   "space": "holding",
+   "address": 148,
+   "name": "BatterynominalVoltage",
+   "page": 23,
+   "unit": "0.1V",
+   "range": "400-590"
+  },
+  {
+   "space": "holding",
+   "address": 149,
+   "name": "EqualizationVolt",
+   "page": 23,
+   "range": "500-590"
+  },
+  {
+   "space": "holding",
+   "address": 150,
+   "name": "EqualizationInterval",
+   "page": 23,
+   "unit": "Day",
+   "range": "0-365"
+  },
+  {
+   "space": "holding",
+   "address": 151,
+   "name": "EqualizationTime",
+   "page": 23,
+   "unit": "hour",
+   "range": "0-24"
+  },
+  {
+   "space": "holding",
+   "address": 152,
+   "name": "ACFirstStartHour",
+   "page": 23,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 152,
+   "name": "ACFirstStartMinute",
+   "page": 23,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 153,
+   "name": "ACFirstEndHour",
+   "page": 23,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 153,
+   "name": "ACFirstEndMinute",
+   "page": 23,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 154,
+   "name": "ACFirstStartHour1",
+   "page": 23,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 154,
+   "name": "ACFirstStartMinute1",
+   "page": 23,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 155,
+   "name": "ACFirstEndHour1",
+   "page": 24,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 155,
+   "name": "ACFirstEndMinute1",
+   "page": 24,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 156,
+   "name": "ACFirstStartHour2",
+   "page": 24,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 156,
+   "name": "ACFirstStartMinute2",
+   "page": 24,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 157,
+   "name": "ACFirstEndHour2",
+   "page": 24,
+   "unit": "hour",
+   "range": "0-23",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 157,
+   "name": "ACFirstEndMinute2",
+   "page": 24,
+   "unit": "min",
+   "range": "0-59",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 158,
+   "name": "ACChgStartVolt",
+   "page": 24,
+   "unit": "0.1V",
+   "range": "384-520"
+  },
+  {
+   "space": "holding",
+   "address": 159,
+   "name": "ACChgEndVolt",
+   "page": 24,
+   "unit": "0.1V",
+   "range": "480-590"
+  },
+  {
+   "space": "holding",
+   "address": 160,
+   "name": "ACChgStartSOC",
+   "page": 24,
+   "unit": "%",
+   "range": "0-90"
+  },
+  {
+   "space": "holding",
+   "address": 161,
+   "name": "ACChgEndSOC",
+   "page": 24,
+   "unit": "%",
+   "range": "20-100"
+  },
+  {
+   "space": "holding",
+   "address": 162,
+   "name": "BatLowVoltage",
+   "page": 24,
+   "unit": "0.1V",
+   "range": "400-500"
+  },
+  {
+   "space": "holding",
+   "address": 163,
+   "name": "BatLowBackVoltage",
+   "page": 24,
+   "unit": "0.1V",
+   "range": "420-520"
+  },
+  {
+   "space": "holding",
+   "address": 164,
+   "name": "BatLowSOC",
+   "page": 24,
+   "unit": "%",
+   "range": "0-90"
+  },
+  {
+   "space": "holding",
+   "address": 165,
+   "name": "BatLowBackSOC",
+   "page": 24,
+   "unit": "%",
+   "range": "20-100"
+  },
+  {
+   "space": "holding",
+   "address": 166,
+   "name": "BatLowtoUtilityVoltage",
+   "page": 24,
+   "unit": "0.1V",
+   "range": "444-514"
+  },
+  {
+   "space": "holding",
+   "address": 167,
+   "name": "BatLowtoUtilitySOC",
+   "page": 24,
+   "unit": "%",
+   "range": "0-100"
+  },
+  {
+   "space": "holding",
+   "address": 168,
+   "name": "ACChargeBatCurrent",
+   "page": 25,
+   "unit": "A",
+   "range": "0-140"
+  },
+  {
+   "space": "holding",
+   "address": 169,
+   "name": "OngridEOD_Voltage",
+   "page": 25,
+   "unit": "0.1V",
+   "range": "400-560"
+  },
+  {
+   "space": "holding",
+   "address": 171,
+   "name": "SOCCurve_BatVolt1",
+   "page": 25,
+   "unit": "0.1V",
+   "range": "400-600"
+  },
+  {
+   "space": "holding",
+   "address": 172,
+   "name": "SOCCurve_BatVolt2",
+   "page": 25,
+   "unit": "0.1V",
+   "range": "400-600"
+  },
+  {
+   "space": "holding",
+   "address": 173,
+   "name": "SOCCurve_SOC1",
+   "page": 25,
+   "unit": "1%",
+   "range": "0-100"
+  },
+  {
+   "space": "holding",
+   "address": 174,
+   "name": "SOCCurve_SOC2",
+   "page": 25,
+   "unit": "1%",
+   "range": "0-100"
+  },
+  {
+   "space": "holding",
+   "address": 175,
+   "name": "SOCCurve_InnerResistance",
+   "page": 25,
+   "unit": "mΩ",
+   "range": "0-100"
+  },
+  {
+   "space": "holding",
+   "address": 176,
+   "name": "MaxGridInputPower",
+   "page": 25,
+   "unit": "W"
+  },
+  {
+   "space": "holding",
+   "address": 177,
+   "name": "GenRatePower",
+   "page": 25,
+   "unit": "W"
+  },
+  {
+   "space": "holding",
+   "address": 179,
+   "name": "uFunctionEn2.ACCTDirection",
+   "page": 25,
+   "bits": [
+    0,
+    0
+   ],
+   "range": "0,1"
+  },
+  {
+   "space": "holding",
+   "address": 179,
+   "name": "uFunctionEn2.PVCTDirection",
+   "page": 25,
+   "bits": [
+    1,
+    1
+   ],
+   "range": "0,1"
+  },
+  {
+   "space": "holding",
+   "address": 179,
+   "name": "uFunctionEn2.AFCIAlarmClr",
+   "page": 25,
+   "bits": [
+    2,
+    2
+   ],
+   "range": "0,1"
+  },
+  {
+   "space": "holding",
+   "address": 179,
+   "name": "uFunctionEn2.BatWakeupEn",
+   "page": 25,
+   "bits": [
+    3,
+    3
+   ],
+   "range": "0,1"
+  },
+  {
+   "space": "holding",
+   "address": 179,
+   "name": "uFunctionEn2.VoltWattEn",
+   "page": 25,
+   "bits": [
+    4,
+    4
+   ],
+   "range": "0,1"
+  },
+  {
+   "space": "holding",
+   "address": 179,
+   "name": "uFunctionEn2.TriptimeUnit",
+   "page": 25,
+   "bits": [
+    5,
+    5
+   ],
+   "range": "0,1"
+  },
+  {
+   "space": "holding",
+   "address": 179,
+   "name": "uFunctionEn2.ActPowerCMDEn",
+   "page": 25,
+   "bits": [
+    6,
+    6
+   ],
+   "range": "0,1"
+  },
+  {
+   "space": "holding",
+   "address": 179,
+   "name": "uFunctionEn2.all",
+   "page": 25,
+   "bits": [
+    7,
+    15
+   ]
+  },
+  {
+   "space": "holding",
+   "address": 180,
+   "name": "AFCIArcThreshold",
+   "page": 25
+  },
+  {
+   "space": "holding",
+   "address": 181,
+   "name": "VoltWatt_V1",
+   "page": 25,
+   "unit": "0.1V"
+  },
+  {
+   "space": "holding",
+   "address": 182,
+   "name": "VoltWatt_V2",
+   "page": 25,
+   "unit": "0.1V"
+  },
+  {
+   "space": "holding",
+   "address": 183,
+   "name": "VoltWatt_DelayTime",
+   "page": 25,
+   "unit": "Maincnt",
+   "range": "500-60000ms"
+  },
+  {
+   "space": "holding",
+   "address": 184,
+   "name": "VoltWatt_P2",
+   "page": 25,
+   "unit": "%",
+   "range": "0-200"
+  },
+  {
+   "space": "holding",
+   "address": 185,
+   "name": "Vref_QV",
+   "page": 25,
+   "unit": "0.1V"
+  },
+  {
+   "space": "holding",
+   "address": 186,
+   "name": "Vref_filtertime",
+   "page": 25,
+   "unit": "s",
+   "range": "300-5000"
+  },
+  {
+   "space": "holding",
+   "address": 187,
+   "name": "Q3_QV",
+   "page": 26,
+   "unit": "%"
+  },
+  {
+   "space": "holding",
+   "address": 188,
+   "name": "Q4_QV",
+   "page": 26,
+   "unit": "%"
+  },
+  {
+   "space": "holding",
+   "address": 189,
+   "name": "P1_QP",
+   "page": 26,
+   "unit": "%"
+  },
+  {
+   "space": "holding",
+   "address": 190,
+   "name": "P2_QP",
+   "page": 26,
+   "unit": "%"
+  },
+  {
+   "space": "holding",
+   "address": 191,
+   "name": "P3_QP",
+   "page": 26,
+   "unit": "%"
+  },
+  {
+   "space": "holding",
+   "address": 192,
+   "name": "P4_QP",
+   "page": 26,
+   "unit": "%"
+  },
+  {
+   "space": "holding",
+   "address": 193,
+   "name": "UVFIncreaseRatio",
+   "page": 26,
+   "unit": "%Pm/Hz",
+   "range": "1-100"
+  },
+  {
+   "space": "holding",
+   "address": 194,
+   "name": "GenChgStartVolt",
+   "page": 26,
+   "unit": "0.1V",
+   "range": "384-520"
+  },
+  {
+   "space": "holding",
+   "address": 195,
+   "name": "GenChgEndVolt",
+   "page": 26,
+   "unit": "0.1V",
+   "range": "480-590"
+  },
+  {
+   "space": "holding",
+   "address": 196,
+   "name": "GenChgStartSOC",
+   "page": 26,
+   "unit": "%",
+   "range": "0-90"
+  },
+  {
+   "space": "holding",
+   "address": 197,
+   "name": "GenChgEndSOC",
+   "page": 26,
+   "unit": "%",
+   "range": "20-100"
+  },
+  {
+   "space": "holding",
+   "address": 198,
+   "name": "MaxGenChgBatCurr",
+   "page": 26,
+   "unit": "A",
+   "range": "0-60"
+  },
+  {
+   "space": "input",
+   "address": 0,
+   "name": "State",
+   "page": 7,
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 1,
+   "name": "Vpv1",
+   "page": 7,
+   "unit": "0.1V",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 2,
+   "name": "Vpv2",
+   "page": 7,
+   "unit": "0.1V",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 3,
+   "name": "Vpv3",
+   "page": 7,
+   "unit": "0.1V",
+   "range": "0-65536"
+  },
+  {
+   "space": "input",
+   "address": 5,
+   "name": "SOC",
+   "page": 8,
+   "unit": "%",
+   "range": "0-100",
+   "bits": [
+    0,
+    7
+   ]
+  },
+  {
+   "space": "input",
+   "address": 5,
+   "name": "SOH",
+   "page": 8,
+   "unit": "%",
+   "range": "0-100",
+   "bits": [
+    8,
+    15
+   ]
+  },
+  {
+   "space": "input",
+   "address": 6,
+   "name": "InternalFault",
+   "page": 8,
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 7,
+   "name": "Ppv1",
+   "page": 8,
+   "unit": "W",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 8,
+   "name": "Ppv2",
+   "page": 8,
+   "unit": "W",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 9,
+   "name": "Ppv3",
+   "page": 8,
+   "unit": "W",
+   "range": "0-65536"
+  },
+  {
+   "space": "input",
+   "address": 10,
+   "name": "Pcharge",
+   "page": 8,
+   "unit": "W",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 11,
+   "name": "Pdischarge",
+   "page": 8,
+   "unit": "W",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 12,
+   "name": "VacR",
+   "page": 8,
+   "unit": "0.1V",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 13,
+   "name": "VacS",
+   "page": 8,
+   "unit": "0.1V",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 14,
+   "name": "VacT",
+   "page": 8,
+   "unit": "0.1V",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 15,
+   "name": "Fac",
+   "page": 8,
+   "unit": "0.01Hz",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 16,
+   "name": "Pinv",
+   "page": 8,
+   "unit": "W",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 17,
+   "name": "Prec",
+   "page": 8,
+   "unit": "W",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 18,
+   "name": "IinvRMS",
+   "page": 8,
+   "unit": "0.01A",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 19,
+   "name": "PF",
+   "page": 8,
+   "unit": "0.001",
+   "range": "0-2000"
+  },
+  {
+   "space": "input",
+   "address": 20,
+   "name": "VepsR",
+   "page": 8,
+   "unit": "0.1V",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 21,
+   "name": "VepsS",
+   "page": 8,
+   "unit": "0.1V",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 22,
+   "name": "VepsT",
+   "page": 8,
+   "unit": "0.1V",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 23,
+   "name": "Feps",
+   "page": 8,
+   "unit": "0.01Hz",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 24,
+   "name": "Peps",
+   "page": 8,
+   "unit": "W",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 25,
+   "name": "Seps",
+   "page": 8,
+   "unit": "VA",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 26,
+   "name": "Ptogrid",
+   "page": 8,
+   "unit": "W",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 27,
+   "name": "Ptouser",
+   "page": 8,
+   "unit": "W",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 28,
+   "name": "Epv1_day",
+   "page": 8,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 29,
+   "name": "Epv2_day",
+   "page": 8,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 30,
+   "name": "Epv3_day",
+   "page": 8,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 31,
+   "name": "Einv_day",
+   "page": 8,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 32,
+   "name": "Erec_day",
+   "page": 8,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 33,
+   "name": "Echg_day",
+   "page": 8,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 34,
+   "name": "Edischg_day",
+   "page": 8,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 35,
+   "name": "Eeps_day",
+   "page": 8,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 36,
+   "name": "Etogrid_day",
+   "page": 8,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 37,
+   "name": "Etouser_day",
+   "page": 8,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 39,
+   "name": "Vbus2",
+   "page": 9,
+   "unit": "0.1V",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 40,
+   "name": "Epv1_allL",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 41,
+   "name": "Epv1_allH",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 42,
+   "name": "Epv2_allL",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 43,
+   "name": "Epv2_allH",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 44,
+   "name": "Epv3_allL",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 45,
+   "name": "Epv3_allH",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 46,
+   "name": "Einv_allL",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 47,
+   "name": "Einv_allH",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 48,
+   "name": "Erec_allL",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 49,
+   "name": "Erec_allH",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 50,
+   "name": "Echg_allL",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 51,
+   "name": "Echg_allH",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 52,
+   "name": "Edischg_allL",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 53,
+   "name": "Edischg_allH",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 54,
+   "name": "Eeps_allL",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 55,
+   "name": "Eeps_allH",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 56,
+   "name": "Etogrid_allL",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 57,
+   "name": "Etogrid_allH",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 58,
+   "name": "Etouser_allL",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 59,
+   "name": "Etouser_allH",
+   "page": 9,
+   "unit": "0.1kWh",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 60,
+   "name": "FaultCodeL",
+   "page": 9,
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 61,
+   "name": "FaultCodeH",
+   "page": 9,
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 62,
+   "name": "WarningCodeL",
+   "page": 9,
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 63,
+   "name": "WarningCodeH",
+   "page": 9,
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 64,
+   "name": "Tinner",
+   "page": 9,
+   "unit": "℃",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 65,
+   "name": "Tradiator1",
+   "page": 9,
+   "unit": "℃",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 66,
+   "name": "Tradiator2",
+   "page": 9,
+   "unit": "℃",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 67,
+   "name": "Tbat",
+   "page": 9,
+   "unit": "℃",
+   "range": "0-65535"
+  },
+  {
+   "space": "input",
+   "address": 69,
+   "name": "RunningTimeL",
+   "page": 10,
+   "unit": "Second"
+  },
+  {
+   "space": "input",
+   "address": 70,
+   "name": "RunningTimeH",
+   "page": 10,
+   "unit": "Second"
+  },
+  {
+   "space": "input",
+   "address": 71,
+   "name": "AutoTestStart",
+   "page": 10,
+   "bits": [
+    0,
+    3
+   ]
+  },
+  {
+   "space": "input",
+   "address": 71,
+   "name": "ubAutoTestStatus",
+   "page": 10,
+   "bits": [
+    4,
+    7
+   ]
+  },
+  {
+   "space": "input",
+   "address": 71,
+   "name": "ubAutoTestStep",
+   "page": 10,
+   "bits": [
+    8,
+    11
+   ]
+  },
+  {
+   "space": "input",
+   "address": 72,
+   "name": "wAutoTestLimit",
+   "page": 10,
+   "unit": "0.1V/0.01Hz"
+  },
+  {
+   "space": "input",
+   "address": 73,
+   "name": "uwAutoTestDefaultTime",
+   "page": 10,
+   "unit": "ms"
+  },
+  {
+   "space": "input",
+   "address": 74,
+   "name": "uwAutoTestTripValue",
+   "page": 10,
+   "unit": "0.1V/0.01Hz"
+  },
+  {
+   "space": "input",
+   "address": 75,
+   "name": "uwAutoTestTripTime",
+   "page": 10,
+   "unit": "ms"
+  },
+  {
+   "space": "input",
+   "address": 77,
+   "name": "ACInputType",
+   "page": 10,
+   "range": "0or1"
+  },
+  {
+   "space": "input",
+   "address": 81,
+   "name": "MaxChgCurr",
+   "page": 10,
+   "unit": "0.01A"
+  },
+  {
+   "space": "input",
+   "address": 82,
+   "name": "MaxDischgCurr",
+   "page": 10,
+   "unit": "0.01A"
+  },
+  {
+   "space": "input",
+   "address": 83,
+   "name": "ChargeVoltRef",
+   "page": 10,
+   "unit": "0.1V"
+  },
+  {
+   "space": "input",
+   "address": 84,
+   "name": "DischgCutVolt",
+   "page": 10,
+   "unit": "0.1V"
+  },
+  {
+   "space": "input",
+   "address": 85,
+   "name": "BatStatus0_BMS",
+   "page": 10
+  },
+  {
+   "space": "input",
+   "address": 86,
+   "name": "BatStatus1_BMS",
+   "page": 10
+  },
+  {
+   "space": "input",
+   "address": 87,
+   "name": "BatStatus2_BMS",
+   "page": 10
+  },
+  {
+   "space": "input",
+   "address": 88,
+   "name": "BatStatus3_BMS",
+   "page": 10
+  },
+  {
+   "space": "input",
+   "address": 89,
+   "name": "BatStatus4_BMS",
+   "page": 10
+  },
+  {
+   "space": "input",
+   "address": 90,
+   "name": "BatStatus5_BMS",
+   "page": 10
+  },
+  {
+   "space": "input",
+   "address": 91,
+   "name": "BatStatus6_BMS",
+   "page": 10
+  },
+  {
+   "space": "input",
+   "address": 92,
+   "name": "BatStatus7_BMS",
+   "page": 10
+  },
+  {
+   "space": "input",
+   "address": 93,
+   "name": "BatStatus8_BMS",
+   "page": 10
+  },
+  {
+   "space": "input",
+   "address": 94,
+   "name": "BatStatus9_BMS",
+   "page": 10
+  },
+  {
+   "space": "input",
+   "address": 95,
+   "name": "BatStatus_INV",
+   "page": 10
+  },
+  {
+   "space": "input",
+   "address": 96,
+   "name": "BatParallelNum",
+   "page": 10
+  },
+  {
+   "space": "input",
+   "address": 97,
+   "name": "BatCapacity",
+   "page": 10,
+   "unit": "Ah"
+  },
+  {
+   "space": "input",
+   "address": 98,
+   "name": "BatCurrent_BMS",
+   "page": 10,
+   "unit": "0.01A"
+  },
+  {
+   "space": "input",
+   "address": 99,
+   "name": "FaultCode_BMS",
+   "page": 10
+  },
+  {
+   "space": "input",
+   "address": 100,
+   "name": "WarningCode_BMS",
+   "page": 10
+  }
+ ]
+}
