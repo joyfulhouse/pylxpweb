@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-31
+
+Only the command line tool `pylxpweb-modbus-diag` changes, and the locked version of
+`cryptography` for development. The library is the same as in 0.12.0. Tested with unit tests and
+simulated devices, not on live hardware.
+
 **If you shared files made with `pylxpweb-modbus-diag`:** versions up to 0.12.0 left serial
 numbers in them, even though the files said they were sanitized. Please make new files with
 this version and replace the old ones.
@@ -4037,7 +4043,8 @@ ac_power = inverter.ac_charge_power_limit  # Property access (uses 1-hour cache)
 - **v0.1.1** (2025-11-15): Bug fixes and improvements
 - **v0.1.0** (2025-11-14): Initial release with core functionality
 
-[Unreleased]: https://github.com/joyfulhouse/pylxpweb/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/joyfulhouse/pylxpweb/compare/v0.12.1...HEAD
+[0.12.1]: https://github.com/joyfulhouse/pylxpweb/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/joyfulhouse/pylxpweb/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/joyfulhouse/pylxpweb/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/joyfulhouse/pylxpweb/compare/v0.9.40...v0.10.0
