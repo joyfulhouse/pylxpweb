@@ -23,7 +23,7 @@ this version and replace the old ones.
 - `pylxpweb-modbus-diag` also masks serial numbers in the suggested issue text, error messages,
   host names, warnings and the rest of the console output. It leaves out raw answers, unknown
   messages of the portal, and user names, passwords and queries in URLs. Log messages keep only
-  their fixed text, numbers and the type of an error.
+  their fixed text, numbers and the type of an error; those of other libraries are not shown.
 - The CSV and Markdown files still show whether two sources differ in a masked register.
 
 ### Changed

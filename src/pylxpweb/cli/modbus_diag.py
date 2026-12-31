@@ -340,7 +340,8 @@ def _masked_logs(enabled: bool) -> Iterator[None]:
     """Mask log messages when they are made, so for every handler.
 
     The transports log raw answers and serial numbers. Only numbers and the names of
-    exceptions are kept from the arguments.
+    exceptions are kept from the arguments. Messages of other libraries are not shown at
+    all: pymodbus adds the last raw answers to its own.
     """
     create = logging.getLogRecordFactory()
 
@@ -351,6 +352,8 @@ def _masked_logs(enabled: bool) -> Iterator[None]:
 
     def create_masked(*args: Any, **kwargs: Any) -> logging.LogRecord:
         record = create(*args, **kwargs)
+        if record.name.partition(".")[0] != "pylxpweb":
+            record.msg, record.args = f"Message from {record.name} (not shown)", ()
         if isinstance(record.args, tuple):
             record.args = tuple(visible(value) for value in record.args)
         elif record.args:

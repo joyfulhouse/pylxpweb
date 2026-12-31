@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
+from pymodbus.logging import Log as PymodbusLog
 
 from pylxpweb.cli import collectors, modbus_diag
 from pylxpweb.cli.collectors.base import CollectionResult, compare_collections
@@ -241,6 +242,28 @@ def test_log_messages_are_masked(
         assert (text in output) is not sanitizes
 
 
+def test_messages_of_other_libraries_are_not_shown(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """pymodbus adds the last raw answers to its message before it logs it."""
+    frame = " ".join(hex(byte) for byte in INVERTER_SERIAL.encode())
+
+    async def log(_: object) -> int:
+        PymodbusLog.transport_dump("recv", INVERTER_SERIAL.encode(), None)
+        PymodbusLog.error("wrong protocol")
+        return 0
+
+    monkeypatch.setattr(modbus_diag, "run_collection", log)
+    monkeypatch.setattr(PymodbusLog, "frame_dump", [])
+    monkeypatch.setattr(logging.getLogger(), "handlers", [logging.StreamHandler()])
+    assert _run_main(monkeypatch, "--no-sanitize") == 0
+    assert frame in capsys.readouterr().err
+    assert _run_main(monkeypatch) == 0
+    output = capsys.readouterr().err
+    assert "Message from pymodbus.logging (not shown)" in output
+    assert frame not in output
+
+
 def test_an_unexpected_error_is_masked(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -269,9 +292,14 @@ PROXY = "https://proxyuser:proxypass@proxy.example/WManage?token=abcdef"
         ("API error (HTTP 200): apiBlocked", "API error (HTTP 200): apiBlocked"),
         ("HTTP 502: Bad Gateway", "HTTP 502: Bad Gateway"),
         ("HTTP 302: redirect not followed", "HTTP 302: redirect not followed"),
-        (PROXY, "https://***@proxy.example/WManage?..."),
-        (f"Cannot reach URL('{PROXY}')", "https://***@proxy.example"),
-        ("https://user:pass/word@proxy.example", "https://***@proxy.example"),
+        (PROXY, "https://***"),
+        (f"Cannot reach URL('{PROXY}')", "URL('https://***"),
+        ("https://user:pass/word@proxy.example", "https://***"),
+        ("https://user:pass?word@proxy.example", "https://***"),
+        ("https://a.example/?hint=user@b.example&token=abcdef", "https://***"),
+        ("https://a.example/?token=abcdef", "https://a.example/?..."),
+        ("recv: 0x1 0x73 0x65 0x72 0x0 done", "recv: ... done"),
+        ("got b'\\x01user' instead", "got ... instead"),
         ("https://a.example/x;jsessionid=ABCDEF", "https://a.example/x?..."),
     ],
 )

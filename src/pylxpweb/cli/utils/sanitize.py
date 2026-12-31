@@ -79,8 +79,12 @@ _PORTAL_TEXT = re.compile(
 _DAMAGED_SERIAL = re.compile(
     r"((?:Unparseable response serial|Response serial mismatch:) ).*?(?= \(|$)", re.DOTALL
 )
-# Raw frames, as hex or base64
-_RAW_FRAME = re.compile(r"(?<![0-9A-Za-z+=])(?=[A-Za-z+=]*[0-9])[0-9A-Za-z+=]{24,}")
+# Raw frames, as separate bytes, a bytes object, hex or base64
+_RAW_FRAME = re.compile(
+    r"0x[0-9A-Fa-f]{1,2}(?:[\s,]+0x[0-9A-Fa-f]{1,2}){3,}"
+    r"|\bb'[^']*'|\bb\"[^\"]*\""
+    r"|(?<![0-9A-Za-z+=])(?=[A-Za-z+=]*[0-9])[0-9A-Za-z+=]{24,}"
+)
 # Serial numbers have 10 characters or more, with a digit. The name of EG4's server also does.
 _SERIAL_IN_TEXT = (
     r"(?<![0-9A-Za-z])(?!eg4electronics\b)(?=[A-Za-z]*[0-9])[0-9A-Za-z]{10,}(?![0-9A-Za-z])"
@@ -241,15 +245,14 @@ def sanitize_registers(
 
 
 def _hide_in_url(match: re.Match[str]) -> str:
-    """Remove the user name, password, query and session ID of a URL."""
+    """Remove a URL's query and session ID, and all of it if it can contain a password."""
     word = match.group()
-    before, at, address = word.rpartition("@")
-    if at and ":" in before:
-        scheme, separator, _ = before.partition("://")
-        word = f"{scheme if separator else ''}{separator}***@{address}"
     start, separator, rest = word.partition("://")
+    if "@" in word and ":" in word:
+        # The "@" can also be in the password or the query, so no part of it is safe.
+        return f"{start}{separator}***" if separator else "***"
     if separator and (parts := re.split(r"[?#;]", rest, maxsplit=1))[1:]:
-        word = f"{start}{separator}{parts[0]}?..."
+        return f"{start}{separator}{parts[0]}?..."
     return word
 
 
