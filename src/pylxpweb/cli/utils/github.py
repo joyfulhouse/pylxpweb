@@ -10,6 +10,7 @@ from pathlib import Path
 
 from pylxpweb.cli.formatters.base import DiagnosticData
 from pylxpweb.cli.utils.sanitize import sanitize_serial as _sanitize_serial_impl
+from pylxpweb.cli.utils.sanitize import sanitize_text
 
 
 def generate_issue_body(
@@ -70,7 +71,8 @@ def generate_issue_body(
         if collection.errors:
             lines.append(f"- **Errors**: {len(collection.errors)}")
             for error in collection.errors[:3]:
-                lines.append(f"  - `{error}`")
+                text = sanitize_text(error, [collection.serial_number], enabled=sanitize)
+                lines.append(f"  - `{text}`")
             if len(collection.errors) > 3:
                 lines.append(f"  - _...and {len(collection.errors) - 3} more_")
 

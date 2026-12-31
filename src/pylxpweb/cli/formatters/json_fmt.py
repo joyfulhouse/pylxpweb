@@ -15,6 +15,7 @@ from pylxpweb.cli.utils.sanitize import (
     sanitize_register_value,
     sanitize_registers,
     sanitize_serial,
+    sanitize_text,
     sanitize_username,
 )
 
@@ -130,7 +131,10 @@ class JSONFormatter:
                     ).items()
                 )
             },
-            "errors": collection.errors,
+            "errors": [
+                sanitize_text(error, [collection.serial_number], enabled=self._sanitize)
+                for error in collection.errors
+            ],
             "duration_seconds": round(collection.duration_seconds, 2),
             "statistics": {
                 "input_count": collection.input_register_count(),

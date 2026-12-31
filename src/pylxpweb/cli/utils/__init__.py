@@ -16,6 +16,7 @@ from .sanitize import (
     sanitize_register_value,
     sanitize_registers,
     sanitize_serial,
+    sanitize_text,
     sanitize_username,
 )
 from .serial_detect import detect_serial_from_registers, parse_firmware_version
@@ -41,5 +42,6 @@ __all__ = [
     "sanitize_register_value",
     "sanitize_registers",
     "sanitize_serial",
+    "sanitize_text",
     "sanitize_username",
 ]

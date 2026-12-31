@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+**If you shared files made with `pylxpweb-modbus-diag`:** versions up to 0.12.0 left serial
+numbers in them, even though the files said they were sanitized. Please make new files with
+this version and replace the old ones.
+
+### Fixed
+
+- `pylxpweb-modbus-diag` writes the registers that hold the serial numbers of the inverter
+  and its batteries as `0` in the JSON, CSV, Markdown and binary files. The serial number
+  was masked as text before, but could still be read from these registers. On a GridBOSS,
+  input registers 115-119 are energy counters; they are `0` too. `--no-sanitize` still
+  writes everything (#517, #520, thanks to @DBrotkatze).
+- `pylxpweb-modbus-diag --battery-probe` masks serial numbers in its file, the file name and
+  the console. It ignored the setting before.
+- Serial numbers in error messages are masked in the JSON and Markdown files and in the
+  suggested issue text.
+
 ## [0.12.0] - 2026-12-29
 
 Tested with unit tests, recorded register captures, and simulated devices, not on live

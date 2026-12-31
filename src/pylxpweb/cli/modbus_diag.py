@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from pylxpweb import __version__
+from pylxpweb.cli.utils.sanitize import sanitize_registers, sanitize_serial, sanitize_text
 
 if TYPE_CHECKING:
     from pylxpweb.cli.collectors import DongleCollector, ModbusCollector
@@ -587,8 +588,12 @@ async def _read_input_regs(
 def _parse_battery_slot(
     bat_regs: dict[int, int],
     slot_base: int,
+    sanitize: bool = True,
 ) -> tuple[str, str, int, str]:
     """Parse one battery slot.
+
+    With ``sanitize``, the serial number is masked in every returned value, and its
+    raw words are 0. The position is still in ``pos``.
 
     Returns:
         detail: Formatted summary string for console/file output.
@@ -613,7 +618,8 @@ def _parse_battery_slot(
             serial_chars.append(chr(lo))
         if 32 <= hi <= 126:
             serial_chars.append(chr(hi))
-    slot_serial = "".join(serial_chars).strip()
+    slot_serial = sanitize_serial("".join(serial_chars).strip(), enabled=sanitize)
+    bat_regs = sanitize_registers(bat_regs, "input", enabled=sanitize)
 
     # Raw words for serial regs (for debugging truncation)
     serial_raw = " ".join(f"0x{bat_regs.get(slot_base + 17 + i, 0):04X}" for i in range(8))
@@ -642,6 +648,7 @@ async def _run_battery_probe_iterations(
     delay: float,
     lines: list[str],
     all_serials: set[str],
+    sanitize: bool = True,
 ) -> list[dict[str, object]]:
     """Read all 4 battery slots (120 registers) repeatedly with timing.
 
@@ -655,6 +662,7 @@ async def _run_battery_probe_iterations(
         delay: Delay in seconds between iterations
         lines: Output lines buffer
         all_serials: Set to accumulate unique serials seen
+        sanitize: Whether to mask serial numbers in the output
 
     Returns:
         List of iteration records for rotation analysis.
@@ -710,10 +718,11 @@ async def _run_battery_probe_iterations(
             for offset, val in enumerate(vals):
                 bat_regs[bat_base + offset] = val
         except Exception as e:
+            error = sanitize_text(str(e), enabled=sanitize)
             lines.append(
-                f"  [iter {iteration}] t={elapsed:7.2f}s Read failed at reg {bat_base}: {e}"
+                f"  [iter {iteration}] t={elapsed:7.2f}s Read failed at reg {bat_base}: {error}"
             )
-            print(f"  [{iteration:3d}] t={elapsed:6.1f}s Δ={delta:5.2f}s  READ FAILED: {e}")
+            print(f"  [{iteration:3d}] t={elapsed:6.1f}s Δ={delta:5.2f}s  READ FAILED: {error}")
             iteration_records.append(
                 {
                     "index": iteration,
@@ -737,7 +746,7 @@ async def _run_battery_probe_iterations(
         slot_positions: list[int] = []
         for slot_idx in range(num_slots):
             slot_base = bat_base + (slot_idx * 30)
-            detail, slot_serial, pos, full_dump = _parse_battery_slot(bat_regs, slot_base)
+            detail, slot_serial, pos, full_dump = _parse_battery_slot(bat_regs, slot_base, sanitize)
             slot_details.append(f"slot{slot_idx}: {detail}")
             slot_serials.append(slot_serial or "(empty)")
             slot_full_dumps.append(full_dump)
@@ -990,7 +999,9 @@ async def run_battery_probe(args: argparse.Namespace) -> int:
         print(f"  ✗ Connection failed: {e}")
         return 1
 
-    serial = args.serial or await collector.detect_serial() or "UNKNOWN"
+    sanitize = not args.no_sanitize
+    serial = args.serial or await collector.detect_serial()
+    serial = sanitize_serial(serial, enabled=sanitize) if serial else "UNKNOWN"
     print(f"\n  Inverter serial: {serial}")
 
     # Read battery_count from reg 96
@@ -1030,6 +1041,7 @@ async def run_battery_probe(args: argparse.Namespace) -> int:
         delay=delay,
         lines=lines,
         all_serials=all_serials_seen,
+        sanitize=sanitize,
     )
 
     await collector.disconnect()

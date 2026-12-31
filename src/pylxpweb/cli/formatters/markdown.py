@@ -18,6 +18,7 @@ from pylxpweb.cli.utils.sanitize import (
     sanitize_register_value,
     sanitize_registers,
     sanitize_serial,
+    sanitize_text,
 )
 
 from .base import DiagnosticData
@@ -129,7 +130,8 @@ class MarkdownFormatter:
         if collection.errors:
             lines.append(f"- **Errors:** {len(collection.errors)}")
             for error in collection.errors[:5]:  # Show first 5
-                lines.append(f"  - {error}")
+                text = sanitize_text(error, [collection.serial_number], enabled=self._sanitize)
+                lines.append(f"  - {text}")
             if len(collection.errors) > 5:
                 lines.append(f"  - ... and {len(collection.errors) - 5} more")
 

@@ -7,6 +7,8 @@ with realistic-looking characters while preserving format validity.
 from __future__ import annotations
 
 import hashlib
+import re
+from collections.abc import Iterable
 from typing import Literal
 
 from pylxpweb.registers.battery import (
@@ -45,6 +47,10 @@ SENSITIVE_INPUT_REGISTERS: frozenset[int] = frozenset(
         _BATTERY_SERIAL_OFFSET_START + _BATTERY_SERIAL_REGISTER_COUNT,
     )
 )
+
+
+# Inverter and dongle serial numbers have 10 characters, mostly digits.
+_SERIAL_IN_TEXT = re.compile(r"(?<![0-9A-Za-z])(?=[0-9A-Z]*[0-9]{4})[0-9A-Z]{10}(?![0-9A-Za-z])")
 
 
 def sanitize_serial(serial: str, enabled: bool = True) -> str:
@@ -186,3 +192,23 @@ def sanitize_registers(
         SENSITIVE_INPUT_REGISTERS if register_type == "input" else SENSITIVE_HOLDING_REGISTERS
     )
     return {addr: (0 if addr in sensitive else val) for addr, val in registers.items()}
+
+
+def sanitize_text(text: str, serials: Iterable[str] = (), enabled: bool = True) -> str:
+    """Mask serial numbers inside free text, such as a transport's error message.
+
+    Args:
+        text: Text that may contain serial numbers
+        serials: Known serial numbers, masked whatever their format
+        enabled: Whether sanitization is enabled
+
+    Returns:
+        Text in which the known serials, and anything else shaped like an inverter
+        or dongle serial, are masked as sanitize_serial() does
+    """
+    if not enabled:
+        return text
+    # One pass, so that a masked serial is not masked again.
+    known = sorted({serial for serial in serials if len(serial) > 4}, key=len, reverse=True)
+    pattern = "|".join([*(re.escape(serial) for serial in known), _SERIAL_IN_TEXT.pattern])
+    return re.sub(pattern, lambda match: sanitize_serial(match.group()), text)

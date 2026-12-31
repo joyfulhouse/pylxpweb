@@ -71,7 +71,11 @@ The tool generates a ZIP archive containing:
 
 ### Privacy & Sanitization
 
-**By default, serial numbers are masked** with realistic-looking replacement characters in all output files (e.g., `CE12345678` becomes `CE7B3KHN78`).
+**By default, serial numbers are masked** with realistic-looking replacement characters in all output files (e.g., `CE12345678` becomes `CE7B3KHN78`). This includes the file of `--battery-probe` and serial numbers in error messages.
+
+The registers that hold serial numbers are written as `0`: holding registers 2-6, and input registers 115-119, 5019-5026, 5049-5056, 5079-5086 and 5109-5116. A GridBOSS has energy counters in input registers 115-119; they are also written as `0`, so use `--no-sanitize` if you need them, and don't publish that file.
+
+Files made with version 0.12.0 or older still have the serial numbers in these registers. Please don't publish them; make new ones instead.
 
 To include full serial numbers:
 
