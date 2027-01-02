@@ -1,0 +1,265 @@
+device,slot,address,offset,main_name,packing,cloud_field,cloud_value,ha_key,ha_state,history_n,history_bounds,grade
+A,1,5002,0,battery_status_header,,,,,,,,inferred
+A,1,5003,1,battery_full_capacity,,currentFullCapacity,280,battery_full_capacity,280.0 Ah,1,280.0,cloud-correlated
+A,1,5004,2,battery_charge_voltage_ref,,batChargeVoltRef,560,battery_charge_voltage_ref,56.0 V,1,56.0,cloud-correlated
+A,1,5005,3,battery_charge_current_limit,,batChargeMaxCur,2000,battery_max_charge_current,200.0 A,1,200.0,cloud-correlated
+A,1,5006,4,battery_discharge_current_limit,,,,,,,,inferred
+A,1,5007,5,battery_discharge_voltage_cutoff,,,,,,,,inferred
+A,1,5008,6,battery_voltage,,totalVoltage,5287,battery_real_voltage,52.87 V,11,52.84 | 53.36,cloud-correlated
+A,1,5009,7,battery_current,,current,-176,battery_real_current,-17.3 A,21,-21.1 | 0.0,cloud-correlated
+A,1,5010,8,battery_soc,low_byte,soc,88,battery_rsoc,88 %,4,88 | 92,cloud-correlated
+A,1,5010,8,battery_soh,high_byte,soh,100,state_of_health,100 %,1,100,cloud-correlated
+A,1,5011,9,battery_cycle_count,,cycleCnt,270,cycle_count,270,1,270,cloud-correlated
+A,1,5012,10,battery_max_cell_temp,,batMaxCellTemp,190,battery_max_cell_temp,19.0 °C,1,19.0,cloud-correlated
+A,1,5013,11,battery_min_cell_temp,,batMinCellTemp,180,battery_min_cell_temp,18.0 °C,1,18.0,cloud-correlated
+A,1,5014,12,battery_max_cell_voltage,,batMaxCellVoltage,3306,battery_max_cell_voltage,3.306 V,12,3.304 | 3.337,cloud-correlated
+A,1,5015,13,battery_min_cell_voltage,,batMinCellVoltage,3304,battery_min_cell_voltage,3.304 V,10,3.302 | 3.334,cloud-correlated
+A,1,5016,14,battery_max_cell_num_temp,low_byte,batMaxCellNumTemp,2,battery_max_cell_temp_num,2,1,2,cloud-correlated
+A,1,5016,14,battery_min_cell_num_temp,high_byte,batMinCellNumTemp,2,battery_min_cell_temp_num,2,1,2,cloud-correlated
+A,1,5017,15,battery_max_cell_num_voltage,low_byte,batMaxCellNumVolt,2,battery_max_cell_voltage_num,3,19,1 | 7,cloud-correlated
+A,1,5017,15,battery_min_cell_num_voltage,high_byte,batMinCellNumVolt,8,battery_min_cell_voltage_num,7,19,1 | 11,cloud-correlated
+A,1,5018,16,battery_firmware_version,"high_byte=major,low_byte=minor",fwVersionText,2.17,battery_firmware_version,,,,cloud-correlated
+A,1,5019,17,battery_serial_number,ascii_8reg,batterySn,withheld,battery_serial_number,,,,inferred
+A,1,5020,18,,,,withheld,,,,,inferred
+A,1,5021,19,,,,withheld,,,,,inferred
+A,1,5022,20,,,,withheld,,,,,inferred
+A,1,5023,21,,,,withheld,,,,,inferred
+A,1,5024,22,,,,withheld,,,,,inferred
+A,1,5025,23,,,,withheld,,,,,inferred
+A,1,5026,24,,,,withheld,,,,,inferred
+A,1,5027,25,,,,,,,,,inferred
+A,1,5028,26,,,,,,,,,inferred
+A,1,5029,27,,,,,,,,,inferred
+A,1,5030,28,,,,,,,,,inferred
+A,1,5031,29,,,,,,,,,inferred
+A,2,5032,0,battery_status_header,,,,,,,,inferred
+A,2,5033,1,battery_full_capacity,,currentFullCapacity,280,battery_full_capacity,280.0 Ah,1,280.0,cloud-correlated
+A,2,5034,2,battery_charge_voltage_ref,,batChargeVoltRef,560,battery_charge_voltage_ref,56.0 V,1,56.0,cloud-correlated
+A,2,5035,3,battery_charge_current_limit,,batChargeMaxCur,2000,battery_max_charge_current,200.0 A,1,200.0,cloud-correlated
+A,2,5036,4,battery_discharge_current_limit,,,,,,,,inferred
+A,2,5037,5,battery_discharge_voltage_cutoff,,,,,,,,inferred
+A,2,5038,6,battery_voltage,,totalVoltage,5289,battery_real_voltage,52.9 V,13,52.87 | 53.36,cloud-correlated
+A,2,5039,7,battery_current,,current,-144,battery_real_current,-15.0 A,22,-17.6 | 0.0,cloud-correlated
+A,2,5040,8,battery_soc,low_byte,soc,45,battery_rsoc,45 %,3,45 | 48,cloud-correlated
+A,2,5040,8,battery_soh,high_byte,soh,100,state_of_health,100 %,1,100,cloud-correlated
+A,2,5041,9,battery_cycle_count,,cycleCnt,248,cycle_count,248,1,248,cloud-correlated
+A,2,5042,10,battery_max_cell_temp,,batMaxCellTemp,190,battery_max_cell_temp,19.0 °C,1,19.0,cloud-correlated
+A,2,5043,11,battery_min_cell_temp,,batMinCellTemp,180,battery_min_cell_temp,18.0 °C,1,18.0,cloud-correlated
+A,2,5044,12,battery_max_cell_voltage,,batMaxCellVoltage,3307,battery_max_cell_voltage,3.307 V,9,3.306 | 3.336,cloud-correlated
+A,2,5045,13,battery_min_cell_voltage,,batMinCellVoltage,3305,battery_min_cell_voltage,3.305 V,9,3.304 | 3.334,cloud-correlated
+A,2,5046,14,battery_max_cell_num_temp,low_byte,batMaxCellNumTemp,2,battery_max_cell_temp_num,0,4,0 | 2,cloud-correlated
+A,2,5046,14,battery_min_cell_num_temp,high_byte,batMinCellNumTemp,2,battery_min_cell_temp_num,4,4,2 | 4,cloud-correlated
+A,2,5047,15,battery_max_cell_num_voltage,low_byte,batMaxCellNumVolt,6,battery_max_cell_voltage_num,5,20,1 | 10,cloud-correlated
+A,2,5047,15,battery_min_cell_num_voltage,high_byte,batMinCellNumVolt,3,battery_min_cell_voltage_num,1,21,1 | 9,cloud-correlated
+A,2,5048,16,battery_firmware_version,"high_byte=major,low_byte=minor",fwVersionText,2.17,battery_firmware_version,,,,cloud-correlated
+A,2,5049,17,battery_serial_number,ascii_8reg,batterySn,withheld,battery_serial_number,,,,inferred
+A,2,5050,18,,,,withheld,,,,,inferred
+A,2,5051,19,,,,withheld,,,,,inferred
+A,2,5052,20,,,,withheld,,,,,inferred
+A,2,5053,21,,,,withheld,,,,,inferred
+A,2,5054,22,,,,withheld,,,,,inferred
+A,2,5055,23,,,,withheld,,,,,inferred
+A,2,5056,24,,,,withheld,,,,,inferred
+A,2,5057,25,,,,,,,,,inferred
+A,2,5058,26,,,,,,,,,inferred
+A,2,5059,27,,,,,,,,,inferred
+A,2,5060,28,,,,,,,,,inferred
+A,2,5061,29,,,,,,,,,inferred
+A,3,5062,0,battery_status_header,,,,,,,,inferred
+A,3,5063,1,battery_full_capacity,,currentFullCapacity,280,battery_full_capacity,280.0 Ah,1,280.0,cloud-correlated
+A,3,5064,2,battery_charge_voltage_ref,,batChargeVoltRef,560,battery_charge_voltage_ref,56.0 V,1,56.0,cloud-correlated
+A,3,5065,3,battery_charge_current_limit,,batChargeMaxCur,1000,battery_max_charge_current,100.0 A,2,20.0 | 100.0,cloud-correlated
+A,3,5066,4,battery_discharge_current_limit,,,,,,,,inferred
+A,3,5067,5,battery_discharge_voltage_cutoff,,,,,,,,inferred
+A,3,5068,6,battery_voltage,,totalVoltage,5290,battery_real_voltage,52.9 V,7,52.88 | 53.37,cloud-correlated
+A,3,5069,7,battery_current,,current,-134,battery_real_current,-13.1 A,21,-16.5 | 0.0,cloud-correlated
+A,3,5070,8,battery_soc,low_byte,soc,96,battery_rsoc,96 %,3,96 | 99,cloud-correlated
+A,3,5070,8,battery_soh,high_byte,soh,100,state_of_health,100 %,1,100,cloud-correlated
+A,3,5071,9,battery_cycle_count,,cycleCnt,208,cycle_count,208,1,208,cloud-correlated
+A,3,5072,10,battery_max_cell_temp,,batMaxCellTemp,190,battery_max_cell_temp,18.0 °C,4,18.0 | 19.0,cloud-correlated
+A,3,5073,11,battery_min_cell_temp,,batMinCellTemp,180,battery_min_cell_temp,18.0 °C,1,18.0,cloud-correlated
+A,3,5074,12,battery_max_cell_voltage,,batMaxCellVoltage,3308,battery_max_cell_voltage,3.308 V,9,3.306 | 3.337,cloud-correlated
+A,3,5075,13,battery_min_cell_voltage,,batMinCellVoltage,3306,battery_min_cell_voltage,3.306 V,10,3.304 | 3.335,cloud-correlated
+A,3,5076,14,battery_max_cell_num_temp,low_byte,batMaxCellNumTemp,0,battery_max_cell_temp_num,0,1,0,cloud-correlated
+A,3,5076,14,battery_min_cell_num_temp,high_byte,batMinCellNumTemp,0,battery_min_cell_temp_num,0,1,0,cloud-correlated
+A,3,5077,15,battery_max_cell_num_voltage,low_byte,batMaxCellNumVolt,1,battery_max_cell_voltage_num,1,16,1 | 9,cloud-correlated
+A,3,5077,15,battery_min_cell_num_voltage,high_byte,batMinCellNumVolt,4,battery_min_cell_voltage_num,7,20,1 | 9,cloud-correlated
+A,3,5078,16,battery_firmware_version,"high_byte=major,low_byte=minor",fwVersionText,2.17,battery_firmware_version,,,,cloud-correlated
+A,3,5079,17,battery_serial_number,ascii_8reg,batterySn,withheld,battery_serial_number,,,,inferred
+A,3,5080,18,,,,withheld,,,,,inferred
+A,3,5081,19,,,,withheld,,,,,inferred
+A,3,5082,20,,,,withheld,,,,,inferred
+A,3,5083,21,,,,withheld,,,,,inferred
+A,3,5084,22,,,,withheld,,,,,inferred
+A,3,5085,23,,,,withheld,,,,,inferred
+A,3,5086,24,,,,withheld,,,,,inferred
+A,3,5087,25,,,,,,,,,inferred
+A,3,5088,26,,,,,,,,,inferred
+A,3,5089,27,,,,,,,,,inferred
+A,3,5090,28,,,,,,,,,inferred
+A,3,5091,29,,,,,,,,,inferred
+A,4,5092,0,battery_status_header,,,,,,,,inferred
+A,4,5093,1,battery_full_capacity,,currentFullCapacity,,battery_full_capacity,,,,inferred
+A,4,5094,2,battery_charge_voltage_ref,,batChargeVoltRef,,battery_charge_voltage_ref,,,,inferred
+A,4,5095,3,battery_charge_current_limit,,batChargeMaxCur,,battery_max_charge_current,,,,inferred
+A,4,5096,4,battery_discharge_current_limit,,,,,,,,inferred
+A,4,5097,5,battery_discharge_voltage_cutoff,,,,,,,,inferred
+A,4,5098,6,battery_voltage,,totalVoltage,,battery_real_voltage,,,,inferred
+A,4,5099,7,battery_current,,current,,battery_real_current,,,,inferred
+A,4,5100,8,battery_soc,low_byte,soc,,battery_rsoc,,,,inferred
+A,4,5100,8,battery_soh,high_byte,soh,,state_of_health,,,,inferred
+A,4,5101,9,battery_cycle_count,,cycleCnt,,cycle_count,,,,inferred
+A,4,5102,10,battery_max_cell_temp,,batMaxCellTemp,,battery_max_cell_temp,,,,inferred
+A,4,5103,11,battery_min_cell_temp,,batMinCellTemp,,battery_min_cell_temp,,,,inferred
+A,4,5104,12,battery_max_cell_voltage,,batMaxCellVoltage,,battery_max_cell_voltage,,,,inferred
+A,4,5105,13,battery_min_cell_voltage,,batMinCellVoltage,,battery_min_cell_voltage,,,,inferred
+A,4,5106,14,battery_max_cell_num_temp,low_byte,batMaxCellNumTemp,,battery_max_cell_temp_num,,,,inferred
+A,4,5106,14,battery_min_cell_num_temp,high_byte,batMinCellNumTemp,,battery_min_cell_temp_num,,,,inferred
+A,4,5107,15,battery_max_cell_num_voltage,low_byte,batMaxCellNumVolt,,battery_max_cell_voltage_num,,,,inferred
+A,4,5107,15,battery_min_cell_num_voltage,high_byte,batMinCellNumVolt,,battery_min_cell_voltage_num,,,,inferred
+A,4,5108,16,battery_firmware_version,"high_byte=major,low_byte=minor",fwVersionText,,battery_firmware_version,,,,inferred
+A,4,5109,17,battery_serial_number,ascii_8reg,batterySn,withheld,battery_serial_number,,,,inferred
+A,4,5110,18,,,,withheld,,,,,inferred
+A,4,5111,19,,,,withheld,,,,,inferred
+A,4,5112,20,,,,withheld,,,,,inferred
+A,4,5113,21,,,,withheld,,,,,inferred
+A,4,5114,22,,,,withheld,,,,,inferred
+A,4,5115,23,,,,withheld,,,,,inferred
+A,4,5116,24,,,,withheld,,,,,inferred
+A,4,5117,25,,,,,,,,,inferred
+A,4,5118,26,,,,,,,,,inferred
+A,4,5119,27,,,,,,,,,inferred
+A,4,5120,28,,,,,,,,,inferred
+A,4,5121,29,,,,,,,,,inferred
+B,1,5002,0,battery_status_header,,,,,,,,inferred
+B,1,5003,1,battery_full_capacity,,currentFullCapacity,280,battery_full_capacity,280.0 Ah,1,280.0,cloud-correlated
+B,1,5004,2,battery_charge_voltage_ref,,batChargeVoltRef,560,battery_charge_voltage_ref,56.0 V,1,56.0,cloud-correlated
+B,1,5005,3,battery_charge_current_limit,,batChargeMaxCur,2000,battery_max_charge_current,200.0 A,1,200.0,cloud-correlated
+B,1,5006,4,battery_discharge_current_limit,,,,,,,,inferred
+B,1,5007,5,battery_discharge_voltage_cutoff,,,,,,,,inferred
+B,1,5008,6,battery_voltage,,totalVoltage,5288,battery_real_voltage,52.89 V,22,52.85 | 52.92,cloud-correlated
+B,1,5009,7,battery_current,,current,-167,battery_real_current,-16.9 A,29,-20.7 | -11.7,cloud-correlated
+B,1,5010,8,battery_soc,low_byte,soc,71,battery_rsoc,71 %,4,71 | 74,cloud-correlated
+B,1,5010,8,battery_soh,high_byte,soh,100,state_of_health,100 %,1,100,cloud-correlated
+B,1,5011,9,battery_cycle_count,,cycleCnt,181,cycle_count,181,1,181,cloud-correlated
+B,1,5012,10,battery_max_cell_temp,,batMaxCellTemp,180,battery_max_cell_temp,19.0 °C,12,18.0 | 19.0,cloud-correlated
+B,1,5013,11,battery_min_cell_temp,,batMinCellTemp,180,battery_min_cell_temp,18.0 °C,1,18.0,cloud-correlated
+B,1,5014,12,battery_max_cell_voltage,,batMaxCellVoltage,3306,battery_max_cell_voltage,3.307 V,17,3.304 | 3.309,cloud-correlated
+B,1,5015,13,battery_min_cell_voltage,,batMinCellVoltage,3304,battery_min_cell_voltage,3.305 V,15,3.302 | 3.307,cloud-correlated
+B,1,5016,14,battery_max_cell_num_temp,low_byte,batMaxCellNumTemp,4,battery_max_cell_temp_num,1,13,1 | 4,cloud-correlated
+B,1,5016,14,battery_min_cell_num_temp,high_byte,batMinCellNumTemp,4,battery_min_cell_temp_num,3,13,1 | 4,cloud-correlated
+B,1,5017,15,battery_max_cell_num_voltage,low_byte,batMaxCellNumVolt,6,battery_max_cell_voltage_num,3,29,1 | 8,cloud-correlated
+B,1,5017,15,battery_min_cell_num_voltage,high_byte,batMinCellNumVolt,3,battery_min_cell_voltage_num,9,29,1 | 11,cloud-correlated
+B,1,5018,16,battery_firmware_version,"high_byte=major,low_byte=minor",fwVersionText,2.17,battery_firmware_version,,,,cloud-correlated
+B,1,5019,17,battery_serial_number,ascii_8reg,batterySn,withheld,battery_serial_number,,,,inferred
+B,1,5020,18,,,,withheld,,,,,inferred
+B,1,5021,19,,,,withheld,,,,,inferred
+B,1,5022,20,,,,withheld,,,,,inferred
+B,1,5023,21,,,,withheld,,,,,inferred
+B,1,5024,22,,,,withheld,,,,,inferred
+B,1,5025,23,,,,withheld,,,,,inferred
+B,1,5026,24,,,,withheld,,,,,inferred
+B,1,5027,25,,,,,,,,,inferred
+B,1,5028,26,,,,,,,,,inferred
+B,1,5029,27,,,,,,,,,inferred
+B,1,5030,28,,,,,,,,,inferred
+B,1,5031,29,,,,,,,,,inferred
+B,2,5032,0,battery_status_header,,,,,,,,inferred
+B,2,5033,1,battery_full_capacity,,currentFullCapacity,280,battery_full_capacity,280.0 Ah,1,280.0,cloud-correlated
+B,2,5034,2,battery_charge_voltage_ref,,batChargeVoltRef,560,battery_charge_voltage_ref,56.0 V,1,56.0,cloud-correlated
+B,2,5035,3,battery_charge_current_limit,,batChargeMaxCur,2000,battery_max_charge_current,200.0 A,1,200.0,cloud-correlated
+B,2,5036,4,battery_discharge_current_limit,,,,,,,,inferred
+B,2,5037,5,battery_discharge_voltage_cutoff,,,,,,,,inferred
+B,2,5038,6,battery_voltage,,totalVoltage,5287,battery_real_voltage,52.88 V,14,52.85 | 52.91,cloud-correlated
+B,2,5039,7,battery_current,,current,-141,battery_real_current,-14.8 A,28,-17.7 | -10.4,cloud-correlated
+B,2,5040,8,battery_soc,low_byte,soc,75,battery_rsoc,75 %,3,75 | 77,cloud-correlated
+B,2,5040,8,battery_soh,high_byte,soh,100,state_of_health,100 %,1,100,cloud-correlated
+B,2,5041,9,battery_cycle_count,,cycleCnt,166,cycle_count,166,1,166,cloud-correlated
+B,2,5042,10,battery_max_cell_temp,,batMaxCellTemp,180,battery_max_cell_temp,18.0 °C,1,18.0,cloud-correlated
+B,2,5043,11,battery_min_cell_temp,,batMinCellTemp,180,battery_min_cell_temp,18.0 °C,1,18.0,cloud-correlated
+B,2,5044,12,battery_max_cell_voltage,,batMaxCellVoltage,3306,battery_max_cell_voltage,3.306 V,13,3.305 | 3.308,cloud-correlated
+B,2,5045,13,battery_min_cell_voltage,,batMinCellVoltage,3304,battery_min_cell_voltage,3.305 V,11,3.303 | 3.307,cloud-correlated
+B,2,5046,14,battery_max_cell_num_temp,low_byte,batMaxCellNumTemp,4,battery_max_cell_temp_num,4,1,4,cloud-correlated
+B,2,5046,14,battery_min_cell_num_temp,high_byte,batMinCellNumTemp,4,battery_min_cell_temp_num,4,1,4,cloud-correlated
+B,2,5047,15,battery_max_cell_num_voltage,low_byte,batMaxCellNumVolt,3,battery_max_cell_voltage_num,3,26,1 | 7,cloud-correlated
+B,2,5047,15,battery_min_cell_num_voltage,high_byte,batMinCellNumVolt,6,battery_min_cell_voltage_num,13,29,1 | 13,cloud-correlated
+B,2,5048,16,battery_firmware_version,"high_byte=major,low_byte=minor",fwVersionText,2.17,battery_firmware_version,,,,cloud-correlated
+B,2,5049,17,battery_serial_number,ascii_8reg,batterySn,withheld,battery_serial_number,,,,inferred
+B,2,5050,18,,,,withheld,,,,,inferred
+B,2,5051,19,,,,withheld,,,,,inferred
+B,2,5052,20,,,,withheld,,,,,inferred
+B,2,5053,21,,,,withheld,,,,,inferred
+B,2,5054,22,,,,withheld,,,,,inferred
+B,2,5055,23,,,,withheld,,,,,inferred
+B,2,5056,24,,,,withheld,,,,,inferred
+B,2,5057,25,,,,,,,,,inferred
+B,2,5058,26,,,,,,,,,inferred
+B,2,5059,27,,,,,,,,,inferred
+B,2,5060,28,,,,,,,,,inferred
+B,2,5061,29,,,,,,,,,inferred
+B,3,5062,0,battery_status_header,,,,,,,,inferred
+B,3,5063,1,battery_full_capacity,,currentFullCapacity,280,battery_full_capacity,280.0 Ah,1,280.0,cloud-correlated
+B,3,5064,2,battery_charge_voltage_ref,,batChargeVoltRef,560,battery_charge_voltage_ref,56.0 V,1,56.0,cloud-correlated
+B,3,5065,3,battery_charge_current_limit,,batChargeMaxCur,2000,battery_max_charge_current,200.0 A,1,200.0,cloud-correlated
+B,3,5066,4,battery_discharge_current_limit,,,,,,,,inferred
+B,3,5067,5,battery_discharge_voltage_cutoff,,,,,,,,inferred
+B,3,5068,6,battery_voltage,,totalVoltage,5290,battery_real_voltage,52.89 V,14,52.87 | 52.93,cloud-correlated
+B,3,5069,7,battery_current,,current,-126,battery_real_current,-13.4 A,28,-15.9 | -9.6,cloud-correlated
+B,3,5070,8,battery_soc,low_byte,soc,82,battery_rsoc,82 %,3,82 | 84,cloud-correlated
+B,3,5070,8,battery_soh,high_byte,soh,100,state_of_health,100 %,1,100,cloud-correlated
+B,3,5071,9,battery_cycle_count,,cycleCnt,150,cycle_count,150,1,150,cloud-correlated
+B,3,5072,10,battery_max_cell_temp,,batMaxCellTemp,180,battery_max_cell_temp,18.0 °C,1,18.0,cloud-correlated
+B,3,5073,11,battery_min_cell_temp,,batMinCellTemp,180,battery_min_cell_temp,18.0 °C,1,18.0,cloud-correlated
+B,3,5074,12,battery_max_cell_voltage,,batMaxCellVoltage,3307,battery_max_cell_voltage,3.307 V,8,3.306 | 3.309,cloud-correlated
+B,3,5075,13,battery_min_cell_voltage,,batMinCellVoltage,3306,battery_min_cell_voltage,3.306 V,12,3.304 | 3.307,cloud-correlated
+B,3,5076,14,battery_max_cell_num_temp,low_byte,batMaxCellNumTemp,0,battery_max_cell_temp_num,0,1,0,cloud-correlated
+B,3,5076,14,battery_min_cell_num_temp,high_byte,batMinCellNumTemp,0,battery_min_cell_temp_num,0,1,0,cloud-correlated
+B,3,5077,15,battery_max_cell_num_voltage,low_byte,batMaxCellNumVolt,5,battery_max_cell_voltage_num,3,24,1 | 7,cloud-correlated
+B,3,5077,15,battery_min_cell_num_voltage,high_byte,batMinCellNumVolt,11,battery_min_cell_voltage_num,13,27,1 | 13,cloud-correlated
+B,3,5078,16,battery_firmware_version,"high_byte=major,low_byte=minor",fwVersionText,2.17,battery_firmware_version,,,,cloud-correlated
+B,3,5079,17,battery_serial_number,ascii_8reg,batterySn,withheld,battery_serial_number,,,,inferred
+B,3,5080,18,,,,withheld,,,,,inferred
+B,3,5081,19,,,,withheld,,,,,inferred
+B,3,5082,20,,,,withheld,,,,,inferred
+B,3,5083,21,,,,withheld,,,,,inferred
+B,3,5084,22,,,,withheld,,,,,inferred
+B,3,5085,23,,,,withheld,,,,,inferred
+B,3,5086,24,,,,withheld,,,,,inferred
+B,3,5087,25,,,,,,,,,inferred
+B,3,5088,26,,,,,,,,,inferred
+B,3,5089,27,,,,,,,,,inferred
+B,3,5090,28,,,,,,,,,inferred
+B,3,5091,29,,,,,,,,,inferred
+B,4,5092,0,battery_status_header,,,,,,,,inferred
+B,4,5093,1,battery_full_capacity,,currentFullCapacity,,battery_full_capacity,,,,inferred
+B,4,5094,2,battery_charge_voltage_ref,,batChargeVoltRef,,battery_charge_voltage_ref,,,,inferred
+B,4,5095,3,battery_charge_current_limit,,batChargeMaxCur,,battery_max_charge_current,,,,inferred
+B,4,5096,4,battery_discharge_current_limit,,,,,,,,inferred
+B,4,5097,5,battery_discharge_voltage_cutoff,,,,,,,,inferred
+B,4,5098,6,battery_voltage,,totalVoltage,,battery_real_voltage,,,,inferred
+B,4,5099,7,battery_current,,current,,battery_real_current,,,,inferred
+B,4,5100,8,battery_soc,low_byte,soc,,battery_rsoc,,,,inferred
+B,4,5100,8,battery_soh,high_byte,soh,,state_of_health,,,,inferred
+B,4,5101,9,battery_cycle_count,,cycleCnt,,cycle_count,,,,inferred
+B,4,5102,10,battery_max_cell_temp,,batMaxCellTemp,,battery_max_cell_temp,,,,inferred
+B,4,5103,11,battery_min_cell_temp,,batMinCellTemp,,battery_min_cell_temp,,,,inferred
+B,4,5104,12,battery_max_cell_voltage,,batMaxCellVoltage,,battery_max_cell_voltage,,,,inferred
+B,4,5105,13,battery_min_cell_voltage,,batMinCellVoltage,,battery_min_cell_voltage,,,,inferred
+B,4,5106,14,battery_max_cell_num_temp,low_byte,batMaxCellNumTemp,,battery_max_cell_temp_num,,,,inferred
+B,4,5106,14,battery_min_cell_num_temp,high_byte,batMinCellNumTemp,,battery_min_cell_temp_num,,,,inferred
+B,4,5107,15,battery_max_cell_num_voltage,low_byte,batMaxCellNumVolt,,battery_max_cell_voltage_num,,,,inferred
+B,4,5107,15,battery_min_cell_num_voltage,high_byte,batMinCellNumVolt,,battery_min_cell_voltage_num,,,,inferred
+B,4,5108,16,battery_firmware_version,"high_byte=major,low_byte=minor",fwVersionText,,battery_firmware_version,,,,inferred
+B,4,5109,17,battery_serial_number,ascii_8reg,batterySn,withheld,battery_serial_number,,,,inferred
+B,4,5110,18,,,,withheld,,,,,inferred
+B,4,5111,19,,,,withheld,,,,,inferred
+B,4,5112,20,,,,withheld,,,,,inferred
+B,4,5113,21,,,,withheld,,,,,inferred
+B,4,5114,22,,,,withheld,,,,,inferred
+B,4,5115,23,,,,withheld,,,,,inferred
+B,4,5116,24,,,,withheld,,,,,inferred
+B,4,5117,25,,,,,,,,,inferred
+B,4,5118,26,,,,,,,,,inferred
+B,4,5119,27,,,,,,,,,inferred
+B,4,5120,28,,,,,,,,,inferred
+B,4,5121,29,,,,,,,,,inferred

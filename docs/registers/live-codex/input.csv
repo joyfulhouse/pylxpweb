@@ -1,0 +1,1253 @@
+device,address,bits,main_name,packing,historical_raw,cloud_field,cloud_value,ha_key,ha_state,history_n,history_bounds,grade,vendor,Codex_vendor_or_fw,Opus_preferred
+A,0,16,device_status,,32,status,16,status_code,16,1,16,cloud-correlated,L:10 L:45,State,State
+A,1,16,pv1_voltage,,1,vpv1,1,pv1_voltage,0.0 V,66,0.0 | 0.1,cloud-correlated,L:10,Vpv1,Vpv1
+A,2,16,pv2_voltage,,1,vpv2,1,pv2_voltage,0.1 V,21,0.0 | 0.1,cloud-correlated,L:10,Vpv2,Vpv2
+A,3,16,pv3_voltage,,2,vpv3,3,pv3_voltage,0.3 V,1,0.3,cloud-correlated,L:10,Vpv3,Vpv3
+A,4,16,battery_voltage,,536,vBat,528,battery_voltage,52.8 V,11,52.8 | 52.9,cloud-correlated,L:10,Vbat,"Battery voltage, 0.1 V"
+A,5,16,soc_soh_packed,"low=SOC,high=SOH",25688,soc,76,state_of_charge,76 %,3,76 | 78,cloud-correlated,L:10,SOC_SOH,SOC
+A,6,,,,,,,,,,,vendor-documented,L:10,InternalFault,InternalFault
+A,7,16,pv1_power,,0,ppv1,0,pv1_power,0 W,1,0,cloud-correlated,L:10,Ppv1,Ppv1
+A,8,16,pv2_power,,0,ppv2,0,pv2_power,0 W,1,0,cloud-correlated,L:10,Ppv2,Ppv2
+A,9,16,pv3_power,,0,ppv3,0,pv3_power,0 W,1,0,cloud-correlated,L:10,Ppv3,Ppv3
+A,10,16,charge_power,,1667,pCharge,0,battery_charge_power,,,,cloud-correlated,L:10,Pcharge,Pcharge
+A,11,16,discharge_power,,0,pDisCharge,2296,battery_discharge_power,,,,cloud-correlated,L:10,Pdischarge,Pdischarge
+A,12,16,grid_voltage_r,,2440,vacr,2461,grid_voltage,245.3 V,112,244.7 | 246.3,cloud-correlated,L:10,VacR,VacR
+A,13,16,grid_voltage_s,,1,vacs,257,grid_voltage_s,,,,cloud-correlated,L:10,VacS,VacS
+A,14,16,grid_voltage_t,,0,vact,12,grid_voltage_t,,,,cloud-correlated,L:10,VacT,VacT
+A,15,16,grid_frequency,,5998,fac,5999,grid_frequency,59.99 Hz,112,59.95 | 60.03,cloud-correlated,L:10,Fac,Fac
+A,16,16,inverter_power,,0,pinv,2204,ac_power,2254 W,153,1611 | 2748,cloud-correlated,L:10,Pinv,Pinv
+A,17,16,rectifier_power,,1701,prec,0,rectifier_power,0 W,1,0,cloud-correlated,L:10,Prec,Prec
+A,18,16,inverter_rms_current_r,,741,,,grid_current_l1,,,,vendor-documented,L:10,IinvRMS,IinvRMS
+A,19,16,power_factor,,1000,pf,1,power_factor,1.0,1,1.0,cloud-correlated,L:10,PF,PF
+A,20,16,eps_voltage_r,,2439,vepsr,2457,eps_voltage,245.0 V,104,244.4 | 245.9,cloud-correlated,L:10,VepsR | EPS_R_DSP,"EPS R/aggregate voltage, 0.1 V"
+A,21,16,eps_voltage_s,,0,vepss,2560,eps_voltage_s,,,,inferred,L:10,VepsS | composite_bytes | DSP_word_unproven_voltage,Decoded quantities whose physical meanings remain unknown
+A,22,16,eps_voltage_t,,160,vepst,8256,eps_voltage_t,,,,inferred,L:10,VepsT | composite_upper12_lower4 | DSP_word_unproven_voltage,Decoded quantities whose physical meanings remain unknown
+A,23,16,eps_frequency,,5997,feps,5999,eps_frequency,59.99 Hz,112,59.95 | 60.03,cloud-correlated,L:11,Feps | EPS_frequency_word,"EPS frequency, 0.01 Hz"
+A,24,16,eps_power,,0,peps,0,eps_power,0 W,1,0,cloud-correlated,L:11,Peps | EPS_active_DSP,"EPS active power, wire W; internal deciwatts ÷10"
+A,25,16,eps_apparent_power,,0,seps,0,,,,,cloud-correlated,L:11,Seps | EPS_apparent_DSP | EPS_apparent_estimate_max_VI_over_100_or_P,"EPS apparent power; whole VA off-grid, computed/clamped hybrid"
+A,26,16,power_to_grid,,0,pToGrid,0,grid_export_power,0 W,110,0 | 626,cloud-correlated,L:11,Ptogrid,Ptogrid
+A,27,16,power_to_user,,0,pToUser,0,grid_import_power,0 W,9,0 | 630,cloud-correlated,L:11,Ptouser,Ptouser
+A,28,16,pv1_energy_today,,0,,,,,,,vendor-documented,L:11,Epv1_day,Epv1_day
+A,29,16,pv2_energy_today,,0,,,,,,,vendor-documented,L:11,Epv2_day,Epv2_day
+A,30,16,pv3_energy_today,,0,,,,,,,vendor-documented,L:11,Epv3_day,Epv3_day
+A,31,16,inverter_energy_today,,0,,,inverter_energy,,,,vendor-documented,L:11,Einv_day,Einv_day
+A,32,16,ac_charge_energy_today,,99,,,,,,,vendor-documented,L:11,Erec_day,Erec_day
+A,33,16,charge_energy_today,,98,todayCharging,100,charging,10.0 kWh,1,10.0,cloud-correlated,L:11,Echg_day,Echg_day
+A,34,16,discharge_energy_today,,0,todayDischarging,14,discharging,1.4 kWh,11,0.4 | 1.4,cloud-correlated,L:11,Edischg_day,Edischg_day
+A,35,16,eps_energy_today,,0,,,,,,,vendor-documented,L:11,Eeps_day,Eeps_day
+A,36,16,grid_export_energy_today,,68,todayExport,126,grid_export,12.6 kWh,1,12.6,cloud-correlated,L:11,Etogrid_day,Etogrid_day
+A,37,16,grid_import_energy_today,,343,todayImport,290,grid_import,29.0 kWh,1,29.0,cloud-correlated,L:11,Etouser_day,Etouser_day
+A,38,16,bus_voltage_1,,3753,vBus1,3720,bus1_voltage,372.0 V,108,370.8 | 372.4,cloud-correlated,L:11,Vbus1,"Bus voltage 1/2, 0.1 V"
+A,39,16,bus_voltage_2,,3277,vBus2,3170,bus2_voltage,316.8 V,123,315.9 | 318.2,cloud-correlated,L:11,Vbus2,Vbus2
+A,40,32,pv1_energy_total,,14718,,,,,,,vendor-documented,L:11,Epv1_allL,Epv1_allL
+A,41,,,,,,,,,,,vendor-documented,L:11,Epv1_allH,Epv1_allH
+A,42,32,pv2_energy_total,,5275,,,,,,,vendor-documented,L:11,Epv2_allL,Epv2_allL
+A,43,,,,,,,,,,,vendor-documented,L:11,Epv2_allH,Epv2_allH
+A,44,32,pv3_energy_total,,984,,,,,,,vendor-documented,L:11,Epv3_allL,Epv3_allL
+A,45,,,,,,,,,,,vendor-documented,L:11,Epv3_allH,Epv3_allH
+A,46,32,inverter_energy_total,,54479,,,inverter_energy_lifetime,,,,vendor-documented,L:11,Einv_allL,Einv_allL
+A,47,,,,,,,,,,,vendor-documented,L:12,Einv_allH,Einv_allH
+A,48,32,ac_charge_energy_total,,42808,,,,,,,vendor-documented,L:12,Erec_allL,Erec_allL
+A,49,,,,,,,,,,,vendor-documented,L:12,Erec_allH,Erec_allH
+A,50,32,charge_energy_total,,50836,totalCharging,91975,charging_lifetime,9197.5 kWh,1,9197.5,cloud-correlated,L:12,Echg_allL,Echg_allL
+A,51,,,,,,,,,,,vendor-documented,L:12,Echg_allH,Echg_allH
+A,52,32,discharge_energy_total,,44183,totalDischarging,80786,discharging_lifetime,8078.6 kWh,11,8077.6 | 8078.6,cloud-correlated,L:12,Edischg_allL,Edischg_allL
+A,53,,,,,,,,,,,vendor-documented,L:12,Edischg_allH,Edischg_allH
+A,54,32,eps_energy_total,,7,,,,,,,vendor-documented,L:12,Eeps_allL,Eeps_allL
+A,55,,,,,,,,,,,vendor-documented,L:12,Eeps_allH,Eeps_allH
+A,56,32,grid_export_energy_total,,32140,totalExport,156786,grid_export_lifetime,15678.6 kWh,1,15678.6,cloud-correlated,L:12,Etogrid_allL,Etogrid_allL
+A,57,,,,,,,,,,,vendor-documented,L:12,Etogrid_allH,Etogrid_allH
+A,58,32,grid_import_energy_total,,16314,totalImport,263479,grid_import_lifetime,26347.9 kWh,1,26347.9,cloud-correlated,L:12,Etouser_allL,Etouser_allL
+A,59,,,,,,,,,,,vendor-documented,L:12,Etouser_allH,Etouser_allH
+A,60,32,fault_code,,0,faultCode,0,fault_code,0,1,0,cloud-correlated,L:12,FaultCodeL,FaultCodeL
+A,61,,,,,,,,,,,vendor-documented,L:12,FaultCodeH,FaultCodeH
+A,62,32,warning_code,,0,warningCode,0,warning_code,0,1,0,cloud-correlated,L:12,WarningCodeL,WarningCodeL
+A,63,,,,,,,,,,,vendor-documented,L:12,WarningCodeH,WarningCodeH
+A,64,16,internal_temperature,,33,tinner,39,internal_temperature,39 °C,19,35 | 39,cloud-correlated,L:12,Tinner,Tinner
+A,65,16,radiator_temperature_1,,52,tradiator1,44,radiator1_temperature,44 °C,3,42 | 44,cloud-correlated,L:12,Tradiator1,Tradiator1
+A,66,16,radiator_temperature_2,,39,tradiator2,41,radiator2_temperature,41 °C,9,33 | 41,cloud-correlated,L:12,Tradiator2,Tradiator2
+A,67,16,battery_temperature,,5,tBat,5,battery_temperature,5 °C,1,5,cloud-correlated,L:12,Tbat,Tbat
+A,68,16,battery_control_temperature,,0,,,,,,,inferred,,,"Battery-control temperature, 0.1 °C"
+A,69,32,running_time,,13177,runningTime,51287202,,,,,cloud-correlated,L:12,RunningTimeL,RunningTimeL
+A,70,,,,,,,,,,,vendor-documented,L:12,RunningTimeH,RunningTimeH
+A,71,,,,,,,,,,,vendor-documented,L:12-13,AutoTest,AutoTestStart
+A,72,16,pv1_current,,0,,,pv1_current,0.0 A,1,0.0,inferred,L:13,wAutoTestLimit,wAutoTestLimit
+A,73,16,pv2_current,,0,,,pv2_current,0.0 A,1,0.0,inferred,L:13,uwAutoTestDefaultTime,uwAutoTestDefaultTime
+A,74,16,pv3_current,,0,,,pv3_current,0.0 A,1,0.0,inferred,L:13,uwAutoTestTripValue,uwAutoTestTripValue
+A,75,16,battery_current_inv,,0,,,,,,,inferred,L:13,uwAutoTestTripTime,uwAutoTestTripTime
+A,76,,,,,,,,,,,inferred,,,
+A,77,16,ac_input_type,,226,,,,,,,vendor-documented,L:13,ACInputFlags,ACInputType
+A,78,,,,,,,,,,,inferred,,,
+A,79,,,,,,,,,,,inferred,,,
+A,80,16,bms_battery_type,,6,,,,,,,vendor-documented,L:13,BatteryBrandAndLink,"BMS communication/battery type, asserted 0 CAN / 1 RS485"
+A,81,16,bms_charge_current_limit,,6000,maxChgCurr,5000,battery_bank_battery_bank_bms_charge_current_limit,500.0 A,1,500.0,cloud-correlated,L:13,MaxChgCurr,MaxChgCurr
+A,82,16,bms_discharge_current_limit,,6000,maxDischgCurr,6000,battery_bank_battery_bank_bms_discharge_current_limit,600.0 A,1,600.0,cloud-correlated,L:13,MaxDischgCurr,MaxDischgCurr
+A,83,16,bms_charge_voltage_ref,,560,,,battery_bank_battery_bank_bms_charge_voltage_ref,56.0 V,1,56.0,vendor-documented,L:13,ChargeVoltRef,ChargeVoltRef
+A,84,16,bms_discharge_cutoff,,450,,,battery_bank_battery_bank_bms_discharge_cutoff,45.0 V,1,45.0,vendor-documented,L:13,DischgCutVolt,DischgCutVolt
+A,85,16,bms_status_0,,0,,,,,,,vendor-documented,L:13,BatStatus0_BMS,BatStatus0_BMS
+A,86,16,bms_status_1,,0,,,,,,,vendor-documented,L:13,BatStatus1_BMS,BatStatus1_BMS
+A,87,16,bms_status_2,,0,,,,,,,vendor-documented,L:14,BatStatus2_BMS,BatStatus2_BMS
+A,88,16,bms_status_3,,0,,,,,,,vendor-documented,L:14,BatStatus3_BMS,BatStatus3_BMS
+A,89,16,bms_status_4,,0,,,,,,,vendor-documented,L:14,BatStatus4_BMS,BatStatus4_BMS
+A,90,16,bms_status_5,,192,,,,,,,vendor-documented,L:14,BatStatus5_BMS,BatStatus5_BMS
+A,91,16,bms_status_6,,0,,,,,,,vendor-documented,L:14,BatStatus6_BMS,BatStatus6_BMS
+A,92,16,bms_status_7,,0,,,,,,,vendor-documented,L:14,BatStatus7_BMS,BatStatus7_BMS
+A,93,16,bms_status_8,,0,,,,,,,vendor-documented,L:14,BatStatus8_BMS,BatStatus8_BMS
+A,94,16,bms_status_9,,0,,,,,,,vendor-documented,L:14,BatStatus9_BMS,BatStatus9_BMS
+A,95,16,battery_status_inv,,3,,,,,,,vendor-documented,L:14,BatStatus_INV,BatStatus_INV
+A,96,16,battery_parallel_count,,3,batParallelNum,3,battery_bank_battery_bank_count,3,1,3,cloud-correlated,L:14,BatParallelNum,BatParallelNum
+A,97,16,battery_capacity_ah,,840,batCapacity,840,,,,,cloud-correlated,L:14,BatCapacity,BatCapacity
+A,98,16,battery_current_bms,,300,bmsBatCurrent,-4660,battery_current,-46.4 A,150,-55.8 | -33.2,cloud-correlated,L:14,BatCurrent_BMS,BatCurrent_BMS
+A,99,16,bms_fault_code,,0,,,,,,,vendor-documented,L:14,FaultCode_BMS,FaultCode_BMS
+A,100,16,bms_warning_code,,0,,,,,,,vendor-documented,L:15,WarningCode_BMS,WarningCode_BMS
+A,101,16,bms_max_cell_voltage,,3359,,,,,,,vendor-documented,L:15,MaxCellVolt_BMS,"Maximum/minimum cell voltage, 0.001 V"
+A,102,16,bms_min_cell_voltage,,3354,,,,,,,vendor-documented,L:15,MinCellVolt_BMS,"Maximum/minimum cell voltage, 0.001 V"
+A,103,16,bms_max_cell_temperature,,220,,,,,,,vendor-documented,L:15,MaxCellTemp_BMS,"Maximum/minimum cell temperature, signed 0.1 °C"
+A,104,16,bms_min_cell_temperature,,200,,,,,,,vendor-documented,L:15,MinCellTemp_BMS,"Maximum/minimum cell temperature, signed 0.1 °C"
+A,105,16,bms_fw_update_state,,0,,,,,,,vendor-documented,L:15,BMSUpdateAndDryContact,BMS update-state enum and b4 generator dry-contact indication
+A,106,16,bms_cycle_count,,152,,,,,,,vendor-documented,L:15,CycleCnt_BMS,BMS cycle count
+A,107,16,battery_voltage_inv_sample,,538,,,battery_bank_battery_bank_voltage_inv_sample,52.9 V,15,52.8 | 52.9,vendor-documented,L:15,BatVoltSample_INV,"Inverter-sampled battery voltage, 0.1 V"
+A,108,16,temperature_t1,,310,,,bt_temperature,36.7 °C,39,33.5 | 36.7,vendor-documented,L:15,T1,"T1/BT board temperature, 0.1 °C"
+A,109,16,temperature_t2,,0,,,,,,,vendor-documented,L:15,T2,temperature_t2
+A,110,16,temperature_t3,,0,,,,,,,vendor-documented,L:15,T3,temperature_t3
+A,111,16,temperature_t4,,0,,,,,,,vendor-documented,L:15,T4,temperature_t4
+A,112,16,temperature_t5,,0,,,,,,,vendor-documented,L:15,T5,temperature_t5
+A,113,16,parallel_config,"b0-1=role,b2-3=phase,b8-15=parallel_num",518,,,,,,,vendor-documented,L:15,Parallel,Packed parallel-configuration word
+A,114,,,,,consumptionPower114,2245,,,,,cloud-correlated,L:15,OnGridloadPower,
+A,115,,,,,,,,,,,vendor-documented,L:15-17,SN_part_1,
+A,116,,,,,,,,,,,vendor-documented,L:15-17,SN_part_2,
+A,117,,,,,,,,,,,vendor-documented,L:15-17,SN_part_3,
+A,118,,,,,,,,,,,vendor-documented,L:15-17,SN_part_4,
+A,119,,,,,,,,,,,vendor-documented,L:15-17,SN_part_5,
+A,120,,,,,,,,,,,vendor-documented,L:17,VBusP,
+A,121,16,generator_voltage,,0,genVolt,0,generator_voltage,0.0 V,1,0.0,cloud-correlated,L:17,GenVolt | DSP_voltage_word,Generator voltage/frequency
+A,122,16,generator_frequency,,0,genFreq,0,generator_frequency,0.0 Hz,1,0.0,cloud-correlated,L:17,GenFreq | DSP_frequency_word,Generator voltage/frequency
+A,123,16,generator_power,,1702,genPower,0,generator_power,0 W,108,0 | 267,cloud-correlated,L:17,GenPower | counter_1Hz_wrap_65536 | DSP_power_difference,"Multiplexed GEN-port power, low16 of signed DSP difference"
+A,124,16,generator_energy_today,,117,,,,,,,vendor-documented,L:17,Egen_day | two_status_bytes,"Generator daily energy, 0.1 kWh"
+A,125,32,generator_energy_total,,56126,,,,,,,vendor-documented,L:17,Egen_allL | status_low,"Generator lifetime energy, U32, 0.1 kWh"
+A,126,,,,,,,,,,,vendor-documented,L:17,Egen_allH | status_high,"Generator lifetime energy, U32, 0.1 kWh"
+A,127,16,eps_l1_voltage,,1213,,,eps_voltage_l1,121.9 V,89,121.5 | 122.4,vendor-documented,L:17,EPSVoltL1N,"EPS L1/L2 voltage, 0.1 V"
+A,128,16,eps_l2_voltage,,1220,,,eps_voltage_l2,122.5 V,89,122.5 | 123.3,vendor-documented,L:17,EPSVoltL2N,"EPS L1/L2 voltage, 0.1 V"
+A,129,16,eps_l1_power,,0,pEpsL1N,0,eps_power_l1,0 W,1,0,cloud-correlated,L:17,Peps_L1N | EPS_L1_active_DSP,"EPS L1/L2 active power, W"
+A,130,16,eps_l2_power,,0,pEpsL2N,0,eps_power_l2,0 W,1,0,cloud-correlated,L:17,Peps_L2N | EPS_L2_active_DSP,"EPS L1/L2 active power, W"
+A,131,16,eps_l1_apparent_power,,0,,,,,,,inferred,L:17,Seps_L1N | EPS_L1_apparent_DSP | directional_power,"Sign-split directional DSP quantity, 0.1 power unit"
+A,132,16,eps_l2_apparent_power,,0,,,,,,,inferred,L:17,Seps_L2N | EPS_L2_apparent_DSP | counter,Thresholded persistent event counter
+A,133,16,eps_l1_energy_today,,0,,,eps_energy_today_l1,,,,vendor-documented,L:17,EepsL1N_day,"EPS L1/L2 energy today, 0.1 kWh"
+A,134,16,eps_l2_energy_today,,0,,,eps_energy_today_l2,,,,vendor-documented,L:17,EepsL2N_day,"EPS L1/L2 energy today, 0.1 kWh"
+A,135,32,eps_l1_energy_total,,7,,,eps_energy_total_l1,,,,vendor-documented,L:17,EepsL1N_allL,"EPS L1/L2 lifetime-energy U32 pairs, 0.1 kWh"
+A,136,,,,,,,,,,,vendor-documented,L:17,EepsL1N_allH,"EPS L1/L2 lifetime-energy U32 pairs, 0.1 kWh"
+A,137,32,eps_l2_energy_total,,7,,,eps_energy_total_l2,,,,vendor-documented,L:17,EepsL2N_allL,"EPS L1/L2 lifetime-energy U32 pairs, 0.1 kWh"
+A,138,,,,,,,,,,,vendor-documented,L:18,EepsL2N_allH,"EPS L1/L2 lifetime-energy U32 pairs, 0.1 kWh"
+A,139,,,,,,,,,,,vendor-documented,L:18,Qinv,
+A,140,,,,,,,,,,,vendor-documented,L:18,AFCI_CurrCH1,
+A,141,,,,,,,,,,,vendor-documented,L:18,AFCI_CurrCH2,
+A,142,,,,,,,,,,,vendor-documented,L:18,AFCI_CurrCH3,
+A,143,,,,,,,,,,,vendor-documented,L:18,AFCI_CurrCH4,
+A,144,,,,,,,,,,,vendor-documented,L:18,AFCIFlag,
+A,145,,,,,,,,,,,vendor-documented,L:18,AFCI_ArcCH1,
+A,146,,,,,,,,,,,vendor-documented,L:18,AFCI_ArcCH2,
+A,147,,,,,,,,,,,vendor-documented,L:18,AFCI_ArcCH3,
+A,148,,,,,,,,,,,vendor-documented,L:18,AFCI_ArcCH4,
+A,149,,,,,,,,,,,vendor-documented,L:18,AFCI_MaxArcCH1,
+A,150,,,,,,,,,,,vendor-documented,L:18,AFCI_MaxArcCH2,
+A,151,,,,,,,,,,,vendor-documented,L:18,AFCI_MaxArcCH3,
+A,152,,,,,,,,,,,vendor-documented,L:18,AFCI_MaxArcCH4,
+A,153,16,ac_couple_power,,1708,acCouplePower,0,ac_couple_power,0 W,41,0 | 242,cloud-correlated,L:18,ACCouplePower | DSP_source,"AC-couple power, W"
+A,154,,,,,,,,,,,vendor-documented,L:18,AutoTestTripValue[0],
+A,155,,,,,,,,,,,inferred,,,
+A,156,,,,,,,,,,,inferred,,,
+A,157,,,,,,,,,,,inferred,,,
+A,158,,,,,,,,,,,inferred,,,
+A,159,,,,,,,,,,,inferred,,,
+A,160,,,,,,,,,,,inferred,,,
+A,161,,,,,,,,,,,vendor-documented,L:18,AutoTestTripValue[7],
+A,162,,,,,,,,,,,vendor-documented,L:18,AutoTestTripTime[0],
+A,163,,,,,,,,,,,inferred,,,
+A,164,,,,,,,,,,,inferred,,,
+A,165,,,,,,,,,,,inferred,,,
+A,166,,,,,,,,,,,inferred,,,
+A,167,,,,,,,,,,,inferred,,,
+A,168,,,,,,,,,,,inferred,,,
+A,169,,,,,,,,,,,vendor-documented,L:18,AutoTestTripTime[7],
+A,170,16,output_power,,1440,pLoad170,2200,output_power,2230.0 W,151,1575.0 | 2795.0,cloud-correlated,L:18,Pload | DSP_source,"Total output/load power, signed W"
+A,171,16,load_energy_today,,368,,,load_energy,31.2 kWh,11,30.2 | 31.2,vendor-documented,L:18,Eload_day,"Inverter-served Eload_day, 0.1 kWh"
+A,172,32,load_energy_total,,5827,,,load_energy_lifetime,36652.2 kWh,11,36651.2 | 36652.2,vendor-documented,L:18,Eload_allL,"Inverter-served Eload_all, U32, 0.1 kWh"
+A,173,,,,,,,,,,,vendor-documented,L:18,Eload_allH,"Inverter-served Eload_all, U32, 0.1 kWh"
+A,174,,,,,,,,,,,vendor-documented,L:18,SwitchState,
+A,175,,,,,,,,,,,vendor-documented,L:18,EPSoverloadctrltime,
+A,176,,,,,,,,,,,vendor-documented,L:19,ExceptionReason1,
+A,177,,,,,,,,,,,vendor-documented,L:19,ExceptionReason2,
+A,178,,,,,,,,,,,vendor-documented,L:19,ChgDischgDisableReason,
+A,179,,,,,,,,,,,inferred,,,
+A,180,,,,,,,,,,,vendor-documented,L:19,Pinv_S,
+A,181,,,,,,,,,,,vendor-documented,L:20,Pinv_T,
+A,182,,,,,,,,,,,vendor-documented,L:20,Prec_S,
+A,183,,,,,,,,,,,vendor-documented,L:20,Prec_T,
+A,184,,,,,,,,,,,vendor-documented,L:20,Ptogrid_S,
+A,185,,,,,,,,,,,vendor-documented,L:20,Ptogrid_T,
+A,186,,,,,,,,,,,vendor-documented,L:20,Ptouser_S,
+A,187,,,,,,,,,,,vendor-documented,L:20,Ptouser_T,
+A,188,,,,,,,,,,,vendor-documented,L:20,GenPower_S,
+A,189,,,,,,,,,,,vendor-documented,L:20,GenPower_T,
+A,190,16,inverter_rms_current_s,,0,,,grid_current_l2,,,,vendor-documented,L:20,IinvRMS_S,
+A,191,16,inverter_rms_current_t,,0,,,grid_current_l3,,,,vendor-documented,L:20,IinvRMS_T,
+A,192,,,,,,,,,,,vendor-documented,L:20,PF_S,
+A,193,16,grid_l1_voltage,,0,,,grid_voltage_l1,,,,vendor-documented,L:20,GridVoltL1N,"Inverter grid L1/L2 voltage, 0.1 V; zero on tested US hybrids"
+A,194,16,grid_l2_voltage,,0,,,grid_voltage_l2,,,,vendor-documented,L:20,GridVoltL2N,"Inverter grid L1/L2 voltage, 0.1 V; zero on tested US hybrids"
+A,195,16,generator_l1_voltage,,0,,,generator_voltage_l1,0.0 V,1,0.0,vendor-documented,L:20,GenVoltL1N | DSP_source,"Generator L1/L2 voltage, 0.1 V"
+A,196,16,generator_l2_voltage,,0,,,generator_voltage_l2,0.0 V,1,0.0,vendor-documented,L:20,GenVoltL2N | DSP_source,"Generator L1/L2 voltage, 0.1 V"
+A,197,16,inverter_power_l1,,0,,,inverter_power_l1,0 W,1,0,vendor-documented,L:20,PinvL1N | DSP_source,inverter_power_l1
+A,198,16,inverter_power_l2,,0,,,inverter_power_l2,0 W,1,0,vendor-documented,L:20,PinvL2N | DSP_source,inverter_power_l2
+A,199,16,rectifier_power_l1,,0,,,rectifier_power_l1,0 W,1,0,vendor-documented,L:20,PrecL1N | DSP_source,rectifier_power_l1
+A,200,16,rectifier_power_l2,,0,,,rectifier_power_l2,0 W,1,0,vendor-documented,L:20,PrecL2N | DSP_source,rectifier_power_l2
+A,201,16,grid_export_power_l1,,0,,,grid_export_power_l1,0 W,1,0,vendor-documented,L:20,Ptogrid_L1N | DSP_source,grid_export_power_l1
+A,202,16,grid_export_power_l2,,0,,,grid_export_power_l2,0 W,1,0,vendor-documented,L:20,Ptogrid_L2N | DSP_source,grid_export_power_l2
+A,203,16,grid_import_power_l1,,0,,,grid_import_power_l1,0 W,1,0,vendor-documented,L:20,Ptouser_L1N | DSP_source,grid_import_power_l1
+A,204,16,grid_import_power_l2,,0,,,grid_import_power_l2,0 W,1,0,vendor-documented,L:20,Ptouser_L2N | DSP_source,grid_import_power_l2
+A,205,,,,,,,,,,,vendor-documented,L:21,PF_T,
+A,206,,,,,,,,,,,vendor-documented,L:21,ACCouplePower_S,
+A,207,,,,,,,,,,,vendor-documented,L:21,ACCouplePower_T,
+A,208,,,,,,,,,,,vendor-documented,L:21,OnGridloadPowerS,
+A,209,,,,,,,,,,,vendor-documented,L:21,OnGridloadPowerT,
+A,210,16,quick_charge_remaining_seconds,,0,,,quick_charge_remaining,0.0 min,1,0.0,vendor-documented,L:21,Remainingseconds,Quick-charge remaining; unit asserted as seconds
+A,211,,,,,,,,,,,inferred,,,
+A,212,,,,,,,,,,,inferred,,,
+A,213,,,,,,,,,,,inferred,,,
+A,214,,,,,,,,,,,vendor-documented,L:21,uwNTCForINDC,
+A,215,,,,,,,,,,,vendor-documented,L:21,uwNTCForDCDCL,
+A,216,,,,,,,,,,,vendor-documented,L:21,uwNTCForDCDCH,
+A,217,16,pv4_voltage,,0,vpv4,,pv4_voltage,,,,vendor-documented,L:21,Vpv4,PV4/PV5/PV6 voltage and power
+A,218,16,pv5_voltage,,0,vpv5,,pv5_voltage,,,,vendor-documented,L:21,Vpv5,PV4/PV5/PV6 voltage and power
+A,219,16,pv6_voltage,,0,vpv6,,pv6_voltage,,,,vendor-documented,L:21,Vpv6,PV4/PV5/PV6 voltage and power
+A,220,16,pv4_power,,0,ppv4,,pv4_power,,,,vendor-documented,L:21,Ppv4,PV4/PV5/PV6 voltage and power
+A,221,16,pv5_power,,0,ppv5,,pv5_power,,,,vendor-documented,L:21,Ppv5,PV4/PV5/PV6 voltage and power
+A,222,16,pv6_power,,0,ppv6,,pv6_power,,,,vendor-documented,L:21,Ppv6,PV4/PV5/PV6 voltage and power
+A,223,16,epv4_day,,0,,,pv4_yield,,,,vendor-documented,L:21,Epv4_day,PV4/PV5/PV6 daily and lifetime yield
+A,224,32,epv4_all,,0,,,pv4_yield_lifetime,,,,vendor-documented,L:21,Epv4_allL,PV4/PV5/PV6 daily and lifetime yield
+A,225,,,,,,,,,,,vendor-documented,L:21,Epv4_allH,PV4/PV5/PV6 daily and lifetime yield
+A,226,16,epv5_day,,0,,,pv5_yield,,,,vendor-documented,L:21,Epv5_day,PV4/PV5/PV6 daily and lifetime yield
+A,227,32,epv5_all,,0,,,pv5_yield_lifetime,,,,vendor-documented,L:21,Epv5_allL,PV4/PV5/PV6 daily and lifetime yield
+A,228,,,,,,,,,,,vendor-documented,L:21,Epv5_allH,PV4/PV5/PV6 daily and lifetime yield
+A,229,16,epv6_day,,0,,,pv6_yield,,,,vendor-documented,L:21,Epv6_day,PV4/PV5/PV6 daily and lifetime yield
+A,230,32,epv6_all,,0,,,pv6_yield_lifetime,,,,vendor-documented,L:21,Epv6_allL,PV4/PV5/PV6 daily and lifetime yield
+A,231,,,,,,,,,,,vendor-documented,L:21,Epv6_allH,PV4/PV5/PV6 daily and lifetime yield
+A,232,16,smart_load_power,,0,,,smart_load_power,0 W,1,0,vendor-documented,L:21,SmartLoadPower,smart_load_power
+A,233,,,,,,,,,,,inferred,,,
+A,234,,,,,,,,,,,inferred,,,
+A,235,,,,,,,,,,,inferred,,,
+A,236,,,,,,,,,,,inferred,,,
+A,237,,,,,,,,,,,inferred,,,
+A,238,,,,,,,,,,,inferred,,,
+A,239,,,,,,,,,,,inferred,,,
+A,240,,,,,,,,,,,inferred,,,
+A,241,,,,,,,,,,,inferred,,,
+A,242,,,,,,,,,,,inferred,,,
+A,243,,,,,,,,,,,inferred,,,
+A,244,,,,,,,,,,,inferred,,,
+A,245,,,,,,,,,,,inferred,,,
+A,246,,,,,,,,,,,inferred,,,
+A,247,,,,,,,,,,,inferred,,,
+A,248,,,,,,,,,,,inferred,,,
+A,249,,,,,,,,,,,inferred,,,
+A,250,,,,,,,,,,,inferred,,,
+A,251,,,,,,,,,,,inferred,,,
+A,252,,,,,,,,,,,inferred,,,
+A,253,,,,,,,,,,,inferred,,,
+A,254,,,,,,,,,,,inferred,,,
+A,255,,,,,,,,,,,inferred,,,
+A,256,,,,,,,,,,,inferred,,,
+A,257,,,,,,,,,,,inferred,,,
+A,258,,,,,,,,,,,inferred,,,
+A,259,,,,,,,,,,,inferred,,,
+A,260,,,,,,,,,,,inferred,,,
+A,261,,,,,,,,,,,inferred,,,
+A,262,,,,,,,,,,,inferred,,,
+A,263,,,,,,,,,,,inferred,,,
+A,264,,,,,,,,,,,inferred,,,
+A,265,,,,,,,,,,,inferred,,,
+A,266,,,,,,,,,,,inferred,,,
+A,267,,,,,,,,,,,inferred,,,
+A,268,,,,,,,,,,,inferred,,,
+A,269,,,,,,,,,,,inferred,,,
+A,270,,,,,,,,,,,inferred,,,
+A,271,,,,,,,,,,,inferred,,,
+A,272,,,,,,,,,,,inferred,,,
+A,273,,,,,,,,,,,inferred,,,
+A,274,,,,,,,,,,,inferred,,,
+A,275,,,,,,,,,,,inferred,,,
+A,276,,,,,,,,,,,inferred,,,
+A,277,,,,,,,,,,,inferred,,,
+A,278,,,,,,,,,,,inferred,,,
+A,279,,,,,,,,,,,inferred,,,
+A,280,,,,,,,,,,,inferred,,,
+A,281,,,,,,,,,,,inferred,,,
+A,282,,,,,,,,,,,inferred,,,
+A,283,,,,,,,,,,,inferred,,,
+A,284,,,,,,,,,,,inferred,,,
+A,285,,,,,,,,,,,inferred,,,
+A,286,,,,,,,,,,,inferred,,,
+A,287,,,,,,,,,,,inferred,,,
+A,288,,,,,,,,,,,inferred,,,
+A,289,,,,,,,,,,,inferred,,,
+A,290,,,,,,,,,,,inferred,,,
+A,291,,,,,,,,,,,inferred,,,
+A,292,,,,,,,,,,,inferred,,,
+A,293,,,,,,,,,,,inferred,,,
+A,294,,,,,,,,,,,inferred,,,
+A,295,,,,,,,,,,,inferred,,,
+A,296,,,,,,,,,,,inferred,,,
+A,297,,,,,,,,,,,inferred,,,
+A,298,,,,,,,,,,,inferred,,,
+A,299,,,,,,,,,,,inferred,,,
+A,300,,,,,,,,,,,inferred,,,
+A,301,,,,,,,,,,,inferred,,,
+A,302,,,,,,,,,,,inferred,,,
+A,303,,,,,,,,,,,inferred,,,
+A,304,,,,,,,,,,,inferred,,,
+A,305,,,,,,,,,,,inferred,,,
+A,306,,,,,,,,,,,inferred,,,
+A,307,,,,,,,,,,,inferred,,,
+A,308,,,,,,,,,,,inferred,,,
+A,309,,,,,,,,,,,inferred,,,
+A,310,,,,,,,,,,,inferred,,,
+A,311,,,,,,,,,,,inferred,,,
+A,312,,,,,,,,,,,inferred,,,
+A,313,,,,,,,,,,,inferred,,,
+A,314,,,,,,,,,,,inferred,,,
+A,315,,,,,,,,,,,inferred,,,
+A,316,,,,,,,,,,,inferred,,,
+A,317,,,,,,,,,,,inferred,,,
+A,318,,,,,,,,,,,inferred,,,
+A,319,,,,,,,,,,,inferred,,,
+A,320,,,,,,,,,,,inferred,,,
+A,321,,,,,,,,,,,inferred,,,
+A,322,,,,,,,,,,,inferred,,,
+A,323,,,,,,,,,,,inferred,,,
+A,324,,,,,,,,,,,inferred,,,
+A,325,,,,,,,,,,,inferred,,,
+A,326,,,,,,,,,,,inferred,,,
+A,327,,,,,,,,,,,inferred,,,
+A,328,,,,,,,,,,,inferred,,,
+A,329,,,,,,,,,,,inferred,,,
+A,330,,,,,,,,,,,inferred,,,
+A,331,,,,,,,,,,,inferred,,,
+A,332,,,,,,,,,,,inferred,,,
+A,333,,,,,,,,,,,inferred,,,
+A,334,,,,,,,,,,,inferred,,,
+A,335,,,,,,,,,,,inferred,,,
+A,336,,,,,,,,,,,inferred,,,
+A,337,,,,,,,,,,,inferred,,,
+A,338,,,,,,,,,,,inferred,,,
+A,339,,,,,,,,,,,inferred,,,
+A,340,,,,,,,,,,,inferred,,,
+A,341,,,,,,,,,,,inferred,,,
+A,342,,,,,,,,,,,inferred,,,
+A,343,,,,,,,,,,,inferred,,,
+A,344,,,,,,,,,,,inferred,,,
+A,345,,,,,,,,,,,inferred,,,
+A,346,,,,,,,,,,,inferred,,,
+A,347,,,,,,,,,,,inferred,,,
+A,348,,,,,,,,,,,inferred,,,
+A,349,,,,,,,,,,,inferred,,,
+A,350,,,,,,,,,,,inferred,,,
+A,351,,,,,,,,,,,inferred,,,
+A,352,,,,,,,,,,,inferred,,,
+A,353,,,,,,,,,,,inferred,,,
+A,354,,,,,,,,,,,inferred,,,
+A,355,,,,,,,,,,,inferred,,,
+A,356,,,,,,,,,,,inferred,,,
+A,357,,,,,,,,,,,inferred,,,
+A,358,,,,,,,,,,,inferred,,,
+A,359,,,,,,,,,,,inferred,,,
+A,360,,,,,,,,,,,inferred,,,
+A,361,,,,,,,,,,,inferred,,,
+A,362,,,,,,,,,,,inferred,,,
+A,363,,,,,,,,,,,inferred,,,
+A,364,,,,,,,,,,,inferred,,,
+A,365,,,,,,,,,,,inferred,,,
+A,366,,,,,,,,,,,inferred,,,
+A,367,,,,,,,,,,,inferred,,,
+A,368,,,,,,,,,,,inferred,,,
+A,369,,,,,,,,,,,inferred,,,
+A,370,,,,,,,,,,,inferred,,,
+A,371,,,,,,,,,,,inferred,,,
+A,372,,,,,,,,,,,inferred,,,
+A,373,,,,,,,,,,,inferred,,,
+A,374,,,,,,,,,,,inferred,,,
+A,375,,,,,,,,,,,inferred,,,
+A,376,,,,,,,,,,,inferred,,,
+A,377,,,,,,,,,,,inferred,,,
+A,378,,,,,,,,,,,inferred,,,
+A,379,,,,,,,,,,,inferred,,,
+A,380,,,,,,,,,,,inferred,,,
+A,381,,,,,,,,,,,inferred,,,
+A,382,,,,,,,,,,,inferred,,,
+A,383,,,,,,,,,,,inferred,,,
+A,384,,,,,,,,,,,inferred,,,
+A,385,,,,,,,,,,,inferred,,,
+A,386,,,,,,,,,,,inferred,,,
+A,387,,,,,,,,,,,inferred,,,
+A,388,,,,,,,,,,,inferred,,,
+A,389,,,,,,,,,,,inferred,,,
+A,390,,,,,,,,,,,inferred,,,
+A,391,,,,,,,,,,,inferred,,,
+A,392,,,,,,,,,,,inferred,,,
+A,393,,,,,,,,,,,inferred,,,
+A,394,,,,,,,,,,,inferred,,,
+A,395,,,,,,,,,,,inferred,,,
+A,396,,,,,,,,,,,inferred,,,
+A,397,,,,,,,,,,,inferred,,,
+A,398,,,,,,,,,,,inferred,,,
+A,399,,,,,,,,,,,inferred,,,
+A,400,,,,,,,,,,,inferred,,,
+A,401,,,,,,,,,,,inferred,,,
+A,402,,,,,,,,,,,inferred,,,
+A,403,,,,,,,,,,,inferred,,,
+A,404,,,,,,,,,,,inferred,,,
+A,405,,,,,,,,,,,inferred,,,
+A,406,,,,,,,,,,,inferred,,,
+A,407,,,,,,,,,,,inferred,,,
+A,408,,,,,,,,,,,inferred,,,
+A,409,,,,,,,,,,,inferred,,,
+A,410,,,,,,,,,,,inferred,,,
+A,411,,,,,,,,,,,inferred,,,
+A,412,,,,,,,,,,,inferred,,,
+A,413,,,,,,,,,,,inferred,,,
+A,414,,,,,,,,,,,inferred,,,
+A,415,,,,,,,,,,,inferred,,,
+A,416,,,,,,,,,,,inferred,,,
+A,417,,,,,,,,,,,inferred,,,
+A,418,,,,,,,,,,,inferred,,,
+A,419,,,,,,,,,,,inferred,,,
+A,420,,,,,,,,,,,inferred,,,
+A,421,,,,,,,,,,,inferred,,,
+A,422,,,,,,,,,,,inferred,,,
+A,423,,,,,,,,,,,inferred,,,
+A,424,,,,,,,,,,,inferred,,,
+A,425,,,,,,,,,,,inferred,,,
+A,426,,,,,,,,,,,inferred,,,
+A,427,,,,,,,,,,,inferred,,,
+A,428,,,,,,,,,,,inferred,,,
+A,429,,,,,,,,,,,inferred,,,
+A,430,,,,,,,,,,,inferred,,,
+A,431,,,,,,,,,,,inferred,,,
+A,432,,,,,,,,,,,inferred,,,
+A,433,,,,,,,,,,,inferred,,,
+A,434,,,,,,,,,,,inferred,,,
+A,435,,,,,,,,,,,inferred,,,
+A,436,,,,,,,,,,,inferred,,,
+A,437,,,,,,,,,,,inferred,,,
+A,438,,,,,,,,,,,inferred,,,
+A,439,,,,,,,,,,,inferred,,,
+A,440,,,,,,,,,,,inferred,,,
+A,441,,,,,,,,,,,inferred,,,
+A,442,,,,,,,,,,,inferred,,,
+A,443,,,,,,,,,,,inferred,,,
+A,444,,,,,,,,,,,inferred,,,
+A,445,,,,,,,,,,,inferred,,,
+A,446,,,,,,,,,,,inferred,,,
+A,447,,,,,,,,,,,inferred,,,
+A,448,,,,,,,,,,,inferred,,,
+A,449,,,,,,,,,,,inferred,,,
+A,450,,,,,,,,,,,inferred,,,
+A,451,,,,,,,,,,,inferred,,,
+A,452,,,,,,,,,,,inferred,,,
+A,453,,,,,,,,,,,inferred,,,
+A,454,,,,,,,,,,,inferred,,,
+A,455,,,,,,,,,,,inferred,,,
+A,456,,,,,,,,,,,inferred,,,
+A,457,,,,,,,,,,,inferred,,,
+A,458,,,,,,,,,,,inferred,,,
+A,459,,,,,,,,,,,inferred,,,
+A,460,,,,,,,,,,,inferred,,,
+A,461,,,,,,,,,,,inferred,,,
+A,462,,,,,,,,,,,inferred,,,
+A,463,,,,,,,,,,,inferred,,,
+A,464,,,,,,,,,,,inferred,,,
+A,465,,,,,,,,,,,inferred,,,
+A,466,,,,,,,,,,,inferred,,,
+A,467,,,,,,,,,,,inferred,,,
+A,468,,,,,,,,,,,inferred,,,
+A,469,,,,,,,,,,,inferred,,,
+A,470,,,,,,,,,,,inferred,,,
+A,471,,,,,,,,,,,inferred,,,
+A,472,,,,,,,,,,,inferred,,,
+A,473,,,,,,,,,,,inferred,,,
+A,474,,,,,,,,,,,inferred,,,
+A,475,,,,,,,,,,,inferred,,,
+A,476,,,,,,,,,,,inferred,,,
+A,477,,,,,,,,,,,inferred,,,
+A,478,,,,,,,,,,,inferred,,,
+A,479,,,,,,,,,,,inferred,,,
+A,480,,,,,,,,,,,inferred,,,
+A,481,,,,,,,,,,,inferred,,,
+A,482,,,,,,,,,,,inferred,,,
+A,483,,,,,,,,,,,inferred,,,
+A,484,,,,,,,,,,,inferred,,,
+A,485,,,,,,,,,,,inferred,,,
+A,486,,,,,,,,,,,inferred,,,
+A,487,,,,,,,,,,,inferred,,,
+A,488,,,,,,,,,,,inferred,,,
+A,489,,,,,,,,,,,inferred,,,
+A,490,,,,,,,,,,,inferred,,,
+A,491,,,,,,,,,,,inferred,,,
+A,492,,,,,,,,,,,inferred,,,
+A,493,,,,,,,,,,,inferred,,,
+A,494,,,,,,,,,,,inferred,,,
+A,495,,,,,,,,,,,inferred,,,
+A,496,,,,,,,,,,,inferred,,,
+A,497,,,,,,,,,,,inferred,,,
+A,498,,,,,,,,,,,inferred,,,
+A,499,,,,,,,,,,,inferred,,,
+B,0,16,device_status,,12,status,20,status_code,20,1,20,cloud-correlated,L:10 L:45,State,State
+B,1,16,pv1_voltage,,2654,vpv1,1293,pv1_voltage,127.7 V,152,118.8 | 198.0,cloud-correlated,L:10,Vpv1,Vpv1
+B,2,16,pv2_voltage,,4346,vpv2,3426,pv2_voltage,343.1 V,149,218.0 | 365.2,cloud-correlated,L:10,Vpv2,Vpv2
+B,3,16,pv3_voltage,,14,vpv3,32,pv3_voltage,2.4 V,132,2.4 | 7.1,cloud-correlated,L:10,Vpv3,Vpv3
+B,4,16,battery_voltage,,529,vBat,528,battery_voltage,52.8 V,13,52.8 | 52.9,cloud-correlated,L:10,Vbat,"Battery voltage, 0.1 V"
+B,5,16,soc_soh_packed,"low=SOC,high=SOH",25682,soc,76,state_of_charge,76 %,3,76 | 78,cloud-correlated,L:10,SOC_SOH,SOC
+B,6,,,,,,,,,,,vendor-documented,L:10,InternalFault,InternalFault
+B,7,16,pv1_power,,935,ppv1,15,pv1_power,14 W,132,14 | 218,cloud-correlated,L:10,Ppv1,Ppv1
+B,8,16,pv2_power,,1485,ppv2,40,pv2_power,40 W,127,25 | 81,cloud-correlated,L:10,Ppv2,Ppv2
+B,9,16,pv3_power,,0,ppv3,0,pv3_power,0 W,1,0,cloud-correlated,L:10,Ppv3,Ppv3
+B,10,16,charge_power,,956,pCharge,0,battery_charge_power,,,,cloud-correlated,L:10,Pcharge,Pcharge
+B,11,16,discharge_power,,0,pDisCharge,2249,battery_discharge_power,,,,cloud-correlated,L:10,Pdischarge,Pdischarge
+B,12,16,grid_voltage_r,,2448,vacr,2464,grid_voltage,246.4 V,123,245.2 | 246.7,cloud-correlated,L:10,VacR,VacR
+B,13,16,grid_voltage_s,,0,vacs,257,grid_voltage_s,,,,cloud-correlated,L:10,VacS,VacS
+B,14,16,grid_voltage_t,,0,vact,10,grid_voltage_t,,,,cloud-correlated,L:10,VacT,VacT
+B,15,16,grid_frequency,,5998,fac,6001,grid_frequency,59.99 Hz,107,59.96 | 60.03,cloud-correlated,L:10,Fac,Fac
+B,16,16,inverter_power,,1401,pinv,2206,ac_power,2200 W,154,1773 | 2778,cloud-correlated,L:10,Pinv,Pinv
+B,17,16,rectifier_power,,0,prec,0,rectifier_power,0 W,1,0,cloud-correlated,L:10,Prec,Prec
+B,18,16,inverter_rms_current_r,,608,,,grid_current_l1,,,,vendor-documented,L:10,IinvRMS,IinvRMS
+B,19,16,power_factor,,1000,pf,1,power_factor,1.0,1,1.0,cloud-correlated,L:10,PF,PF
+B,20,16,eps_voltage_r,,2445,vepsr,2461,eps_voltage,246.3 V,93,244.9 | 246.5,cloud-correlated,L:10,VepsR | EPS_R_DSP,"EPS R/aggregate voltage, 0.1 V"
+B,21,16,eps_voltage_s,,0,vepss,43712,eps_voltage_s,,,,inferred,L:10,VepsS | composite_bytes | DSP_word_unproven_voltage,Decoded quantities whose physical meanings remain unknown
+B,22,16,eps_voltage_t,,0,vepst,11338,eps_voltage_t,,,,inferred,L:10,VepsT | composite_upper12_lower4 | DSP_word_unproven_voltage,Decoded quantities whose physical meanings remain unknown
+B,23,16,eps_frequency,,5998,feps,6001,eps_frequency,59.99 Hz,107,59.96 | 60.03,cloud-correlated,L:11,Feps | EPS_frequency_word,"EPS frequency, 0.01 Hz"
+B,24,16,eps_power,,0,peps,0,eps_power,0 W,1,0,cloud-correlated,L:11,Peps | EPS_active_DSP,"EPS active power, wire W; internal deciwatts ÷10"
+B,25,16,eps_apparent_power,,0,seps,0,,,,,cloud-correlated,L:11,Seps | EPS_apparent_DSP | EPS_apparent_estimate_max_VI_over_100_or_P,"EPS apparent power; whole VA off-grid, computed/clamped hybrid"
+B,26,16,power_to_grid,,100,pToGrid,215,grid_export_power,0 W,110,0 | 575,cloud-correlated,L:11,Ptogrid,Ptogrid
+B,27,16,power_to_user,,0,pToUser,0,grid_import_power,0 W,7,0 | 655,cloud-correlated,L:11,Ptouser,Ptouser
+B,28,16,pv1_energy_today,,36,,,,,,,vendor-documented,L:11,Epv1_day,Epv1_day
+B,29,16,pv2_energy_today,,81,,,,,,,vendor-documented,L:11,Epv2_day,Epv2_day
+B,30,16,pv3_energy_today,,0,,,,,,,vendor-documented,L:11,Epv3_day,Epv3_day
+B,31,16,inverter_energy_today,,69,,,inverter_energy,,,,vendor-documented,L:11,Einv_day,Einv_day
+B,32,16,ac_charge_energy_today,,44,,,,,,,vendor-documented,L:11,Erec_day,Erec_day
+B,33,16,charge_energy_today,,88,todayCharging,102,charging,10.2 kWh,1,10.2,cloud-correlated,L:11,Echg_day,Echg_day
+B,34,16,discharge_energy_today,,0,todayDischarging,16,discharging,1.6 kWh,11,0.6 | 1.6,cloud-correlated,L:11,Edischg_day,Edischg_day
+B,35,16,eps_energy_today,,0,,,,,,,vendor-documented,L:11,Eeps_day,Eeps_day
+B,36,16,grid_export_energy_today,,53,todayExport,126,grid_export,12.6 kWh,1,12.6,cloud-correlated,L:11,Etogrid_day,Etogrid_day
+B,37,16,grid_import_energy_today,,371,todayImport,290,grid_import,29.0 kWh,1,29.0,cloud-correlated,L:11,Etouser_day,Etouser_day
+B,38,16,bus_voltage_1,,4421,vBus1,3724,bus1_voltage,372.6 V,111,372.0 | 373.1,cloud-correlated,L:11,Vbus1,"Bus voltage 1/2, 0.1 V"
+B,39,16,bus_voltage_2,,3227,vBus2,3173,bus2_voltage,317.1 V,117,316.2 | 318.5,cloud-correlated,L:11,Vbus2,Vbus2
+B,40,32,pv1_energy_total,,8127,,,,,,,vendor-documented,L:11,Epv1_allL,Epv1_allL
+B,41,,,,,,,,,,,vendor-documented,L:11,Epv1_allH,Epv1_allH
+B,42,32,pv2_energy_total,,16859,,,,,,,vendor-documented,L:11,Epv2_allL,Epv2_allL
+B,43,,,,,,,,,,,vendor-documented,L:11,Epv2_allH,Epv2_allH
+B,44,32,pv3_energy_total,,3,,,,,,,vendor-documented,L:11,Epv3_allL,Epv3_allL
+B,45,,,,,,,,,,,vendor-documented,L:11,Epv3_allH,Epv3_allH
+B,46,32,inverter_energy_total,,26166,,,inverter_energy_lifetime,,,,vendor-documented,L:11,Einv_allL,Einv_allL
+B,47,,,,,,,,,,,vendor-documented,L:12,Einv_allH,Einv_allH
+B,48,32,ac_charge_energy_total,,3399,,,,,,,vendor-documented,L:12,Erec_allL,Erec_allL
+B,49,,,,,,,,,,,vendor-documented,L:12,Erec_allH,Erec_allH
+B,50,32,charge_energy_total,,9336,totalCharging,50039,charging_lifetime,5003.9 kWh,1,5003.9,cloud-correlated,L:12,Echg_allL,Echg_allL
+B,51,,,,,,,,,,,vendor-documented,L:12,Echg_allH,Echg_allH
+B,52,32,discharge_energy_total,,8192,totalDischarging,44572,discharging_lifetime,4457.2 kWh,11,4456.2 | 4457.2,cloud-correlated,L:12,Edischg_allL,Edischg_allL
+B,53,,,,,,,,,,,vendor-documented,L:12,Edischg_allH,Edischg_allH
+B,54,32,eps_energy_total,,0,,,,,,,vendor-documented,L:12,Eeps_allL,Eeps_allL
+B,55,,,,,,,,,,,vendor-documented,L:12,Eeps_allH,Eeps_allH
+B,56,32,grid_export_energy_total,,23411,totalExport,82459,grid_export_lifetime,8245.9 kWh,1,8245.9,cloud-correlated,L:12,Etogrid_allL,Etogrid_allL
+B,57,,,,,,,,,,,vendor-documented,L:12,Etogrid_allH,Etogrid_allH
+B,58,32,grid_import_energy_total,,26175,totalImport,142193,grid_import_lifetime,14219.3 kWh,1,14219.3,cloud-correlated,L:12,Etouser_allL,Etouser_allL
+B,59,,,,,,,,,,,vendor-documented,L:12,Etouser_allH,Etouser_allH
+B,60,32,fault_code,,0,faultCode,0,fault_code,0,1,0,cloud-correlated,L:12,FaultCodeL,FaultCodeL
+B,61,,,,,,,,,,,vendor-documented,L:12,FaultCodeH,FaultCodeH
+B,62,32,warning_code,,0,warningCode,0,warning_code,0,1,0,cloud-correlated,L:12,WarningCodeL,WarningCodeL
+B,63,,,,,,,,,,,vendor-documented,L:12,WarningCodeH,WarningCodeH
+B,64,16,internal_temperature,,30,tinner,43,internal_temperature,43 °C,26,40 | 43,cloud-correlated,L:12,Tinner,Tinner
+B,65,16,radiator_temperature_1,,33,tradiator1,43,radiator1_temperature,44 °C,7,42 | 44,cloud-correlated,L:12,Tradiator1,Tradiator1
+B,66,16,radiator_temperature_2,,34,tradiator2,43,radiator2_temperature,43 °C,7,41 | 43,cloud-correlated,L:12,Tradiator2,Tradiator2
+B,67,16,battery_temperature,,5,tBat,5,battery_temperature,5 °C,1,5,cloud-correlated,L:12,Tbat,Tbat
+B,68,16,battery_control_temperature,,0,,,,,,,inferred,,,"Battery-control temperature, 0.1 °C"
+B,69,32,running_time,,25736,runningTime,29803989,,,,,cloud-correlated,L:12,RunningTimeL,RunningTimeL
+B,70,,,,,,,,,,,vendor-documented,L:12,RunningTimeH,RunningTimeH
+B,71,,,,,,,,,,,vendor-documented,L:12-13,AutoTest,AutoTestStart
+B,72,16,pv1_current,,0,,,pv1_current,0.11 A,125,0.1 | 1.63,inferred,L:13,wAutoTestLimit,wAutoTestLimit
+B,73,16,pv2_current,,0,,,pv2_current,0.12 A,106,0.11 | 0.27,inferred,L:13,uwAutoTestDefaultTime,uwAutoTestDefaultTime
+B,74,16,pv3_current,,0,,,pv3_current,0.0 A,1,0.0,inferred,L:13,uwAutoTestTripValue,uwAutoTestTripValue
+B,75,16,battery_current_inv,,0,,,,,,,inferred,L:13,uwAutoTestTripTime,uwAutoTestTripTime
+B,76,,,,,,,,,,,inferred,,,
+B,77,16,ac_input_type,,226,,,,,,,vendor-documented,L:13,ACInputFlags,ACInputType
+B,78,,,,,,,,,,,inferred,,,
+B,79,,,,,,,,,,,inferred,,,
+B,80,16,bms_battery_type,,6,,,,,,,vendor-documented,L:13,BatteryBrandAndLink,"BMS communication/battery type, asserted 0 CAN / 1 RS485"
+B,81,16,bms_charge_current_limit,,6000,maxChgCurr,6000,battery_bank_battery_bank_bms_charge_current_limit,600.0 A,1,600.0,cloud-correlated,L:13,MaxChgCurr,MaxChgCurr
+B,82,16,bms_discharge_current_limit,,6000,maxDischgCurr,6000,battery_bank_battery_bank_bms_discharge_current_limit,600.0 A,1,600.0,cloud-correlated,L:13,MaxDischgCurr,MaxDischgCurr
+B,83,16,bms_charge_voltage_ref,,560,,,battery_bank_battery_bank_bms_charge_voltage_ref,56.0 V,1,56.0,vendor-documented,L:13,ChargeVoltRef,ChargeVoltRef
+B,84,16,bms_discharge_cutoff,,450,,,battery_bank_battery_bank_bms_discharge_cutoff,45.0 V,1,45.0,vendor-documented,L:13,DischgCutVolt,DischgCutVolt
+B,85,16,bms_status_0,,0,,,,,,,vendor-documented,L:13,BatStatus0_BMS,BatStatus0_BMS
+B,86,16,bms_status_1,,0,,,,,,,vendor-documented,L:13,BatStatus1_BMS,BatStatus1_BMS
+B,87,16,bms_status_2,,0,,,,,,,vendor-documented,L:14,BatStatus2_BMS,BatStatus2_BMS
+B,88,16,bms_status_3,,0,,,,,,,vendor-documented,L:14,BatStatus3_BMS,BatStatus3_BMS
+B,89,16,bms_status_4,,0,,,,,,,vendor-documented,L:14,BatStatus4_BMS,BatStatus4_BMS
+B,90,16,bms_status_5,,192,,,,,,,vendor-documented,L:14,BatStatus5_BMS,BatStatus5_BMS
+B,91,16,bms_status_6,,0,,,,,,,vendor-documented,L:14,BatStatus6_BMS,BatStatus6_BMS
+B,92,16,bms_status_7,,0,,,,,,,vendor-documented,L:14,BatStatus7_BMS,BatStatus7_BMS
+B,93,16,bms_status_8,,0,,,,,,,vendor-documented,L:14,BatStatus8_BMS,BatStatus8_BMS
+B,94,16,bms_status_9,,0,,,,,,,vendor-documented,L:14,BatStatus9_BMS,BatStatus9_BMS
+B,95,16,battery_status_inv,,3,,,,,,,vendor-documented,L:14,BatStatus_INV,BatStatus_INV
+B,96,16,battery_parallel_count,,3,batParallelNum,3,battery_bank_battery_bank_count,3,1,3,cloud-correlated,L:14,BatParallelNum,BatParallelNum
+B,97,16,battery_capacity_ah,,840,batCapacity,840,,,,,cloud-correlated,L:14,BatCapacity,BatCapacity
+B,98,16,battery_current_bms,,165,bmsBatCurrent,-4400,battery_current,-43.6 A,151,-55.3 | -31.9,cloud-correlated,L:14,BatCurrent_BMS,BatCurrent_BMS
+B,99,16,bms_fault_code,,0,,,,,,,vendor-documented,L:14,FaultCode_BMS,FaultCode_BMS
+B,100,16,bms_warning_code,,0,,,,,,,vendor-documented,L:15,WarningCode_BMS,WarningCode_BMS
+B,101,16,bms_max_cell_voltage,,3316,,,,,,,vendor-documented,L:15,MaxCellVolt_BMS,"Maximum/minimum cell voltage, 0.001 V"
+B,102,16,bms_min_cell_voltage,,3311,,,,,,,vendor-documented,L:15,MinCellVolt_BMS,"Maximum/minimum cell voltage, 0.001 V"
+B,103,16,bms_max_cell_temperature,,210,,,,,,,vendor-documented,L:15,MaxCellTemp_BMS,"Maximum/minimum cell temperature, signed 0.1 °C"
+B,104,16,bms_min_cell_temperature,,200,,,,,,,vendor-documented,L:15,MinCellTemp_BMS,"Maximum/minimum cell temperature, signed 0.1 °C"
+B,105,16,bms_fw_update_state,,0,,,,,,,vendor-documented,L:15,BMSUpdateAndDryContact,BMS update-state enum and b4 generator dry-contact indication
+B,106,16,bms_cycle_count,,67,,,,,,,vendor-documented,L:15,CycleCnt_BMS,BMS cycle count
+B,107,16,battery_voltage_inv_sample,,531,,,battery_bank_battery_bank_voltage_inv_sample,52.8 V,9,52.8 | 52.9,vendor-documented,L:15,BatVoltSample_INV,"Inverter-sampled battery voltage, 0.1 V"
+B,108,16,temperature_t1,,295,,,bt_temperature,41.8 °C,34,39.2 | 41.8,vendor-documented,L:15,T1,"T1/BT board temperature, 0.1 °C"
+B,109,16,temperature_t2,,0,,,,,,,vendor-documented,L:15,T2,temperature_t2
+B,110,16,temperature_t3,,0,,,,,,,vendor-documented,L:15,T3,temperature_t3
+B,111,16,temperature_t4,,0,,,,,,,vendor-documented,L:15,T4,temperature_t4
+B,112,16,temperature_t5,,0,,,,,,,vendor-documented,L:15,T5,temperature_t5
+B,113,16,parallel_config,"b0-1=role,b2-3=phase,b8-15=parallel_num",517,,,,,,,vendor-documented,L:15,Parallel,Packed parallel-configuration word
+B,114,,,,,consumptionPower114,2180,,,,,cloud-correlated,L:15,OnGridloadPower,
+B,115,,,,,,,,,,,vendor-documented,L:15-17,SN_part_1,
+B,116,,,,,,,,,,,vendor-documented,L:15-17,SN_part_2,
+B,117,,,,,,,,,,,vendor-documented,L:15-17,SN_part_3,
+B,118,,,,,,,,,,,vendor-documented,L:15-17,SN_part_4,
+B,119,,,,,,,,,,,vendor-documented,L:15-17,SN_part_5,
+B,120,,,,,,,,,,,vendor-documented,L:17,VBusP,
+B,121,16,generator_voltage,,0,genVolt,0,generator_voltage,0.0 V,1,0.0,cloud-correlated,L:17,GenVolt | DSP_voltage_word,Generator voltage/frequency
+B,122,16,generator_frequency,,0,genFreq,0,generator_frequency,0.0 Hz,1,0.0,cloud-correlated,L:17,GenFreq | DSP_frequency_word,Generator voltage/frequency
+B,123,16,generator_power,,1774,genPower,0,generator_power,0 W,106,0 | 244,cloud-correlated,L:17,GenPower | counter_1Hz_wrap_65536 | DSP_power_difference,"Multiplexed GEN-port power, low16 of signed DSP difference"
+B,124,16,generator_energy_today,,116,,,,,,,vendor-documented,L:17,Egen_day | two_status_bytes,"Generator daily energy, 0.1 kWh"
+B,125,32,generator_energy_total,,23102,,,,,,,vendor-documented,L:17,Egen_allL | status_low,"Generator lifetime energy, U32, 0.1 kWh"
+B,126,,,,,,,,,,,vendor-documented,L:17,Egen_allH | status_high,"Generator lifetime energy, U32, 0.1 kWh"
+B,127,16,eps_l1_voltage,,1222,,,eps_voltage_l1,122.7 V,101,122.2 | 123.1,vendor-documented,L:17,EPSVoltL1N,"EPS L1/L2 voltage, 0.1 V"
+B,128,16,eps_l2_voltage,,1221,,,eps_voltage_l2,122.8 V,88,121.9 | 122.8,vendor-documented,L:17,EPSVoltL2N,"EPS L1/L2 voltage, 0.1 V"
+B,129,16,eps_l1_power,,0,pEpsL1N,0,eps_power_l1,0 W,1,0,cloud-correlated,L:17,Peps_L1N | EPS_L1_active_DSP,"EPS L1/L2 active power, W"
+B,130,16,eps_l2_power,,0,pEpsL2N,0,eps_power_l2,0 W,1,0,cloud-correlated,L:17,Peps_L2N | EPS_L2_active_DSP,"EPS L1/L2 active power, W"
+B,131,16,eps_l1_apparent_power,,0,,,,,,,inferred,L:17,Seps_L1N | EPS_L1_apparent_DSP | directional_power,"Sign-split directional DSP quantity, 0.1 power unit"
+B,132,16,eps_l2_apparent_power,,0,,,,,,,inferred,L:17,Seps_L2N | EPS_L2_apparent_DSP | counter,Thresholded persistent event counter
+B,133,16,eps_l1_energy_today,,0,,,eps_energy_today_l1,,,,vendor-documented,L:17,EepsL1N_day,"EPS L1/L2 energy today, 0.1 kWh"
+B,134,16,eps_l2_energy_today,,0,,,eps_energy_today_l2,,,,vendor-documented,L:17,EepsL2N_day,"EPS L1/L2 energy today, 0.1 kWh"
+B,135,32,eps_l1_energy_total,,0,,,eps_energy_total_l1,,,,vendor-documented,L:17,EepsL1N_allL,"EPS L1/L2 lifetime-energy U32 pairs, 0.1 kWh"
+B,136,,,,,,,,,,,vendor-documented,L:17,EepsL1N_allH,"EPS L1/L2 lifetime-energy U32 pairs, 0.1 kWh"
+B,137,32,eps_l2_energy_total,,0,,,eps_energy_total_l2,,,,vendor-documented,L:17,EepsL2N_allL,"EPS L1/L2 lifetime-energy U32 pairs, 0.1 kWh"
+B,138,,,,,,,,,,,vendor-documented,L:18,EepsL2N_allH,"EPS L1/L2 lifetime-energy U32 pairs, 0.1 kWh"
+B,139,,,,,,,,,,,vendor-documented,L:18,Qinv,
+B,140,,,,,,,,,,,vendor-documented,L:18,AFCI_CurrCH1,
+B,141,,,,,,,,,,,vendor-documented,L:18,AFCI_CurrCH2,
+B,142,,,,,,,,,,,vendor-documented,L:18,AFCI_CurrCH3,
+B,143,,,,,,,,,,,vendor-documented,L:18,AFCI_CurrCH4,
+B,144,,,,,,,,,,,vendor-documented,L:18,AFCIFlag,
+B,145,,,,,,,,,,,vendor-documented,L:18,AFCI_ArcCH1,
+B,146,,,,,,,,,,,vendor-documented,L:18,AFCI_ArcCH2,
+B,147,,,,,,,,,,,vendor-documented,L:18,AFCI_ArcCH3,
+B,148,,,,,,,,,,,vendor-documented,L:18,AFCI_ArcCH4,
+B,149,,,,,,,,,,,vendor-documented,L:18,AFCI_MaxArcCH1,
+B,150,,,,,,,,,,,vendor-documented,L:18,AFCI_MaxArcCH2,
+B,151,,,,,,,,,,,vendor-documented,L:18,AFCI_MaxArcCH3,
+B,152,,,,,,,,,,,vendor-documented,L:18,AFCI_MaxArcCH4,
+B,153,16,ac_couple_power,,0,acCouplePower,0,ac_couple_power,0 W,39,0 | 245,cloud-correlated,L:18,ACCouplePower | DSP_source,"AC-couple power, W"
+B,154,,,,,,,,,,,vendor-documented,L:18,AutoTestTripValue[0],
+B,155,,,,,,,,,,,inferred,,,
+B,156,,,,,,,,,,,inferred,,,
+B,157,,,,,,,,,,,inferred,,,
+B,158,,,,,,,,,,,inferred,,,
+B,159,,,,,,,,,,,inferred,,,
+B,160,,,,,,,,,,,inferred,,,
+B,161,,,,,,,,,,,vendor-documented,L:18,AutoTestTripValue[7],
+B,162,,,,,,,,,,,vendor-documented,L:18,AutoTestTripTime[0],
+B,163,,,,,,,,,,,inferred,,,
+B,164,,,,,,,,,,,inferred,,,
+B,165,,,,,,,,,,,inferred,,,
+B,166,,,,,,,,,,,inferred,,,
+B,167,,,,,,,,,,,inferred,,,
+B,168,,,,,,,,,,,inferred,,,
+B,169,,,,,,,,,,,vendor-documented,L:18,AutoTestTripTime[7],
+B,170,16,output_power,,1490,pLoad170,2025,output_power,2180.0 W,152,1570.0 | 2695.0,cloud-correlated,L:18,Pload | DSP_source,"Total output/load power, signed W"
+B,171,16,load_energy_today,,0,,,load_energy,31.3 kWh,11,30.3 | 31.3,vendor-documented,L:18,Eload_day,"Inverter-served Eload_day, 0.1 kWh"
+B,172,32,load_energy_total,,1429,,,load_energy_lifetime,11838.8 kWh,11,11837.8 | 11838.8,vendor-documented,L:18,Eload_allL,"Inverter-served Eload_all, U32, 0.1 kWh"
+B,173,,,,,,,,,,,vendor-documented,L:18,Eload_allH,"Inverter-served Eload_all, U32, 0.1 kWh"
+B,174,,,,,,,,,,,vendor-documented,L:18,SwitchState,
+B,175,,,,,,,,,,,vendor-documented,L:18,EPSoverloadctrltime,
+B,176,,,,,,,,,,,vendor-documented,L:19,ExceptionReason1,
+B,177,,,,,,,,,,,vendor-documented,L:19,ExceptionReason2,
+B,178,,,,,,,,,,,vendor-documented,L:19,ChgDischgDisableReason,
+B,179,,,,,,,,,,,inferred,,,
+B,180,,,,,,,,,,,vendor-documented,L:19,Pinv_S,
+B,181,,,,,,,,,,,vendor-documented,L:20,Pinv_T,
+B,182,,,,,,,,,,,vendor-documented,L:20,Prec_S,
+B,183,,,,,,,,,,,vendor-documented,L:20,Prec_T,
+B,184,,,,,,,,,,,vendor-documented,L:20,Ptogrid_S,
+B,185,,,,,,,,,,,vendor-documented,L:20,Ptogrid_T,
+B,186,,,,,,,,,,,vendor-documented,L:20,Ptouser_S,
+B,187,,,,,,,,,,,vendor-documented,L:20,Ptouser_T,
+B,188,,,,,,,,,,,vendor-documented,L:20,GenPower_S,
+B,189,,,,,,,,,,,vendor-documented,L:20,GenPower_T,
+B,190,16,inverter_rms_current_s,,0,,,grid_current_l2,,,,vendor-documented,L:20,IinvRMS_S,
+B,191,16,inverter_rms_current_t,,0,,,grid_current_l3,,,,vendor-documented,L:20,IinvRMS_T,
+B,192,,,,,,,,,,,vendor-documented,L:20,PF_S,
+B,193,16,grid_l1_voltage,,0,,,grid_voltage_l1,,,,vendor-documented,L:20,GridVoltL1N,"Inverter grid L1/L2 voltage, 0.1 V; zero on tested US hybrids"
+B,194,16,grid_l2_voltage,,0,,,grid_voltage_l2,,,,vendor-documented,L:20,GridVoltL2N,"Inverter grid L1/L2 voltage, 0.1 V; zero on tested US hybrids"
+B,195,16,generator_l1_voltage,,0,,,generator_voltage_l1,0.0 V,1,0.0,vendor-documented,L:20,GenVoltL1N | DSP_source,"Generator L1/L2 voltage, 0.1 V"
+B,196,16,generator_l2_voltage,,0,,,generator_voltage_l2,0.0 V,1,0.0,vendor-documented,L:20,GenVoltL2N | DSP_source,"Generator L1/L2 voltage, 0.1 V"
+B,197,16,inverter_power_l1,,0,,,inverter_power_l1,0 W,1,0,vendor-documented,L:20,PinvL1N | DSP_source,inverter_power_l1
+B,198,16,inverter_power_l2,,0,,,inverter_power_l2,0 W,1,0,vendor-documented,L:20,PinvL2N | DSP_source,inverter_power_l2
+B,199,16,rectifier_power_l1,,0,,,rectifier_power_l1,0 W,1,0,vendor-documented,L:20,PrecL1N | DSP_source,rectifier_power_l1
+B,200,16,rectifier_power_l2,,0,,,rectifier_power_l2,0 W,1,0,vendor-documented,L:20,PrecL2N | DSP_source,rectifier_power_l2
+B,201,16,grid_export_power_l1,,0,,,grid_export_power_l1,0 W,1,0,vendor-documented,L:20,Ptogrid_L1N | DSP_source,grid_export_power_l1
+B,202,16,grid_export_power_l2,,0,,,grid_export_power_l2,0 W,1,0,vendor-documented,L:20,Ptogrid_L2N | DSP_source,grid_export_power_l2
+B,203,16,grid_import_power_l1,,0,,,grid_import_power_l1,0 W,1,0,vendor-documented,L:20,Ptouser_L1N | DSP_source,grid_import_power_l1
+B,204,16,grid_import_power_l2,,0,,,grid_import_power_l2,0 W,1,0,vendor-documented,L:20,Ptouser_L2N | DSP_source,grid_import_power_l2
+B,205,,,,,,,,,,,vendor-documented,L:21,PF_T,
+B,206,,,,,,,,,,,vendor-documented,L:21,ACCouplePower_S,
+B,207,,,,,,,,,,,vendor-documented,L:21,ACCouplePower_T,
+B,208,,,,,,,,,,,vendor-documented,L:21,OnGridloadPowerS,
+B,209,,,,,,,,,,,vendor-documented,L:21,OnGridloadPowerT,
+B,210,16,quick_charge_remaining_seconds,,0,,,quick_charge_remaining,0.0 min,1,0.0,vendor-documented,L:21,Remainingseconds,Quick-charge remaining; unit asserted as seconds
+B,211,,,,,,,,,,,inferred,,,
+B,212,,,,,,,,,,,inferred,,,
+B,213,,,,,,,,,,,inferred,,,
+B,214,,,,,,,,,,,vendor-documented,L:21,uwNTCForINDC,
+B,215,,,,,,,,,,,vendor-documented,L:21,uwNTCForDCDCL,
+B,216,,,,,,,,,,,vendor-documented,L:21,uwNTCForDCDCH,
+B,217,16,pv4_voltage,,0,vpv4,,pv4_voltage,,,,vendor-documented,L:21,Vpv4,PV4/PV5/PV6 voltage and power
+B,218,16,pv5_voltage,,0,vpv5,,pv5_voltage,,,,vendor-documented,L:21,Vpv5,PV4/PV5/PV6 voltage and power
+B,219,16,pv6_voltage,,0,vpv6,,pv6_voltage,,,,vendor-documented,L:21,Vpv6,PV4/PV5/PV6 voltage and power
+B,220,16,pv4_power,,0,ppv4,,pv4_power,,,,vendor-documented,L:21,Ppv4,PV4/PV5/PV6 voltage and power
+B,221,16,pv5_power,,0,ppv5,,pv5_power,,,,vendor-documented,L:21,Ppv5,PV4/PV5/PV6 voltage and power
+B,222,16,pv6_power,,0,ppv6,,pv6_power,,,,vendor-documented,L:21,Ppv6,PV4/PV5/PV6 voltage and power
+B,223,16,epv4_day,,0,,,pv4_yield,,,,vendor-documented,L:21,Epv4_day,PV4/PV5/PV6 daily and lifetime yield
+B,224,32,epv4_all,,0,,,pv4_yield_lifetime,,,,vendor-documented,L:21,Epv4_allL,PV4/PV5/PV6 daily and lifetime yield
+B,225,,,,,,,,,,,vendor-documented,L:21,Epv4_allH,PV4/PV5/PV6 daily and lifetime yield
+B,226,16,epv5_day,,0,,,pv5_yield,,,,vendor-documented,L:21,Epv5_day,PV4/PV5/PV6 daily and lifetime yield
+B,227,32,epv5_all,,0,,,pv5_yield_lifetime,,,,vendor-documented,L:21,Epv5_allL,PV4/PV5/PV6 daily and lifetime yield
+B,228,,,,,,,,,,,vendor-documented,L:21,Epv5_allH,PV4/PV5/PV6 daily and lifetime yield
+B,229,16,epv6_day,,0,,,pv6_yield,,,,vendor-documented,L:21,Epv6_day,PV4/PV5/PV6 daily and lifetime yield
+B,230,32,epv6_all,,0,,,pv6_yield_lifetime,,,,vendor-documented,L:21,Epv6_allL,PV4/PV5/PV6 daily and lifetime yield
+B,231,,,,,,,,,,,vendor-documented,L:21,Epv6_allH,PV4/PV5/PV6 daily and lifetime yield
+B,232,16,smart_load_power,,0,,,smart_load_power,0 W,1,0,vendor-documented,L:21,SmartLoadPower,smart_load_power
+B,233,,,,,,,,,,,inferred,,,
+B,234,,,,,,,,,,,inferred,,,
+B,235,,,,,,,,,,,inferred,,,
+B,236,,,,,,,,,,,inferred,,,
+B,237,,,,,,,,,,,inferred,,,
+B,238,,,,,,,,,,,inferred,,,
+B,239,,,,,,,,,,,inferred,,,
+B,240,,,,,,,,,,,inferred,,,
+B,241,,,,,,,,,,,inferred,,,
+B,242,,,,,,,,,,,inferred,,,
+B,243,,,,,,,,,,,inferred,,,
+B,244,,,,,,,,,,,inferred,,,
+B,245,,,,,,,,,,,inferred,,,
+B,246,,,,,,,,,,,inferred,,,
+B,247,,,,,,,,,,,inferred,,,
+B,248,,,,,,,,,,,inferred,,,
+B,249,,,,,,,,,,,inferred,,,
+B,250,,,,,,,,,,,inferred,,,
+B,251,,,,,,,,,,,inferred,,,
+B,252,,,,,,,,,,,inferred,,,
+B,253,,,,,,,,,,,inferred,,,
+B,254,,,,,,,,,,,inferred,,,
+B,255,,,,,,,,,,,inferred,,,
+B,256,,,,,,,,,,,inferred,,,
+B,257,,,,,,,,,,,inferred,,,
+B,258,,,,,,,,,,,inferred,,,
+B,259,,,,,,,,,,,inferred,,,
+B,260,,,,,,,,,,,inferred,,,
+B,261,,,,,,,,,,,inferred,,,
+B,262,,,,,,,,,,,inferred,,,
+B,263,,,,,,,,,,,inferred,,,
+B,264,,,,,,,,,,,inferred,,,
+B,265,,,,,,,,,,,inferred,,,
+B,266,,,,,,,,,,,inferred,,,
+B,267,,,,,,,,,,,inferred,,,
+B,268,,,,,,,,,,,inferred,,,
+B,269,,,,,,,,,,,inferred,,,
+B,270,,,,,,,,,,,inferred,,,
+B,271,,,,,,,,,,,inferred,,,
+B,272,,,,,,,,,,,inferred,,,
+B,273,,,,,,,,,,,inferred,,,
+B,274,,,,,,,,,,,inferred,,,
+B,275,,,,,,,,,,,inferred,,,
+B,276,,,,,,,,,,,inferred,,,
+B,277,,,,,,,,,,,inferred,,,
+B,278,,,,,,,,,,,inferred,,,
+B,279,,,,,,,,,,,inferred,,,
+B,280,,,,,,,,,,,inferred,,,
+B,281,,,,,,,,,,,inferred,,,
+B,282,,,,,,,,,,,inferred,,,
+B,283,,,,,,,,,,,inferred,,,
+B,284,,,,,,,,,,,inferred,,,
+B,285,,,,,,,,,,,inferred,,,
+B,286,,,,,,,,,,,inferred,,,
+B,287,,,,,,,,,,,inferred,,,
+B,288,,,,,,,,,,,inferred,,,
+B,289,,,,,,,,,,,inferred,,,
+B,290,,,,,,,,,,,inferred,,,
+B,291,,,,,,,,,,,inferred,,,
+B,292,,,,,,,,,,,inferred,,,
+B,293,,,,,,,,,,,inferred,,,
+B,294,,,,,,,,,,,inferred,,,
+B,295,,,,,,,,,,,inferred,,,
+B,296,,,,,,,,,,,inferred,,,
+B,297,,,,,,,,,,,inferred,,,
+B,298,,,,,,,,,,,inferred,,,
+B,299,,,,,,,,,,,inferred,,,
+B,300,,,,,,,,,,,inferred,,,
+B,301,,,,,,,,,,,inferred,,,
+B,302,,,,,,,,,,,inferred,,,
+B,303,,,,,,,,,,,inferred,,,
+B,304,,,,,,,,,,,inferred,,,
+B,305,,,,,,,,,,,inferred,,,
+B,306,,,,,,,,,,,inferred,,,
+B,307,,,,,,,,,,,inferred,,,
+B,308,,,,,,,,,,,inferred,,,
+B,309,,,,,,,,,,,inferred,,,
+B,310,,,,,,,,,,,inferred,,,
+B,311,,,,,,,,,,,inferred,,,
+B,312,,,,,,,,,,,inferred,,,
+B,313,,,,,,,,,,,inferred,,,
+B,314,,,,,,,,,,,inferred,,,
+B,315,,,,,,,,,,,inferred,,,
+B,316,,,,,,,,,,,inferred,,,
+B,317,,,,,,,,,,,inferred,,,
+B,318,,,,,,,,,,,inferred,,,
+B,319,,,,,,,,,,,inferred,,,
+B,320,,,,,,,,,,,inferred,,,
+B,321,,,,,,,,,,,inferred,,,
+B,322,,,,,,,,,,,inferred,,,
+B,323,,,,,,,,,,,inferred,,,
+B,324,,,,,,,,,,,inferred,,,
+B,325,,,,,,,,,,,inferred,,,
+B,326,,,,,,,,,,,inferred,,,
+B,327,,,,,,,,,,,inferred,,,
+B,328,,,,,,,,,,,inferred,,,
+B,329,,,,,,,,,,,inferred,,,
+B,330,,,,,,,,,,,inferred,,,
+B,331,,,,,,,,,,,inferred,,,
+B,332,,,,,,,,,,,inferred,,,
+B,333,,,,,,,,,,,inferred,,,
+B,334,,,,,,,,,,,inferred,,,
+B,335,,,,,,,,,,,inferred,,,
+B,336,,,,,,,,,,,inferred,,,
+B,337,,,,,,,,,,,inferred,,,
+B,338,,,,,,,,,,,inferred,,,
+B,339,,,,,,,,,,,inferred,,,
+B,340,,,,,,,,,,,inferred,,,
+B,341,,,,,,,,,,,inferred,,,
+B,342,,,,,,,,,,,inferred,,,
+B,343,,,,,,,,,,,inferred,,,
+B,344,,,,,,,,,,,inferred,,,
+B,345,,,,,,,,,,,inferred,,,
+B,346,,,,,,,,,,,inferred,,,
+B,347,,,,,,,,,,,inferred,,,
+B,348,,,,,,,,,,,inferred,,,
+B,349,,,,,,,,,,,inferred,,,
+B,350,,,,,,,,,,,inferred,,,
+B,351,,,,,,,,,,,inferred,,,
+B,352,,,,,,,,,,,inferred,,,
+B,353,,,,,,,,,,,inferred,,,
+B,354,,,,,,,,,,,inferred,,,
+B,355,,,,,,,,,,,inferred,,,
+B,356,,,,,,,,,,,inferred,,,
+B,357,,,,,,,,,,,inferred,,,
+B,358,,,,,,,,,,,inferred,,,
+B,359,,,,,,,,,,,inferred,,,
+B,360,,,,,,,,,,,inferred,,,
+B,361,,,,,,,,,,,inferred,,,
+B,362,,,,,,,,,,,inferred,,,
+B,363,,,,,,,,,,,inferred,,,
+B,364,,,,,,,,,,,inferred,,,
+B,365,,,,,,,,,,,inferred,,,
+B,366,,,,,,,,,,,inferred,,,
+B,367,,,,,,,,,,,inferred,,,
+B,368,,,,,,,,,,,inferred,,,
+B,369,,,,,,,,,,,inferred,,,
+B,370,,,,,,,,,,,inferred,,,
+B,371,,,,,,,,,,,inferred,,,
+B,372,,,,,,,,,,,inferred,,,
+B,373,,,,,,,,,,,inferred,,,
+B,374,,,,,,,,,,,inferred,,,
+B,375,,,,,,,,,,,inferred,,,
+B,376,,,,,,,,,,,inferred,,,
+B,377,,,,,,,,,,,inferred,,,
+B,378,,,,,,,,,,,inferred,,,
+B,379,,,,,,,,,,,inferred,,,
+B,380,,,,,,,,,,,inferred,,,
+B,381,,,,,,,,,,,inferred,,,
+B,382,,,,,,,,,,,inferred,,,
+B,383,,,,,,,,,,,inferred,,,
+B,384,,,,,,,,,,,inferred,,,
+B,385,,,,,,,,,,,inferred,,,
+B,386,,,,,,,,,,,inferred,,,
+B,387,,,,,,,,,,,inferred,,,
+B,388,,,,,,,,,,,inferred,,,
+B,389,,,,,,,,,,,inferred,,,
+B,390,,,,,,,,,,,inferred,,,
+B,391,,,,,,,,,,,inferred,,,
+B,392,,,,,,,,,,,inferred,,,
+B,393,,,,,,,,,,,inferred,,,
+B,394,,,,,,,,,,,inferred,,,
+B,395,,,,,,,,,,,inferred,,,
+B,396,,,,,,,,,,,inferred,,,
+B,397,,,,,,,,,,,inferred,,,
+B,398,,,,,,,,,,,inferred,,,
+B,399,,,,,,,,,,,inferred,,,
+B,400,,,,,,,,,,,inferred,,,
+B,401,,,,,,,,,,,inferred,,,
+B,402,,,,,,,,,,,inferred,,,
+B,403,,,,,,,,,,,inferred,,,
+B,404,,,,,,,,,,,inferred,,,
+B,405,,,,,,,,,,,inferred,,,
+B,406,,,,,,,,,,,inferred,,,
+B,407,,,,,,,,,,,inferred,,,
+B,408,,,,,,,,,,,inferred,,,
+B,409,,,,,,,,,,,inferred,,,
+B,410,,,,,,,,,,,inferred,,,
+B,411,,,,,,,,,,,inferred,,,
+B,412,,,,,,,,,,,inferred,,,
+B,413,,,,,,,,,,,inferred,,,
+B,414,,,,,,,,,,,inferred,,,
+B,415,,,,,,,,,,,inferred,,,
+B,416,,,,,,,,,,,inferred,,,
+B,417,,,,,,,,,,,inferred,,,
+B,418,,,,,,,,,,,inferred,,,
+B,419,,,,,,,,,,,inferred,,,
+B,420,,,,,,,,,,,inferred,,,
+B,421,,,,,,,,,,,inferred,,,
+B,422,,,,,,,,,,,inferred,,,
+B,423,,,,,,,,,,,inferred,,,
+B,424,,,,,,,,,,,inferred,,,
+B,425,,,,,,,,,,,inferred,,,
+B,426,,,,,,,,,,,inferred,,,
+B,427,,,,,,,,,,,inferred,,,
+B,428,,,,,,,,,,,inferred,,,
+B,429,,,,,,,,,,,inferred,,,
+B,430,,,,,,,,,,,inferred,,,
+B,431,,,,,,,,,,,inferred,,,
+B,432,,,,,,,,,,,inferred,,,
+B,433,,,,,,,,,,,inferred,,,
+B,434,,,,,,,,,,,inferred,,,
+B,435,,,,,,,,,,,inferred,,,
+B,436,,,,,,,,,,,inferred,,,
+B,437,,,,,,,,,,,inferred,,,
+B,438,,,,,,,,,,,inferred,,,
+B,439,,,,,,,,,,,inferred,,,
+B,440,,,,,,,,,,,inferred,,,
+B,441,,,,,,,,,,,inferred,,,
+B,442,,,,,,,,,,,inferred,,,
+B,443,,,,,,,,,,,inferred,,,
+B,444,,,,,,,,,,,inferred,,,
+B,445,,,,,,,,,,,inferred,,,
+B,446,,,,,,,,,,,inferred,,,
+B,447,,,,,,,,,,,inferred,,,
+B,448,,,,,,,,,,,inferred,,,
+B,449,,,,,,,,,,,inferred,,,
+B,450,,,,,,,,,,,inferred,,,
+B,451,,,,,,,,,,,inferred,,,
+B,452,,,,,,,,,,,inferred,,,
+B,453,,,,,,,,,,,inferred,,,
+B,454,,,,,,,,,,,inferred,,,
+B,455,,,,,,,,,,,inferred,,,
+B,456,,,,,,,,,,,inferred,,,
+B,457,,,,,,,,,,,inferred,,,
+B,458,,,,,,,,,,,inferred,,,
+B,459,,,,,,,,,,,inferred,,,
+B,460,,,,,,,,,,,inferred,,,
+B,461,,,,,,,,,,,inferred,,,
+B,462,,,,,,,,,,,inferred,,,
+B,463,,,,,,,,,,,inferred,,,
+B,464,,,,,,,,,,,inferred,,,
+B,465,,,,,,,,,,,inferred,,,
+B,466,,,,,,,,,,,inferred,,,
+B,467,,,,,,,,,,,inferred,,,
+B,468,,,,,,,,,,,inferred,,,
+B,469,,,,,,,,,,,inferred,,,
+B,470,,,,,,,,,,,inferred,,,
+B,471,,,,,,,,,,,inferred,,,
+B,472,,,,,,,,,,,inferred,,,
+B,473,,,,,,,,,,,inferred,,,
+B,474,,,,,,,,,,,inferred,,,
+B,475,,,,,,,,,,,inferred,,,
+B,476,,,,,,,,,,,inferred,,,
+B,477,,,,,,,,,,,inferred,,,
+B,478,,,,,,,,,,,inferred,,,
+B,479,,,,,,,,,,,inferred,,,
+B,480,,,,,,,,,,,inferred,,,
+B,481,,,,,,,,,,,inferred,,,
+B,482,,,,,,,,,,,inferred,,,
+B,483,,,,,,,,,,,inferred,,,
+B,484,,,,,,,,,,,inferred,,,
+B,485,,,,,,,,,,,inferred,,,
+B,486,,,,,,,,,,,inferred,,,
+B,487,,,,,,,,,,,inferred,,,
+B,488,,,,,,,,,,,inferred,,,
+B,489,,,,,,,,,,,inferred,,,
+B,490,,,,,,,,,,,inferred,,,
+B,491,,,,,,,,,,,inferred,,,
+B,492,,,,,,,,,,,inferred,,,
+B,493,,,,,,,,,,,inferred,,,
+B,494,,,,,,,,,,,inferred,,,
+B,495,,,,,,,,,,,inferred,,,
+B,496,,,,,,,,,,,inferred,,,
+B,497,,,,,,,,,,,inferred,,,
+B,498,,,,,,,,,,,inferred,,,
+B,499,,,,,,,,,,,inferred,,,
+G,0,,,,,,,,,,,inferred,,,
+G,1,16,grid_voltage,,,gridRmsVolt,2463,grid_voltage,246.2 V,111,245.9 | 246.7,cloud-correlated,,,grid_voltage
+G,2,16,ups_voltage,,,upsRmsVolt,2448,ups_voltage,244.6 V,112,244.4 | 245.2,cloud-correlated,,,ups_voltage
+G,3,16,gen_voltage,,,genRmsVolt,9,generator_voltage,0.9 V,13,0.9 | 1.0,cloud-correlated,,,gen_voltage
+G,4,16,grid_l1_voltage,,,gridL1RmsVolt,1231,grid_voltage_l1,123.0 V,79,123.0 | 123.4,cloud-correlated,,,grid_l1_voltage
+G,5,16,grid_l2_voltage,,,gridL2RmsVolt,1227,grid_voltage_l2,122.7 V,86,122.4 | 122.9,cloud-correlated,,,grid_l2_voltage
+G,6,16,ups_l1_voltage,,,upsL1RmsVolt,1225,load_voltage_l1,122.3 V,78,122.3 | 122.7,cloud-correlated,,,ups_l1_voltage
+G,7,16,ups_l2_voltage,,,upsL2RmsVolt,1222,load_voltage_l2,122.2 V,92,121.8 | 122.4,cloud-correlated,,,ups_l2_voltage
+G,8,16,gen_l1_voltage,,,genL1RmsVolt,7,generator_voltage_l1,0.7 V,32,0.6 | 0.7,cloud-correlated,,,gen_l1_voltage
+G,9,16,gen_l2_voltage,,,genL2RmsVolt,7,generator_voltage_l2,0.7 V,31,0.7 | 0.8,cloud-correlated,,,gen_l2_voltage
+G,10,16,grid_l1_current,,,gridL1RmsCurr,0,grid_current_l1,9.2 A,138,8.9 | 13.9,cloud-correlated,,,grid_l1_current
+G,11,16,grid_l2_current,,,gridL2RmsCurr,0,grid_current_l2,11.2 A,132,10.0 | 14.1,cloud-correlated,,,grid_l2_current
+G,12,16,load_l1_current,,,loadL1RmsCurr,8,load_current_l1,0.8 A,45,0.7 | 0.8,cloud-correlated,,,load_l1_current
+G,13,16,load_l2_current,,,loadL2RmsCurr,16,load_current_l2,1.6 A,53,1.5 | 1.6,cloud-correlated,,,load_l2_current
+G,14,16,gen_l1_current,,,genL1RmsCurr,17,generator_current_l1,1.7 A,53,1.7 | 1.9,cloud-correlated,,,gen_l1_current
+G,15,16,gen_l2_current,,,genL2RmsCurr,6,generator_current_l2,0.6 A,70,0.5 | 0.8,cloud-correlated,,,gen_l2_current
+G,16,16,ups_l1_current,,,upsL1RmsCurr,161,ups_current_l1,16.2 A,118,11.2 | 17.3,cloud-correlated,,,ups_l1_current
+G,17,16,ups_l2_current,,,upsL2RmsCurr,237,ups_current_l2,23.2 A,146,19.7 | 30.8,cloud-correlated,,,ups_l2_current
+G,18,16,smart_port1_l1_current,,,smartLoad1L1RmsCurr,13,smart_port1_current_l1,1.3 A,76,1.3 | 2.7,cloud-correlated,,,smart_port1_l1_current
+G,19,16,smart_port1_l2_current,,,smartLoad1L2RmsCurr,25,smart_port1_current_l2,2.6 A,66,2.5 | 3.4,cloud-correlated,,,smart_port1_l2_current
+G,20,16,smart_port2_l1_current,,,smartLoad2L1RmsCurr,2,smart_port2_current_l1,,,,cloud-correlated,,,smart_port2_l1_current
+G,21,16,smart_port2_l2_current,,,smartLoad2L2RmsCurr,1,smart_port2_current_l2,,,,cloud-correlated,,,smart_port2_l2_current
+G,22,16,smart_port3_l1_current,,,smartLoad3L1RmsCurr,4,smart_port3_current_l1,,,,cloud-correlated,,,smart_port3_l1_current
+G,23,16,smart_port3_l2_current,,,smartLoad3L2RmsCurr,5,smart_port3_current_l2,,,,cloud-correlated,,,smart_port3_l2_current
+G,24,16,smart_port4_l1_current,,,smartLoad4L1RmsCurr,3,smart_port4_current_l1,,,,cloud-correlated,,,smart_port4_l1_current
+G,25,16,smart_port4_l2_current,,,smartLoad4L2RmsCurr,2,smart_port4_current_l2,,,,cloud-correlated,,,smart_port4_l2_current
+G,26,16,grid_l1_power,,,gridL1ActivePower,-424,grid_power_l1,-504.0 W,153,-1216.0 | -105.0,cloud-correlated,,,grid_l1_power
+G,27,16,grid_l2_power,,,gridL2ActivePower,406,grid_power_l2,354.0 W,152,168.0 | 918.0,cloud-correlated,,,grid_l2_power
+G,28,16,load_l1_power,,,loadL1ActivePower,0,load_power_l1,0.0 W,1,0.0,cloud-correlated,,,load_l1_power
+G,29,16,load_l2_power,,,loadL2ActivePower,0,load_power_l2,0.0 W,1,0.0,cloud-correlated,,,load_l2_power
+G,30,16,gen_l1_power,,,genL1ActivePower,0,generator_power_l1,0.0 W,1,0.0,cloud-correlated,,,gen_l1_power
+G,31,16,gen_l2_power,,,genL2ActivePower,0,generator_power_l2,0.0 W,1,0.0,cloud-correlated,,,gen_l2_power
+G,32,16,ups_l1_power,,,upsL1ActivePower,1727,ups_power_l1,1729.0 W,147,955.0 | 2237.0,cloud-correlated,,,ups_l1_power
+G,33,16,ups_l2_power,,,upsL2ActivePower,2628,ups_power_l2,2662.0 W,154,2219.0 | 3584.0,cloud-correlated,,,ups_l2_power
+G,34,16,smart_load1_l1_power,,,smartLoad1L1ActivePower,0,smart_load1_power_l1,,,,cloud-correlated,,,smart_load1_l1_power
+G,35,16,smart_load1_l2_power,,,smartLoad1L2ActivePower,0,smart_load1_power_l2,,,,cloud-correlated,,,smart_load1_l2_power
+G,36,16,smart_load2_l1_power,,,smartLoad2L1ActivePower,0,smart_load2_power_l1,,,,cloud-correlated,,,smart_load2_l1_power
+G,37,16,smart_load2_l2_power,,,smartLoad2L2ActivePower,0,smart_load2_power_l2,,,,cloud-correlated,,,smart_load2_l2_power
+G,38,16,smart_load3_l1_power,,,smartLoad3L1ActivePower,0,smart_load3_power_l1,,,,cloud-correlated,,,smart_load3_l1_power
+G,39,16,smart_load3_l2_power,,,smartLoad3L2ActivePower,0,smart_load3_power_l2,,,,cloud-correlated,,,smart_load3_l2_power
+G,40,16,smart_load4_l1_power,,,smartLoad4L1ActivePower,0,smart_load4_power_l1,,,,cloud-correlated,,,smart_load4_l1_power
+G,41,16,smart_load4_l2_power,,,smartLoad4L2ActivePower,0,smart_load4_power_l2,,,,cloud-correlated,,,smart_load4_l2_power
+G,42,16,load_energy_today_l1,,,eLoadTodayL1,0,load_l1,,,,cloud-correlated,,,load_energy_today_l1
+G,43,16,load_energy_today_l2,,,eLoadTodayL2,0,load_l2,,,,cloud-correlated,,,load_energy_today_l2
+G,44,16,ups_energy_today_l1,,,eUpsTodayL1,628,ups_l1,,,,cloud-correlated,,,ups_energy_today_l1
+G,45,16,ups_energy_today_l2,,,eUpsTodayL2,0,ups_l2,,,,cloud-correlated,,,ups_energy_today_l2
+G,46,16,grid_export_today_l1,,,eToGridTodayL1,253,grid_export_l1,,,,cloud-correlated,,,grid_export_today_l1
+G,47,16,grid_export_today_l2,,,eToGridTodayL2,0,grid_export_l2,,,,cloud-correlated,,,grid_export_today_l2
+G,48,16,grid_import_today_l1,,,eToUserTodayL1,581,grid_import_l1,,,,cloud-correlated,,,grid_import_today_l1
+G,49,16,grid_import_today_l2,,,eToUserTodayL2,0,grid_import_l2,,,,cloud-correlated,,,grid_import_today_l2
+G,50,,,,,,,,,,,inferred,,,Asserted generator daily-energy L1/L2
+G,51,,,,,,,,,,,inferred,,,Asserted generator daily-energy L1/L2
+G,52,16,smart_load1_energy_today_l1,,,eSmartLoad1TodayL1,0,smart_load1_l1,,,,cloud-correlated,,,smart_load1_energy_today_l1
+G,53,16,smart_load1_energy_today_l2,,,eSmartLoad1TodayL2,0,smart_load1_l2,,,,cloud-correlated,,,smart_load1_energy_today_l2
+G,54,16,smart_load2_energy_today_l1,,,eSmartLoad2TodayL1,0,smart_load2_l1,,,,cloud-correlated,,,smart_load2_energy_today_l1
+G,55,16,smart_load2_energy_today_l2,,,eSmartLoad2TodayL2,0,smart_load2_l2,,,,cloud-correlated,,,smart_load2_energy_today_l2
+G,56,16,smart_load3_energy_today_l1,,,eSmartLoad3TodayL1,0,smart_load3_l1,,,,cloud-correlated,,,smart_load3_energy_today_l1
+G,57,16,smart_load3_energy_today_l2,,,eSmartLoad3TodayL2,0,smart_load3_l2,,,,cloud-correlated,,,smart_load3_energy_today_l2
+G,58,16,smart_load4_energy_today_l1,,,eSmartLoad4TodayL1,0,smart_load4_l1,,,,cloud-correlated,,,smart_load4_energy_today_l1
+G,59,16,smart_load4_energy_today_l2,,,eSmartLoad4TodayL2,0,smart_load4_l2,,,,cloud-correlated,,,smart_load4_energy_today_l2
+G,60,16,ac_couple1_energy_today_l1,,,eACcouple1TodayL1,336,ac_couple1_l1,,,,cloud-correlated,,,ac_couple1_energy_today_l1
+G,61,16,ac_couple1_energy_today_l2,,,eACcouple1TodayL2,0,ac_couple1_l2,,,,cloud-correlated,,,ac_couple1_energy_today_l2
+G,62,16,ac_couple2_energy_today_l1,,,eACcouple2TodayL1,0,ac_couple2_l1,,,,cloud-correlated,,,ac_couple2_energy_today_l1
+G,63,16,ac_couple2_energy_today_l2,,,eACcouple2TodayL2,0,ac_couple2_l2,,,,cloud-correlated,,,ac_couple2_energy_today_l2
+G,64,16,ac_couple3_energy_today_l1,,,eACcouple3TodayL1,0,ac_couple3_l1,,,,cloud-correlated,,,ac_couple3_energy_today_l1
+G,65,16,ac_couple3_energy_today_l2,,,eACcouple3TodayL2,0,ac_couple3_l2,,,,cloud-correlated,,,ac_couple3_energy_today_l2
+G,66,16,ac_couple4_energy_today_l1,,,eACcouple4TodayL1,0,ac_couple4_l1,,,,cloud-correlated,,,ac_couple4_energy_today_l1
+G,67,16,ac_couple4_energy_today_l2,,,eACcouple4TodayL2,0,ac_couple4_l2,,,,cloud-correlated,,,ac_couple4_energy_today_l2
+G,68,32,load_energy_total_l1,,,eLoadTotalL1,107367,load_lifetime_l1,,,,cloud-correlated,,,load_energy_total_l1
+G,69,,,,,,,,,,,inferred,,,Load/UPS/export/import L1/L2 lifetime-energy U32 pairs
+G,70,32,load_energy_total_l2,,,eLoadTotalL2,0,load_lifetime_l2,,,,cloud-correlated,,,load_energy_total_l2
+G,71,,,,,,,,,,,inferred,,,Load/UPS/export/import L1/L2 lifetime-energy U32 pairs
+G,72,32,ups_energy_total_l1,,,eUpsTotalL1,518855,ups_lifetime_l1,,,,cloud-correlated,,,ups_energy_total_l1
+G,73,,,,,,,,,,,inferred,,,Load/UPS/export/import L1/L2 lifetime-energy U32 pairs
+G,74,32,ups_energy_total_l2,,,eUpsTotalL2,0,ups_lifetime_l2,,,,cloud-correlated,,,ups_energy_total_l2
+G,75,,,,,,,,,,,inferred,,,Load/UPS/export/import L1/L2 lifetime-energy U32 pairs
+G,76,32,grid_export_total_l1,,,eToGridTotalL1,260390,grid_export_lifetime_l1,,,,cloud-correlated,,,grid_export_total_l1
+G,77,,,,,,,,,,,inferred,,,Load/UPS/export/import L1/L2 lifetime-energy U32 pairs
+G,78,32,grid_export_total_l2,,,eToGridTotalL2,0,grid_export_lifetime_l2,,,,cloud-correlated,,,grid_export_total_l2
+G,79,,,,,,,,,,,inferred,,,Load/UPS/export/import L1/L2 lifetime-energy U32 pairs
+G,80,32,grid_import_total_l1,,,eToUserTotalL1,442800,grid_import_lifetime_l1,,,,cloud-correlated,,,grid_import_total_l1
+G,81,,,,,,,,,,,inferred,,,Load/UPS/export/import L1/L2 lifetime-energy U32 pairs
+G,82,32,grid_import_total_l2,,,eToUserTotalL2,0,grid_import_lifetime_l2,,,,cloud-correlated,,,grid_import_total_l2
+G,83,,,,,,,,,,,inferred,,,Load/UPS/export/import L1/L2 lifetime-energy U32 pairs
+G,84,,,,,,,,,,,inferred,,,Asserted generator L1/L2 lifetime-energy U32 pairs
+G,85,,,,,,,,,,,inferred,,,Asserted generator L1/L2 lifetime-energy U32 pairs
+G,86,,,,,,,,,,,inferred,,,Asserted generator L1/L2 lifetime-energy U32 pairs
+G,87,,,,,,,,,,,inferred,,,Asserted generator L1/L2 lifetime-energy U32 pairs
+G,88,32,smart_load1_energy_total_l1,,,eSmartLoad1TotalL1,0,smart_load1_lifetime_l1,,,,cloud-correlated,,,smart_load1_energy_total_l1
+G,89,,,,,,,,,,,inferred,,,Smart-load ports 1-4 L1/L2 lifetime-energy U32 pairs
+G,90,32,smart_load1_energy_total_l2,,,eSmartLoad1TotalL2,0,smart_load1_lifetime_l2,,,,cloud-correlated,,,smart_load1_energy_total_l2
+G,91,,,,,,,,,,,inferred,,,Smart-load ports 1-4 L1/L2 lifetime-energy U32 pairs
+G,92,32,smart_load2_energy_total_l1,,,eSmartLoad2TotalL1,0,smart_load2_lifetime_l1,,,,cloud-correlated,,,smart_load2_energy_total_l1
+G,93,,,,,,,,,,,inferred,,,Smart-load ports 1-4 L1/L2 lifetime-energy U32 pairs
+G,94,32,smart_load2_energy_total_l2,,,eSmartLoad2TotalL2,0,smart_load2_lifetime_l2,,,,cloud-correlated,,,smart_load2_energy_total_l2
+G,95,,,,,,,,,,,inferred,,,Smart-load ports 1-4 L1/L2 lifetime-energy U32 pairs
+G,96,32,smart_load3_energy_total_l1,,,eSmartLoad3TotalL1,0,smart_load3_lifetime_l1,,,,cloud-correlated,,,smart_load3_energy_total_l1
+G,97,,,,,,,,,,,inferred,,,Smart-load ports 1-4 L1/L2 lifetime-energy U32 pairs
+G,98,32,smart_load3_energy_total_l2,,,eSmartLoad3TotalL2,0,smart_load3_lifetime_l2,,,,cloud-correlated,,,smart_load3_energy_total_l2
+G,99,,,,,,,,,,,inferred,,,Smart-load ports 1-4 L1/L2 lifetime-energy U32 pairs
+G,100,32,smart_load4_energy_total_l1,,,eSmartLoad4TotalL1,0,smart_load4_lifetime_l1,,,,cloud-correlated,,,smart_load4_energy_total_l1
+G,101,,,,,,,,,,,inferred,,,Smart-load ports 1-4 L1/L2 lifetime-energy U32 pairs
+G,102,32,smart_load4_energy_total_l2,,,eSmartLoad4TotalL2,0,smart_load4_lifetime_l2,,,,cloud-correlated,,,smart_load4_energy_total_l2
+G,103,,,,,,,,,,,inferred,,,Smart-load ports 1-4 L1/L2 lifetime-energy U32 pairs
+G,104,32,ac_couple1_energy_total_l1,,,eACcouple1TotalL1,323889,ac_couple1_lifetime_l1,,,,cloud-correlated,,,ac_couple1_energy_total_l1
+G,105,,,,,,,,,,,inferred,,,AC-couple ports 1-4 L1/L2 lifetime-energy U32 pairs
+G,106,32,ac_couple1_energy_total_l2,,,eACcouple1TotalL2,0,ac_couple1_lifetime_l2,,,,cloud-correlated,,,ac_couple1_energy_total_l2
+G,107,,,,,,,,,,,inferred,,,AC-couple ports 1-4 L1/L2 lifetime-energy U32 pairs
+G,108,32,ac_couple2_energy_total_l1,,,eACcouple2TotalL1,0,ac_couple2_lifetime_l1,,,,cloud-correlated,,,ac_couple2_energy_total_l1
+G,109,,,,,,,,,,,inferred,,,AC-couple ports 1-4 L1/L2 lifetime-energy U32 pairs
+G,110,32,ac_couple2_energy_total_l2,,,eACcouple2TotalL2,0,ac_couple2_lifetime_l2,,,,cloud-correlated,,,ac_couple2_energy_total_l2
+G,111,,,,,,,,,,,inferred,,,AC-couple ports 1-4 L1/L2 lifetime-energy U32 pairs
+G,112,32,ac_couple3_energy_total_l1,,,eACcouple3TotalL1,0,ac_couple3_lifetime_l1,,,,cloud-correlated,,,ac_couple3_energy_total_l1
+G,113,,,,,,,,,,,inferred,,,AC-couple ports 1-4 L1/L2 lifetime-energy U32 pairs
+G,114,32,ac_couple3_energy_total_l2,,,eACcouple3TotalL2,0,ac_couple3_lifetime_l2,,,,cloud-correlated,,,ac_couple3_energy_total_l2
+G,115,,,,,,,,,,,inferred,,,AC-couple ports 1-4 L1/L2 lifetime-energy U32 pairs
+G,116,32,ac_couple4_energy_total_l1,,,eACcouple4TotalL1,0,ac_couple4_lifetime_l1,,,,cloud-correlated,,,ac_couple4_energy_total_l1
+G,117,,,,,,,,,,,inferred,,,AC-couple ports 1-4 L1/L2 lifetime-energy U32 pairs
+G,118,32,ac_couple4_energy_total_l2,,,eACcouple4TotalL2,0,ac_couple4_lifetime_l2,,,,cloud-correlated,,,ac_couple4_energy_total_l2
+G,119,,,,,,,,,,,inferred,,,AC-couple ports 1-4 L1/L2 lifetime-energy U32 pairs
+G,120,,,,,,,,,,,inferred,,,
+G,121,,,,,,,,,,,inferred,,,
+G,122,,,,,,,,,,,inferred,,,
+G,123,,,,,,,,,,,inferred,,,
+G,124,,,,,,,,,,,inferred,,,
+G,125,,,,,,,,,,,inferred,,,
+G,126,,,,,,,,,,,inferred,,,
+G,127,,,,,,,,,,,inferred,,,
+G,128,16,phase_lock_frequency,,,phaseLockFreq,6002,phase_lock_frequency,60.02 Hz,24,59.98 | 60.06,cloud-correlated,,,phase_lock_frequency
+G,129,16,grid_frequency,,,gridFreq,5999,frequency,59.99 Hz,102,59.96 | 60.02,cloud-correlated,,,grid_frequency
+G,130,16,gen_frequency,,,genFreq,0,generator_frequency,0.0 Hz,1,0.0,cloud-correlated,,,gen_frequency
+G,131,,,,,,,,,,,inferred,,,
+G,134,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,135,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,136,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,137,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,138,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,139,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,140,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,141,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,142,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,143,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,144,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,145,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,146,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,147,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,148,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,149,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,150,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,151,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,152,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,153,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,154,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,155,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,156,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,157,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,158,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,159,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,160,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,161,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,162,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,163,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,164,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,165,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,166,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,167,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,168,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,169,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,170,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,171,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,172,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,173,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,174,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,175,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,176,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,177,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,178,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,179,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,180,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,181,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,182,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,183,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,184,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,185,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,186,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,187,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,188,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,189,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,190,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,191,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,192,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,193,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,194,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,195,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,196,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,197,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,198,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,199,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,200,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,201,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,202,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,203,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,204,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,205,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,206,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,207,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,208,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,209,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,210,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,211,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,212,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,213,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,214,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,215,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,216,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,217,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,218,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,219,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,220,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,221,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,222,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,223,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,224,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,225,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,226,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,227,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,228,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,229,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,230,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,231,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,232,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,233,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,234,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,235,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,236,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,237,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,238,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,239,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,240,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,241,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,242,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,243,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,244,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,245,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,246,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,247,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,248,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,249,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,250,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,251,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,252,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253
+G,253,,,,,,,,,,,inferred,,,Exact mirror of GB-H134-H253

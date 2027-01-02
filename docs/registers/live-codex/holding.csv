@@ -1,0 +1,2092 @@
+device,address,raw,main_names,main_keys,cloud_fields,evidence,ha_key,ha_state,history_n,history_bounds,grade,vendor,Codex_vendor_or_fw,Opus_preferred
+A,0,withheld,,,,,,,,,inferred,,,HOLD_MODEL
+A,1,withheld,,,,,,,,,inferred,,,Model rating bits and FlexBOSS offset bit
+A,2,withheld,,,,,,,,,inferred,,,SN[0]-Year
+A,3,withheld,,,,,,,,,inferred,,,SN[2]-week
+A,4,withheld,,,,,,,,,inferred,,,SN[4]-Productcode
+A,5,withheld,,,,,,,,,inferred,,,SN[6]-Productcode
+A,6,withheld,,,,,,,,,inferred,,,SN[8]-batchnumber
+A,7,16742,,,,,,,,,vendor-documented,L:23,FWCode0_1,HOLD_FW_CODE
+A,8,16961,,,,,,,,,vendor-documented,L:23,FWCode2_3,
+A,9,9987,com_protocol_version,HOLD_COM_VERSION,,single,,,,,vendor-documented,L:23,SlaveVer_ComVer,SlaveVer
+A,10,295,controller_version,HOLD_CONTROLLER_VERSION,,single,,,,,vendor-documented,L:23,CntlVer_FWVer,CntlVer
+A,11,1,,,,,,,,,vendor-documented,L:24,ResetSetting,ResetSetting.EnergyRecordClr
+A,12,withheld,,,,,,,,,vendor-documented,L:24,YearMonth,Time_Year
+A,13,withheld,,,,,,,,,vendor-documented,L:24,DayHour,Time_Date
+A,14,withheld,,,,,,,,,vendor-documented,L:24,MinuteSecond,Time_Minute
+A,15,withheld,modbus_address,HOLD_COM_ADDR,,single,,,,,vendor-documented,L:24,ComAddr,ComAddr
+A,16,1,language,HOLD_LANGUAGE,HOLD_LANGUAGE=1,single,,,,,cloud-correlated,L:24,Language,Language
+A,17,0,,,,,,,,,inferred,,,
+A,18,0,,,,,,,,,inferred,,,
+A,19,2092,device_type_code,HOLD_DEVICE_TYPE_CODE,BIT_DEVICE_TYPE_ODM=4 | BIT_MACHINE_TYPE=0 | HOLD_DEVICE_TYPE_CODE=2092,single,device_type_code,2092,1,2092,cloud-correlated,L:24,DeviceType,BIT_DEVICE_TYPE_ODM
+A,20,0,pv_input_mode,HOLD_PV_INPUT_MODE,HOLD_PV_INPUT_MODE=0,single,pv_input_mode,NO PV,1,NO PV,live-confirmed,L:24-25 E:14 #799,PVInputModel,PVInputModel
+A,21,65237,eps_enable | overload_derate_enable | drms_enable | lvrt_enable | anti_island_enable | neutral_detect_enable | grid_on_power_soft_start | ac_charge_enable | seamless_switching_enable | power_on | forced_discharge_enable | forced_charge_enable | isolation_detect_enable | gfci_enable | dci_enable | feed_in_grid_enable,FUNC_EPS_EN | FUNC_OVF_LOAD_DERATE_EN | FUNC_DRMS_EN | FUNC_LVRT_EN | FUNC_ANTI_ISLAND_EN | FUNC_NEUTRAL_DETECT_EN | FUNC_GRID_ON_POWER_SS_EN | FUNC_AC_CHARGE | FUNC_SW_SEAMLESSLY_EN | FUNC_SET_TO_STANDBY | FUNC_FORCED_DISCHG_EN | FUNC_FORCED_CHG_EN | FUNC_ISO_EN | FUNC_GFCI_EN | FUNC_DCI_EN | FUNC_FEED_IN_GRID_EN,FUNC_AC_CHARGE=true | FUNC_ANTI_ISLAND_EN=true | FUNC_DCI_EN=true | FUNC_DRMS_EN=true | FUNC_EPS_EN=true | FUNC_FEED_IN_GRID_EN=true | FUNC_FORCED_CHG_EN=true | FUNC_FORCED_DISCHG_EN=true | FUNC_GFCI_EN=true | FUNC_GRID_ON_POWER_SS_EN=true | FUNC_ISO_EN=true | FUNC_LSP_AC_CHARGE=false | FUNC_LSP_BAT_ACTIVATION_EN=true | FUNC_LSP_BYPASS_EN=true | FUNC_LSP_BYPASS_MODE_EN=true | FUNC_LSP_CHARGE_PRIORITY_EN=true | FUNC_LSP_FAN_CHECK_EN=true | FUNC_LSP_ISO_EN=false | FUNC_LSP_LCD_REMOTE_DIS_CHG_EN=true | FUNC_LSP_SELF_CONSUMPTION_EN=true | FUNC_LSP_SET_TO_STANDBY=true | FUNC_LSP_WHOLE_DAY_SCHEDULE_EN=false | FUNC_LVRT_EN=false | FUNC_NEUTRAL_DETECT_EN=false | FUNC_OVF_LOAD_DERATE_EN=false | FUNC_SET_TO_STANDBY=true | FUNC_SW_SEAMLESSLY_EN=false,single,,,,,cloud-correlated,L:25-26,FuncEn | AC_charge_bit7_inert,FuncEn.EPSEn
+A,22,1400,pv_start_voltage,HOLD_START_PV_VOLT,HOLD_START_PV_VOLT=140,single,pv_start_voltage,140 V,1,140,cloud-correlated,L:26,StartPVVolt,StartPVVolt
+A,23,300,grid_connection_wait_time,HOLD_CONNECT_TIME,HOLD_CONNECT_TIME=300,single,,,,,cloud-correlated,L:26,ConnectTime,ConnectTime
+A,24,300,grid_reconnection_wait_time,HOLD_RECONNECT_TIME,HOLD_RECONNECT_TIME=300,single,,,,,cloud-correlated,L:26,ReconnectTime,ReconnectTime
+A,25,2200,grid_voltage_connection_low,HOLD_GRID_VOLT_CONN_LOW,HOLD_GRID_VOLT_CONN_LOW=220,single,,,,,cloud-correlated,L:26,GridVoltConnLow,GridVoltConnLow
+A,26,2520,lsp_whole_bypass_1_enable | lsp_whole_bypass_2_enable | lsp_whole_bypass_3_enable | lsp_whole_battery_first_1_enable | lsp_whole_battery_first_2_enable | lsp_whole_battery_first_3_enable | lsp_whole_self_consumption_1_enable | lsp_whole_self_consumption_2_enable | lsp_whole_self_consumption_3_enable | lsp_battery_volt_or_soc,FUNC_LSP_WHOLE_BYPASS_1_EN | FUNC_LSP_WHOLE_BYPASS_2_EN | FUNC_LSP_WHOLE_BYPASS_3_EN | FUNC_LSP_WHOLE_BAT_FIRST_1_EN | FUNC_LSP_WHOLE_BAT_FIRST_2_EN | FUNC_LSP_WHOLE_BAT_FIRST_3_EN | FUNC_LSP_WHOLE_SELF_CONSUMPTION_1_EN | FUNC_LSP_WHOLE_SELF_CONSUMPTION_2_EN | FUNC_LSP_WHOLE_SELF_CONSUMPTION_3_EN | FUNC_LSP_BATT_VOLT_OR_SOC,FUNC_LSP_BATT_VOLT_OR_SOC=false | FUNC_LSP_WHOLE_BAT_FIRST_1_EN=true | FUNC_LSP_WHOLE_BAT_FIRST_2_EN=true | FUNC_LSP_WHOLE_BAT_FIRST_3_EN=false | FUNC_LSP_WHOLE_BYPASS_1_EN=false | FUNC_LSP_WHOLE_BYPASS_2_EN=false | FUNC_LSP_WHOLE_BYPASS_3_EN=false | FUNC_LSP_WHOLE_SELF_CONSUMPTION_1_EN=true | FUNC_LSP_WHOLE_SELF_CONSUMPTION_2_EN=true | FUNC_LSP_WHOLE_SELF_CONSUMPTION_3_EN=true | HOLD_GRID_VOLT_CONN_HIGH=252,single,,,,,cloud-correlated,L:26,GridVoltConnHigh,GridVoltConnHigh
+A,27,4500,grid_frequency_connection_low,HOLD_GRID_FREQ_CONN_LOW,HOLD_GRID_FREQ_CONN_LOW=45,single,,,,,cloud-correlated,L:26,GridFreqConnLow,GridFreqConnLow
+A,28,6500,grid_frequency_connection_high,HOLD_GRID_FREQ_CONN_HIGH,HOLD_GRID_FREQ_CONN_HIGH=65,single,,,,,cloud-correlated,L:26,GridFreqConnHigh,GridFreqConnHigh
+A,29,2112,,,HOLD_GRID_VOLT_LIMIT1_LOW=211.2,single,,,,,cloud-correlated,L:26,GridVoltLimit1Low,GridVoltLimit1Low
+A,30,2640,,,HOLD_GRID_VOLT_LIMIT1_HIGH=264,single,,,,,cloud-correlated,L:27,GridVoltLimit1High,GridVoltLimit1High
+A,31,2100,,,HOLD_GRID_VOLT_LIMIT1_LOW_TIME=2100,window,,,,,cloud-correlated,L:27,GridVoltLimit1LowTime,GridVoltLimit1LowTime
+A,32,1300,,,HOLD_GRID_VOLT_LIMIT1_HIGH_TIME=1300,window,,,,,cloud-correlated,L:27,GridVoltLimit1HighTime,GridVoltLimit1HighTime
+A,33,1200,,,HOLD_GRID_VOLT_LIMIT2_LOW=120,window,,,,,cloud-correlated,L:27,GridVoltLimit2Low,GridVoltLimit2Low
+A,34,2880,,,HOLD_GRID_VOLT_LIMIT2_HIGH=288,window,,,,,cloud-correlated,L:27,GridVoltLimit2High,GridVoltLimit2High
+A,35,200,,,HOLD_GRID_VOLT_LIMIT2_LOW_TIME=200,window,,,,,cloud-correlated,L:27,GridVoltLimit2LowTime,GridVoltLimit2LowTime
+A,36,16,,,HOLD_GRID_VOLT_LIMIT2_HIGH_TIME=16,window,,,,,cloud-correlated,L:27,GridVoltLimit2HighTime,GridVoltLimit2HighTime
+A,37,1200,,,HOLD_GRID_VOLT_LIMIT3_LOW=120,window,,,,,cloud-correlated,L:27,GridVoltLimit3Low,GridVoltLimit3Low
+A,38,2880,,,HOLD_GRID_VOLT_LIMIT3_HIGH=288,window,,,,,cloud-correlated,L:27,GridVoltLimit3High,GridVoltLimit3High
+A,39,200,,,HOLD_GRID_VOLT_LIMIT3_LOW_TIME=200,window,,,,,cloud-correlated,L:27,GridVoltLimit3LowTime,GridVoltLimit3LowTime
+A,40,16,,,HOLD_GRID_VOLT_LIMIT3_HIGH_TIME=16,window,,,,,cloud-correlated,L:27,GridVoltLimit3HighTime,GridVoltLimit3HighTime
+A,41,2640,,,HOLD_GRID_VOLT_MOV_AVG_HIGH=264,window,,,,,cloud-correlated,L:27,GridVoltMovAvgHigh,GridVoltMovAvgHigh
+A,42,4500,,,HOLD_GRID_FREQ_LIMIT1_LOW=45,window,,,,,cloud-correlated,L:28,GridFreqLimit1Low,GridFreqLimit1Low
+A,43,6500,,,HOLD_GRID_FREQ_LIMIT1_HIGH=65,window,,,,,cloud-correlated,L:28,GridFreqLimit1High,GridFreqLimit1High
+A,44,30000,,,HOLD_GRID_FREQ_LIMIT1_LOW_TIME=30000,window,,,,,cloud-correlated,L:28,GridFreqLimit1LowTime,GridFreqLimit1LowTime
+A,45,30000,,,HOLD_GRID_FREQ_LIMIT1_HIGH_TIME=30000,window,,,,,cloud-correlated,L:28,GridFreqLimit1HighTime,GridFreqLimit1HighTime
+A,46,4500,,,HOLD_GRID_FREQ_LIMIT2_LOW=45,window,,,,,cloud-correlated,L:28,GridFreqLimit2Low,GridFreqLimit2Low
+A,47,6500,,,HOLD_GRID_FREQ_LIMIT2_HIGH=65,window,,,,,cloud-correlated,L:28,GridFreqLimit2High,GridFreqLimit2High
+A,48,16,,,HOLD_GRID_FREQ_LIMIT2_LOW_TIME=16,window,,,,,cloud-correlated,L:28,GridFreqLimit2LowTime,GridFreqLimit2LowTime
+A,49,16,,,HOLD_GRID_FREQ_LIMIT2_HIGH_TIME=16,window,,,,,cloud-correlated,L:28,GridFreqLimit2HighTime,GridFreqLimit2HighTime
+A,50,4500,,,HOLD_GRID_FREQ_LIMIT3_LOW=45,window,,,,,cloud-correlated,L:28,GridFreqLimit3Low,GridFreqLimit3Low
+A,51,6500,,,HOLD_GRID_FREQ_LIMIT3_HIGH=65,window,,,,,cloud-correlated,L:28,GridFreqLimit3High,GridFreqLimit3High
+A,52,16,,,HOLD_GRID_FREQ_LIMIT3_LOW_TIME=16,window,,,,,cloud-correlated,L:28,GridFreqLimit3LowTime,GridFreqLimit3LowTime
+A,53,16,,,HOLD_GRID_FREQ_LIMIT3_HIGH_TIME=16,window,,,,,cloud-correlated,L:28,GridFreqLimit3HighTime,GridFreqLimit3HighTime
+A,54,44,,,HOLD_MAX_Q_PERCENT_FOR_QV=44,window,,,,,cloud-correlated,L:29,MaxQPercentForQV,MaxQPercentForQV
+A,55,2352,,,HOLD_V1L=235.2,window,,,,,cloud-correlated,L:29,V2L,V1L
+A,56,2208,,,HOLD_V2L=220.8,window,,,,,cloud-correlated,L:29,V1L,V2L
+A,57,2448,,,HOLD_V1H=244.8,window,,,,,cloud-correlated,L:29,V1H,V1H
+A,58,2592,,,HOLD_V2H=259.2,window,,,,,cloud-correlated,L:29,V2H,V2H
+A,59,0,reactive_power_mode,HOLD_Q_MODE,HOLD_REACTIVE_POWER_CMD_TYPE=0,single,,,,,cloud-correlated,L:29,ReactivePowerCMDType,ReactivePowerCMDType
+A,60,100,reactive_power_pv_mode,HOLD_Q_PV_MODE,HOLD_ACTIVE_POWER_PERCENT_CMD=100,single,,,,,cloud-correlated,L:29,ActivePowerPercentCMD,ActivePowerPercentCMD
+A,61,100,reactive_power_setting,HOLD_Q_POWER,HOLD_REACTIVE_POWER_PERCENT_CMD=100,single,,,,,cloud-correlated,L:29,ReactivePowerPercentCMD,ReactivePowerPercentCMD
+A,62,1000,reactive_power_pv_setting,HOLD_Q_PV_POWER,HOLD_PF_CMD=1000 | HOLD_PF_CMD_TEXT=1,single,,,,,cloud-correlated,L:29,PFCMD,PFCMD
+A,63,1000,,,HOLD_POWER_SOFT_START_SLOPE=100,single,,,,,cloud-correlated,L:29,PowerSoftStartSlope,HOLD_POWER_SOFT_START_SLOPE
+A,64,80,charge_power_percent,HOLD_CHG_POWER_PERCENT_CMD,HOLD_CHARGE_POWER_PERCENT_CMD=80,single,,,,,live-confirmed,L:29,ChargePowerPercentCMD,ChargePowerPercentCMD
+A,65,100,discharge_power_percent,HOLD_DISCHG_POWER_PERCENT_CMD,HOLD_DISCHG_POWER_PERCENT_CMD=100,single,,,,,live-confirmed,L:29,DischgPowerPercentCMD,DischgPowerPercentCMD
+A,66,0,ac_charge_power,HOLD_AC_CHARGE_POWER_CMD,HOLD_AC_CHARGE_POWER_CMD=0,single,ac_charge_power,0.0 kW,1,0.0,live-confirmed,L:29,ACChgPowerCMD | AC_power_storage,ACChgPowerCMD
+A,67,80,ac_charge_soc_limit,HOLD_AC_CHARGE_SOC_LIMIT,HOLD_AC_CHARGE_SOC_LIMIT=80,single,ac_charge_soc_limit,80 %,1,80,cloud-correlated,L:29,ACChgSOCLimit,ACChgSOCLimit
+A,68,21,ac_charge_start_hour_1,HOLD_AC_CHARGE_START_HOUR_1,HOLD_AC_CHARGE_START_HOUR=21 | HOLD_AC_CHARGE_START_MINUTE=00,single,ac_charge_start_time_1,21:00:00,1,21:00:00,cloud-correlated,L:29-30,ACCharge1Start,ACChgStartHour
+A,69,16,ac_charge_start_minute_1,HOLD_AC_CHARGE_START_MINUTE_1,HOLD_AC_CHARGE_END_HOUR=16 | HOLD_AC_CHARGE_END_MINUTE=00,single,ac_charge_end_time_1,16:00:00,1,16:00:00,cloud-correlated,L:30,ACCharge1End,ACChgEndHour
+A,70,0,ac_charge_end_hour_1,HOLD_AC_CHARGE_END_HOUR_1,HOLD_AC_CHARGE_START_HOUR_1=00 | HOLD_AC_CHARGE_START_MINUTE_1=00,single,ac_charge_start_time_2,,,,cloud-correlated,L:30,ACCharge2Start,ACChgStartHour1
+A,71,0,ac_charge_end_minute_1,HOLD_AC_CHARGE_END_MINUTE_1,HOLD_AC_CHARGE_END_HOUR_1=00 | HOLD_AC_CHARGE_END_MINUTE_1=00,single,ac_charge_end_time_2,,,,cloud-correlated,L:30,ACCharge2End,ACChgEndHour1
+A,72,0,ac_charge_enable_period_1,HOLD_AC_CHARGE_ENABLE_1,HOLD_AC_CHARGE_START_HOUR_2=00 | HOLD_AC_CHARGE_START_MINUTE_2=00,single,ac_charge_start_time_3,,,,cloud-correlated,L:30,ACCharge3Start,ACChgStartHour2
+A,73,0,ac_charge_enable_period_2,HOLD_AC_CHARGE_ENABLE_2,HOLD_AC_CHARGE_END_HOUR_2=00 | HOLD_AC_CHARGE_END_MINUTE_2=00,single,ac_charge_end_time_3,,,,cloud-correlated,L:30,ACCharge3End,ACChgEndHour2
+A,74,10,forced_charge_power_command,HOLD_FORCED_CHG_POWER_CMD,HOLD_FORCED_CHG_POWER_CMD=1,single,pv_charge_power,1 kW,1,1,live-confirmed,L:30,ChgFirstPowerCMD,ChgFirstPowerCMD
+A,75,100,forced_charge_soc_limit,HOLD_FORCED_CHG_SOC_LIMIT,HOLD_FORCED_CHG_SOC_LIMIT=100,single,,,,,cloud-correlated,L:30,ChgFirstSOCLimit,ChgFirstSOCLimit
+A,76,8,forced_charge_time_0_start,HOLD_FORCED_CHARGE_TIME_0_START,HOLD_FORCED_CHARGE_START_HOUR=08 | HOLD_FORCED_CHARGE_START_MINUTE=00,single,forced_charge_start_time_1,08:00:00,1,08:00:00,cloud-correlated,L:30,PVCharge1Start,ChgFirstStartHour
+A,77,16,forced_charge_time_0_end,HOLD_FORCED_CHARGE_TIME_0_END,HOLD_FORCED_CHARGE_END_HOUR=16 | HOLD_FORCED_CHARGE_END_MINUTE=00,single,forced_charge_end_time_1,16:00:00,1,16:00:00,cloud-correlated,L:30,PVCharge1End,ChgFirstEndHour
+A,78,0,forced_charge_time_1_start,HOLD_FORCED_CHARGE_TIME_1_START,HOLD_FORCED_CHARGE_START_HOUR_1=00 | HOLD_FORCED_CHARGE_START_MINUTE_1=00,single,forced_charge_start_time_2,,,,cloud-correlated,L:30,PVCharge2Start,ChgFirstStartHour1
+A,79,0,forced_charge_time_1_end,HOLD_FORCED_CHARGE_TIME_1_END,HOLD_FORCED_CHARGE_END_HOUR_1=00 | HOLD_FORCED_CHARGE_END_MINUTE_1=00,single,forced_charge_end_time_2,,,,cloud-correlated,L:30,PVCharge2End,ChgFirstEndHour1
+A,80,0,forced_charge_time_2_start,HOLD_FORCED_CHARGE_TIME_2_START,HOLD_FORCED_CHARGE_START_HOUR_2=00 | HOLD_FORCED_CHARGE_START_MINUTE_2=00,single,forced_charge_start_time_3,,,,cloud-correlated,L:30,PVCharge3Start,ChgFirstStartHour2
+A,81,0,forced_charge_time_2_end,HOLD_FORCED_CHARGE_TIME_2_END,HOLD_FORCED_CHARGE_END_HOUR_2=00 | HOLD_FORCED_CHARGE_END_MINUTE_2=00,single,forced_charge_end_time_3,,,,cloud-correlated,L:30,PVCharge3End,ChgFirstEndHour2
+A,82,120,forced_discharge_power_command,HOLD_FORCED_DISCHG_POWER_CMD,HOLD_FORCED_DISCHG_POWER_CMD=12,single,forced_discharge_power,12.0 kW,1,12.0,live-confirmed,L:31,ForcedDischgPowerCMD,ForcedDischgPowerCMD
+A,83,20,forced_discharge_soc_limit,HOLD_FORCED_DISCHG_SOC_LIMIT,HOLD_FORCED_DISCHG_SOC_LIMIT=20,single,forced_discharge_soc_limit,20 %,1,20,cloud-correlated,L:31,ForcedDischgSOCLimit,ForcedDischgSOCLimit
+A,84,16,forced_discharge_time_0_start,HOLD_FORCED_DISCHARGE_TIME_0_START,HOLD_FORCED_DISCHARGE_START_HOUR=16 | HOLD_FORCED_DISCHARGE_START_MINUTE=00,single,forced_discharge_start_time_1,16:00:00,1,16:00:00,cloud-correlated,L:31,ForcedDischarge1Start,ForcedDischgStartHour
+A,85,21,forced_discharge_time_0_end,HOLD_FORCED_DISCHARGE_TIME_0_END,HOLD_FORCED_DISCHARGE_END_HOUR=21 | HOLD_FORCED_DISCHARGE_END_MINUTE=00,single,forced_discharge_end_time_1,21:00:00,1,21:00:00,cloud-correlated,L:31,ForcedDischarge1End,ForcedDischgEndHour
+A,86,0,forced_discharge_time_1_start,HOLD_FORCED_DISCHARGE_TIME_1_START,HOLD_FORCED_DISCHARGE_START_HOUR_1=00 | HOLD_FORCED_DISCHARGE_START_MINUTE_1=00,single,forced_discharge_start_time_2,,,,cloud-correlated,L:31,ForcedDischarge2Start,ForcedDischgStartHour1
+A,87,0,forced_discharge_time_1_end,HOLD_FORCED_DISCHARGE_TIME_1_END,HOLD_FORCED_DISCHARGE_END_HOUR_1=00 | HOLD_FORCED_DISCHARGE_END_MINUTE_1=00,single,forced_discharge_end_time_2,,,,cloud-correlated,L:31,ForcedDischarge2End,ForcedDischgEndHour1
+A,88,0,forced_discharge_time_2_start,HOLD_FORCED_DISCHARGE_TIME_2_START,HOLD_FORCED_DISCHARGE_START_HOUR_2=00 | HOLD_FORCED_DISCHARGE_START_MINUTE_2=00,single,forced_discharge_start_time_3,,,,cloud-correlated,L:31,ForcedDischarge3Start,ForcedDischgStartHour2
+A,89,0,forced_discharge_time_2_end,HOLD_FORCED_DISCHARGE_TIME_2_END,HOLD_FORCED_DISCHARGE_END_HOUR_2=00 | HOLD_FORCED_DISCHARGE_END_MINUTE_2=00,single,forced_discharge_end_time_3,,,,cloud-correlated,L:31,ForcedDischarge3End,ForcedDischgEndHour2
+A,90,240,output_voltage_select,HOLD_INVERTER_OUTPUT_VOLTAGE,HOLD_EPS_VOLT_SET=240,single,,,,,cloud-correlated,L:31,EPSVoltageSet,EPSVoltageSet
+A,91,60,output_frequency_select,HOLD_INVERTER_OUTPUT_FREQUENCY,HOLD_EPS_FREQ_SET=60,single,,,,,cloud-correlated,L:31,EPSFreqSet,EPSFreqSet
+A,92,0,,,,,,,,,vendor-documented,L:31,LockInGridVForPFCurve,LockInGridVForPFCurve
+A,93,0,,,,,,,,,vendor-documented,L:31,LockOutGridVForPFCurve,LockOutGridVForPFCurve
+A,94,0,,,,,,,,,vendor-documented,L:31,LockInPowerForQVCurve,LockInPowerForQVCurve
+A,95,0,,,,,,,,,vendor-documented,L:31,LockOutPowerForQVCurve,LockOutPowerForQVCurve
+A,96,5,,,HOLD_DELAY_TIME_FOR_QV_CURVE=5,window,,,,,cloud-correlated,L:32,DelayTimeForQVCurve,DelayTimeForQVCurve
+A,97,0,,,HOLD_DELAY_TIME_FOR_OVER_F_DERATE=0,window,,,,,cloud-correlated,L:32,DelayTimeForOverFDerate,DelayTimeForOverFDerate
+A,98,0,,,,,,,,,inferred,,,AutoTestStart
+A,99,550,charge_voltage_ref,HOLD_LEAD_ACID_CHARGE_VOLTAGE_REF,HOLD_LEAD_ACID_CHARGE_VOLT_REF=55,single,,,,,cloud-correlated,L:32,ChargeVoltRef,ChargeVoltRef
+A,100,400,discharge_cutoff_voltage,HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT,HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT=40,single,,,,,cloud-correlated,L:32,CutVoltForDischg,CutVoltForDischg
+A,101,250,charge_current_limit,HOLD_LEAD_ACID_CHARGE_RATE,HOLD_LEAD_ACID_CHARGE_RATE=250,single,battery_charge_current,250 A,1,250,cloud-correlated,L:32,ChargeRateChargeCurr,ChargeCurr
+A,102,250,discharge_current_limit,HOLD_LEAD_ACID_DISCHARGE_RATE,HOLD_LEAD_ACID_DISCHARGE_RATE=250,single,battery_discharge_current,250 A,1,250,cloud-correlated,L:32,DischgRateDischgCurr,DischgCurr
+A,103,160,max_backflow_power_percent,HOLD_FEED_IN_GRID_POWER_PERCENT,HOLD_FEED_IN_GRID_POWER_PERCENT=16,single,grid_sell_back_power,16.0 kW,1,16.0,live-confirmed,L:32,MaxBackFlow,MaxBackFlow
+A,104,0,,,,single,,,,,inferred,,,DischgChgSWCMD
+A,105,20,ongrid_discharge_cutoff_soc,HOLD_DISCHG_CUT_OFF_SOC_EOD,HOLD_DISCHG_CUT_OFF_SOC_EOD=20,single,on_grid_soc_cutoff,20 %,1,20,cloud-correlated,L:32,EOD,EOD
+A,106,65336,,,HOLD_LEAD_ACID_TEMPR_LOWER_LIMIT_DISCHG=-20,single,,,,,cloud-correlated,L:32,TemprLowerLimitDischg,TemprLowerLimitDischg
+A,107,550,,,HOLD_LEAD_ACID_TEMPR_UPPER_LIMIT_DISCHG=55,single,,,,,cloud-correlated,L:32,TemprUpperLimitDischg,TemprUpperLimitDischg
+A,108,0,,,HOLD_LEAD_ACID_TEMPR_LOWER_LIMIT_CHG=0,single,,,,,cloud-correlated,L:32,TemprLowerLimitChg,TemprLowerLimitChg
+A,109,400,,,HOLD_LEAD_ACID_TEMPR_UPPER_LIMIT_CHG=40,single,,,,,cloud-correlated,L:32,TemprUpperLimitChg,TemprUpperLimitChg
+A,110,1056,pv_grid_off_enable | run_without_grid | micro_grid_enable | battery_shared | charge_last | buzzer_enable | take_load_together | green_mode_enable | battery_eco_enable,FUNC_PV_GRID_OFF_EN | FUNC_RUN_WITHOUT_GRID | FUNC_MICRO_GRID_EN | FUNC_BAT_SHARED | FUNC_CHARGE_LAST | FUNC_BUZZER_EN | FUNC_TAKE_LOAD_TOGETHER | FUNC_GREEN_EN | FUNC_BATTERY_ECO_EN | FUNC_110_BIT5 | FUNC_110_BIT6 | FUNC_110_BIT8 | FUNC_110_BIT9 | FUNC_110_BIT11 | FUNC_110_BIT12 | FUNC_110_BIT13,BIT_CT_SAMPLE_RATIO=1 | BIT_PVCT_SAMPLE_RATIO=0 | BIT_PVCT_SAMPLE_TYPE=0 | BIT_WORKING_MODE=0 | FUNC_BATTERY_ECO_EN=false | FUNC_BAT_SHARED=false | FUNC_BUZZER_EN=false | FUNC_CHARGE_LAST=false | FUNC_GO_TO_OFFGRID=false | FUNC_GREEN_EN=false | FUNC_MICRO_GRID_EN=false | FUNC_PV_GRID_OFF_EN=false | FUNC_RUN_WITHOUT_GRID=false | FUNC_TAKE_LOAD_TOGETHER=true,single,,,,,live-confirmed,L:32-33,FunctionEn1,Take Load Together
+A,111,0,,,,single,,,,,inferred,,,
+A,112,2,system_type,HOLD_SYSTEM_TYPE,HOLD_SET_MASTER_OR_SLAVE=2,single,,,,,cloud-correlated,L:33,SetSystemType,SetSystemType
+A,113,257,,,HOLD_SET_COMPOSED_PHASE=257,window,,,,,cloud-correlated,L:33,SetComposedPhase,SetComposedPhase
+A,114,1,,,,,,,,,vendor-documented,L:33,ClearFunction,ClearFunction
+A,115,60040,,,_12K_HOLD_OVF_DERATE_START_POINT=60.04,single,,,,,cloud-correlated,L:33,OVFDerateStartPoint,OVFDerateStartPoint
+A,116,100,ptouser_start_discharge,HOLD_PTOUSER_START_DISCHARGE,HOLD_P_TO_USER_START_DISCHG=100,single,start_discharge_power_threshold,100 W,1,100,cloud-correlated,L:33,PtoUserStartdischg,PtoUserStartdischg
+A,117,65486,,,,single,,,,,vendor-documented,L:33,PtoUserStartchg,"Start-charge threshold, signed W"
+A,118,400,voltage_start_derating,HOLD_VOLTAGE_START_DERATING,HOLD_VBAT_START_DERATING=40,single,,,,,cloud-correlated,L:33,VbatStartDerating,VbatStartDerating
+A,119,0,power_offset_wct,HOLD_POWER_OFFSET_WCT,HOLD_CT_POWER_OFFSET=0,single,,,,,cloud-correlated,L:33,wCT_PowerOffset,wCT_PowerOffset
+A,120,0,half_hour_ac_charge_start_enable | ac_charge_type | discharge_control_type | ongrid_eod_type | generator_charge_type,FUNC_HALF_HOUR_AC_CHG_START_EN | BIT_AC_CHARGE_TYPE | BIT_DISCHG_CONTROL_TYPE | BIT_ON_GRID_EOD_TYPE | BIT_GENERATOR_CHARGE_TYPE,BIT_AC_CHARGE_TYPE=0 | BIT_BAT_CONNECT_SETTING=0 | BIT_DISCHG_CONTROL_TYPE=0 | BIT_GENERATOR_CHARGE_TYPE=0 | BIT_ON_GRID_EOD_TYPE=0 | BIT_SMART_LOAD_BASED_ON=0 | FUNC_HALF_HOUR_AC_CHG_START_EN=false | FUNC_PHASE_INDEPEND_COMPENSATE_EN=false | FUNC_SNA_BAT_DISCHARGE_CONTROL=false,single,,,,,cloud-correlated,L:34,SysEnable,stSysEnable.bit.HalfHourACChrStartEn
+A,121,0,,,HOLD_MIN_Q_PERCENT_FOR_QV=0,window,,,,,cloud-correlated,,,BusVoltHighEEQ2_QV
+A,122,0,,,HOLD_MAINTENANCE_COUNT=0,window,,,,,cloud-correlated,,,HOLD_MAINTENANCE_COUNT
+A,123,0,,,,,,,,,inferred,,,
+A,124,6304,,,,,,,,,vendor-documented,L:35,OVFDerateEndPoint,OVFDerateEndPoint
+A,125,20,offgrid_discharge_cutoff_soc,HOLD_SOC_LOW_LIMIT_EPS_DISCHG,HOLD_SOC_LOW_LIMIT_EPS_DISCHG=20,single,off_grid_soc_cutoff,20 %,1,20,cloud-correlated,L:35,SOCLowLimitForEPSDischg,SOCLowLimitForEPSDischg
+A,126,0,,,,,,,,,vendor-documented,L:35,OptimalHalfHours0,OptimalChg_DisChg.Time0
+A,127,0,,,,,,,,,vendor-documented,L:35,OptimalHalfHours1,OptimalChg_DisChg.Time8
+A,128,0,,,,,,,,,vendor-documented,L:36,OptimalHalfHours2,OptimalChg_DisChg.Time16
+A,129,0,,,,,,,,,vendor-documented,L:36,OptimalHalfHours3,OptimalChg_DisChg.Time24
+A,130,0,,,,,,,,,vendor-documented,L:36-37,OptimalHalfHours4,OptimalChg_DisChg.Time32
+A,131,0,,,,,,,,,vendor-documented,L:37,OptimalHalfHours5,OptimalChg_DisChg.Time40
+A,132,0,,,,,,,,,vendor-documented,L:37,CellVoltLowHigh,BatCellVoltLow
+A,133,0,,,,,,,,,vendor-documented,L:37,CellSeriesParallel,BatCellSerialNum
+A,134,59960,,,HOLD_UVF_DERATE_START_POINT=59.96,window,,,,,cloud-correlated,L:37,UVFDerateStartPoint,UVFDerateStartPoint
+A,135,5696,,,,,,,,,vendor-documented,L:37,UVFDerateEndPoint,UVFDerateEndPoint
+A,136,20,,,HOLD_OVF_DROOP_KOF=0.05,window,,,,,cloud-correlated,L:37,OVFDerateRatio,OVFDerateRatio
+A,137,1428,,,HOLD_SPEC_LOAD_COMPENSATE=1428,window,,,,,cloud-correlated,L:37,SpecLoadCompensate,SpecLoadCompensate
+A,138,0,,,,,,,,,vendor-documented,L:37,ChargePowerPercentCMD,ChargePowerPercentCMD
+A,139,0,,,,,,,,,vendor-documented,L:37,DischgPowerPercentCMD,DischgPowerPercentCMD
+A,140,0,,,,,,,,,vendor-documented,L:37,ACChgPowerCMD,ACChgPowerCMD
+A,141,0,,,,,,,,,vendor-documented,L:37,ChgFirstPowerPercentCMD,ChgFirstPowerCMD
+A,142,0,,,,,,,,,vendor-documented,L:38,ForcedDischgPowerCMD,ForcedDischgPowerCMD
+A,143,0,,,,,,,,,vendor-documented,L:38,ActivePowerPercentCMD,ActivePowerPercentCMD
+A,144,540,float_charge_voltage,HOLD_FLOAT_CHARGE_VOLTAGE,HOLD_FLOATING_VOLTAGE=54,single,,,,,cloud-correlated,L:38,FloatChargeVolt,FloatChargeVolt
+A,145,0,output_priority,HOLD_OUTPUT_PRIORITY,HOLD_OUTPUT_CONFIGURATION=0,single,,,,,cloud-correlated,L:38,OutputPrioConfig,OutputPrioConfig
+A,146,0,line_mode,HOLD_LINE_MODE,HOLD_LINE_MODE_INPUT=0,single,,,,,cloud-correlated,L:38,LineMode,LineMode
+A,147,0,battery_capacity,HOLD_BATTERY_CAPACITY,,single,,,,,vendor-documented,L:38,Batterycapacity,Batterycapacity
+A,148,0,battery_nominal_voltage,HOLD_BATTERY_NOMINAL_VOLTAGE,HOLD_NOMINAL_BATTERY_VOLTAGE=0,single,,,,,cloud-correlated,L:38,BatterynominalVoltage,BatterynominalVoltage
+A,149,0,equalization_voltage,HOLD_EQUALIZATION_VOLTAGE,HOLD_EQUALIZATION_VOLTAGE=0,single,,,,,cloud-correlated,L:38,EqualizationVolt,EqualizationVolt
+A,150,0,equalization_interval,HOLD_EQUALIZATION_PERIOD,HOLD_EQUALIZATION_PERIOD=0,single,,,,,cloud-correlated,L:38,EqualizationInterval,EqualizationInterval
+A,151,0,equalization_time,HOLD_EQUALIZATION_TIME,HOLD_EQUALIZATION_TIME=0,single,,,,,cloud-correlated,L:38,EqualizationTime,EqualizationTime
+A,152,0,,HOLD_AC_FIRST_TIME_0_START,HOLD_AC_FIRST_START_HOUR=00 | HOLD_AC_FIRST_START_MINUTE=00,single,,,,,cloud-correlated,L:38,ACFirst1Start,ACFirstStartHour
+A,153,0,,HOLD_AC_FIRST_TIME_0_END,HOLD_AC_FIRST_END_HOUR=00 | HOLD_AC_FIRST_END_MINUTE=00,single,,,,,cloud-correlated,L:38,ACFirst1End,ACFirstEndHour
+A,154,0,,HOLD_AC_FIRST_TIME_1_START,HOLD_AC_FIRST_START_HOUR_1=00 | HOLD_AC_FIRST_START_MINUTE_1=00,single,,,,,cloud-correlated,L:38,ACFirst2Start,ACFirstStartHour1
+A,155,0,,HOLD_AC_FIRST_TIME_1_END,HOLD_AC_FIRST_END_HOUR_1=00 | HOLD_AC_FIRST_END_MINUTE_1=00,single,,,,,cloud-correlated,L:38,ACFirst2End,ACFirstEndHour1
+A,156,0,,HOLD_AC_FIRST_TIME_2_START,HOLD_AC_FIRST_START_HOUR_2=00 | HOLD_AC_FIRST_START_MINUTE_2=00,single,,,,,cloud-correlated,L:38,ACFirst3Start,ACFirstStartHour2
+A,157,0,,HOLD_AC_FIRST_TIME_2_END,HOLD_AC_FIRST_END_HOUR_2=00 | HOLD_AC_FIRST_END_MINUTE_2=00,single,,,,,cloud-correlated,L:38,ACFirst3End,ACFirstEndHour2
+A,158,400,ac_charge_start_voltage,HOLD_AC_CHARGE_START_BATTERY_VOLTAGE,HOLD_AC_CHARGE_START_BATTERY_VOLTAGE=40,single,,,,,cloud-correlated,L:38,ACChgStartVolt | AC_start_voltage,"AC-charge start voltage — named cloud write path, storage and restoration"
+A,159,590,ac_charge_end_voltage,HOLD_AC_CHARGE_END_BATTERY_VOLTAGE,HOLD_AC_CHARGE_END_BATTERY_VOLTAGE=59,single,,,,,cloud-correlated,L:38,ACChgEndVolt | AC_end_voltage,"AC-charge end voltage — named cloud write path, storage and restoration"
+A,160,5,ac_charge_start_soc,HOLD_AC_CHARGE_START_BATTERY_SOC,HOLD_AC_CHARGE_START_BATTERY_SOC=5,single,ac_charge_start_battery_soc,5 %,1,5,cloud-correlated,L:38,ACChgStartSOC | AC_start_SOC,"AC-charge start SOC — named cloud write path, storage and restoration"
+A,161,0,ac_charge_end_soc,HOLD_AC_CHARGE_END_BATTERY_SOC,HOLD_AC_CHARGE_END_BATTERY_SOC=0,single,,,,,cloud-correlated,,AC_end_SOC,ACChgEndSOC
+A,162,0,battery_low_voltage,HOLD_BATTERY_LOW_VOLTAGE,HOLD_BATTERY_WARNING_VOLTAGE=0,single,,,,,cloud-correlated,L:39,BatLowVoltage,BatLowVoltage
+A,163,0,battery_low_back_voltage,HOLD_BATTERY_LOW_BACK_VOLTAGE,HOLD_BATTERY_WARNING_RECOVERY_VOLTAGE=0,single,,,,,cloud-correlated,L:39,BatLowBackVoltage,BatLowBackVoltage
+A,164,0,battery_low_soc,HOLD_BATTERY_LOW_SOC,HOLD_BATTERY_WARNING_SOC=0,single,,,,,cloud-correlated,L:39,BatLowSOC,BatLowSOC
+A,165,0,battery_low_back_soc,HOLD_BATTERY_LOW_BACK_SOC,HOLD_BATTERY_WARNING_RECOVERY_SOC=0,single,,,,,cloud-correlated,L:39,BatLowBackSOC,BatLowBackSOC
+A,166,0,battery_low_to_utility_voltage,HOLD_BATTERY_LOW_TO_UTILITY_VOLTAGE,HOLD_BATTERY_LOW_TO_UTILITY_VOLTAGE=0,single,,,,,cloud-correlated,L:39,BatLowtoUtilityVoltage,BatLowtoUtilityVoltage
+A,167,0,battery_low_to_utility_soc,HOLD_BATTERY_LOW_TO_UTILITY_SOC,HOLD_BATTERY_LOW_TO_UTILITY_SOC=0,single,,,,,cloud-correlated,L:39,BatLowtoUtilitySOC,BatLowtoUtilitySOC
+A,168,0,ac_charge_battery_current,HOLD_AC_CHARGE_BATTERY_CURRENT,HOLD_AC_CHARGE_BATTERY_CURRENT=0,single,,,,,cloud-correlated,L:39,ACChargeBatCurrent,ACChargeBatCurrent
+A,169,400,ongrid_eod_voltage,HOLD_ON_GRID_EOD_VOLTAGE,HOLD_ON_GRID_EOD_VOLTAGE=40,single,,,,,cloud-correlated,L:39,OngridEOD_Voltage,OngridEOD_Voltage
+A,170,0,,,,single,,,,,inferred,,,
+A,171,0,,,,,,,,,vendor-documented,L:39,SOCCurve_BatVolt1,SOCCurve_BatVolt1
+A,172,0,,,,,,,,,vendor-documented,L:39,SOCCurve_BatVolt2,SOCCurve_BatVolt2
+A,173,0,,,,,,,,,vendor-documented,L:39,SOCCurve_SOC1,SOCCurve_SOC1
+A,174,0,,,,,,,,,vendor-documented,L:39,SOCCurve_SOC2,SOCCurve_SOC2
+A,175,0,,,,single,,,,,vendor-documented,L:39,SOCCurve_InnerResistance,SOCCurve_InnerResistance
+A,176,65535,max_grid_input_power,HOLD_MAX_GRID_INPUT_POWER,HOLD_MAX_AC_INPUT_POWER=6553.5,single,,,,,cloud-correlated,L:39,MaxGridInputPower,MaxGridInputPower
+A,177,120,generator_rated_power,HOLD_GEN_RATED_POWER,HOLD_MAX_GENERATOR_INPUT_POWER=12,single,,,,,cloud-correlated,L:39,GenRatePower,GenRatePower
+A,178,0,,,BIT_FAN_1_MAX_SPEED=0 | BIT_FAN_2_MAX_SPEED=0 | FUNC_FAN_SPEED_SLOPE_CTRL_1=false | FUNC_FAN_SPEED_SLOPE_CTRL_2=false,window,,,,,cloud-correlated,,,BIT_FAN_1_MAX_SPEED
+A,179,4168,ac_ct_direction | pv_ct_direction | afci_alarm_clear | battery_wakeup_enable | volt_watt_enable | trip_time_unit | active_power_cmd_enable | grid_peak_shaving_enable | gen_peak_shaving_enable | battery_charge_control | battery_discharge_control | ac_coupling_enable | pv_arc_enable | smart_load_enable | rsd_disable | ongrid_always_on,FUNC_AC_CT_DIRECTION | FUNC_PV_CT_DIRECTION | FUNC_AFCI_ALARM_CLR | FUNC_BAT_WAKEUP_EN | FUNC_VOLT_WATT_EN | FUNC_TRIP_TIME_UNIT | FUNC_ACT_POWER_CMD_EN | FUNC_GRID_PEAK_SHAVING | FUNC_GEN_PEAK_SHAVING | FUNC_BAT_CHARGE_CONTROL | FUNC_BAT_DISCHARGE_CONTROL | FUNC_AC_COUPLING | FUNC_PV_ARC_EN | FUNC_SMART_LOAD_EN | FUNC_RSD_DISABLE | FUNC_ONGRID_ALWAYS_ON | FUNC_179_BIT0 | FUNC_179_BIT1 | FUNC_179_BIT2 | FUNC_PV_SELL_TO_GRID_EN | FUNC_179_BIT4 | FUNC_179_BIT5 | FUNC_179_BIT6 | FUNC_179_BIT8 | FUNC_AC_COUPLING_FUNCTION | FUNC_179_BIT12 | FUNC_179_BIT13 | FUNC_179_BIT14 | FUNC_ON_GRID_ALWAYS_ON,FUNC_ACTIVE_POWER_LIMIT_MODE=true | FUNC_AC_COUPLING_FUNCTION=false | FUNC_BAT_CHARGE_CONTROL=false | FUNC_BAT_DISCHARGE_CONTROL=false | FUNC_CT_DIRECTION_REVERSED=false | FUNC_GEN_PEAK_SHAVING=false | FUNC_GRID_PEAK_SHAVING=false | FUNC_ON_GRID_ALWAYS_ON=false | FUNC_PV_ARC=true | FUNC_PV_ARC_FAULT_CLEAR=false | FUNC_PV_SELL_TO_GRID_EN=true | FUNC_RSD_DISABLE=false | FUNC_SMART_LOAD_ENABLE=false | FUNC_TOTAL_LOAD_COMPENSATION_EN=false | FUNC_TRIP_TIME_UNIT=false | FUNC_WATT_VOLT_EN=false,single,,,,,live-confirmed,L:39-40,FunctionEn2,Export PV Only / FUNC_PV_SELL_TO_GRID_EN
+A,180,100,,,,single,,,,,vendor-documented,L:40,AFCIArcThreshold,AFCIArcThreshold
+A,181,2544,,,HOLD_VOLT_WATT_V1=254.4,single,,,,,cloud-correlated,L:40,VoltWatt_V1,VoltWatt_V1
+A,182,2640,,,HOLD_VOLT_WATT_V2=264,window,,,,,cloud-correlated,L:40,VoltWatt_V2,VoltWatt_V2
+A,183,10,,,HOLD_VOLT_WATT_DELAY_TIME=10,window,,,,,cloud-correlated,L:40,VoltWatt_DelayTime,VoltWatt_DelayTime
+A,184,20,,,HOLD_VOLT_WATT_P2=20,window,,,,,cloud-correlated,L:40,VoltWatt_P2,VoltWatt_P2
+A,185,2400,,,HOLD_VREF=240,window,,,,,cloud-correlated,L:40,Vref_QV,Vref_QV
+A,186,300,,,HOLD_VREF_ADJUSTMENT_TIME_CONSTANT=300,window,,,,,cloud-correlated,L:40,Vref_filtertime,Vref_filtertime
+A,187,0,,,HOLD_Q3=0 | HOLD_Q3_TO_Q1=0,window,,,,,cloud-correlated,L:40,Q3_QV,Q3_QV
+A,188,44,,,HOLD_Q4=-44 | HOLD_Q4_TO_Q3=44,window,,,,,cloud-correlated,L:40,Q4_QV,Q4_QV
+A,189,0,,,HOLD_P1=0,window,,,,,cloud-correlated,L:40,P1_QP,P1_QP
+A,190,50,hold_p2,HOLD_P2,HOLD_P2=50,single,,,,,cloud-correlated,L:40,P2_QP,P2_QP
+A,191,100,,,HOLD_P3=100,window,,,,,cloud-correlated,L:40,P3_QP,P3_QP
+A,192,100,,,,,,,,,vendor-documented,L:40,P4_QP,P4_QP
+A,193,20,,,HOLD_UVF_DROOP_KUF=0.05,window,,,,,cloud-correlated,L:40,UVFIncreaseRatio,UVFIncreaseRatio
+A,194,400,gen_charge_start_voltage,HOLD_GEN_CHARGE_START_VOLTAGE,OFF_GRID_HOLD_GEN_CHG_START_VOLT=40,single,,,,,cloud-correlated,L:40,GenChgStartVolt,GenChgStartVolt
+A,195,560,gen_charge_end_voltage,HOLD_GEN_CHARGE_END_VOLTAGE,OFF_GRID_HOLD_GEN_CHG_END_VOLT=56,single,,,,,cloud-correlated,L:41,GenChgEndVolt,GenChgEndVolt
+A,196,10,gen_charge_start_soc,HOLD_GEN_CHARGE_START_SOC,OFF_GRID_HOLD_GEN_CHG_START_SOC=10,single,,,,,cloud-correlated,L:41,GenChgStartSOC,GenChgStartSOC
+A,197,100,gen_charge_end_soc,HOLD_GEN_CHARGE_END_SOC,OFF_GRID_HOLD_GEN_CHG_END_SOC=100,single,,,,,cloud-correlated,L:41,GenChgEndSOC,GenChgEndSOC
+A,198,60,max_gen_charge_battery_current,HOLD_MAX_GEN_CHARGE_BATTERY_CURRENT,OFF_GRID_HOLD_MAX_GEN_CHG_BAT_CURR=60,single,,,,,cloud-correlated,L:41,MaxGenChgBatCurr,MaxGenChgBatCurr
+A,199,0,,,,,,,,,vendor-documented,L:41,OverTempDeratePoint,
+A,200,0,,,,,,,,,inferred,,,
+A,201,560,,,_12K_HOLD_CHARGE_FIRST_VOLT=56,window,,,,,cloud-correlated,L:41,ChgFirstEndVolt,
+A,202,400,stop_discharge_voltage,_12K_HOLD_STOP_DISCHG_VOLT,_12K_HOLD_STOP_DISCHG_VOLT=40,single,,,,,live-confirmed,L:41,ForceDichgEndVolt,"Stop-discharge voltage, 0.1 V"
+A,203,0,,,_12K_HOLD_GRID_REGULATION=0,window,,,,,cloud-correlated,L:41,GridRegulation,
+A,204,250,,,_12K_HOLD_LEAD_CAPACITY=250,window,,,,,cloud-correlated,L:41,LeadCapacity,
+A,205,0,,,_12K_HOLD_GRID_TYPE=0,window,,,,,cloud-correlated,L:41,GridType,
+A,206,0,grid_peak_shaving_power,_12K_HOLD_GRID_PEAK_SHAVING_POWER,_12K_HOLD_GRID_PEAK_SHAVING_POWER=0,single,grid_peak_shaving_power,0.0 kW,1,0.0,cloud-correlated,L:41,GridPeakShavingPower,"Peak-shaving period-1 power, 0.1 kW"
+A,207,80,grid_peak_shaving_soc,_12K_HOLD_GRID_PEAK_SHAVING_SOC,_12K_HOLD_GRID_PEAK_SHAVING_SOC=80,single,grid_peak_shaving_soc,80 %,1,80,cloud-correlated,L:41,GridPeakShavingSOC,"Peak-shaving period-1 SOC, %"
+A,208,520,grid_peak_shaving_volt,_12K_HOLD_GRID_PEAK_SHAVING_VOLT,_12K_HOLD_GRID_PEAK_SHAVING_VOLT=52,single,,,,,cloud-correlated,L:41,GridPeakShavingVolt,"Peak-shaving period-1 voltage, 0.1 V"
+A,209,16,,HOLD_PEAK_SHAVING_TIME_0_START,LSP_HOLD_DIS_CHG_POWER_TIME_37=16 | LSP_HOLD_DIS_CHG_POWER_TIME_38=00,single,,,,,live-confirmed,L:41,PeakShaving1Start,Peak-shaving window 1-2 packed times
+A,210,15124,,HOLD_PEAK_SHAVING_TIME_0_END,LSP_HOLD_DIS_CHG_POWER_TIME_39=20 | LSP_HOLD_DIS_CHG_POWER_TIME_40=59,single,,,,,live-confirmed,L:41,PeakShaving1End,Peak-shaving window 1-2 packed times
+A,211,0,,HOLD_PEAK_SHAVING_TIME_1_START,LSP_HOLD_DIS_CHG_POWER_TIME_41=00 | LSP_HOLD_DIS_CHG_POWER_TIME_42=00,single,,,,,cloud-correlated,L:41,PeakShaving2Start,Peak-shaving window 1-2 packed times
+A,212,0,,HOLD_PEAK_SHAVING_TIME_1_END,LSP_HOLD_DIS_CHG_POWER_TIME_43=00 | LSP_HOLD_DIS_CHG_POWER_TIME_44=00,single,,,,,cloud-correlated,L:41-42,PeakShaving2End,Peak-shaving window 1-2 packed times
+A,213,540,,,_12K_HOLD_SMART_LOAD_START_VOLT=54,single,,,,,cloud-correlated,L:42,SmartLoadOnVolt,
+A,214,480,,,_12K_HOLD_SMART_LOAD_END_VOLT=48,single,,,,,cloud-correlated,L:42,SmartLoadOffVolt,
+A,215,90,,,FUNC_LSP_OUTPUT_10_EN=false | FUNC_LSP_OUTPUT_11_EN=false | FUNC_LSP_OUTPUT_12_EN=false | FUNC_LSP_OUTPUT_1_EN=false | FUNC_LSP_OUTPUT_2_EN=true | FUNC_LSP_OUTPUT_3_EN=false | FUNC_LSP_OUTPUT_4_EN=true | FUNC_LSP_OUTPUT_5_EN=true | FUNC_LSP_OUTPUT_6_EN=false | FUNC_LSP_OUTPUT_7_EN=true | FUNC_LSP_OUTPUT_8_EN=false | FUNC_LSP_OUTPUT_9_EN=false | _12K_HOLD_SMART_LOAD_START_SOC=90,single,,,,,cloud-correlated,L:42,SmartLoadOnSOC,FUNC_LSP_OUTPUT_10_EN
+A,216,60,,,FUNC_LSP_BAT_FIRST_10_EN=false | FUNC_LSP_BAT_FIRST_11_EN=false | FUNC_LSP_BAT_FIRST_12_EN=false | FUNC_LSP_BAT_FIRST_13_EN=false | FUNC_LSP_BAT_FIRST_14_EN=false | FUNC_LSP_BAT_FIRST_15_EN=false | FUNC_LSP_BAT_FIRST_16_EN=false | FUNC_LSP_BAT_FIRST_1_EN=false | FUNC_LSP_BAT_FIRST_2_EN=false | FUNC_LSP_BAT_FIRST_3_EN=true | FUNC_LSP_BAT_FIRST_4_EN=true | FUNC_LSP_BAT_FIRST_5_EN=true | FUNC_LSP_BAT_FIRST_6_EN=true | FUNC_LSP_BAT_FIRST_7_EN=false | FUNC_LSP_BAT_FIRST_8_EN=false | FUNC_LSP_BAT_FIRST_9_EN=false | _12K_HOLD_SMART_LOAD_END_SOC=60,single,,,,,cloud-correlated,L:42,SmartLoadOffSOC,FUNC_LSP_BAT_FIRST_10_EN
+A,217,5,,,FUNC_LSP_BAT_FIRST_17_EN=true | FUNC_LSP_BAT_FIRST_18_EN=false | FUNC_LSP_BAT_FIRST_19_EN=true | FUNC_LSP_BAT_FIRST_20_EN=false | FUNC_LSP_BAT_FIRST_21_EN=false | FUNC_LSP_BAT_FIRST_22_EN=false | FUNC_LSP_BAT_FIRST_23_EN=false | FUNC_LSP_BAT_FIRST_24_EN=false | FUNC_LSP_BAT_FIRST_25_EN=false | FUNC_LSP_BAT_FIRST_26_EN=false | FUNC_LSP_BAT_FIRST_27_EN=false | FUNC_LSP_BAT_FIRST_28_EN=false | FUNC_LSP_BAT_FIRST_29_EN=false | FUNC_LSP_BAT_FIRST_30_EN=false | FUNC_LSP_BAT_FIRST_31_EN=false | FUNC_LSP_BAT_FIRST_32_EN=false | _12K_HOLD_START_PV_POWER=0.5,single,,,,,cloud-correlated,L:42,StartPVpower,FUNC_LSP_BAT_FIRST_17_EN
+A,218,50,grid_peak_shaving_soc_2,_12K_HOLD_GRID_PEAK_SHAVING_SOC_2,FUNC_LSP_BAT_FIRST_33_EN=false | FUNC_LSP_BAT_FIRST_34_EN=true | FUNC_LSP_BAT_FIRST_35_EN=false | FUNC_LSP_BAT_FIRST_36_EN=false | FUNC_LSP_BAT_FIRST_37_EN=true | FUNC_LSP_BAT_FIRST_38_EN=true | FUNC_LSP_BAT_FIRST_39_EN=false | FUNC_LSP_BAT_FIRST_40_EN=false | FUNC_LSP_BAT_FIRST_41_EN=false | FUNC_LSP_BAT_FIRST_42_EN=false | FUNC_LSP_BAT_FIRST_43_EN=false | FUNC_LSP_BAT_FIRST_44_EN=false | FUNC_LSP_BAT_FIRST_45_EN=false | FUNC_LSP_BAT_FIRST_46_EN=false | FUNC_LSP_BAT_FIRST_47_EN=false | FUNC_LSP_BAT_FIRST_48_EN=false | _12K_HOLD_GRID_PEAK_SHAVING_SOC_2=50,single,grid_peak_shaving_soc_2,50 %,1,50,cloud-correlated,L:42,GridPeakShavingSOC1,FUNC_LSP_BAT_FIRST_33_EN
+A,219,520,grid_peak_shaving_volt_2,_12K_HOLD_GRID_PEAK_SHAVING_VOLT_2,FUNC_LSP_BYPASS_10_EN=true | FUNC_LSP_BYPASS_11_EN=false | FUNC_LSP_BYPASS_12_EN=false | FUNC_LSP_BYPASS_13_EN=false | FUNC_LSP_BYPASS_14_EN=false | FUNC_LSP_BYPASS_15_EN=false | FUNC_LSP_BYPASS_16_EN=false | FUNC_LSP_BYPASS_1_EN=false | FUNC_LSP_BYPASS_2_EN=false | FUNC_LSP_BYPASS_3_EN=false | FUNC_LSP_BYPASS_4_EN=true | FUNC_LSP_BYPASS_5_EN=false | FUNC_LSP_BYPASS_6_EN=false | FUNC_LSP_BYPASS_7_EN=false | FUNC_LSP_BYPASS_8_EN=false | FUNC_LSP_BYPASS_9_EN=false | _12K_HOLD_GRID_PEAK_SHAVING_VOLT_2=52,single,,,,,cloud-correlated,L:42,GridPeakShavingVolt1,FUNC_LSP_BYPASS_10_EN
+A,220,100,,,FUNC_LSP_BYPASS_17_EN=false | FUNC_LSP_BYPASS_18_EN=false | FUNC_LSP_BYPASS_19_EN=true | FUNC_LSP_BYPASS_20_EN=false | FUNC_LSP_BYPASS_21_EN=false | FUNC_LSP_BYPASS_22_EN=true | FUNC_LSP_BYPASS_23_EN=true | FUNC_LSP_BYPASS_24_EN=false | FUNC_LSP_BYPASS_25_EN=false | FUNC_LSP_BYPASS_26_EN=false | FUNC_LSP_BYPASS_27_EN=false | FUNC_LSP_BYPASS_28_EN=false | FUNC_LSP_BYPASS_29_EN=false | FUNC_LSP_BYPASS_30_EN=false | FUNC_LSP_BYPASS_31_EN=false | FUNC_LSP_BYPASS_32_EN=false | _12K_HOLD_AC_COUPLE_START_SOC=100,single,ac_couple_start_soc,100 %,1,100,cloud-correlated,L:42,ACCoupleStartSOC,FUNC_LSP_BYPASS_17_EN
+A,221,255,,,FUNC_LSP_BYPASS_33_EN=true | FUNC_LSP_BYPASS_34_EN=true | FUNC_LSP_BYPASS_35_EN=true | FUNC_LSP_BYPASS_36_EN=true | FUNC_LSP_BYPASS_37_EN=true | FUNC_LSP_BYPASS_38_EN=true | FUNC_LSP_BYPASS_39_EN=true | FUNC_LSP_BYPASS_40_EN=true | FUNC_LSP_BYPASS_41_EN=false | FUNC_LSP_BYPASS_42_EN=false | FUNC_LSP_BYPASS_43_EN=false | FUNC_LSP_BYPASS_44_EN=false | FUNC_LSP_BYPASS_45_EN=false | FUNC_LSP_BYPASS_46_EN=false | FUNC_LSP_BYPASS_47_EN=false | FUNC_LSP_BYPASS_48_EN=false | _12K_HOLD_AC_COUPLE_END_SOC=255,single,ac_couple_end_soc,,,,cloud-correlated,L:42,ACCoupleEndSOC,FUNC_LSP_BYPASS_33_EN
+A,222,595,,,_12K_HOLD_AC_COUPLE_START_VOLT=59.5,single,,,,,cloud-correlated,L:42,ACCoupleStartVolt,
+A,223,800,,,_12K_HOLD_AC_COUPLE_END_VOLT=80,single,,,,,cloud-correlated,L:42,ACCoupleEndVolt,
+A,224,786,,,HOLD_LCD_VERSION=text omitted,single,,,,,vendor-documented,L:42,LCD,HOLD_LCD_VERSION
+A,225,0,,,,single,,,,,vendor-documented,L:42,LCDPassword,
+A,226,1032,,,BIT_AC_COUPLE_ON_EPS_PORT=0 | FUNC_AC_COUPLE_DARK_START_EN=false | FUNC_AC_COUPLE_ON_EPS_PORT_EN=false | FUNC_GEN_CTRL=false | FUNC_GRID_CT_CONNECTION_EN=false | FUNC_MIDBOX_EN=true | FUNC_NTC_DETECTION=false | FUNC_N_PE_CONNECT_INNER_EN=false | FUNC_PARALLEL_DATA_SYNC_EN=false | FUNC_RETAIN_SHUTDOWN=false | FUNC_RETAIN_STANDBY=false | FUNC_RUN_WITHOUT_GRID_12K=true,single,,,,,cloud-correlated,,,BIT_AC_COUPLE_ON_EPS_PORT
+A,227,80,system_charge_soc_limit,HOLD_SYSTEM_CHARGE_SOC_LIMIT,HOLD_SYSTEM_CHARGE_SOC_LIMIT=80,single,system_charge_soc_limit,80 %,1,80,cloud-correlated,L:42,BatStopChgSOC,System charge SOC limit; the 101 top-balance end is the proven part (0–101 is the pinned library range — the 0 floor is untested)
+A,228,595,system_charge_volt_limit,HOLD_SYSTEM_CHARGE_VOLT_LIMIT,HOLD_SYSTEM_CHARGE_VOLT_LIMIT=59.5,single,,,,,live-confirmed,L:42,BatStopChgVolt,HOLD_SYSTEM_CHARGE_VOLT_LIMIT
+A,229,360,,,FUNC_AC_COUPLE_EN_1=true | FUNC_AC_COUPLE_EN_2=false | FUNC_AC_COUPLE_EN_3=false | FUNC_AC_COUPLE_EN_4=false | FUNC_SHEDDING_MODE_EN_1=false | FUNC_SHEDDING_MODE_EN_2=false | FUNC_SHEDDING_MODE_EN_3=false | FUNC_SHEDDING_MODE_EN_4=false | FUNC_SMART_LOAD_EN_1=false | FUNC_SMART_LOAD_EN_2=false | FUNC_SMART_LOAD_EN_3=false | FUNC_SMART_LOAD_EN_4=true | FUNC_SMART_LOAD_GRID_ON_1=false | FUNC_SMART_LOAD_GRID_ON_2=true | FUNC_SMART_LOAD_GRID_ON_3=true | FUNC_SMART_LOAD_GRID_ON_4=false | HOLD_OFFLINE_TIMEOUT=36,single,,,,,cloud-correlated,,,FUNC_AC_COUPLE_EN_1
+A,230,0,,,BIT_METER_NUMBER=0 | BIT_METER_PHASE=0,single,,,,,cloud-correlated,L:42,MeterCfg,BIT_METER_NUMBER
+A,231,0,,,,single,,,,,vendor-documented,L:42,unResetRecord.bit.G100,Unknown field; historic peak-shaving/high-word label false
+A,232,0,grid_peak_shaving_power_2,_12K_HOLD_GRID_PEAK_SHAVING_POWER_2,_12K_HOLD_GRID_PEAK_SHAVING_POWER_2=0,single,grid_peak_shaving_power_2,0.0 kW,1,0.0,cloud-correlated,L:42,GridPeakShavingPower1,"Peak-shaving period-2 power, 0.1 kW"
+A,233,4096,quick_charge_start_enable | battery_backup_enable | maintenance_enable | weekly_schedule_enable | over_freq_fast_stop | sporadic_charge_enable,FUNC_QUICK_CHG_START_EN | FUNC_BATTERY_BACKUP_CTRL | FUNC_MAINTENANCE_EN | FUNC_ENERTEK_WORKING_MODE | FUNC_OVER_FREQ_FSTOP | FUNC_SPORADIC_CHARGE | FUNC_233_BIT2 | FUNC_233_BIT3 | FUNC_233_BIT4 | FUNC_233_BIT5 | FUNC_233_BIT6 | FUNC_233_BIT7 | FUNC_233_BIT8 | FUNC_233_BIT9 | FUNC_233_BIT10 | FUNC_233_BIT11 | FUNC_233_BIT13 | FUNC_233_BIT14 | FUNC_233_BIT15,BIT_DRY_CONTRACTOR_MULTIPLEX=0 | BIT_LCD_TYPE=0 | BIT_OUT_CT_POSITION=0 | FUNC_BATTERY_BACKUP_CTRL=false | FUNC_BATTERY_CALIBRATION_EN=false | FUNC_BATTERY_POWER_NONESSENTIAL_EN=false | FUNC_ENERTEK_WORKING_MODE=false | FUNC_FAN_DC3=false | FUNC_FORCED_CHARGE_RESPONSE_EN=false | FUNC_QUICK_CHARGE_CTRL=false | FUNC_SPORADIC_CHARGE=true,single,,,,,live-confirmed,L:43,Function4 | function4,BIT_DRY_CONTRACTOR_MULTIPLEX
+A,234,0,quick_charge_minute,SNA_HOLD_QUICK_CHARGE_MINUTE,,single,,,,,vendor-documented,L:43,QuickChgTime,Quick-charge duration and remaining minutes
+A,235,0,,,,single,,,,,vendor-documented,L:43,NoFullChargeDays,
+A,236,1,,,,single,,,,,vendor-documented,L:43,FloatChgThreshold,
+A,237,4,,,_12K_HOLD_GEN_COOL_DOWN_TIME=0.4,single,,,,,cloud-correlated,L:43,GenCoolDownTime,
+A,238,0,,,HOLD_DARK_START_START_HOUR=00 | HOLD_DARK_START_START_MINUTE=00,window,,,,,cloud-correlated,,,HOLD_DARK_START_START_HOUR
+A,239,0,,,HOLD_DARK_START_END_HOUR=00 | HOLD_DARK_START_END_MINUTE=00,window,,,,,cloud-correlated,,,HOLD_DARK_START_END_HOUR
+A,240,0,,,HOLD_DARK_START_POWER=0,window,,,,,cloud-correlated,,,HOLD_DARK_START_POWER
+A,241,1,,,,,,,,,vendor-documented,L:43,PermitService,
+A,242,300,,,,,,,,,vendor-documented,L:43,uwNPEThreshold,
+A,243,0,,,,,,,,,inferred,,,
+A,244,1,,,_12K_HOLD_BOOT_LOADER_VERSION=1,window,,,,,cloud-correlated,L:43,Bootloader,
+A,245,512,,,_12K_HOLD_CHIP_FLASH_SIZE=512,window,,,,,cloud-correlated,L:43,FlashSize,
+A,246,0,,,BIT_FAN_3_MAX_SPEED=0 | BIT_FAN_4_MAX_SPEED=0 | FUNC_FAN_SPEED_SLOPE_CTRL_3=false | FUNC_FAN_SPEED_SLOPE_CTRL_4=false,window,,,,,cloud-correlated,,,BIT_FAN_3_MAX_SPEED
+A,247,0,,,BIT_FAN_5_MAX_SPEED=0 | FUNC_FAN_SPEED_SLOPE_CTRL_5=false,window,,,,,cloud-correlated,,,BIT_FAN_5_MAX_SPEED
+A,248,0,,,_12K_HOLD_WATT_NODE_CT_AMPS_A=0,window,,,,,cloud-correlated,L:43,WattNodeuwCtAmps1,
+A,249,0,,,_12K_HOLD_WATT_NODE_CT_AMPS_B=0,window,,,,,cloud-correlated,L:43,WattNodeuwCtAmps2,
+A,250,0,,,_12K_HOLD_WATT_NODE_CT_AMPS_C=0,window,,,,,cloud-correlated,L:43,WattNodeuwCtAmps3,
+A,251,0,,,BIT_WATT_NODE_UPDATE_FREQUENCY=0 | FUNC_REGISTER_SETTING_CT_METER_EN=false | FUNC_WATT_NODE_CT_DIRECTION_A=false | FUNC_WATT_NODE_CT_DIRECTION_B=false | FUNC_WATT_NODE_CT_DIRECTION_C=false,window,,,,,cloud-correlated,L:43,WattNode,BIT_WATT_NODE_UPDATE_FREQUENCY
+A,252,240,,,_12K_HOLD_BUS_BAR_CURRENT=240,window,,,,,cloud-correlated,L:43,NEC120BusBarLimit,
+A,253,5,,,_12K_HOLD_SOC_HYSTERESIS=5,window,,,,,cloud-correlated,L:43,DeltaSOC,
+A,254,20,,,_12K_HOLD_VOLT_HYSTERESIS=2,window,,,,,cloud-correlated,L:43,DeltaVolt,
+A,255,0,,,,,,,,,inferred,,,
+A,256,0,,HOLD_GEN_TIME_0_START,HOLD_GEN_START_HOUR_1=00 | HOLD_GEN_START_MINUTE_1=00,single,,,,,cloud-correlated,L:43,GenCharge1Start,HOLD_GEN_START_HOUR_1
+A,257,15127,,HOLD_GEN_TIME_0_END,HOLD_GEN_END_HOUR_1=23 | HOLD_GEN_END_MINUTE_1=59,single,,,,,cloud-correlated,L:43,GenCharge1End,HOLD_GEN_END_HOUR_1
+A,258,0,,HOLD_GEN_TIME_1_START,HOLD_GEN_START_HOUR_2=00 | HOLD_GEN_START_MINUTE_2=00,single,,,,,cloud-correlated,L:43-44,GenCharge2Start,HOLD_GEN_START_HOUR_2
+A,259,0,,HOLD_GEN_TIME_1_END,HOLD_GEN_END_HOUR_2=00 | HOLD_GEN_END_MINUTE_2=00,single,,,,,cloud-correlated,L:44,GenCharge2End,HOLD_GEN_END_HOUR_2
+A,260,550,,,HOLD_BUS1_PROTECTION_VOLTAGE=550,window,,,,,cloud-correlated,L:44,uwBusVoltHightSet,HOLD_BUS1_PROTECTION_VOLTAGE
+A,261,0,,,,,,,,,vendor-documented,L:44,DischargeRecovery,
+A,262,0,,,,,,,,,inferred,,,
+A,263,0,,,,,,,,,inferred,,,
+A,264,0,,,,,,,,,inferred,,,
+A,265,0,,,,,,,,,inferred,,,
+A,266,0,,,,,,,,,inferred,,,
+A,267,0,,,,,,,,,inferred,,,
+A,268,255,,,HOLD_EXPORT_LOCK_POWER=25.5,window,,,,,cloud-correlated,,,HOLD_EXPORT_LOCK_POWER
+A,269,0,,HOLD_OFF_GRID_TIME_0_START,HOLD_OFF_GRID_START_HOUR_1=00 | HOLD_OFF_GRID_START_MINUTE_1=00,single,,,,,cloud-correlated,,,HOLD_OFF_GRID_START_HOUR_1
+A,270,15127,,HOLD_OFF_GRID_TIME_0_END,HOLD_OFF_GRID_END_HOUR_1=23 | HOLD_OFF_GRID_END_MINUTE_1=59,single,,,,,cloud-correlated,,,HOLD_OFF_GRID_END_HOUR_1
+A,271,0,,HOLD_OFF_GRID_TIME_1_START,HOLD_OFF_GRID_START_HOUR_2=00 | HOLD_OFF_GRID_START_MINUTE_2=00,single,,,,,cloud-correlated,,,HOLD_OFF_GRID_START_HOUR_2
+A,272,0,,HOLD_OFF_GRID_TIME_1_END,HOLD_OFF_GRID_END_HOUR_2=00 | HOLD_OFF_GRID_END_MINUTE_2=00,single,,,,,cloud-correlated,,,HOLD_OFF_GRID_END_HOUR_2
+A,273,0,,HOLD_OFF_GRID_TIME_2_START,HOLD_OFF_GRID_START_HOUR_3=00 | HOLD_OFF_GRID_START_MINUTE_3=00,single,,,,,cloud-correlated,,,HOLD_OFF_GRID_START_HOUR_3
+A,274,0,,HOLD_OFF_GRID_TIME_2_END,HOLD_OFF_GRID_END_HOUR_3=00 | HOLD_OFF_GRID_END_MINUTE_3=00,single,,,,,cloud-correlated,,,HOLD_OFF_GRID_END_HOUR_3
+A,275,0,,,,,,,,,inferred,,,
+A,276,0,,,,,,,,,inferred,,,
+A,277,0,,,,,,,,,inferred,,,
+A,278,0,,,,,,,,,inferred,,,
+A,279,0,,,,,,,,,inferred,,,
+A,280,0,,,,,,,,,inferred,,,
+A,281,0,,,,,,,,,inferred,,,
+A,282,0,,,,,,,,,inferred,,,
+A,283,0,,,,,,,,,inferred,,,
+A,284,0,,,,,,,,,inferred,,,
+A,285,0,,,,,,,,,inferred,,,
+A,286,0,,,,,,,,,inferred,,,
+A,287,0,,,,,,,,,inferred,,,
+A,288,0,,,,,,,,,inferred,,,
+A,289,0,,,,,,,,,inferred,,,
+A,290,0,,,,,,,,,inferred,,,
+A,291,0,,,,,,,,,inferred,,,
+A,292,0,,,,,,,,,inferred,,,
+A,293,0,,,,,,,,,inferred,,,
+A,294,0,,,,,,,,,inferred,,,
+A,295,0,,,,,,,,,inferred,,,
+A,296,0,,,,,,,,,inferred,,,
+A,297,0,,,,,,,,,inferred,,,
+A,298,0,,,,,,,,,inferred,,,
+A,299,0,,,,,,,,,inferred,,,
+A,300,0,,,,,,,,,inferred,,,
+A,301,0,,,,,,,,,inferred,,,
+A,302,0,,,,,,,,,inferred,,,
+A,303,0,,,,,,,,,inferred,,,
+A,304,0,,,,,,,,,inferred,,,
+A,305,0,,,,,,,,,inferred,,,
+A,306,0,,,,,,,,,inferred,,,
+A,307,0,,,,,,,,,inferred,,,
+A,308,0,,,,,,,,,inferred,,,
+A,309,0,,,,,,,,,inferred,,,
+A,310,0,,,,,,,,,inferred,,,
+A,311,0,,,,,,,,,inferred,,,
+A,312,0,,,,,,,,,inferred,,,
+A,313,0,,,,,,,,,inferred,,,
+A,314,0,,,,,,,,,inferred,,,
+A,315,0,,,,,,,,,inferred,,,
+A,316,0,,,,,,,,,inferred,,,
+A,317,0,,,,,,,,,inferred,,,
+A,318,0,,,,,,,,,inferred,,,
+A,319,0,,,,,,,,,inferred,,,
+A,320,0,,,,,,,,,inferred,,,
+A,321,0,,,,,,,,,inferred,,,
+A,322,0,,,,,,,,,inferred,,,
+A,323,0,,,,,,,,,inferred,,,
+A,324,0,,,,,,,,,inferred,,,
+A,325,0,,,,,,,,,inferred,,,
+A,326,0,,,,,,,,,inferred,,,
+A,327,0,,,,,,,,,inferred,,,
+A,328,0,,,,,,,,,inferred,,,
+A,329,0,,,,,,,,,inferred,,,
+A,330,0,,,,,,,,,inferred,,,
+A,331,0,,,,,,,,,inferred,,,
+A,332,0,,,,,,,,,inferred,,,
+A,333,0,,,,,,,,,inferred,,,
+A,334,0,,,,,,,,,inferred,,,
+A,335,0,,,,,,,,,inferred,,,
+A,336,1000,,,,,,,,,inferred,,,
+A,337,0,,,,,,,,,inferred,,,
+A,338,0,,,,,,,,,inferred,,,
+A,339,0,,,,,,,,,inferred,,,
+A,340,0,,,,,,,,,inferred,,,
+A,341,0,,,,,,,,,inferred,,,
+A,342,0,,,,,,,,,inferred,,,
+A,343,0,,,,,,,,,inferred,,,
+A,344,0,,,,,,,,,inferred,,,
+A,345,0,,,,,,,,,inferred,,,
+A,346,0,,,,,,,,,inferred,,,
+A,347,0,,,,,,,,,inferred,,,
+A,348,0,,,,,,,,,inferred,,,
+A,349,0,,,,,,,,,inferred,,,
+A,350,0,,,,,,,,,inferred,,,
+A,351,0,,,,,,,,,inferred,,,
+A,352,0,,,,,,,,,inferred,,,
+A,353,0,,,,,,,,,inferred,,,
+A,354,0,,,,,,,,,inferred,,,
+A,355,0,,,,,,,,,inferred,,,
+A,356,0,,,,,,,,,inferred,,,
+A,357,0,,,,,,,,,inferred,,,
+A,358,0,,,,,,,,,inferred,,,
+A,359,0,,,,,,,,,inferred,,,
+A,360,0,,,,,,,,,inferred,,,
+A,361,0,,,,,,,,,inferred,,,
+A,362,0,,,,,,,,,inferred,,,
+A,363,0,,,,,,,,,inferred,,,
+A,364,0,,,,,,,,,inferred,,,
+A,365,0,,,,,,,,,inferred,,,
+A,366,0,,,,,,,,,inferred,,,
+A,367,0,,,,,,,,,inferred,,,
+A,368,0,,,,,,,,,inferred,,,
+A,369,0,,,,,,,,,inferred,,,
+A,370,0,,,,,,,,,inferred,,,
+A,371,0,,,,,,,,,inferred,,,
+A,372,0,,,,,,,,,inferred,,,
+A,373,0,,,,,,,,,inferred,,,
+A,374,0,,,,,,,,,inferred,,,
+A,375,0,,,,,,,,,inferred,,,
+A,376,0,,,,,,,,,inferred,,,
+A,377,0,,,,,,,,,inferred,,,
+A,378,0,,,,,,,,,inferred,,,
+A,379,0,,,,,,,,,inferred,,,
+A,380,0,,,,,,,,,inferred,,,
+A,381,0,,,,,,,,,inferred,,,
+A,382,0,,,,,,,,,inferred,,,
+A,383,0,,,,,,,,,inferred,,,
+A,384,0,,,,,,,,,inferred,,,
+A,385,0,,,,,,,,,inferred,,,
+A,386,0,,,,,,,,,inferred,,,
+A,387,0,,,,,,,,,inferred,,,
+A,388,0,,,,,,,,,inferred,,,
+A,389,0,,,,,,,,,inferred,,,
+A,390,0,,,,,,,,,inferred,,,
+A,391,0,,,,,,,,,inferred,,,
+A,392,0,,,,,,,,,inferred,,,
+A,393,0,,,,,,,,,inferred,,,
+A,394,0,,,,,,,,,inferred,,,
+A,395,0,,,,,,,,,inferred,,,
+A,396,0,,,,,,,,,inferred,,,
+A,397,0,,,,,,,,,inferred,,,
+A,398,0,,,,,,,,,inferred,,,
+A,399,0,,,,,,,,,inferred,,,
+A,400,0,,,,,,,,,inferred,,,
+A,401,0,,,,,,,,,inferred,,,
+A,402,0,,,,,,,,,inferred,,,
+A,403,0,,,,,,,,,inferred,,,
+A,404,0,,,,,,,,,inferred,,,
+A,405,0,,,,,,,,,inferred,,,
+A,406,0,,,,,,,,,inferred,,,
+A,407,0,,,,,,,,,inferred,,,
+A,408,0,,,,,,,,,inferred,,,
+A,409,0,,,,,,,,,inferred,,,
+A,410,0,,,,,,,,,inferred,,,
+A,411,0,,,,,,,,,inferred,,,
+A,412,0,,,,,,,,,inferred,,,
+A,413,0,,,,,,,,,inferred,,,
+A,414,0,,,,,,,,,inferred,,,
+A,415,0,,,,,,,,,inferred,,,
+A,416,0,,,,,,,,,inferred,,,
+A,417,0,,,,,,,,,inferred,,,
+A,418,0,,,,,,,,,inferred,,,
+A,419,0,,,,,,,,,inferred,,,
+A,420,0,,,,,,,,,inferred,,,
+A,421,0,,,,,,,,,inferred,,,
+A,422,0,,,,,,,,,inferred,,,
+A,423,0,,,,,,,,,inferred,,,
+A,424,0,,,,,,,,,inferred,,,
+A,425,0,,,,,,,,,inferred,,,
+A,426,0,,,,,,,,,inferred,,,
+A,427,0,,,,,,,,,inferred,,,
+A,428,0,,,,,,,,,inferred,,,
+A,429,0,,,,,,,,,inferred,,,
+A,430,0,,,,,,,,,inferred,,,
+A,431,0,,,,,,,,,inferred,,,
+A,432,0,,,,,,,,,inferred,,,
+A,433,0,,,,,,,,,inferred,,,
+A,434,0,,,,,,,,,inferred,,,
+A,435,0,,,,,,,,,inferred,,,
+A,436,0,,,,,,,,,inferred,,,
+A,437,0,,,,,,,,,inferred,,,
+A,438,0,,,,,,,,,inferred,,,
+A,439,0,,,,,,,,,inferred,,,
+A,440,0,,,,,,,,,inferred,,,
+A,441,0,,,,,,,,,inferred,,,
+A,442,0,,,,,,,,,inferred,,,
+A,443,0,,,,,,,,,inferred,,,
+A,444,0,,,,,,,,,inferred,,,
+A,445,0,,,,,,,,,inferred,,,
+A,446,0,,,,,,,,,inferred,,,
+A,447,0,,,,,,,,,inferred,,,
+A,448,0,,,,,,,,,inferred,,,
+A,449,0,,,,,,,,,inferred,,,
+A,450,0,,,,,,,,,inferred,,,
+A,451,0,,,,,,,,,inferred,,,
+A,452,0,,,,,,,,,inferred,,,
+A,453,0,,,,,,,,,inferred,,,
+A,454,0,,,,,,,,,inferred,,,
+A,455,0,,,,,,,,,inferred,,,
+A,456,0,,,,,,,,,inferred,,,
+A,457,0,,,,,,,,,inferred,,,
+A,458,0,,,,,,,,,inferred,,,
+A,459,0,,,,,,,,,inferred,,,
+A,460,0,,,,,,,,,inferred,,,
+A,461,0,,,,,,,,,inferred,,,
+A,462,0,,,,,,,,,inferred,,,
+A,463,0,,,,,,,,,inferred,,,
+A,464,0,,,,,,,,,inferred,,,
+A,465,0,,,,,,,,,inferred,,,
+A,466,0,,,,,,,,,inferred,,,
+A,467,0,,,,,,,,,inferred,,,
+A,468,0,,,,,,,,,inferred,,,
+A,469,0,,,,,,,,,inferred,,,
+A,470,0,,,,,,,,,inferred,,,
+A,471,0,,,,,,,,,inferred,,,
+A,472,0,,,,,,,,,inferred,,,
+A,473,0,,,,,,,,,inferred,,,
+A,474,0,,,,,,,,,inferred,,,
+A,475,0,,,,,,,,,inferred,,,
+A,476,0,,,,,,,,,inferred,,,
+A,477,0,,,,,,,,,inferred,,,
+A,478,0,,,,,,,,,inferred,,,
+A,479,0,,,,,,,,,inferred,,,
+A,480,0,,,,,,,,,inferred,,,
+A,481,0,,,,,,,,,inferred,,,
+A,482,0,,,,,,,,,inferred,,,
+A,483,0,,,,,,,,,inferred,,,
+A,484,0,,,,,,,,,inferred,,,
+A,485,0,,,,,,,,,inferred,,,
+A,486,0,,,,,,,,,inferred,,,
+A,487,0,,,,,,,,,inferred,,,
+A,488,0,,,,,,,,,inferred,,,
+A,489,0,,,,,,,,,inferred,,,
+A,490,0,,,,,,,,,inferred,,,
+A,491,0,,,,,,,,,inferred,,,
+A,492,0,,,,,,,,,inferred,,,
+A,493,0,,,,,,,,,inferred,,,
+A,494,0,,,,,,,,,inferred,,,
+A,495,0,,,,,,,,,inferred,,,
+A,496,0,,,,,,,,,inferred,,,
+A,497,0,,,,,,,,,inferred,,,
+A,498,0,,,,,,,,,inferred,,,
+A,499,0,,,,,,,,,inferred,,,
+A,500,0,ac_charge_power_cmd_1_mon,ubACChgPowerCMD1_Day_1,,single,,,,,inferred,,,
+A,501,0,ac_charge_volt_limit_1_mon,ubACChgVoltLimit1_Day_1,,,,,,,inferred,,,
+A,502,0,ac_charge_time_start_1_mon,ubACChgStartHour1_Day_1,,,,,,,inferred,,,
+A,503,0,ac_charge_time_end_1_mon,ubACChgEndHour1_Day_1,,,,,,,inferred,,,
+A,504,0,ac_charge_power_cmd_2_mon,ubACChgPowerCMD2_Day_1,,,,,,,inferred,,,
+A,505,0,ac_charge_volt_limit_2_mon,ubACChgVoltLimit2_Day_1,,,,,,,inferred,,,
+A,506,0,ac_charge_time_start_2_mon,ubACChgStartHour2_Day_1,,,,,,,inferred,,,
+A,507,0,ac_charge_time_end_2_mon,ubACChgEndHour2_Day_1,,,,,,,inferred,,,
+A,508,0,ac_charge_power_cmd_1_tue,ubACChgPowerCMD1_Day_2,,,,,,,inferred,,,
+A,509,0,ac_charge_volt_limit_1_tue,ubACChgVoltLimit1_Day_2,,,,,,,inferred,,,
+A,510,0,ac_charge_time_start_1_tue,ubACChgStartHour1_Day_2,,,,,,,inferred,,,
+A,511,0,ac_charge_time_end_1_tue,ubACChgEndHour1_Day_2,,,,,,,inferred,,,
+A,512,0,ac_charge_power_cmd_2_tue,ubACChgPowerCMD2_Day_2,,,,,,,inferred,,,
+A,513,0,ac_charge_volt_limit_2_tue,ubACChgVoltLimit2_Day_2,,,,,,,inferred,,,
+A,514,0,ac_charge_time_start_2_tue,ubACChgStartHour2_Day_2,,,,,,,inferred,,,
+A,515,0,ac_charge_time_end_2_tue,ubACChgEndHour2_Day_2,,,,,,,inferred,,,
+A,516,0,ac_charge_power_cmd_1_wed,ubACChgPowerCMD1_Day_3,,,,,,,inferred,,,
+A,517,0,ac_charge_volt_limit_1_wed,ubACChgVoltLimit1_Day_3,,,,,,,inferred,,,
+A,518,0,ac_charge_time_start_1_wed,ubACChgStartHour1_Day_3,,,,,,,inferred,,,
+A,519,0,ac_charge_time_end_1_wed,ubACChgEndHour1_Day_3,,,,,,,inferred,,,
+A,520,0,ac_charge_power_cmd_2_wed,ubACChgPowerCMD2_Day_3,,,,,,,inferred,,,
+A,521,0,ac_charge_volt_limit_2_wed,ubACChgVoltLimit2_Day_3,,,,,,,inferred,,,
+A,522,0,ac_charge_time_start_2_wed,ubACChgStartHour2_Day_3,,,,,,,inferred,,,
+A,523,0,ac_charge_time_end_2_wed,ubACChgEndHour2_Day_3,,,,,,,inferred,,,
+A,524,0,ac_charge_power_cmd_1_thu,ubACChgPowerCMD1_Day_4,,,,,,,inferred,,,
+A,525,0,ac_charge_volt_limit_1_thu,ubACChgVoltLimit1_Day_4,,,,,,,inferred,,,
+A,526,0,ac_charge_time_start_1_thu,ubACChgStartHour1_Day_4,,,,,,,inferred,,,
+A,527,0,ac_charge_time_end_1_thu,ubACChgEndHour1_Day_4,,,,,,,inferred,,,
+A,528,0,ac_charge_power_cmd_2_thu,ubACChgPowerCMD2_Day_4,,,,,,,inferred,,,
+A,529,0,ac_charge_volt_limit_2_thu,ubACChgVoltLimit2_Day_4,,,,,,,inferred,,,
+A,530,0,ac_charge_time_start_2_thu,ubACChgStartHour2_Day_4,,,,,,,inferred,,,
+A,531,0,ac_charge_time_end_2_thu,ubACChgEndHour2_Day_4,,,,,,,inferred,,,
+A,532,0,ac_charge_power_cmd_1_fri,ubACChgPowerCMD1_Day_5,,,,,,,inferred,,,
+A,533,0,ac_charge_volt_limit_1_fri,ubACChgVoltLimit1_Day_5,,,,,,,inferred,,,
+A,534,0,ac_charge_time_start_1_fri,ubACChgStartHour1_Day_5,,,,,,,inferred,,,
+A,535,0,ac_charge_time_end_1_fri,ubACChgEndHour1_Day_5,,,,,,,inferred,,,
+A,536,0,ac_charge_power_cmd_2_fri,ubACChgPowerCMD2_Day_5,,,,,,,inferred,,,
+A,537,0,ac_charge_volt_limit_2_fri,ubACChgVoltLimit2_Day_5,,,,,,,inferred,,,
+A,538,0,ac_charge_time_start_2_fri,ubACChgStartHour2_Day_5,,,,,,,inferred,,,
+A,539,0,ac_charge_time_end_2_fri,ubACChgEndHour2_Day_5,,,,,,,inferred,,,
+A,540,0,ac_charge_power_cmd_1_sat,ubACChgPowerCMD1_Day_6,,,,,,,inferred,,,
+A,541,0,ac_charge_volt_limit_1_sat,ubACChgVoltLimit1_Day_6,,,,,,,inferred,,,
+A,542,0,ac_charge_time_start_1_sat,ubACChgStartHour1_Day_6,,,,,,,inferred,,,
+A,543,0,ac_charge_time_end_1_sat,ubACChgEndHour1_Day_6,,,,,,,inferred,,,
+A,544,0,ac_charge_power_cmd_2_sat,ubACChgPowerCMD2_Day_6,,,,,,,inferred,,,
+A,545,0,ac_charge_volt_limit_2_sat,ubACChgVoltLimit2_Day_6,,,,,,,inferred,,,
+A,546,0,ac_charge_time_start_2_sat,ubACChgStartHour2_Day_6,,,,,,,inferred,,,
+A,547,0,ac_charge_time_end_2_sat,ubACChgEndHour2_Day_6,,,,,,,inferred,,,
+A,548,0,ac_charge_power_cmd_1_sun,ubACChgPowerCMD1_Day_7,,,,,,,inferred,,,
+A,549,0,ac_charge_volt_limit_1_sun,ubACChgVoltLimit1_Day_7,,,,,,,inferred,,,
+A,550,0,ac_charge_time_start_1_sun,ubACChgStartHour1_Day_7,,,,,,,inferred,,,
+A,551,0,ac_charge_time_end_1_sun,ubACChgEndHour1_Day_7,,,,,,,inferred,,,
+A,552,0,ac_charge_power_cmd_2_sun,ubACChgPowerCMD2_Day_7,,,,,,,inferred,,,
+A,553,0,ac_charge_volt_limit_2_sun,ubACChgVoltLimit2_Day_7,,,,,,,inferred,,,
+A,554,0,ac_charge_time_start_2_sun,ubACChgStartHour2_Day_7,,,,,,,inferred,,,
+A,555,0,ac_charge_time_end_2_sun,ubACChgEndHour2_Day_7,,,,,,,inferred,,,
+A,556,0,forced_charge_power_cmd_1_mon,ubForcedChgPowerCMD1_Day_1,,,,,,,inferred,,,
+A,557,0,forced_charge_volt_limit_1_mon,ubForcedChgVoltLimit1_Day_1,,,,,,,inferred,,,
+A,558,0,forced_charge_time_start_1_mon,ubForcedChgStartHour1_Day_1,,,,,,,inferred,,,
+A,559,0,forced_charge_time_end_1_mon,ubForcedChgEndHour1_Day_1,,,,,,,inferred,,,
+A,560,0,forced_charge_power_cmd_2_mon,ubForcedChgPowerCMD2_Day_1,,,,,,,inferred,,,
+A,561,0,forced_charge_volt_limit_2_mon,ubForcedChgVoltLimit2_Day_1,,,,,,,inferred,,,
+A,562,0,forced_charge_time_start_2_mon,ubForcedChgStartHour2_Day_1,,,,,,,inferred,,,
+A,563,0,forced_charge_time_end_2_mon,ubForcedChgEndHour2_Day_1,,,,,,,inferred,,,
+A,564,0,forced_charge_power_cmd_1_tue,ubForcedChgPowerCMD1_Day_2,,,,,,,inferred,,,
+A,565,0,forced_charge_volt_limit_1_tue,ubForcedChgVoltLimit1_Day_2,,,,,,,inferred,,,
+A,566,0,forced_charge_time_start_1_tue,ubForcedChgStartHour1_Day_2,,,,,,,inferred,,,
+A,567,0,forced_charge_time_end_1_tue,ubForcedChgEndHour1_Day_2,,,,,,,inferred,,,
+A,568,0,forced_charge_power_cmd_2_tue,ubForcedChgPowerCMD2_Day_2,,,,,,,inferred,,,
+A,569,0,forced_charge_volt_limit_2_tue,ubForcedChgVoltLimit2_Day_2,,,,,,,inferred,,,
+A,570,0,forced_charge_time_start_2_tue,ubForcedChgStartHour2_Day_2,,,,,,,inferred,,,
+A,571,0,forced_charge_time_end_2_tue,ubForcedChgEndHour2_Day_2,,,,,,,inferred,,,
+A,572,0,forced_charge_power_cmd_1_wed,ubForcedChgPowerCMD1_Day_3,,,,,,,inferred,,,
+A,573,0,forced_charge_volt_limit_1_wed,ubForcedChgVoltLimit1_Day_3,,,,,,,inferred,,,
+A,574,0,forced_charge_time_start_1_wed,ubForcedChgStartHour1_Day_3,,,,,,,inferred,,,
+A,575,0,forced_charge_time_end_1_wed,ubForcedChgEndHour1_Day_3,,,,,,,inferred,,,
+A,576,0,forced_charge_power_cmd_2_wed,ubForcedChgPowerCMD2_Day_3,,,,,,,inferred,,,
+A,577,0,forced_charge_volt_limit_2_wed,ubForcedChgVoltLimit2_Day_3,,,,,,,inferred,,,
+A,578,0,forced_charge_time_start_2_wed,ubForcedChgStartHour2_Day_3,,,,,,,inferred,,,
+A,579,0,forced_charge_time_end_2_wed,ubForcedChgEndHour2_Day_3,,,,,,,inferred,,,
+A,580,0,forced_charge_power_cmd_1_thu,ubForcedChgPowerCMD1_Day_4,,,,,,,inferred,,,
+A,581,0,forced_charge_volt_limit_1_thu,ubForcedChgVoltLimit1_Day_4,,,,,,,inferred,,,
+A,582,0,forced_charge_time_start_1_thu,ubForcedChgStartHour1_Day_4,,,,,,,inferred,,,
+A,583,0,forced_charge_time_end_1_thu,ubForcedChgEndHour1_Day_4,,,,,,,inferred,,,
+A,584,0,forced_charge_power_cmd_2_thu,ubForcedChgPowerCMD2_Day_4,,,,,,,inferred,,,
+A,585,0,forced_charge_volt_limit_2_thu,ubForcedChgVoltLimit2_Day_4,,,,,,,inferred,,,
+A,586,0,forced_charge_time_start_2_thu,ubForcedChgStartHour2_Day_4,,,,,,,inferred,,,
+A,587,0,forced_charge_time_end_2_thu,ubForcedChgEndHour2_Day_4,,,,,,,inferred,,,
+A,588,0,forced_charge_power_cmd_1_fri,ubForcedChgPowerCMD1_Day_5,,,,,,,inferred,,,
+A,589,0,forced_charge_volt_limit_1_fri,ubForcedChgVoltLimit1_Day_5,,,,,,,inferred,,,
+A,590,0,forced_charge_time_start_1_fri,ubForcedChgStartHour1_Day_5,,,,,,,inferred,,,
+A,591,0,forced_charge_time_end_1_fri,ubForcedChgEndHour1_Day_5,,,,,,,inferred,,,
+A,592,0,forced_charge_power_cmd_2_fri,ubForcedChgPowerCMD2_Day_5,,,,,,,inferred,,,
+A,593,0,forced_charge_volt_limit_2_fri,ubForcedChgVoltLimit2_Day_5,,,,,,,inferred,,,
+A,594,0,forced_charge_time_start_2_fri,ubForcedChgStartHour2_Day_5,,,,,,,inferred,,,
+A,595,0,forced_charge_time_end_2_fri,ubForcedChgEndHour2_Day_5,,,,,,,inferred,,,
+A,596,0,forced_charge_power_cmd_1_sat,ubForcedChgPowerCMD1_Day_6,,,,,,,inferred,,,
+A,597,0,forced_charge_volt_limit_1_sat,ubForcedChgVoltLimit1_Day_6,,,,,,,inferred,,,
+A,598,0,forced_charge_time_start_1_sat,ubForcedChgStartHour1_Day_6,,,,,,,inferred,,,
+A,599,0,forced_charge_time_end_1_sat,ubForcedChgEndHour1_Day_6,,,,,,,inferred,,,
+A,600,0,forced_charge_power_cmd_2_sat,ubForcedChgPowerCMD2_Day_6,,,,,,,inferred,,,
+A,601,0,forced_charge_volt_limit_2_sat,ubForcedChgVoltLimit2_Day_6,,,,,,,inferred,,,
+A,602,0,forced_charge_time_start_2_sat,ubForcedChgStartHour2_Day_6,,,,,,,inferred,,,
+A,603,0,forced_charge_time_end_2_sat,ubForcedChgEndHour2_Day_6,,,,,,,inferred,,,
+A,604,0,forced_charge_power_cmd_1_sun,ubForcedChgPowerCMD1_Day_7,,,,,,,inferred,,,
+A,605,0,forced_charge_volt_limit_1_sun,ubForcedChgVoltLimit1_Day_7,,,,,,,inferred,,,
+A,606,0,forced_charge_time_start_1_sun,ubForcedChgStartHour1_Day_7,,,,,,,inferred,,,
+A,607,0,forced_charge_time_end_1_sun,ubForcedChgEndHour1_Day_7,,,,,,,inferred,,,
+A,608,0,forced_charge_power_cmd_2_sun,ubForcedChgPowerCMD2_Day_7,,,,,,,inferred,,,
+A,609,0,forced_charge_volt_limit_2_sun,ubForcedChgVoltLimit2_Day_7,,,,,,,inferred,,,
+A,610,0,forced_charge_time_start_2_sun,ubForcedChgStartHour2_Day_7,,,,,,,inferred,,,
+A,611,0,forced_charge_time_end_2_sun,ubForcedChgEndHour2_Day_7,,,,,,,inferred,,,
+A,612,0,forced_discharge_power_cmd_1_mon,ubForcedDischgPowerCMD1_Day_1,,,,,,,inferred,,,
+A,613,0,forced_discharge_volt_limit_1_mon,ubForcedDischgVoltLimit1_Day_1,,,,,,,inferred,,,
+A,614,0,forced_discharge_time_start_1_mon,ubForcedDischgStartHour1_Day_1,,,,,,,inferred,,,
+A,615,0,forced_discharge_time_end_1_mon,ubForcedDischgEndHour1_Day_1,,,,,,,inferred,,,
+A,616,0,forced_discharge_power_cmd_2_mon,ubForcedDischgPowerCMD2_Day_1,,,,,,,inferred,,,
+A,617,0,forced_discharge_volt_limit_2_mon,ubForcedDischgVoltLimit2_Day_1,,,,,,,inferred,,,
+A,618,0,forced_discharge_time_start_2_mon,ubForcedDischgStartHour2_Day_1,,,,,,,inferred,,,
+A,619,0,forced_discharge_time_end_2_mon,ubForcedDischgEndHour2_Day_1,,,,,,,inferred,,,
+A,620,0,forced_discharge_power_cmd_1_tue,ubForcedDischgPowerCMD1_Day_2,,,,,,,inferred,,,
+A,621,0,forced_discharge_volt_limit_1_tue,ubForcedDischgVoltLimit1_Day_2,,,,,,,inferred,,,
+A,622,0,forced_discharge_time_start_1_tue,ubForcedDischgStartHour1_Day_2,,,,,,,inferred,,,
+A,623,0,forced_discharge_time_end_1_tue,ubForcedDischgEndHour1_Day_2,,,,,,,inferred,,,
+A,624,0,forced_discharge_power_cmd_2_tue,ubForcedDischgPowerCMD2_Day_2,,,,,,,inferred,,,
+A,625,0,forced_discharge_volt_limit_2_tue,ubForcedDischgVoltLimit2_Day_2,,,,,,,inferred,,,
+A,626,0,forced_discharge_time_start_2_tue,ubForcedDischgStartHour2_Day_2,,,,,,,inferred,,,
+A,627,0,forced_discharge_time_end_2_tue,ubForcedDischgEndHour2_Day_2,,,,,,,inferred,,,
+A,628,0,forced_discharge_power_cmd_1_wed,ubForcedDischgPowerCMD1_Day_3,,,,,,,inferred,,,
+A,629,0,forced_discharge_volt_limit_1_wed,ubForcedDischgVoltLimit1_Day_3,,,,,,,inferred,,,
+A,630,0,forced_discharge_time_start_1_wed,ubForcedDischgStartHour1_Day_3,,,,,,,inferred,,,
+A,631,0,forced_discharge_time_end_1_wed,ubForcedDischgEndHour1_Day_3,,,,,,,inferred,,,
+A,632,0,forced_discharge_power_cmd_2_wed,ubForcedDischgPowerCMD2_Day_3,,,,,,,inferred,,,
+A,633,0,forced_discharge_volt_limit_2_wed,ubForcedDischgVoltLimit2_Day_3,,,,,,,inferred,,,
+A,634,0,forced_discharge_time_start_2_wed,ubForcedDischgStartHour2_Day_3,,,,,,,inferred,,,
+A,635,0,forced_discharge_time_end_2_wed,ubForcedDischgEndHour2_Day_3,,,,,,,inferred,,,
+A,636,0,forced_discharge_power_cmd_1_thu,ubForcedDischgPowerCMD1_Day_4,,,,,,,inferred,,,
+A,637,0,forced_discharge_volt_limit_1_thu,ubForcedDischgVoltLimit1_Day_4,,,,,,,inferred,,,
+A,638,0,forced_discharge_time_start_1_thu,ubForcedDischgStartHour1_Day_4,,,,,,,inferred,,,
+A,639,0,forced_discharge_time_end_1_thu,ubForcedDischgEndHour1_Day_4,,,,,,,inferred,,,
+A,640,0,forced_discharge_power_cmd_2_thu,ubForcedDischgPowerCMD2_Day_4,,,,,,,inferred,,,
+A,641,0,forced_discharge_volt_limit_2_thu,ubForcedDischgVoltLimit2_Day_4,,,,,,,inferred,,,
+A,642,0,forced_discharge_time_start_2_thu,ubForcedDischgStartHour2_Day_4,,,,,,,inferred,,,
+A,643,0,forced_discharge_time_end_2_thu,ubForcedDischgEndHour2_Day_4,,,,,,,inferred,,,
+A,644,0,forced_discharge_power_cmd_1_fri,ubForcedDischgPowerCMD1_Day_5,,,,,,,inferred,,,
+A,645,0,forced_discharge_volt_limit_1_fri,ubForcedDischgVoltLimit1_Day_5,,,,,,,inferred,,,
+A,646,0,forced_discharge_time_start_1_fri,ubForcedDischgStartHour1_Day_5,,,,,,,inferred,,,
+A,647,0,forced_discharge_time_end_1_fri,ubForcedDischgEndHour1_Day_5,,,,,,,inferred,,,
+A,648,0,forced_discharge_power_cmd_2_fri,ubForcedDischgPowerCMD2_Day_5,,,,,,,inferred,,,
+A,649,0,forced_discharge_volt_limit_2_fri,ubForcedDischgVoltLimit2_Day_5,,,,,,,inferred,,,
+A,650,0,forced_discharge_time_start_2_fri,ubForcedDischgStartHour2_Day_5,,,,,,,inferred,,,
+A,651,0,forced_discharge_time_end_2_fri,ubForcedDischgEndHour2_Day_5,,,,,,,inferred,,,
+A,652,0,forced_discharge_power_cmd_1_sat,ubForcedDischgPowerCMD1_Day_6,,,,,,,inferred,,,
+A,653,0,forced_discharge_volt_limit_1_sat,ubForcedDischgVoltLimit1_Day_6,,,,,,,inferred,,,
+A,654,0,forced_discharge_time_start_1_sat,ubForcedDischgStartHour1_Day_6,,,,,,,inferred,,,
+A,655,0,forced_discharge_time_end_1_sat,ubForcedDischgEndHour1_Day_6,,,,,,,inferred,,,
+A,656,0,forced_discharge_power_cmd_2_sat,ubForcedDischgPowerCMD2_Day_6,,,,,,,inferred,,,
+A,657,0,forced_discharge_volt_limit_2_sat,ubForcedDischgVoltLimit2_Day_6,,,,,,,inferred,,,
+A,658,0,forced_discharge_time_start_2_sat,ubForcedDischgStartHour2_Day_6,,,,,,,inferred,,,
+A,659,0,forced_discharge_time_end_2_sat,ubForcedDischgEndHour2_Day_6,,,,,,,inferred,,,
+A,660,0,forced_discharge_power_cmd_1_sun,ubForcedDischgPowerCMD1_Day_7,,,,,,,inferred,,,
+A,661,0,forced_discharge_volt_limit_1_sun,ubForcedDischgVoltLimit1_Day_7,,,,,,,inferred,,,
+A,662,0,forced_discharge_time_start_1_sun,ubForcedDischgStartHour1_Day_7,,,,,,,inferred,,,
+A,663,0,forced_discharge_time_end_1_sun,ubForcedDischgEndHour1_Day_7,,,,,,,inferred,,,
+A,664,0,forced_discharge_power_cmd_2_sun,ubForcedDischgPowerCMD2_Day_7,,,,,,,inferred,,,
+A,665,0,forced_discharge_volt_limit_2_sun,ubForcedDischgVoltLimit2_Day_7,,,,,,,inferred,,,
+A,666,0,forced_discharge_time_start_2_sun,ubForcedDischgStartHour2_Day_7,,,,,,,inferred,,,
+A,667,0,forced_discharge_time_end_2_sun,ubForcedDischgEndHour2_Day_7,,,,,,,inferred,,,
+A,668,0,peak_shaving_power_cmd_1_mon,ubGridPeakShavPowerCMD1_Day_1,,,,,,,inferred,,,
+A,669,0,peak_shaving_volt_limit_1_mon,ubGridPeakShavVoltLimit1_Day_1,,,,,,,inferred,,,
+A,670,0,peak_shaving_time_start_1_mon,ubGridPeakShavStartHour1_Day_1,,,,,,,inferred,,,
+A,671,0,peak_shaving_time_end_1_mon,ubGridPeakShavEndHour1_Day_1,,,,,,,inferred,,,
+A,672,0,peak_shaving_power_cmd_2_mon,ubGridPeakShavPowerCMD2_Day_1,,,,,,,inferred,,,
+A,673,0,peak_shaving_volt_limit_2_mon,ubGridPeakShavVoltLimit2_Day_1,,,,,,,inferred,,,
+A,674,0,peak_shaving_time_start_2_mon,ubGridPeakShavStartHour2_Day_1,,,,,,,inferred,,,
+A,675,0,peak_shaving_time_end_2_mon,ubGridPeakShavEndHour2_Day_1,,,,,,,inferred,,,
+A,676,0,peak_shaving_power_cmd_1_tue,ubGridPeakShavPowerCMD1_Day_2,,,,,,,inferred,,,
+A,677,0,peak_shaving_volt_limit_1_tue,ubGridPeakShavVoltLimit1_Day_2,,,,,,,inferred,,,
+A,678,0,peak_shaving_time_start_1_tue,ubGridPeakShavStartHour1_Day_2,,,,,,,inferred,,,
+A,679,0,peak_shaving_time_end_1_tue,ubGridPeakShavEndHour1_Day_2,,,,,,,inferred,,,
+A,680,0,peak_shaving_power_cmd_2_tue,ubGridPeakShavPowerCMD2_Day_2,,,,,,,inferred,,,
+A,681,0,peak_shaving_volt_limit_2_tue,ubGridPeakShavVoltLimit2_Day_2,,,,,,,inferred,,,
+A,682,0,peak_shaving_time_start_2_tue,ubGridPeakShavStartHour2_Day_2,,,,,,,inferred,,,
+A,683,0,peak_shaving_time_end_2_tue,ubGridPeakShavEndHour2_Day_2,,,,,,,inferred,,,
+A,684,0,peak_shaving_power_cmd_1_wed,ubGridPeakShavPowerCMD1_Day_3,,,,,,,inferred,,,
+A,685,0,peak_shaving_volt_limit_1_wed,ubGridPeakShavVoltLimit1_Day_3,,,,,,,inferred,,,
+A,686,0,peak_shaving_time_start_1_wed,ubGridPeakShavStartHour1_Day_3,,,,,,,inferred,,,
+A,687,0,peak_shaving_time_end_1_wed,ubGridPeakShavEndHour1_Day_3,,,,,,,inferred,,,
+A,688,0,peak_shaving_power_cmd_2_wed,ubGridPeakShavPowerCMD2_Day_3,,,,,,,inferred,,,
+A,689,0,peak_shaving_volt_limit_2_wed,ubGridPeakShavVoltLimit2_Day_3,,,,,,,inferred,,,
+A,690,0,peak_shaving_time_start_2_wed,ubGridPeakShavStartHour2_Day_3,,,,,,,inferred,,,
+A,691,0,peak_shaving_time_end_2_wed,ubGridPeakShavEndHour2_Day_3,,,,,,,inferred,,,
+A,692,0,peak_shaving_power_cmd_1_thu,ubGridPeakShavPowerCMD1_Day_4,,,,,,,inferred,,,
+A,693,0,peak_shaving_volt_limit_1_thu,ubGridPeakShavVoltLimit1_Day_4,,,,,,,inferred,,,
+A,694,0,peak_shaving_time_start_1_thu,ubGridPeakShavStartHour1_Day_4,,,,,,,inferred,,,
+A,695,0,peak_shaving_time_end_1_thu,ubGridPeakShavEndHour1_Day_4,,,,,,,inferred,,,
+A,696,0,peak_shaving_power_cmd_2_thu,ubGridPeakShavPowerCMD2_Day_4,,,,,,,inferred,,,
+A,697,0,peak_shaving_volt_limit_2_thu,ubGridPeakShavVoltLimit2_Day_4,,,,,,,inferred,,,
+A,698,0,peak_shaving_time_start_2_thu,ubGridPeakShavStartHour2_Day_4,,,,,,,inferred,,,
+A,699,0,peak_shaving_time_end_2_thu,ubGridPeakShavEndHour2_Day_4,,,,,,,inferred,,,
+A,700,0,peak_shaving_power_cmd_1_fri,ubGridPeakShavPowerCMD1_Day_5,,,,,,,inferred,,,
+A,701,0,peak_shaving_volt_limit_1_fri,ubGridPeakShavVoltLimit1_Day_5,,,,,,,inferred,,,
+A,702,0,peak_shaving_time_start_1_fri,ubGridPeakShavStartHour1_Day_5,,,,,,,inferred,,,
+A,703,0,peak_shaving_time_end_1_fri,ubGridPeakShavEndHour1_Day_5,,,,,,,inferred,,,
+A,704,0,peak_shaving_power_cmd_2_fri,ubGridPeakShavPowerCMD2_Day_5,,,,,,,inferred,,,
+A,705,0,peak_shaving_volt_limit_2_fri,ubGridPeakShavVoltLimit2_Day_5,,,,,,,inferred,,,
+A,706,0,peak_shaving_time_start_2_fri,ubGridPeakShavStartHour2_Day_5,,,,,,,inferred,,,
+A,707,0,peak_shaving_time_end_2_fri,ubGridPeakShavEndHour2_Day_5,,,,,,,inferred,,,
+A,708,0,peak_shaving_power_cmd_1_sat,ubGridPeakShavPowerCMD1_Day_6,,,,,,,inferred,,,
+A,709,0,peak_shaving_volt_limit_1_sat,ubGridPeakShavVoltLimit1_Day_6,,,,,,,inferred,,,
+A,710,0,peak_shaving_time_start_1_sat,ubGridPeakShavStartHour1_Day_6,,,,,,,inferred,,,
+A,711,0,peak_shaving_time_end_1_sat,ubGridPeakShavEndHour1_Day_6,,,,,,,inferred,,,
+A,712,0,peak_shaving_power_cmd_2_sat,ubGridPeakShavPowerCMD2_Day_6,,,,,,,inferred,,,
+A,713,0,peak_shaving_volt_limit_2_sat,ubGridPeakShavVoltLimit2_Day_6,,,,,,,inferred,,,
+A,714,0,peak_shaving_time_start_2_sat,ubGridPeakShavStartHour2_Day_6,,,,,,,inferred,,,
+A,715,0,peak_shaving_time_end_2_sat,ubGridPeakShavEndHour2_Day_6,,,,,,,inferred,,,
+A,716,0,peak_shaving_power_cmd_1_sun,ubGridPeakShavPowerCMD1_Day_7,,,,,,,inferred,,,
+A,717,0,peak_shaving_volt_limit_1_sun,ubGridPeakShavVoltLimit1_Day_7,,,,,,,inferred,,,
+A,718,0,peak_shaving_time_start_1_sun,ubGridPeakShavStartHour1_Day_7,,,,,,,inferred,,,
+A,719,0,peak_shaving_time_end_1_sun,ubGridPeakShavEndHour1_Day_7,,,,,,,inferred,,,
+A,720,0,peak_shaving_power_cmd_2_sun,ubGridPeakShavPowerCMD2_Day_7,,,,,,,inferred,,,
+A,721,0,peak_shaving_volt_limit_2_sun,ubGridPeakShavVoltLimit2_Day_7,,,,,,,inferred,,,
+A,722,0,peak_shaving_time_start_2_sun,ubGridPeakShavStartHour2_Day_7,,,,,,,inferred,,,
+A,723,0,peak_shaving_time_end_2_sun,ubGridPeakShavEndHour2_Day_7,,single,,,,,inferred,,,
+A,724,withheld,,,,,,,,,inferred,,,
+A,725,withheld,,,,,,,,,inferred,,,
+A,726,withheld,,,,,,,,,inferred,,,
+A,727,withheld,,,,,,,,,inferred,,,
+A,728,withheld,,,,,,,,,inferred,,,
+A,729,withheld,,,,,,,,,inferred,,,
+A,730,withheld,,,,,,,,,inferred,,,
+A,731,withheld,,,,,,,,,inferred,,,
+A,732,withheld,,,,,,,,,inferred,,,
+A,733,withheld,,,,,,,,,inferred,,,
+A,734,withheld,,,,,,,,,inferred,,,
+A,735,withheld,,,,,,,,,inferred,,,
+A,736,withheld,,,,,,,,,inferred,,,
+A,737,withheld,,,,,,,,,inferred,,,
+A,738,withheld,,,,,,,,,inferred,,,
+A,739,withheld,,,,,,,,,inferred,,,
+A,740,withheld,,,,,,,,,inferred,,,
+A,741,withheld,,,,,,,,,inferred,,,
+A,742,withheld,,,,,,,,,inferred,,,
+A,743,withheld,,,,,,,,,inferred,,,
+A,744,withheld,,,,,,,,,inferred,,,
+A,745,withheld,,,,,,,,,inferred,,,
+A,746,withheld,,,,,,,,,inferred,,,
+A,747,withheld,,,,,,,,,inferred,,,
+A,748,withheld,,,,,,,,,inferred,,,
+A,749,withheld,,,,,,,,,inferred,,,
+A,750,withheld,,,,,,,,,inferred,,,
+A,751,withheld,,,,,,,,,inferred,,,
+A,752,withheld,,,,,,,,,inferred,,,
+A,753,withheld,,,,,,,,,inferred,,,
+A,754,withheld,,,,,,,,,inferred,,,
+A,755,withheld,,,,,,,,,inferred,,,
+A,756,withheld,,,,,,,,,inferred,,,
+A,757,withheld,,,,,,,,,inferred,,,
+A,758,withheld,,,,,,,,,inferred,,,
+A,759,withheld,,,,,,,,,inferred,,,
+A,760,withheld,,,,,,,,,inferred,,,
+A,761,withheld,,,,,,,,,inferred,,,
+A,762,withheld,,,,,,,,,inferred,,,
+A,763,withheld,,,,,,,,,inferred,,,
+A,764,withheld,,,,,,,,,inferred,,,
+A,765,withheld,,,,,,,,,inferred,,,
+A,766,withheld,,,,,,,,,inferred,,,
+A,767,withheld,,,,,,,,,inferred,,,
+A,768,withheld,,,,,,,,,inferred,,,
+A,769,withheld,,,,,,,,,inferred,,,
+A,770,withheld,,,,,,,,,inferred,,,
+A,771,withheld,,,,,,,,,inferred,,,
+A,772,withheld,,,,,,,,,inferred,,,
+A,773,withheld,,,,,,,,,inferred,,,
+A,774,withheld,,,,,,,,,inferred,,,
+A,775,withheld,,,,,,,,,inferred,,,
+A,776,withheld,,,,,,,,,inferred,,,
+A,777,withheld,,,,,,,,,inferred,,,
+A,778,withheld,,,,,,,,,inferred,,,
+A,779,withheld,,,,,,,,,inferred,,,
+A,780,withheld,,,,,,,,,inferred,,,
+A,781,withheld,,,,,,,,,inferred,,,
+A,782,withheld,,,,,,,,,inferred,,,
+A,783,withheld,,,,,,,,,inferred,,,
+A,784,withheld,,,,,,,,,inferred,,,
+A,785,withheld,,,,,,,,,inferred,,,
+A,786,withheld,,,,,,,,,inferred,,,
+A,787,withheld,,,,,,,,,inferred,,,
+A,788,withheld,,,,,,,,,inferred,,,
+A,789,withheld,,,,,,,,,inferred,,,
+A,790,withheld,,,,,,,,,inferred,,,
+A,791,withheld,,,,,,,,,inferred,,,
+A,792,withheld,,,,,,,,,inferred,,,
+A,793,withheld,,,,,,,,,inferred,,,
+A,794,withheld,,,,,,,,,inferred,,,
+A,795,withheld,,,,,,,,,inferred,,,
+A,796,withheld,,,,,,,,,inferred,,,
+A,797,withheld,,,,,,,,,inferred,,,
+A,798,withheld,,,,,,,,,inferred,,,
+A,799,withheld,,,,,,,,,inferred,,,
+A,800,withheld,,,,,,,,,inferred,,,
+A,801,withheld,,,,,,,,,inferred,,,
+A,802,withheld,,,,,,,,,inferred,,,
+A,803,withheld,,,,,,,,,inferred,,,
+A,804,withheld,,,,,,,,,inferred,,,
+A,805,withheld,,,,,,,,,inferred,,,
+A,806,withheld,,,,,,,,,inferred,,,
+A,807,withheld,,,,,,,,,inferred,,,
+A,808,withheld,,,,,,,,,inferred,,,
+A,809,withheld,,,,,,,,,inferred,,,
+A,810,withheld,,,,,,,,,inferred,,,
+A,811,withheld,,,,,,,,,inferred,,,
+A,812,withheld,,,,,,,,,inferred,,,
+A,813,withheld,,,,,,,,,inferred,,,
+A,814,withheld,,,,,,,,,inferred,,,
+A,815,withheld,,,,,,,,,inferred,,,
+A,816,withheld,,,,,,,,,inferred,,,
+A,817,withheld,,,,,,,,,inferred,,,
+A,818,withheld,,,,,,,,,inferred,,,
+A,819,withheld,,,,,,,,,inferred,,,
+A,820,withheld,,,,,,,,,inferred,,,
+A,821,withheld,,,,,,,,,inferred,,,
+A,822,withheld,,,,,,,,,inferred,,,
+A,823,withheld,,,,,,,,,inferred,,,
+A,824,withheld,,,,,,,,,inferred,,,
+A,825,withheld,,,,,,,,,inferred,,,
+A,826,withheld,,,,,,,,,inferred,,,
+A,827,withheld,,,,,,,,,inferred,,,
+A,828,withheld,,,,,,,,,inferred,,,
+A,829,withheld,,,,,,,,,inferred,,,
+A,830,withheld,,,,,,,,,inferred,,,
+A,831,withheld,,,,,,,,,inferred,,,
+A,832,withheld,,,,,,,,,inferred,,,
+A,833,withheld,,,,,,,,,inferred,,,
+A,834,withheld,,,,,,,,,inferred,,,
+A,835,withheld,,,,,,,,,inferred,,,
+A,836,withheld,,,,,,,,,inferred,,,
+A,837,withheld,,,,,,,,,inferred,,,
+A,838,withheld,,,,,,,,,inferred,,,
+A,839,withheld,,,,,,,,,inferred,,,
+A,840,withheld,,,,,,,,,inferred,,,
+A,841,withheld,,,,,,,,,inferred,,,
+A,842,withheld,,,,,,,,,inferred,,,
+A,843,withheld,,,,,,,,,inferred,,,
+A,844,withheld,,,,,,,,,inferred,,,
+A,845,withheld,,,,,,,,,inferred,,,
+A,846,withheld,,,,,,,,,inferred,,,
+A,847,withheld,,,,,,,,,inferred,,,
+A,848,withheld,,,,,,,,,inferred,,,
+A,849,withheld,,,,,,,,,inferred,,,
+B,0,withheld,,,,,,,,,inferred,,,HOLD_MODEL
+B,1,withheld,,,,,,,,,inferred,,,Model rating bits and FlexBOSS offset bit
+B,2,withheld,,,,,,,,,inferred,,,SN[0]-Year
+B,3,withheld,,,,,,,,,inferred,,,SN[2]-week
+B,4,withheld,,,,,,,,,inferred,,,SN[4]-Productcode
+B,5,withheld,,,,,,,,,inferred,,,SN[6]-Productcode
+B,6,withheld,,,,,,,,,inferred,,,SN[8]-batchnumber
+B,7,16710,,,,,,,,,vendor-documented,L:23,FWCode0_1,HOLD_FW_CODE
+B,8,16961,,,,,,,,,vendor-documented,L:23,FWCode2_3,
+B,9,9987,com_protocol_version,HOLD_COM_VERSION,,,,,,,vendor-documented,L:23,SlaveVer_ComVer,SlaveVer
+B,10,295,controller_version,HOLD_CONTROLLER_VERSION,,,,,,,vendor-documented,L:23,CntlVer_FWVer,CntlVer
+B,11,1,,,,,,,,,vendor-documented,L:24,ResetSetting,ResetSetting.EnergyRecordClr
+B,12,withheld,,,,,,,,,vendor-documented,L:24,YearMonth,Time_Year
+B,13,withheld,,,,,,,,,vendor-documented,L:24,DayHour,Time_Date
+B,14,withheld,,,,,,,,,vendor-documented,L:24,MinuteSecond,Time_Minute
+B,15,withheld,modbus_address,HOLD_COM_ADDR,,single,,,,,vendor-documented,L:24,ComAddr,ComAddr
+B,16,1,language,HOLD_LANGUAGE,HOLD_LANGUAGE=1,single,,,,,cloud-correlated,L:24,Language,Language
+B,17,0,,,,,,,,,inferred,,,
+B,18,0,,,,,,,,,inferred,,,
+B,19,10284,device_type_code,HOLD_DEVICE_TYPE_CODE,BIT_DEVICE_TYPE_ODM=4 | BIT_MACHINE_TYPE=1 | HOLD_DEVICE_TYPE_CODE=10284,single,device_type_code,10284,1,10284,cloud-correlated,L:24,DeviceType,BIT_DEVICE_TYPE_ODM
+B,20,4,pv_input_mode,HOLD_PV_INPUT_MODE,HOLD_PV_INPUT_MODE=4,single,pv_input_mode,PV1 & PV2,1,PV1 & PV2,live-confirmed,L:24-25 E:14 #799,PVInputModel,PVInputModel
+B,21,65237,eps_enable | overload_derate_enable | drms_enable | lvrt_enable | anti_island_enable | neutral_detect_enable | grid_on_power_soft_start | ac_charge_enable | seamless_switching_enable | power_on | forced_discharge_enable | forced_charge_enable | isolation_detect_enable | gfci_enable | dci_enable | feed_in_grid_enable,FUNC_EPS_EN | FUNC_OVF_LOAD_DERATE_EN | FUNC_DRMS_EN | FUNC_LVRT_EN | FUNC_ANTI_ISLAND_EN | FUNC_NEUTRAL_DETECT_EN | FUNC_GRID_ON_POWER_SS_EN | FUNC_AC_CHARGE | FUNC_SW_SEAMLESSLY_EN | FUNC_SET_TO_STANDBY | FUNC_FORCED_DISCHG_EN | FUNC_FORCED_CHG_EN | FUNC_ISO_EN | FUNC_GFCI_EN | FUNC_DCI_EN | FUNC_FEED_IN_GRID_EN,FUNC_AC_CHARGE=true | FUNC_ANTI_ISLAND_EN=true | FUNC_DCI_EN=true | FUNC_DRMS_EN=true | FUNC_EPS_EN=true | FUNC_FEED_IN_GRID_EN=true | FUNC_FORCED_CHG_EN=true | FUNC_FORCED_DISCHG_EN=true | FUNC_GFCI_EN=true | FUNC_GRID_ON_POWER_SS_EN=true | FUNC_ISO_EN=true | FUNC_LSP_AC_CHARGE=false | FUNC_LSP_BAT_ACTIVATION_EN=true | FUNC_LSP_BYPASS_EN=true | FUNC_LSP_BYPASS_MODE_EN=true | FUNC_LSP_CHARGE_PRIORITY_EN=true | FUNC_LSP_FAN_CHECK_EN=true | FUNC_LSP_ISO_EN=false | FUNC_LSP_LCD_REMOTE_DIS_CHG_EN=true | FUNC_LSP_SELF_CONSUMPTION_EN=true | FUNC_LSP_SET_TO_STANDBY=true | FUNC_LSP_WHOLE_DAY_SCHEDULE_EN=false | FUNC_LVRT_EN=false | FUNC_NEUTRAL_DETECT_EN=false | FUNC_OVF_LOAD_DERATE_EN=false | FUNC_SET_TO_STANDBY=true | FUNC_SW_SEAMLESSLY_EN=false,single,,,,,cloud-correlated,L:25-26,FuncEn | AC_charge_bit7_inert,FuncEn.EPSEn
+B,22,1400,pv_start_voltage,HOLD_START_PV_VOLT,HOLD_START_PV_VOLT=140,single,pv_start_voltage,,,,cloud-correlated,L:26,StartPVVolt,StartPVVolt
+B,23,300,grid_connection_wait_time,HOLD_CONNECT_TIME,HOLD_CONNECT_TIME=300,window,,,,,cloud-correlated,L:26,ConnectTime,ConnectTime
+B,24,300,grid_reconnection_wait_time,HOLD_RECONNECT_TIME,HOLD_RECONNECT_TIME=300,window,,,,,cloud-correlated,L:26,ReconnectTime,ReconnectTime
+B,25,2200,grid_voltage_connection_low,HOLD_GRID_VOLT_CONN_LOW,HOLD_GRID_VOLT_CONN_LOW=220,window,,,,,cloud-correlated,L:26,GridVoltConnLow,GridVoltConnLow
+B,26,2520,lsp_whole_bypass_1_enable | lsp_whole_bypass_2_enable | lsp_whole_bypass_3_enable | lsp_whole_battery_first_1_enable | lsp_whole_battery_first_2_enable | lsp_whole_battery_first_3_enable | lsp_whole_self_consumption_1_enable | lsp_whole_self_consumption_2_enable | lsp_whole_self_consumption_3_enable | lsp_battery_volt_or_soc,FUNC_LSP_WHOLE_BYPASS_1_EN | FUNC_LSP_WHOLE_BYPASS_2_EN | FUNC_LSP_WHOLE_BYPASS_3_EN | FUNC_LSP_WHOLE_BAT_FIRST_1_EN | FUNC_LSP_WHOLE_BAT_FIRST_2_EN | FUNC_LSP_WHOLE_BAT_FIRST_3_EN | FUNC_LSP_WHOLE_SELF_CONSUMPTION_1_EN | FUNC_LSP_WHOLE_SELF_CONSUMPTION_2_EN | FUNC_LSP_WHOLE_SELF_CONSUMPTION_3_EN | FUNC_LSP_BATT_VOLT_OR_SOC,FUNC_LSP_BATT_VOLT_OR_SOC=false | FUNC_LSP_WHOLE_BAT_FIRST_1_EN=true | FUNC_LSP_WHOLE_BAT_FIRST_2_EN=true | FUNC_LSP_WHOLE_BAT_FIRST_3_EN=false | FUNC_LSP_WHOLE_BYPASS_1_EN=false | FUNC_LSP_WHOLE_BYPASS_2_EN=false | FUNC_LSP_WHOLE_BYPASS_3_EN=false | FUNC_LSP_WHOLE_SELF_CONSUMPTION_1_EN=true | FUNC_LSP_WHOLE_SELF_CONSUMPTION_2_EN=true | FUNC_LSP_WHOLE_SELF_CONSUMPTION_3_EN=true | HOLD_GRID_VOLT_CONN_HIGH=252,single,,,,,cloud-correlated,L:26,GridVoltConnHigh,GridVoltConnHigh
+B,27,4500,grid_frequency_connection_low,HOLD_GRID_FREQ_CONN_LOW,HOLD_GRID_FREQ_CONN_LOW=45,window,,,,,cloud-correlated,L:26,GridFreqConnLow,GridFreqConnLow
+B,28,6500,grid_frequency_connection_high,HOLD_GRID_FREQ_CONN_HIGH,HOLD_GRID_FREQ_CONN_HIGH=65,window,,,,,cloud-correlated,L:26,GridFreqConnHigh,GridFreqConnHigh
+B,29,2112,,,HOLD_GRID_VOLT_LIMIT1_LOW=211.2,window,,,,,cloud-correlated,L:26,GridVoltLimit1Low,GridVoltLimit1Low
+B,30,2640,,,HOLD_GRID_VOLT_LIMIT1_HIGH=264,window,,,,,cloud-correlated,L:27,GridVoltLimit1High,GridVoltLimit1High
+B,31,2100,,,HOLD_GRID_VOLT_LIMIT1_LOW_TIME=2100,window,,,,,cloud-correlated,L:27,GridVoltLimit1LowTime,GridVoltLimit1LowTime
+B,32,1300,,,HOLD_GRID_VOLT_LIMIT1_HIGH_TIME=1300,window,,,,,cloud-correlated,L:27,GridVoltLimit1HighTime,GridVoltLimit1HighTime
+B,33,1200,,,HOLD_GRID_VOLT_LIMIT2_LOW=120,window,,,,,cloud-correlated,L:27,GridVoltLimit2Low,GridVoltLimit2Low
+B,34,2880,,,HOLD_GRID_VOLT_LIMIT2_HIGH=288,window,,,,,cloud-correlated,L:27,GridVoltLimit2High,GridVoltLimit2High
+B,35,200,,,HOLD_GRID_VOLT_LIMIT2_LOW_TIME=200,window,,,,,cloud-correlated,L:27,GridVoltLimit2LowTime,GridVoltLimit2LowTime
+B,36,16,,,HOLD_GRID_VOLT_LIMIT2_HIGH_TIME=16,window,,,,,cloud-correlated,L:27,GridVoltLimit2HighTime,GridVoltLimit2HighTime
+B,37,1200,,,HOLD_GRID_VOLT_LIMIT3_LOW=120,window,,,,,cloud-correlated,L:27,GridVoltLimit3Low,GridVoltLimit3Low
+B,38,2880,,,HOLD_GRID_VOLT_LIMIT3_HIGH=288,window,,,,,cloud-correlated,L:27,GridVoltLimit3High,GridVoltLimit3High
+B,39,200,,,HOLD_GRID_VOLT_LIMIT3_LOW_TIME=200,window,,,,,cloud-correlated,L:27,GridVoltLimit3LowTime,GridVoltLimit3LowTime
+B,40,16,,,HOLD_GRID_VOLT_LIMIT3_HIGH_TIME=16,window,,,,,cloud-correlated,L:27,GridVoltLimit3HighTime,GridVoltLimit3HighTime
+B,41,2640,,,HOLD_GRID_VOLT_MOV_AVG_HIGH=264,window,,,,,cloud-correlated,L:27,GridVoltMovAvgHigh,GridVoltMovAvgHigh
+B,42,4500,,,HOLD_GRID_FREQ_LIMIT1_LOW=45,window,,,,,cloud-correlated,L:28,GridFreqLimit1Low,GridFreqLimit1Low
+B,43,6500,,,HOLD_GRID_FREQ_LIMIT1_HIGH=65,window,,,,,cloud-correlated,L:28,GridFreqLimit1High,GridFreqLimit1High
+B,44,30000,,,HOLD_GRID_FREQ_LIMIT1_LOW_TIME=30000,window,,,,,cloud-correlated,L:28,GridFreqLimit1LowTime,GridFreqLimit1LowTime
+B,45,30000,,,HOLD_GRID_FREQ_LIMIT1_HIGH_TIME=30000,window,,,,,cloud-correlated,L:28,GridFreqLimit1HighTime,GridFreqLimit1HighTime
+B,46,4500,,,HOLD_GRID_FREQ_LIMIT2_LOW=45,window,,,,,cloud-correlated,L:28,GridFreqLimit2Low,GridFreqLimit2Low
+B,47,6500,,,HOLD_GRID_FREQ_LIMIT2_HIGH=65,window,,,,,cloud-correlated,L:28,GridFreqLimit2High,GridFreqLimit2High
+B,48,16,,,HOLD_GRID_FREQ_LIMIT2_LOW_TIME=16,window,,,,,cloud-correlated,L:28,GridFreqLimit2LowTime,GridFreqLimit2LowTime
+B,49,16,,,HOLD_GRID_FREQ_LIMIT2_HIGH_TIME=16,window,,,,,cloud-correlated,L:28,GridFreqLimit2HighTime,GridFreqLimit2HighTime
+B,50,4500,,,HOLD_GRID_FREQ_LIMIT3_LOW=45,window,,,,,cloud-correlated,L:28,GridFreqLimit3Low,GridFreqLimit3Low
+B,51,6500,,,HOLD_GRID_FREQ_LIMIT3_HIGH=65,window,,,,,cloud-correlated,L:28,GridFreqLimit3High,GridFreqLimit3High
+B,52,16,,,HOLD_GRID_FREQ_LIMIT3_LOW_TIME=16,window,,,,,cloud-correlated,L:28,GridFreqLimit3LowTime,GridFreqLimit3LowTime
+B,53,16,,,HOLD_GRID_FREQ_LIMIT3_HIGH_TIME=16,window,,,,,cloud-correlated,L:28,GridFreqLimit3HighTime,GridFreqLimit3HighTime
+B,54,44,,,HOLD_MAX_Q_PERCENT_FOR_QV=44,window,,,,,cloud-correlated,L:29,MaxQPercentForQV,MaxQPercentForQV
+B,55,2352,,,HOLD_V1L=235.2,window,,,,,cloud-correlated,L:29,V2L,V1L
+B,56,2208,,,HOLD_V2L=220.8,window,,,,,cloud-correlated,L:29,V1L,V2L
+B,57,2448,,,HOLD_V1H=244.8,window,,,,,cloud-correlated,L:29,V1H,V1H
+B,58,2592,,,HOLD_V2H=259.2,window,,,,,cloud-correlated,L:29,V2H,V2H
+B,59,0,reactive_power_mode,HOLD_Q_MODE,HOLD_REACTIVE_POWER_CMD_TYPE=0,window,,,,,cloud-correlated,L:29,ReactivePowerCMDType,ReactivePowerCMDType
+B,60,100,reactive_power_pv_mode,HOLD_Q_PV_MODE,HOLD_ACTIVE_POWER_PERCENT_CMD=100,window,,,,,cloud-correlated,L:29,ActivePowerPercentCMD,ActivePowerPercentCMD
+B,61,100,reactive_power_setting,HOLD_Q_POWER,HOLD_REACTIVE_POWER_PERCENT_CMD=100,window,,,,,cloud-correlated,L:29,ReactivePowerPercentCMD,ReactivePowerPercentCMD
+B,62,1000,reactive_power_pv_setting,HOLD_Q_PV_POWER,HOLD_PF_CMD=1000 | HOLD_PF_CMD_TEXT=1,window,,,,,cloud-correlated,L:29,PFCMD,PFCMD
+B,63,1000,,,HOLD_POWER_SOFT_START_SLOPE=100,window,,,,,cloud-correlated,L:29,PowerSoftStartSlope,HOLD_POWER_SOFT_START_SLOPE
+B,64,80,charge_power_percent,HOLD_CHG_POWER_PERCENT_CMD,HOLD_CHARGE_POWER_PERCENT_CMD=80,single,,,,,live-confirmed,L:29,ChargePowerPercentCMD,ChargePowerPercentCMD
+B,65,100,discharge_power_percent,HOLD_DISCHG_POWER_PERCENT_CMD,HOLD_DISCHG_POWER_PERCENT_CMD=100,single,,,,,live-confirmed,L:29,DischgPowerPercentCMD,DischgPowerPercentCMD
+B,66,0,ac_charge_power,HOLD_AC_CHARGE_POWER_CMD,HOLD_AC_CHARGE_POWER_CMD=0,single,ac_charge_power,,,,live-confirmed,L:29,ACChgPowerCMD | AC_power_storage,ACChgPowerCMD
+B,67,80,ac_charge_soc_limit,HOLD_AC_CHARGE_SOC_LIMIT,HOLD_AC_CHARGE_SOC_LIMIT=80,window,ac_charge_soc_limit,,,,cloud-correlated,L:29,ACChgSOCLimit,ACChgSOCLimit
+B,68,21,ac_charge_start_hour_1,HOLD_AC_CHARGE_START_HOUR_1,HOLD_AC_CHARGE_START_HOUR=21 | HOLD_AC_CHARGE_START_MINUTE=00,single,ac_charge_start_time_1,,,,cloud-correlated,L:29-30,ACCharge1Start,ACChgStartHour
+B,69,16,ac_charge_start_minute_1,HOLD_AC_CHARGE_START_MINUTE_1,HOLD_AC_CHARGE_END_HOUR=16 | HOLD_AC_CHARGE_END_MINUTE=00,single,ac_charge_end_time_1,,,,cloud-correlated,L:30,ACCharge1End,ACChgEndHour
+B,70,0,ac_charge_end_hour_1,HOLD_AC_CHARGE_END_HOUR_1,HOLD_AC_CHARGE_START_HOUR_1=00 | HOLD_AC_CHARGE_START_MINUTE_1=00,single,ac_charge_start_time_2,,,,cloud-correlated,L:30,ACCharge2Start,ACChgStartHour1
+B,71,0,ac_charge_end_minute_1,HOLD_AC_CHARGE_END_MINUTE_1,HOLD_AC_CHARGE_END_HOUR_1=00 | HOLD_AC_CHARGE_END_MINUTE_1=00,single,ac_charge_end_time_2,,,,cloud-correlated,L:30,ACCharge2End,ACChgEndHour1
+B,72,21,ac_charge_enable_period_1,HOLD_AC_CHARGE_ENABLE_1,HOLD_AC_CHARGE_START_HOUR_2=21 | HOLD_AC_CHARGE_START_MINUTE_2=00,single,ac_charge_start_time_3,,,,cloud-correlated,L:30,ACCharge3Start,ACChgStartHour2
+B,73,0,ac_charge_enable_period_2,HOLD_AC_CHARGE_ENABLE_2,HOLD_AC_CHARGE_END_HOUR_2=00 | HOLD_AC_CHARGE_END_MINUTE_2=00,single,ac_charge_end_time_3,,,,cloud-correlated,L:30,ACCharge3End,ACChgEndHour2
+B,74,10,forced_charge_power_command,HOLD_FORCED_CHG_POWER_CMD,HOLD_FORCED_CHG_POWER_CMD=1,single,pv_charge_power,,,,live-confirmed,L:30,ChgFirstPowerCMD,ChgFirstPowerCMD
+B,75,100,forced_charge_soc_limit,HOLD_FORCED_CHG_SOC_LIMIT,HOLD_FORCED_CHG_SOC_LIMIT=100,window,,,,,cloud-correlated,L:30,ChgFirstSOCLimit,ChgFirstSOCLimit
+B,76,8,forced_charge_time_0_start,HOLD_FORCED_CHARGE_TIME_0_START,HOLD_FORCED_CHARGE_START_HOUR=08 | HOLD_FORCED_CHARGE_START_MINUTE=00,single,forced_charge_start_time_1,,,,cloud-correlated,L:30,PVCharge1Start,ChgFirstStartHour
+B,77,16,forced_charge_time_0_end,HOLD_FORCED_CHARGE_TIME_0_END,HOLD_FORCED_CHARGE_END_HOUR=16 | HOLD_FORCED_CHARGE_END_MINUTE=00,single,forced_charge_end_time_1,,,,cloud-correlated,L:30,PVCharge1End,ChgFirstEndHour
+B,78,0,forced_charge_time_1_start,HOLD_FORCED_CHARGE_TIME_1_START,HOLD_FORCED_CHARGE_START_HOUR_1=00 | HOLD_FORCED_CHARGE_START_MINUTE_1=00,window,forced_charge_start_time_2,,,,cloud-correlated,L:30,PVCharge2Start,ChgFirstStartHour1
+B,79,0,forced_charge_time_1_end,HOLD_FORCED_CHARGE_TIME_1_END,HOLD_FORCED_CHARGE_END_HOUR_1=00 | HOLD_FORCED_CHARGE_END_MINUTE_1=00,window,forced_charge_end_time_2,,,,cloud-correlated,L:30,PVCharge2End,ChgFirstEndHour1
+B,80,0,forced_charge_time_2_start,HOLD_FORCED_CHARGE_TIME_2_START,HOLD_FORCED_CHARGE_START_HOUR_2=00 | HOLD_FORCED_CHARGE_START_MINUTE_2=00,window,forced_charge_start_time_3,,,,cloud-correlated,L:30,PVCharge3Start,ChgFirstStartHour2
+B,81,0,forced_charge_time_2_end,HOLD_FORCED_CHARGE_TIME_2_END,HOLD_FORCED_CHARGE_END_HOUR_2=00 | HOLD_FORCED_CHARGE_END_MINUTE_2=00,window,forced_charge_end_time_3,,,,cloud-correlated,L:30,PVCharge3End,ChgFirstEndHour2
+B,82,120,forced_discharge_power_command,HOLD_FORCED_DISCHG_POWER_CMD,HOLD_FORCED_DISCHG_POWER_CMD=12,single,forced_discharge_power,,,,live-confirmed,L:31,ForcedDischgPowerCMD,ForcedDischgPowerCMD
+B,83,20,forced_discharge_soc_limit,HOLD_FORCED_DISCHG_SOC_LIMIT,HOLD_FORCED_DISCHG_SOC_LIMIT=20,window,forced_discharge_soc_limit,,,,cloud-correlated,L:31,ForcedDischgSOCLimit,ForcedDischgSOCLimit
+B,84,16,forced_discharge_time_0_start,HOLD_FORCED_DISCHARGE_TIME_0_START,HOLD_FORCED_DISCHARGE_START_HOUR=16 | HOLD_FORCED_DISCHARGE_START_MINUTE=00,single,forced_discharge_start_time_1,,,,cloud-correlated,L:31,ForcedDischarge1Start,ForcedDischgStartHour
+B,85,21,forced_discharge_time_0_end,HOLD_FORCED_DISCHARGE_TIME_0_END,HOLD_FORCED_DISCHARGE_END_HOUR=21 | HOLD_FORCED_DISCHARGE_END_MINUTE=00,single,forced_discharge_end_time_1,,,,cloud-correlated,L:31,ForcedDischarge1End,ForcedDischgEndHour
+B,86,0,forced_discharge_time_1_start,HOLD_FORCED_DISCHARGE_TIME_1_START,HOLD_FORCED_DISCHARGE_START_HOUR_1=00 | HOLD_FORCED_DISCHARGE_START_MINUTE_1=00,window,forced_discharge_start_time_2,,,,cloud-correlated,L:31,ForcedDischarge2Start,ForcedDischgStartHour1
+B,87,0,forced_discharge_time_1_end,HOLD_FORCED_DISCHARGE_TIME_1_END,HOLD_FORCED_DISCHARGE_END_HOUR_1=00 | HOLD_FORCED_DISCHARGE_END_MINUTE_1=00,window,forced_discharge_end_time_2,,,,cloud-correlated,L:31,ForcedDischarge2End,ForcedDischgEndHour1
+B,88,0,forced_discharge_time_2_start,HOLD_FORCED_DISCHARGE_TIME_2_START,HOLD_FORCED_DISCHARGE_START_HOUR_2=00 | HOLD_FORCED_DISCHARGE_START_MINUTE_2=00,window,forced_discharge_start_time_3,,,,cloud-correlated,L:31,ForcedDischarge3Start,ForcedDischgStartHour2
+B,89,0,forced_discharge_time_2_end,HOLD_FORCED_DISCHARGE_TIME_2_END,HOLD_FORCED_DISCHARGE_END_HOUR_2=00 | HOLD_FORCED_DISCHARGE_END_MINUTE_2=00,window,forced_discharge_end_time_3,,,,cloud-correlated,L:31,ForcedDischarge3End,ForcedDischgEndHour2
+B,90,240,output_voltage_select,HOLD_INVERTER_OUTPUT_VOLTAGE,HOLD_EPS_VOLT_SET=240,window,,,,,cloud-correlated,L:31,EPSVoltageSet,EPSVoltageSet
+B,91,60,output_frequency_select,HOLD_INVERTER_OUTPUT_FREQUENCY,HOLD_EPS_FREQ_SET=60,window,,,,,cloud-correlated,L:31,EPSFreqSet,EPSFreqSet
+B,92,0,,,,,,,,,vendor-documented,L:31,LockInGridVForPFCurve,LockInGridVForPFCurve
+B,93,0,,,,,,,,,vendor-documented,L:31,LockOutGridVForPFCurve,LockOutGridVForPFCurve
+B,94,0,,,,,,,,,vendor-documented,L:31,LockInPowerForQVCurve,LockInPowerForQVCurve
+B,95,0,,,,,,,,,vendor-documented,L:31,LockOutPowerForQVCurve,LockOutPowerForQVCurve
+B,96,5,,,HOLD_DELAY_TIME_FOR_QV_CURVE=5,window,,,,,cloud-correlated,L:32,DelayTimeForQVCurve,DelayTimeForQVCurve
+B,97,0,,,HOLD_DELAY_TIME_FOR_OVER_F_DERATE=0,window,,,,,cloud-correlated,L:32,DelayTimeForOverFDerate,DelayTimeForOverFDerate
+B,98,0,,,,,,,,,inferred,,,AutoTestStart
+B,99,550,charge_voltage_ref,HOLD_LEAD_ACID_CHARGE_VOLTAGE_REF,HOLD_LEAD_ACID_CHARGE_VOLT_REF=55,window,,,,,cloud-correlated,L:32,ChargeVoltRef,ChargeVoltRef
+B,100,400,discharge_cutoff_voltage,HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT,HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT=40,window,,,,,cloud-correlated,L:32,CutVoltForDischg,CutVoltForDischg
+B,101,250,charge_current_limit,HOLD_LEAD_ACID_CHARGE_RATE,HOLD_LEAD_ACID_CHARGE_RATE=250,window,battery_charge_current,,,,cloud-correlated,L:32,ChargeRateChargeCurr,ChargeCurr
+B,102,250,discharge_current_limit,HOLD_LEAD_ACID_DISCHARGE_RATE,HOLD_LEAD_ACID_DISCHARGE_RATE=250,window,battery_discharge_current,,,,cloud-correlated,L:32,DischgRateDischgCurr,DischgCurr
+B,103,160,max_backflow_power_percent,HOLD_FEED_IN_GRID_POWER_PERCENT,HOLD_FEED_IN_GRID_POWER_PERCENT=16,single,grid_sell_back_power,,,,live-confirmed,L:32,MaxBackFlow,MaxBackFlow
+B,104,0,,,,single,,,,,inferred,,,DischgChgSWCMD
+B,105,19,ongrid_discharge_cutoff_soc,HOLD_DISCHG_CUT_OFF_SOC_EOD,HOLD_DISCHG_CUT_OFF_SOC_EOD=19,window,on_grid_soc_cutoff,,,,cloud-correlated,L:32,EOD,EOD
+B,106,65336,,,HOLD_LEAD_ACID_TEMPR_LOWER_LIMIT_DISCHG=-20,window,,,,,cloud-correlated,L:32,TemprLowerLimitDischg,TemprLowerLimitDischg
+B,107,550,,,HOLD_LEAD_ACID_TEMPR_UPPER_LIMIT_DISCHG=55,window,,,,,cloud-correlated,L:32,TemprUpperLimitDischg,TemprUpperLimitDischg
+B,108,0,,,HOLD_LEAD_ACID_TEMPR_LOWER_LIMIT_CHG=0,window,,,,,cloud-correlated,L:32,TemprLowerLimitChg,TemprLowerLimitChg
+B,109,400,,,HOLD_LEAD_ACID_TEMPR_UPPER_LIMIT_CHG=40,window,,,,,cloud-correlated,L:32,TemprUpperLimitChg,TemprUpperLimitChg
+B,110,1056,pv_grid_off_enable | run_without_grid | micro_grid_enable | battery_shared | charge_last | buzzer_enable | take_load_together | green_mode_enable | battery_eco_enable,FUNC_PV_GRID_OFF_EN | FUNC_RUN_WITHOUT_GRID | FUNC_MICRO_GRID_EN | FUNC_BAT_SHARED | FUNC_CHARGE_LAST | FUNC_BUZZER_EN | FUNC_TAKE_LOAD_TOGETHER | FUNC_GREEN_EN | FUNC_BATTERY_ECO_EN | FUNC_110_BIT5 | FUNC_110_BIT6 | FUNC_110_BIT8 | FUNC_110_BIT9 | FUNC_110_BIT11 | FUNC_110_BIT12 | FUNC_110_BIT13,BIT_CT_SAMPLE_RATIO=1 | BIT_PVCT_SAMPLE_RATIO=0 | BIT_PVCT_SAMPLE_TYPE=0 | BIT_WORKING_MODE=0 | FUNC_BATTERY_ECO_EN=false | FUNC_BAT_SHARED=false | FUNC_BUZZER_EN=false | FUNC_CHARGE_LAST=false | FUNC_GO_TO_OFFGRID=false | FUNC_GREEN_EN=false | FUNC_MICRO_GRID_EN=false | FUNC_PV_GRID_OFF_EN=false | FUNC_RUN_WITHOUT_GRID=false | FUNC_TAKE_LOAD_TOGETHER=true,single,,,,,live-confirmed,L:32-33,FunctionEn1,Take Load Together
+B,111,0,,,,,,,,,inferred,,,
+B,112,1,system_type,HOLD_SYSTEM_TYPE,HOLD_SET_MASTER_OR_SLAVE=1,single,,,,,cloud-correlated,L:33,SetSystemType,SetSystemType
+B,113,257,,,HOLD_SET_COMPOSED_PHASE=257,window,,,,,cloud-correlated,L:33,SetComposedPhase,SetComposedPhase
+B,114,1,,,,,,,,,vendor-documented,L:33,ClearFunction,ClearFunction
+B,115,60040,,,_12K_HOLD_OVF_DERATE_START_POINT=60.04,window,,,,,cloud-correlated,L:33,OVFDerateStartPoint,OVFDerateStartPoint
+B,116,100,ptouser_start_discharge,HOLD_PTOUSER_START_DISCHARGE,HOLD_P_TO_USER_START_DISCHG=100,window,start_discharge_power_threshold,,,,cloud-correlated,L:33,PtoUserStartdischg,PtoUserStartdischg
+B,117,65486,,,,,,,,,vendor-documented,L:33,PtoUserStartchg,"Start-charge threshold, signed W"
+B,118,400,voltage_start_derating,HOLD_VOLTAGE_START_DERATING,HOLD_VBAT_START_DERATING=40,window,,,,,cloud-correlated,L:33,VbatStartDerating,VbatStartDerating
+B,119,0,power_offset_wct,HOLD_POWER_OFFSET_WCT,HOLD_CT_POWER_OFFSET=0,single,,,,,cloud-correlated,L:33,wCT_PowerOffset,wCT_PowerOffset
+B,120,0,half_hour_ac_charge_start_enable | ac_charge_type | discharge_control_type | ongrid_eod_type | generator_charge_type,FUNC_HALF_HOUR_AC_CHG_START_EN | BIT_AC_CHARGE_TYPE | BIT_DISCHG_CONTROL_TYPE | BIT_ON_GRID_EOD_TYPE | BIT_GENERATOR_CHARGE_TYPE,BIT_AC_CHARGE_TYPE=0 | BIT_BAT_CONNECT_SETTING=0 | BIT_DISCHG_CONTROL_TYPE=0 | BIT_GENERATOR_CHARGE_TYPE=0 | BIT_ON_GRID_EOD_TYPE=0 | BIT_SMART_LOAD_BASED_ON=0 | FUNC_HALF_HOUR_AC_CHG_START_EN=false | FUNC_PHASE_INDEPEND_COMPENSATE_EN=false | FUNC_SNA_BAT_DISCHARGE_CONTROL=false,single,,,,,cloud-correlated,L:34,SysEnable,stSysEnable.bit.HalfHourACChrStartEn
+B,121,0,,,HOLD_MIN_Q_PERCENT_FOR_QV=0,window,,,,,cloud-correlated,,,BusVoltHighEEQ2_QV
+B,122,0,,,HOLD_MAINTENANCE_COUNT=0,window,,,,,cloud-correlated,,,HOLD_MAINTENANCE_COUNT
+B,123,0,,,,,,,,,inferred,,,
+B,124,6304,,,,,,,,,vendor-documented,L:35,OVFDerateEndPoint,OVFDerateEndPoint
+B,125,19,offgrid_discharge_cutoff_soc,HOLD_SOC_LOW_LIMIT_EPS_DISCHG,HOLD_SOC_LOW_LIMIT_EPS_DISCHG=19,window,off_grid_soc_cutoff,,,,cloud-correlated,L:35,SOCLowLimitForEPSDischg,SOCLowLimitForEPSDischg
+B,126,0,,,,,,,,,vendor-documented,L:35,OptimalHalfHours0,OptimalChg_DisChg.Time0
+B,127,0,,,,,,,,,vendor-documented,L:35,OptimalHalfHours1,OptimalChg_DisChg.Time8
+B,128,0,,,,,,,,,vendor-documented,L:36,OptimalHalfHours2,OptimalChg_DisChg.Time16
+B,129,0,,,,,,,,,vendor-documented,L:36,OptimalHalfHours3,OptimalChg_DisChg.Time24
+B,130,0,,,,,,,,,vendor-documented,L:36-37,OptimalHalfHours4,OptimalChg_DisChg.Time32
+B,131,0,,,,,,,,,vendor-documented,L:37,OptimalHalfHours5,OptimalChg_DisChg.Time40
+B,132,0,,,,,,,,,vendor-documented,L:37,CellVoltLowHigh,BatCellVoltLow
+B,133,0,,,,,,,,,vendor-documented,L:37,CellSeriesParallel,BatCellSerialNum
+B,134,59960,,,HOLD_UVF_DERATE_START_POINT=59.96,window,,,,,cloud-correlated,L:37,UVFDerateStartPoint,UVFDerateStartPoint
+B,135,5696,,,,,,,,,vendor-documented,L:37,UVFDerateEndPoint,UVFDerateEndPoint
+B,136,20,,,HOLD_OVF_DROOP_KOF=0.05,window,,,,,cloud-correlated,L:37,OVFDerateRatio,OVFDerateRatio
+B,137,1404,,,HOLD_SPEC_LOAD_COMPENSATE=1404,window,,,,,cloud-correlated,L:37,SpecLoadCompensate,SpecLoadCompensate
+B,138,0,,,,,,,,,vendor-documented,L:37,ChargePowerPercentCMD,ChargePowerPercentCMD
+B,139,0,,,,,,,,,vendor-documented,L:37,DischgPowerPercentCMD,DischgPowerPercentCMD
+B,140,0,,,,,,,,,vendor-documented,L:37,ACChgPowerCMD,ACChgPowerCMD
+B,141,0,,,,,,,,,vendor-documented,L:37,ChgFirstPowerPercentCMD,ChgFirstPowerCMD
+B,142,0,,,,,,,,,vendor-documented,L:38,ForcedDischgPowerCMD,ForcedDischgPowerCMD
+B,143,0,,,,,,,,,vendor-documented,L:38,ActivePowerPercentCMD,ActivePowerPercentCMD
+B,144,540,float_charge_voltage,HOLD_FLOAT_CHARGE_VOLTAGE,HOLD_FLOATING_VOLTAGE=54,window,,,,,cloud-correlated,L:38,FloatChargeVolt,FloatChargeVolt
+B,145,0,output_priority,HOLD_OUTPUT_PRIORITY,HOLD_OUTPUT_CONFIGURATION=0,window,,,,,cloud-correlated,L:38,OutputPrioConfig,OutputPrioConfig
+B,146,0,line_mode,HOLD_LINE_MODE,HOLD_LINE_MODE_INPUT=0,window,,,,,cloud-correlated,L:38,LineMode,LineMode
+B,147,0,battery_capacity,HOLD_BATTERY_CAPACITY,,,,,,,vendor-documented,L:38,Batterycapacity,Batterycapacity
+B,148,0,battery_nominal_voltage,HOLD_BATTERY_NOMINAL_VOLTAGE,HOLD_NOMINAL_BATTERY_VOLTAGE=0,window,,,,,cloud-correlated,L:38,BatterynominalVoltage,BatterynominalVoltage
+B,149,0,equalization_voltage,HOLD_EQUALIZATION_VOLTAGE,HOLD_EQUALIZATION_VOLTAGE=0,window,,,,,cloud-correlated,L:38,EqualizationVolt,EqualizationVolt
+B,150,0,equalization_interval,HOLD_EQUALIZATION_PERIOD,HOLD_EQUALIZATION_PERIOD=0,window,,,,,cloud-correlated,L:38,EqualizationInterval,EqualizationInterval
+B,151,0,equalization_time,HOLD_EQUALIZATION_TIME,HOLD_EQUALIZATION_TIME=0,window,,,,,cloud-correlated,L:38,EqualizationTime,EqualizationTime
+B,152,0,,HOLD_AC_FIRST_TIME_0_START,HOLD_AC_FIRST_START_HOUR=00 | HOLD_AC_FIRST_START_MINUTE=00,window,,,,,cloud-correlated,L:38,ACFirst1Start,ACFirstStartHour
+B,153,0,,HOLD_AC_FIRST_TIME_0_END,HOLD_AC_FIRST_END_HOUR=00 | HOLD_AC_FIRST_END_MINUTE=00,window,,,,,cloud-correlated,L:38,ACFirst1End,ACFirstEndHour
+B,154,0,,HOLD_AC_FIRST_TIME_1_START,HOLD_AC_FIRST_START_HOUR_1=00 | HOLD_AC_FIRST_START_MINUTE_1=00,window,,,,,cloud-correlated,L:38,ACFirst2Start,ACFirstStartHour1
+B,155,0,,HOLD_AC_FIRST_TIME_1_END,HOLD_AC_FIRST_END_HOUR_1=00 | HOLD_AC_FIRST_END_MINUTE_1=00,window,,,,,cloud-correlated,L:38,ACFirst2End,ACFirstEndHour1
+B,156,0,,HOLD_AC_FIRST_TIME_2_START,HOLD_AC_FIRST_START_HOUR_2=00 | HOLD_AC_FIRST_START_MINUTE_2=00,window,,,,,cloud-correlated,L:38,ACFirst3Start,ACFirstStartHour2
+B,157,0,,HOLD_AC_FIRST_TIME_2_END,HOLD_AC_FIRST_END_HOUR_2=00 | HOLD_AC_FIRST_END_MINUTE_2=00,window,,,,,cloud-correlated,L:38,ACFirst3End,ACFirstEndHour2
+B,158,400,ac_charge_start_voltage,HOLD_AC_CHARGE_START_BATTERY_VOLTAGE,HOLD_AC_CHARGE_START_BATTERY_VOLTAGE=40,window,,,,,cloud-correlated,L:38,ACChgStartVolt | AC_start_voltage,"AC-charge start voltage — named cloud write path, storage and restoration"
+B,159,560,ac_charge_end_voltage,HOLD_AC_CHARGE_END_BATTERY_VOLTAGE,HOLD_AC_CHARGE_END_BATTERY_VOLTAGE=56,window,,,,,cloud-correlated,L:38,ACChgEndVolt | AC_end_voltage,"AC-charge end voltage — named cloud write path, storage and restoration"
+B,160,5,ac_charge_start_soc,HOLD_AC_CHARGE_START_BATTERY_SOC,HOLD_AC_CHARGE_START_BATTERY_SOC=5,window,ac_charge_start_battery_soc,,,,cloud-correlated,L:38,ACChgStartSOC | AC_start_SOC,"AC-charge start SOC — named cloud write path, storage and restoration"
+B,161,0,ac_charge_end_soc,HOLD_AC_CHARGE_END_BATTERY_SOC,HOLD_AC_CHARGE_END_BATTERY_SOC=0,window,,,,,cloud-correlated,,AC_end_SOC,ACChgEndSOC
+B,162,0,battery_low_voltage,HOLD_BATTERY_LOW_VOLTAGE,HOLD_BATTERY_WARNING_VOLTAGE=0,window,,,,,cloud-correlated,L:39,BatLowVoltage,BatLowVoltage
+B,163,0,battery_low_back_voltage,HOLD_BATTERY_LOW_BACK_VOLTAGE,HOLD_BATTERY_WARNING_RECOVERY_VOLTAGE=0,window,,,,,cloud-correlated,L:39,BatLowBackVoltage,BatLowBackVoltage
+B,164,0,battery_low_soc,HOLD_BATTERY_LOW_SOC,HOLD_BATTERY_WARNING_SOC=0,window,,,,,cloud-correlated,L:39,BatLowSOC,BatLowSOC
+B,165,0,battery_low_back_soc,HOLD_BATTERY_LOW_BACK_SOC,HOLD_BATTERY_WARNING_RECOVERY_SOC=0,window,,,,,cloud-correlated,L:39,BatLowBackSOC,BatLowBackSOC
+B,166,0,battery_low_to_utility_voltage,HOLD_BATTERY_LOW_TO_UTILITY_VOLTAGE,HOLD_BATTERY_LOW_TO_UTILITY_VOLTAGE=0,window,,,,,cloud-correlated,L:39,BatLowtoUtilityVoltage,BatLowtoUtilityVoltage
+B,167,0,battery_low_to_utility_soc,HOLD_BATTERY_LOW_TO_UTILITY_SOC,HOLD_BATTERY_LOW_TO_UTILITY_SOC=0,window,,,,,cloud-correlated,L:39,BatLowtoUtilitySOC,BatLowtoUtilitySOC
+B,168,0,ac_charge_battery_current,HOLD_AC_CHARGE_BATTERY_CURRENT,HOLD_AC_CHARGE_BATTERY_CURRENT=0,window,,,,,cloud-correlated,L:39,ACChargeBatCurrent,ACChargeBatCurrent
+B,169,400,ongrid_eod_voltage,HOLD_ON_GRID_EOD_VOLTAGE,HOLD_ON_GRID_EOD_VOLTAGE=40,window,,,,,cloud-correlated,L:39,OngridEOD_Voltage,OngridEOD_Voltage
+B,170,0,,,,,,,,,inferred,,,
+B,171,0,,,,,,,,,vendor-documented,L:39,SOCCurve_BatVolt1,SOCCurve_BatVolt1
+B,172,0,,,,,,,,,vendor-documented,L:39,SOCCurve_BatVolt2,SOCCurve_BatVolt2
+B,173,0,,,,,,,,,vendor-documented,L:39,SOCCurve_SOC1,SOCCurve_SOC1
+B,174,0,,,,,,,,,vendor-documented,L:39,SOCCurve_SOC2,SOCCurve_SOC2
+B,175,0,,,,,,,,,vendor-documented,L:39,SOCCurve_InnerResistance,SOCCurve_InnerResistance
+B,176,65535,max_grid_input_power,HOLD_MAX_GRID_INPUT_POWER,HOLD_MAX_AC_INPUT_POWER=6553.5,window,,,,,cloud-correlated,L:39,MaxGridInputPower,MaxGridInputPower
+B,177,120,generator_rated_power,HOLD_GEN_RATED_POWER,HOLD_MAX_GENERATOR_INPUT_POWER=12,window,,,,,cloud-correlated,L:39,GenRatePower,GenRatePower
+B,178,0,,,BIT_FAN_1_MAX_SPEED=0 | BIT_FAN_2_MAX_SPEED=0 | FUNC_FAN_SPEED_SLOPE_CTRL_1=false | FUNC_FAN_SPEED_SLOPE_CTRL_2=false,window,,,,,cloud-correlated,,,BIT_FAN_1_MAX_SPEED
+B,179,4168,ac_ct_direction | pv_ct_direction | afci_alarm_clear | battery_wakeup_enable | volt_watt_enable | trip_time_unit | active_power_cmd_enable | grid_peak_shaving_enable | gen_peak_shaving_enable | battery_charge_control | battery_discharge_control | ac_coupling_enable | pv_arc_enable | smart_load_enable | rsd_disable | ongrid_always_on,FUNC_AC_CT_DIRECTION | FUNC_PV_CT_DIRECTION | FUNC_AFCI_ALARM_CLR | FUNC_BAT_WAKEUP_EN | FUNC_VOLT_WATT_EN | FUNC_TRIP_TIME_UNIT | FUNC_ACT_POWER_CMD_EN | FUNC_GRID_PEAK_SHAVING | FUNC_GEN_PEAK_SHAVING | FUNC_BAT_CHARGE_CONTROL | FUNC_BAT_DISCHARGE_CONTROL | FUNC_AC_COUPLING | FUNC_PV_ARC_EN | FUNC_SMART_LOAD_EN | FUNC_RSD_DISABLE | FUNC_ONGRID_ALWAYS_ON | FUNC_179_BIT0 | FUNC_179_BIT1 | FUNC_179_BIT2 | FUNC_PV_SELL_TO_GRID_EN | FUNC_179_BIT4 | FUNC_179_BIT5 | FUNC_179_BIT6 | FUNC_179_BIT8 | FUNC_AC_COUPLING_FUNCTION | FUNC_179_BIT12 | FUNC_179_BIT13 | FUNC_179_BIT14 | FUNC_ON_GRID_ALWAYS_ON,FUNC_ACTIVE_POWER_LIMIT_MODE=true | FUNC_AC_COUPLING_FUNCTION=false | FUNC_BAT_CHARGE_CONTROL=false | FUNC_BAT_DISCHARGE_CONTROL=false | FUNC_CT_DIRECTION_REVERSED=false | FUNC_GEN_PEAK_SHAVING=false | FUNC_GRID_PEAK_SHAVING=false | FUNC_ON_GRID_ALWAYS_ON=false | FUNC_PV_ARC=true | FUNC_PV_ARC_FAULT_CLEAR=false | FUNC_PV_SELL_TO_GRID_EN=true | FUNC_RSD_DISABLE=false | FUNC_SMART_LOAD_ENABLE=false | FUNC_TOTAL_LOAD_COMPENSATION_EN=false | FUNC_TRIP_TIME_UNIT=false | FUNC_WATT_VOLT_EN=false,single,,,,,live-confirmed,L:39-40,FunctionEn2,Export PV Only / FUNC_PV_SELL_TO_GRID_EN
+B,180,100,,,,,,,,,vendor-documented,L:40,AFCIArcThreshold,AFCIArcThreshold
+B,181,2544,,,HOLD_VOLT_WATT_V1=254.4,window,,,,,cloud-correlated,L:40,VoltWatt_V1,VoltWatt_V1
+B,182,2640,,,HOLD_VOLT_WATT_V2=264,window,,,,,cloud-correlated,L:40,VoltWatt_V2,VoltWatt_V2
+B,183,10,,,HOLD_VOLT_WATT_DELAY_TIME=10,window,,,,,cloud-correlated,L:40,VoltWatt_DelayTime,VoltWatt_DelayTime
+B,184,20,,,HOLD_VOLT_WATT_P2=20,window,,,,,cloud-correlated,L:40,VoltWatt_P2,VoltWatt_P2
+B,185,2400,,,HOLD_VREF=240,window,,,,,cloud-correlated,L:40,Vref_QV,Vref_QV
+B,186,300,,,HOLD_VREF_ADJUSTMENT_TIME_CONSTANT=300,window,,,,,cloud-correlated,L:40,Vref_filtertime,Vref_filtertime
+B,187,0,,,HOLD_Q3=0 | HOLD_Q3_TO_Q1=0,window,,,,,cloud-correlated,L:40,Q3_QV,Q3_QV
+B,188,44,,,HOLD_Q4=-44 | HOLD_Q4_TO_Q3=44,window,,,,,cloud-correlated,L:40,Q4_QV,Q4_QV
+B,189,0,,,HOLD_P1=0,window,,,,,cloud-correlated,L:40,P1_QP,P1_QP
+B,190,50,hold_p2,HOLD_P2,HOLD_P2=50,window,,,,,cloud-correlated,L:40,P2_QP,P2_QP
+B,191,100,,,HOLD_P3=100,window,,,,,cloud-correlated,L:40,P3_QP,P3_QP
+B,192,100,,,,,,,,,vendor-documented,L:40,P4_QP,P4_QP
+B,193,20,,,HOLD_UVF_DROOP_KUF=0.05,window,,,,,cloud-correlated,L:40,UVFIncreaseRatio,UVFIncreaseRatio
+B,194,400,gen_charge_start_voltage,HOLD_GEN_CHARGE_START_VOLTAGE,OFF_GRID_HOLD_GEN_CHG_START_VOLT=40,window,,,,,cloud-correlated,L:40,GenChgStartVolt,GenChgStartVolt
+B,195,560,gen_charge_end_voltage,HOLD_GEN_CHARGE_END_VOLTAGE,OFF_GRID_HOLD_GEN_CHG_END_VOLT=56,window,,,,,cloud-correlated,L:41,GenChgEndVolt,GenChgEndVolt
+B,196,10,gen_charge_start_soc,HOLD_GEN_CHARGE_START_SOC,OFF_GRID_HOLD_GEN_CHG_START_SOC=10,window,,,,,cloud-correlated,L:41,GenChgStartSOC,GenChgStartSOC
+B,197,100,gen_charge_end_soc,HOLD_GEN_CHARGE_END_SOC,OFF_GRID_HOLD_GEN_CHG_END_SOC=100,window,,,,,cloud-correlated,L:41,GenChgEndSOC,GenChgEndSOC
+B,198,60,max_gen_charge_battery_current,HOLD_MAX_GEN_CHARGE_BATTERY_CURRENT,OFF_GRID_HOLD_MAX_GEN_CHG_BAT_CURR=60,window,,,,,cloud-correlated,L:41,MaxGenChgBatCurr,MaxGenChgBatCurr
+B,199,0,,,,,,,,,vendor-documented,L:41,OverTempDeratePoint,
+B,200,0,,,,,,,,,inferred,,,
+B,201,560,,,_12K_HOLD_CHARGE_FIRST_VOLT=56,window,,,,,cloud-correlated,L:41,ChgFirstEndVolt,
+B,202,400,stop_discharge_voltage,_12K_HOLD_STOP_DISCHG_VOLT,_12K_HOLD_STOP_DISCHG_VOLT=40,single,,,,,live-confirmed,L:41,ForceDichgEndVolt,"Stop-discharge voltage, 0.1 V"
+B,203,0,,,_12K_HOLD_GRID_REGULATION=0,window,,,,,cloud-correlated,L:41,GridRegulation,
+B,204,250,,,_12K_HOLD_LEAD_CAPACITY=250,window,,,,,cloud-correlated,L:41,LeadCapacity,
+B,205,0,,,_12K_HOLD_GRID_TYPE=0,window,,,,,cloud-correlated,L:41,GridType,
+B,206,0,grid_peak_shaving_power,_12K_HOLD_GRID_PEAK_SHAVING_POWER,_12K_HOLD_GRID_PEAK_SHAVING_POWER=0,single,grid_peak_shaving_power,,,,cloud-correlated,L:41,GridPeakShavingPower,"Peak-shaving period-1 power, 0.1 kW"
+B,207,80,grid_peak_shaving_soc,_12K_HOLD_GRID_PEAK_SHAVING_SOC,_12K_HOLD_GRID_PEAK_SHAVING_SOC=80,window,grid_peak_shaving_soc,,,,cloud-correlated,L:41,GridPeakShavingSOC,"Peak-shaving period-1 SOC, %"
+B,208,520,grid_peak_shaving_volt,_12K_HOLD_GRID_PEAK_SHAVING_VOLT,_12K_HOLD_GRID_PEAK_SHAVING_VOLT=52,window,,,,,cloud-correlated,L:41,GridPeakShavingVolt,"Peak-shaving period-1 voltage, 0.1 V"
+B,209,16,,HOLD_PEAK_SHAVING_TIME_0_START,LSP_HOLD_DIS_CHG_POWER_TIME_37=16 | LSP_HOLD_DIS_CHG_POWER_TIME_38=00,single,,,,,live-confirmed,L:41,PeakShaving1Start,Peak-shaving window 1-2 packed times
+B,210,15124,,HOLD_PEAK_SHAVING_TIME_0_END,LSP_HOLD_DIS_CHG_POWER_TIME_39=20 | LSP_HOLD_DIS_CHG_POWER_TIME_40=59,single,,,,,live-confirmed,L:41,PeakShaving1End,Peak-shaving window 1-2 packed times
+B,211,0,,HOLD_PEAK_SHAVING_TIME_1_START,LSP_HOLD_DIS_CHG_POWER_TIME_41=00 | LSP_HOLD_DIS_CHG_POWER_TIME_42=00,window,,,,,cloud-correlated,L:41,PeakShaving2Start,Peak-shaving window 1-2 packed times
+B,212,0,,HOLD_PEAK_SHAVING_TIME_1_END,LSP_HOLD_DIS_CHG_POWER_TIME_43=00 | LSP_HOLD_DIS_CHG_POWER_TIME_44=00,window,,,,,cloud-correlated,L:41-42,PeakShaving2End,Peak-shaving window 1-2 packed times
+B,213,540,,,_12K_HOLD_SMART_LOAD_START_VOLT=54,window,,,,,cloud-correlated,L:42,SmartLoadOnVolt,
+B,214,480,,,_12K_HOLD_SMART_LOAD_END_VOLT=48,window,,,,,cloud-correlated,L:42,SmartLoadOffVolt,
+B,215,90,,,FUNC_LSP_OUTPUT_10_EN=false | FUNC_LSP_OUTPUT_11_EN=false | FUNC_LSP_OUTPUT_12_EN=false | FUNC_LSP_OUTPUT_1_EN=false | FUNC_LSP_OUTPUT_2_EN=true | FUNC_LSP_OUTPUT_3_EN=false | FUNC_LSP_OUTPUT_4_EN=true | FUNC_LSP_OUTPUT_5_EN=true | FUNC_LSP_OUTPUT_6_EN=false | FUNC_LSP_OUTPUT_7_EN=true | FUNC_LSP_OUTPUT_8_EN=false | FUNC_LSP_OUTPUT_9_EN=false | _12K_HOLD_SMART_LOAD_START_SOC=90,window,,,,,cloud-correlated,L:42,SmartLoadOnSOC,FUNC_LSP_OUTPUT_10_EN
+B,216,60,,,FUNC_LSP_BAT_FIRST_10_EN=false | FUNC_LSP_BAT_FIRST_11_EN=false | FUNC_LSP_BAT_FIRST_12_EN=false | FUNC_LSP_BAT_FIRST_13_EN=false | FUNC_LSP_BAT_FIRST_14_EN=false | FUNC_LSP_BAT_FIRST_15_EN=false | FUNC_LSP_BAT_FIRST_16_EN=false | FUNC_LSP_BAT_FIRST_1_EN=false | FUNC_LSP_BAT_FIRST_2_EN=false | FUNC_LSP_BAT_FIRST_3_EN=true | FUNC_LSP_BAT_FIRST_4_EN=true | FUNC_LSP_BAT_FIRST_5_EN=true | FUNC_LSP_BAT_FIRST_6_EN=true | FUNC_LSP_BAT_FIRST_7_EN=false | FUNC_LSP_BAT_FIRST_8_EN=false | FUNC_LSP_BAT_FIRST_9_EN=false | _12K_HOLD_SMART_LOAD_END_SOC=60,window,,,,,cloud-correlated,L:42,SmartLoadOffSOC,FUNC_LSP_BAT_FIRST_10_EN
+B,217,5,,,FUNC_LSP_BAT_FIRST_17_EN=true | FUNC_LSP_BAT_FIRST_18_EN=false | FUNC_LSP_BAT_FIRST_19_EN=true | FUNC_LSP_BAT_FIRST_20_EN=false | FUNC_LSP_BAT_FIRST_21_EN=false | FUNC_LSP_BAT_FIRST_22_EN=false | FUNC_LSP_BAT_FIRST_23_EN=false | FUNC_LSP_BAT_FIRST_24_EN=false | FUNC_LSP_BAT_FIRST_25_EN=false | FUNC_LSP_BAT_FIRST_26_EN=false | FUNC_LSP_BAT_FIRST_27_EN=false | FUNC_LSP_BAT_FIRST_28_EN=false | FUNC_LSP_BAT_FIRST_29_EN=false | FUNC_LSP_BAT_FIRST_30_EN=false | FUNC_LSP_BAT_FIRST_31_EN=false | FUNC_LSP_BAT_FIRST_32_EN=false | _12K_HOLD_START_PV_POWER=0.5,window,,,,,cloud-correlated,L:42,StartPVpower,FUNC_LSP_BAT_FIRST_17_EN
+B,218,50,grid_peak_shaving_soc_2,_12K_HOLD_GRID_PEAK_SHAVING_SOC_2,FUNC_LSP_BAT_FIRST_33_EN=false | FUNC_LSP_BAT_FIRST_34_EN=true | FUNC_LSP_BAT_FIRST_35_EN=false | FUNC_LSP_BAT_FIRST_36_EN=false | FUNC_LSP_BAT_FIRST_37_EN=true | FUNC_LSP_BAT_FIRST_38_EN=true | FUNC_LSP_BAT_FIRST_39_EN=false | FUNC_LSP_BAT_FIRST_40_EN=false | FUNC_LSP_BAT_FIRST_41_EN=false | FUNC_LSP_BAT_FIRST_42_EN=false | FUNC_LSP_BAT_FIRST_43_EN=false | FUNC_LSP_BAT_FIRST_44_EN=false | FUNC_LSP_BAT_FIRST_45_EN=false | FUNC_LSP_BAT_FIRST_46_EN=false | FUNC_LSP_BAT_FIRST_47_EN=false | FUNC_LSP_BAT_FIRST_48_EN=false | _12K_HOLD_GRID_PEAK_SHAVING_SOC_2=50,single,grid_peak_shaving_soc_2,,,,cloud-correlated,L:42,GridPeakShavingSOC1,FUNC_LSP_BAT_FIRST_33_EN
+B,219,520,grid_peak_shaving_volt_2,_12K_HOLD_GRID_PEAK_SHAVING_VOLT_2,FUNC_LSP_BYPASS_10_EN=true | FUNC_LSP_BYPASS_11_EN=false | FUNC_LSP_BYPASS_12_EN=false | FUNC_LSP_BYPASS_13_EN=false | FUNC_LSP_BYPASS_14_EN=false | FUNC_LSP_BYPASS_15_EN=false | FUNC_LSP_BYPASS_16_EN=false | FUNC_LSP_BYPASS_1_EN=false | FUNC_LSP_BYPASS_2_EN=false | FUNC_LSP_BYPASS_3_EN=false | FUNC_LSP_BYPASS_4_EN=true | FUNC_LSP_BYPASS_5_EN=false | FUNC_LSP_BYPASS_6_EN=false | FUNC_LSP_BYPASS_7_EN=false | FUNC_LSP_BYPASS_8_EN=false | FUNC_LSP_BYPASS_9_EN=false | _12K_HOLD_GRID_PEAK_SHAVING_VOLT_2=52,single,,,,,cloud-correlated,L:42,GridPeakShavingVolt1,FUNC_LSP_BYPASS_10_EN
+B,220,100,,,FUNC_LSP_BYPASS_17_EN=false | FUNC_LSP_BYPASS_18_EN=false | FUNC_LSP_BYPASS_19_EN=true | FUNC_LSP_BYPASS_20_EN=false | FUNC_LSP_BYPASS_21_EN=false | FUNC_LSP_BYPASS_22_EN=true | FUNC_LSP_BYPASS_23_EN=true | FUNC_LSP_BYPASS_24_EN=false | FUNC_LSP_BYPASS_25_EN=false | FUNC_LSP_BYPASS_26_EN=false | FUNC_LSP_BYPASS_27_EN=false | FUNC_LSP_BYPASS_28_EN=false | FUNC_LSP_BYPASS_29_EN=false | FUNC_LSP_BYPASS_30_EN=false | FUNC_LSP_BYPASS_31_EN=false | FUNC_LSP_BYPASS_32_EN=false | _12K_HOLD_AC_COUPLE_START_SOC=100,window,ac_couple_start_soc,,,,cloud-correlated,L:42,ACCoupleStartSOC,FUNC_LSP_BYPASS_17_EN
+B,221,255,,,FUNC_LSP_BYPASS_33_EN=true | FUNC_LSP_BYPASS_34_EN=true | FUNC_LSP_BYPASS_35_EN=true | FUNC_LSP_BYPASS_36_EN=true | FUNC_LSP_BYPASS_37_EN=true | FUNC_LSP_BYPASS_38_EN=true | FUNC_LSP_BYPASS_39_EN=true | FUNC_LSP_BYPASS_40_EN=true | FUNC_LSP_BYPASS_41_EN=false | FUNC_LSP_BYPASS_42_EN=false | FUNC_LSP_BYPASS_43_EN=false | FUNC_LSP_BYPASS_44_EN=false | FUNC_LSP_BYPASS_45_EN=false | FUNC_LSP_BYPASS_46_EN=false | FUNC_LSP_BYPASS_47_EN=false | FUNC_LSP_BYPASS_48_EN=false | _12K_HOLD_AC_COUPLE_END_SOC=255,window,ac_couple_end_soc,,,,cloud-correlated,L:42,ACCoupleEndSOC,FUNC_LSP_BYPASS_33_EN
+B,222,595,,,_12K_HOLD_AC_COUPLE_START_VOLT=59.5,window,,,,,cloud-correlated,L:42,ACCoupleStartVolt,
+B,223,800,,,_12K_HOLD_AC_COUPLE_END_VOLT=80,window,,,,,cloud-correlated,L:42,ACCoupleEndVolt,
+B,224,274,,,,,,,,,vendor-documented,L:42,LCD,HOLD_LCD_VERSION
+B,225,0,,,,,,,,,vendor-documented,L:42,LCDPassword,
+B,226,1024,,,BIT_AC_COUPLE_ON_EPS_PORT=0 | FUNC_AC_COUPLE_DARK_START_EN=false | FUNC_AC_COUPLE_ON_EPS_PORT_EN=false | FUNC_GEN_CTRL=false | FUNC_GRID_CT_CONNECTION_EN=false | FUNC_MIDBOX_EN=true | FUNC_NTC_DETECTION=false | FUNC_N_PE_CONNECT_INNER_EN=false | FUNC_PARALLEL_DATA_SYNC_EN=false | FUNC_RETAIN_SHUTDOWN=false | FUNC_RETAIN_STANDBY=false | FUNC_RUN_WITHOUT_GRID_12K=false,window,,,,,cloud-correlated,,,BIT_AC_COUPLE_ON_EPS_PORT
+B,227,80,system_charge_soc_limit,HOLD_SYSTEM_CHARGE_SOC_LIMIT,HOLD_SYSTEM_CHARGE_SOC_LIMIT=80,window,system_charge_soc_limit,,,,cloud-correlated,L:42,BatStopChgSOC,System charge SOC limit; the 101 top-balance end is the proven part (0–101 is the pinned library range — the 0 floor is untested)
+B,228,595,system_charge_volt_limit,HOLD_SYSTEM_CHARGE_VOLT_LIMIT,HOLD_SYSTEM_CHARGE_VOLT_LIMIT=59.5,single,,,,,live-confirmed,L:42,BatStopChgVolt,HOLD_SYSTEM_CHARGE_VOLT_LIMIT
+B,229,360,,,FUNC_AC_COUPLE_EN_1=true | FUNC_AC_COUPLE_EN_2=false | FUNC_AC_COUPLE_EN_3=false | FUNC_AC_COUPLE_EN_4=false | FUNC_SHEDDING_MODE_EN_1=false | FUNC_SHEDDING_MODE_EN_2=false | FUNC_SHEDDING_MODE_EN_3=false | FUNC_SHEDDING_MODE_EN_4=false | FUNC_SMART_LOAD_EN_1=false | FUNC_SMART_LOAD_EN_2=false | FUNC_SMART_LOAD_EN_3=false | FUNC_SMART_LOAD_EN_4=true | FUNC_SMART_LOAD_GRID_ON_1=false | FUNC_SMART_LOAD_GRID_ON_2=true | FUNC_SMART_LOAD_GRID_ON_3=true | FUNC_SMART_LOAD_GRID_ON_4=false | HOLD_OFFLINE_TIMEOUT=36,window,,,,,cloud-correlated,,,FUNC_AC_COUPLE_EN_1
+B,230,0,,,BIT_METER_NUMBER=0 | BIT_METER_PHASE=0,window,,,,,cloud-correlated,L:42,MeterCfg,BIT_METER_NUMBER
+B,231,0,,,,,,,,,vendor-documented,L:42,unResetRecord.bit.G100,Unknown field; historic peak-shaving/high-word label false
+B,232,0,grid_peak_shaving_power_2,_12K_HOLD_GRID_PEAK_SHAVING_POWER_2,_12K_HOLD_GRID_PEAK_SHAVING_POWER_2=0,single,grid_peak_shaving_power_2,,,,cloud-correlated,L:42,GridPeakShavingPower1,"Peak-shaving period-2 power, 0.1 kW"
+B,233,4096,quick_charge_start_enable | battery_backup_enable | maintenance_enable | weekly_schedule_enable | over_freq_fast_stop | sporadic_charge_enable,FUNC_QUICK_CHG_START_EN | FUNC_BATTERY_BACKUP_CTRL | FUNC_MAINTENANCE_EN | FUNC_ENERTEK_WORKING_MODE | FUNC_OVER_FREQ_FSTOP | FUNC_SPORADIC_CHARGE | FUNC_233_BIT2 | FUNC_233_BIT3 | FUNC_233_BIT4 | FUNC_233_BIT5 | FUNC_233_BIT6 | FUNC_233_BIT7 | FUNC_233_BIT8 | FUNC_233_BIT9 | FUNC_233_BIT10 | FUNC_233_BIT11 | FUNC_233_BIT13 | FUNC_233_BIT14 | FUNC_233_BIT15,BIT_DRY_CONTRACTOR_MULTIPLEX=0 | BIT_LCD_TYPE=0 | BIT_OUT_CT_POSITION=0 | FUNC_BATTERY_BACKUP_CTRL=false | FUNC_BATTERY_CALIBRATION_EN=false | FUNC_BATTERY_POWER_NONESSENTIAL_EN=false | FUNC_ENERTEK_WORKING_MODE=false | FUNC_FAN_DC3=false | FUNC_FORCED_CHARGE_RESPONSE_EN=false | FUNC_QUICK_CHARGE_CTRL=false | FUNC_SPORADIC_CHARGE=true,single,,,,,live-confirmed,L:43,Function4 | function4,BIT_DRY_CONTRACTOR_MULTIPLEX
+B,234,0,quick_charge_minute,SNA_HOLD_QUICK_CHARGE_MINUTE,,single,,,,,vendor-documented,L:43,QuickChgTime,Quick-charge duration and remaining minutes
+B,235,0,,,,,,,,,vendor-documented,L:43,NoFullChargeDays,
+B,236,1,,,,,,,,,vendor-documented,L:43,FloatChgThreshold,
+B,237,4,,,_12K_HOLD_GEN_COOL_DOWN_TIME=0.4,window,,,,,cloud-correlated,L:43,GenCoolDownTime,
+B,238,0,,,HOLD_DARK_START_START_HOUR=00 | HOLD_DARK_START_START_MINUTE=00,window,,,,,cloud-correlated,,,HOLD_DARK_START_START_HOUR
+B,239,0,,,HOLD_DARK_START_END_HOUR=00 | HOLD_DARK_START_END_MINUTE=00,window,,,,,cloud-correlated,,,HOLD_DARK_START_END_HOUR
+B,240,0,,,HOLD_DARK_START_POWER=0,window,,,,,cloud-correlated,,,HOLD_DARK_START_POWER
+B,241,1,,,,,,,,,vendor-documented,L:43,PermitService,
+B,242,300,,,,,,,,,vendor-documented,L:43,uwNPEThreshold,
+B,243,0,,,,,,,,,inferred,,,
+B,244,1,,,_12K_HOLD_BOOT_LOADER_VERSION=1,window,,,,,cloud-correlated,L:43,Bootloader,
+B,245,512,,,_12K_HOLD_CHIP_FLASH_SIZE=512,window,,,,,cloud-correlated,L:43,FlashSize,
+B,246,0,,,BIT_FAN_3_MAX_SPEED=0 | BIT_FAN_4_MAX_SPEED=0 | FUNC_FAN_SPEED_SLOPE_CTRL_3=false | FUNC_FAN_SPEED_SLOPE_CTRL_4=false,window,,,,,cloud-correlated,,,BIT_FAN_3_MAX_SPEED
+B,247,0,,,BIT_FAN_5_MAX_SPEED=0 | FUNC_FAN_SPEED_SLOPE_CTRL_5=false,window,,,,,cloud-correlated,,,BIT_FAN_5_MAX_SPEED
+B,248,0,,,_12K_HOLD_WATT_NODE_CT_AMPS_A=0,window,,,,,cloud-correlated,L:43,WattNodeuwCtAmps1,
+B,249,0,,,_12K_HOLD_WATT_NODE_CT_AMPS_B=0,window,,,,,cloud-correlated,L:43,WattNodeuwCtAmps2,
+B,250,0,,,_12K_HOLD_WATT_NODE_CT_AMPS_C=0,window,,,,,cloud-correlated,L:43,WattNodeuwCtAmps3,
+B,251,0,,,BIT_WATT_NODE_UPDATE_FREQUENCY=0 | FUNC_REGISTER_SETTING_CT_METER_EN=false | FUNC_WATT_NODE_CT_DIRECTION_A=false | FUNC_WATT_NODE_CT_DIRECTION_B=false | FUNC_WATT_NODE_CT_DIRECTION_C=false,window,,,,,cloud-correlated,L:43,WattNode,BIT_WATT_NODE_UPDATE_FREQUENCY
+B,252,240,,,_12K_HOLD_BUS_BAR_CURRENT=240,window,,,,,cloud-correlated,L:43,NEC120BusBarLimit,
+B,253,5,,,_12K_HOLD_SOC_HYSTERESIS=5,window,,,,,cloud-correlated,L:43,DeltaSOC,
+B,254,20,,,_12K_HOLD_VOLT_HYSTERESIS=2,window,,,,,cloud-correlated,L:43,DeltaVolt,
+B,255,0,,,,,,,,,inferred,,,
+B,256,0,,HOLD_GEN_TIME_0_START,HOLD_GEN_START_HOUR_1=00 | HOLD_GEN_START_MINUTE_1=00,single,,,,,cloud-correlated,L:43,GenCharge1Start,HOLD_GEN_START_HOUR_1
+B,257,15127,,HOLD_GEN_TIME_0_END,HOLD_GEN_END_HOUR_1=23 | HOLD_GEN_END_MINUTE_1=59,window,,,,,cloud-correlated,L:43,GenCharge1End,HOLD_GEN_END_HOUR_1
+B,258,0,,HOLD_GEN_TIME_1_START,HOLD_GEN_START_HOUR_2=00 | HOLD_GEN_START_MINUTE_2=00,window,,,,,cloud-correlated,L:43-44,GenCharge2Start,HOLD_GEN_START_HOUR_2
+B,259,0,,HOLD_GEN_TIME_1_END,HOLD_GEN_END_HOUR_2=00 | HOLD_GEN_END_MINUTE_2=00,window,,,,,cloud-correlated,L:44,GenCharge2End,HOLD_GEN_END_HOUR_2
+B,260,550,,,HOLD_BUS1_PROTECTION_VOLTAGE=550,window,,,,,cloud-correlated,L:44,uwBusVoltHightSet,HOLD_BUS1_PROTECTION_VOLTAGE
+B,261,0,,,,,,,,,vendor-documented,L:44,DischargeRecovery,
+B,262,0,,,,,,,,,inferred,,,
+B,263,0,,,,,,,,,inferred,,,
+B,264,0,,,,,,,,,inferred,,,
+B,265,0,,,,,,,,,inferred,,,
+B,266,0,,,,,,,,,inferred,,,
+B,267,0,,,,,,,,,inferred,,,
+B,268,255,,,HOLD_EXPORT_LOCK_POWER=25.5,window,,,,,cloud-correlated,,,HOLD_EXPORT_LOCK_POWER
+B,269,0,,HOLD_OFF_GRID_TIME_0_START,HOLD_OFF_GRID_START_HOUR_1=00 | HOLD_OFF_GRID_START_MINUTE_1=00,single,,,,,cloud-correlated,,,HOLD_OFF_GRID_START_HOUR_1
+B,270,15127,,HOLD_OFF_GRID_TIME_0_END,HOLD_OFF_GRID_END_HOUR_1=23 | HOLD_OFF_GRID_END_MINUTE_1=59,window,,,,,cloud-correlated,,,HOLD_OFF_GRID_END_HOUR_1
+B,271,0,,HOLD_OFF_GRID_TIME_1_START,HOLD_OFF_GRID_START_HOUR_2=00 | HOLD_OFF_GRID_START_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_OFF_GRID_START_HOUR_2
+B,272,0,,HOLD_OFF_GRID_TIME_1_END,HOLD_OFF_GRID_END_HOUR_2=00 | HOLD_OFF_GRID_END_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_OFF_GRID_END_HOUR_2
+B,273,0,,HOLD_OFF_GRID_TIME_2_START,HOLD_OFF_GRID_START_HOUR_3=00 | HOLD_OFF_GRID_START_MINUTE_3=00,window,,,,,cloud-correlated,,,HOLD_OFF_GRID_START_HOUR_3
+B,274,0,,HOLD_OFF_GRID_TIME_2_END,HOLD_OFF_GRID_END_HOUR_3=00 | HOLD_OFF_GRID_END_MINUTE_3=00,window,,,,,cloud-correlated,,,HOLD_OFF_GRID_END_HOUR_3
+B,275,0,,,,,,,,,inferred,,,
+B,276,0,,,,,,,,,inferred,,,
+B,277,0,,,,,,,,,inferred,,,
+B,278,0,,,,,,,,,inferred,,,
+B,279,0,,,,,,,,,inferred,,,
+B,280,0,,,,,,,,,inferred,,,
+B,281,0,,,,,,,,,inferred,,,
+B,282,0,,,,,,,,,inferred,,,
+B,283,0,,,,,,,,,inferred,,,
+B,284,0,,,,,,,,,inferred,,,
+B,285,0,,,,,,,,,inferred,,,
+B,286,0,,,,,,,,,inferred,,,
+B,287,0,,,,,,,,,inferred,,,
+B,288,0,,,,,,,,,inferred,,,
+B,289,0,,,,,,,,,inferred,,,
+B,290,0,,,,,,,,,inferred,,,
+B,291,0,,,,,,,,,inferred,,,
+B,292,0,,,,,,,,,inferred,,,
+B,293,0,,,,,,,,,inferred,,,
+B,294,0,,,,,,,,,inferred,,,
+B,295,0,,,,,,,,,inferred,,,
+B,296,0,,,,,,,,,inferred,,,
+B,297,0,,,,,,,,,inferred,,,
+B,298,0,,,,,,,,,inferred,,,
+B,299,0,,,,,,,,,inferred,,,
+B,300,0,,,,,,,,,inferred,,,
+B,301,0,,,,,,,,,inferred,,,
+B,302,0,,,,,,,,,inferred,,,
+B,303,0,,,,,,,,,inferred,,,
+B,304,0,,,,,,,,,inferred,,,
+B,305,0,,,,,,,,,inferred,,,
+B,306,0,,,,,,,,,inferred,,,
+B,307,0,,,,,,,,,inferred,,,
+B,308,0,,,,,,,,,inferred,,,
+B,309,0,,,,,,,,,inferred,,,
+B,310,0,,,,,,,,,inferred,,,
+B,311,0,,,,,,,,,inferred,,,
+B,312,0,,,,,,,,,inferred,,,
+B,313,0,,,,,,,,,inferred,,,
+B,314,0,,,,,,,,,inferred,,,
+B,315,0,,,,,,,,,inferred,,,
+B,316,0,,,,,,,,,inferred,,,
+B,317,0,,,,,,,,,inferred,,,
+B,318,0,,,,,,,,,inferred,,,
+B,319,0,,,,,,,,,inferred,,,
+B,320,0,,,,,,,,,inferred,,,
+B,321,0,,,,,,,,,inferred,,,
+B,322,0,,,,,,,,,inferred,,,
+B,323,0,,,,,,,,,inferred,,,
+B,324,0,,,,,,,,,inferred,,,
+B,325,0,,,,,,,,,inferred,,,
+B,326,0,,,,,,,,,inferred,,,
+B,327,0,,,,,,,,,inferred,,,
+B,328,0,,,,,,,,,inferred,,,
+B,329,0,,,,,,,,,inferred,,,
+B,330,0,,,,,,,,,inferred,,,
+B,331,0,,,,,,,,,inferred,,,
+B,332,0,,,,,,,,,inferred,,,
+B,333,0,,,,,,,,,inferred,,,
+B,334,0,,,,,,,,,inferred,,,
+B,335,0,,,,,,,,,inferred,,,
+B,336,1000,,,,,,,,,inferred,,,
+B,337,0,,,,,,,,,inferred,,,
+B,338,0,,,,,,,,,inferred,,,
+B,339,0,,,,,,,,,inferred,,,
+B,340,0,,,,,,,,,inferred,,,
+B,341,0,,,,,,,,,inferred,,,
+B,342,0,,,,,,,,,inferred,,,
+B,343,0,,,,,,,,,inferred,,,
+B,344,0,,,,,,,,,inferred,,,
+B,345,0,,,,,,,,,inferred,,,
+B,346,0,,,,,,,,,inferred,,,
+B,347,0,,,,,,,,,inferred,,,
+B,348,0,,,,,,,,,inferred,,,
+B,349,0,,,,,,,,,inferred,,,
+B,350,0,,,,,,,,,inferred,,,
+B,351,0,,,,,,,,,inferred,,,
+B,352,0,,,,,,,,,inferred,,,
+B,353,0,,,,,,,,,inferred,,,
+B,354,0,,,,,,,,,inferred,,,
+B,355,0,,,,,,,,,inferred,,,
+B,356,0,,,,,,,,,inferred,,,
+B,357,0,,,,,,,,,inferred,,,
+B,358,0,,,,,,,,,inferred,,,
+B,359,0,,,,,,,,,inferred,,,
+B,360,0,,,,,,,,,inferred,,,
+B,361,0,,,,,,,,,inferred,,,
+B,362,0,,,,,,,,,inferred,,,
+B,363,0,,,,,,,,,inferred,,,
+B,364,0,,,,,,,,,inferred,,,
+B,365,0,,,,,,,,,inferred,,,
+B,366,0,,,,,,,,,inferred,,,
+B,367,0,,,,,,,,,inferred,,,
+B,368,0,,,,,,,,,inferred,,,
+B,369,0,,,,,,,,,inferred,,,
+B,370,0,,,,,,,,,inferred,,,
+B,371,0,,,,,,,,,inferred,,,
+B,372,0,,,,,,,,,inferred,,,
+B,373,0,,,,,,,,,inferred,,,
+B,374,0,,,,,,,,,inferred,,,
+B,375,0,,,,,,,,,inferred,,,
+B,376,0,,,,,,,,,inferred,,,
+B,377,0,,,,,,,,,inferred,,,
+B,378,0,,,,,,,,,inferred,,,
+B,379,0,,,,,,,,,inferred,,,
+B,380,0,,,,,,,,,inferred,,,
+B,381,0,,,,,,,,,inferred,,,
+B,382,0,,,,,,,,,inferred,,,
+B,383,0,,,,,,,,,inferred,,,
+B,384,0,,,,,,,,,inferred,,,
+B,385,0,,,,,,,,,inferred,,,
+B,386,0,,,,,,,,,inferred,,,
+B,387,0,,,,,,,,,inferred,,,
+B,388,0,,,,,,,,,inferred,,,
+B,389,0,,,,,,,,,inferred,,,
+B,390,0,,,,,,,,,inferred,,,
+B,391,0,,,,,,,,,inferred,,,
+B,392,0,,,,,,,,,inferred,,,
+B,393,0,,,,,,,,,inferred,,,
+B,394,0,,,,,,,,,inferred,,,
+B,395,0,,,,,,,,,inferred,,,
+B,396,0,,,,,,,,,inferred,,,
+B,397,0,,,,,,,,,inferred,,,
+B,398,0,,,,,,,,,inferred,,,
+B,399,0,,,,,,,,,inferred,,,
+B,400,0,,,,,,,,,inferred,,,
+B,401,0,,,,,,,,,inferred,,,
+B,402,0,,,,,,,,,inferred,,,
+B,403,0,,,,,,,,,inferred,,,
+B,404,0,,,,,,,,,inferred,,,
+B,405,0,,,,,,,,,inferred,,,
+B,406,0,,,,,,,,,inferred,,,
+B,407,0,,,,,,,,,inferred,,,
+B,408,0,,,,,,,,,inferred,,,
+B,409,0,,,,,,,,,inferred,,,
+B,410,0,,,,,,,,,inferred,,,
+B,411,0,,,,,,,,,inferred,,,
+B,412,0,,,,,,,,,inferred,,,
+B,413,0,,,,,,,,,inferred,,,
+B,414,0,,,,,,,,,inferred,,,
+B,415,0,,,,,,,,,inferred,,,
+B,416,0,,,,,,,,,inferred,,,
+B,417,0,,,,,,,,,inferred,,,
+B,418,0,,,,,,,,,inferred,,,
+B,419,0,,,,,,,,,inferred,,,
+B,420,0,,,,,,,,,inferred,,,
+B,421,0,,,,,,,,,inferred,,,
+B,422,0,,,,,,,,,inferred,,,
+B,423,0,,,,,,,,,inferred,,,
+B,424,0,,,,,,,,,inferred,,,
+B,425,0,,,,,,,,,inferred,,,
+B,426,0,,,,,,,,,inferred,,,
+B,427,0,,,,,,,,,inferred,,,
+B,428,0,,,,,,,,,inferred,,,
+B,429,0,,,,,,,,,inferred,,,
+B,430,0,,,,,,,,,inferred,,,
+B,431,0,,,,,,,,,inferred,,,
+B,432,0,,,,,,,,,inferred,,,
+B,433,0,,,,,,,,,inferred,,,
+B,434,0,,,,,,,,,inferred,,,
+B,435,0,,,,,,,,,inferred,,,
+B,436,0,,,,,,,,,inferred,,,
+B,437,0,,,,,,,,,inferred,,,
+B,438,0,,,,,,,,,inferred,,,
+B,439,0,,,,,,,,,inferred,,,
+B,440,0,,,,,,,,,inferred,,,
+B,441,0,,,,,,,,,inferred,,,
+B,442,0,,,,,,,,,inferred,,,
+B,443,0,,,,,,,,,inferred,,,
+B,444,0,,,,,,,,,inferred,,,
+B,445,0,,,,,,,,,inferred,,,
+B,446,0,,,,,,,,,inferred,,,
+B,447,0,,,,,,,,,inferred,,,
+B,448,0,,,,,,,,,inferred,,,
+B,449,0,,,,,,,,,inferred,,,
+B,450,0,,,,,,,,,inferred,,,
+B,451,0,,,,,,,,,inferred,,,
+B,452,0,,,,,,,,,inferred,,,
+B,453,0,,,,,,,,,inferred,,,
+B,454,0,,,,,,,,,inferred,,,
+B,455,0,,,,,,,,,inferred,,,
+B,456,0,,,,,,,,,inferred,,,
+B,457,0,,,,,,,,,inferred,,,
+B,458,0,,,,,,,,,inferred,,,
+B,459,0,,,,,,,,,inferred,,,
+B,460,0,,,,,,,,,inferred,,,
+B,461,0,,,,,,,,,inferred,,,
+B,462,0,,,,,,,,,inferred,,,
+B,463,0,,,,,,,,,inferred,,,
+B,464,0,,,,,,,,,inferred,,,
+B,465,0,,,,,,,,,inferred,,,
+B,466,0,,,,,,,,,inferred,,,
+B,467,0,,,,,,,,,inferred,,,
+B,468,0,,,,,,,,,inferred,,,
+B,469,0,,,,,,,,,inferred,,,
+B,470,0,,,,,,,,,inferred,,,
+B,471,0,,,,,,,,,inferred,,,
+B,472,0,,,,,,,,,inferred,,,
+B,473,0,,,,,,,,,inferred,,,
+B,474,0,,,,,,,,,inferred,,,
+B,475,0,,,,,,,,,inferred,,,
+B,476,0,,,,,,,,,inferred,,,
+B,477,0,,,,,,,,,inferred,,,
+B,478,0,,,,,,,,,inferred,,,
+B,479,0,,,,,,,,,inferred,,,
+B,480,0,,,,,,,,,inferred,,,
+B,481,0,,,,,,,,,inferred,,,
+B,482,0,,,,,,,,,inferred,,,
+B,483,0,,,,,,,,,inferred,,,
+B,484,0,,,,,,,,,inferred,,,
+B,485,0,,,,,,,,,inferred,,,
+B,486,0,,,,,,,,,inferred,,,
+B,487,0,,,,,,,,,inferred,,,
+B,488,0,,,,,,,,,inferred,,,
+B,489,0,,,,,,,,,inferred,,,
+B,490,0,,,,,,,,,inferred,,,
+B,491,0,,,,,,,,,inferred,,,
+B,492,0,,,,,,,,,inferred,,,
+B,493,0,,,,,,,,,inferred,,,
+B,494,0,,,,,,,,,inferred,,,
+B,495,0,,,,,,,,,inferred,,,
+B,496,0,,,,,,,,,inferred,,,
+B,497,0,,,,,,,,,inferred,,,
+B,498,0,,,,,,,,,inferred,,,
+B,499,0,,,,,,,,,inferred,,,
+B,500,0,ac_charge_power_cmd_1_mon,ubACChgPowerCMD1_Day_1,,single,,,,,inferred,,,
+B,501,0,ac_charge_volt_limit_1_mon,ubACChgVoltLimit1_Day_1,,,,,,,inferred,,,
+B,502,0,ac_charge_time_start_1_mon,ubACChgStartHour1_Day_1,,,,,,,inferred,,,
+B,503,0,ac_charge_time_end_1_mon,ubACChgEndHour1_Day_1,,,,,,,inferred,,,
+B,504,0,ac_charge_power_cmd_2_mon,ubACChgPowerCMD2_Day_1,,,,,,,inferred,,,
+B,505,0,ac_charge_volt_limit_2_mon,ubACChgVoltLimit2_Day_1,,,,,,,inferred,,,
+B,506,0,ac_charge_time_start_2_mon,ubACChgStartHour2_Day_1,,,,,,,inferred,,,
+B,507,0,ac_charge_time_end_2_mon,ubACChgEndHour2_Day_1,,,,,,,inferred,,,
+B,508,0,ac_charge_power_cmd_1_tue,ubACChgPowerCMD1_Day_2,,,,,,,inferred,,,
+B,509,0,ac_charge_volt_limit_1_tue,ubACChgVoltLimit1_Day_2,,,,,,,inferred,,,
+B,510,0,ac_charge_time_start_1_tue,ubACChgStartHour1_Day_2,,,,,,,inferred,,,
+B,511,0,ac_charge_time_end_1_tue,ubACChgEndHour1_Day_2,,,,,,,inferred,,,
+B,512,0,ac_charge_power_cmd_2_tue,ubACChgPowerCMD2_Day_2,,,,,,,inferred,,,
+B,513,0,ac_charge_volt_limit_2_tue,ubACChgVoltLimit2_Day_2,,,,,,,inferred,,,
+B,514,0,ac_charge_time_start_2_tue,ubACChgStartHour2_Day_2,,,,,,,inferred,,,
+B,515,0,ac_charge_time_end_2_tue,ubACChgEndHour2_Day_2,,,,,,,inferred,,,
+B,516,0,ac_charge_power_cmd_1_wed,ubACChgPowerCMD1_Day_3,,,,,,,inferred,,,
+B,517,0,ac_charge_volt_limit_1_wed,ubACChgVoltLimit1_Day_3,,,,,,,inferred,,,
+B,518,0,ac_charge_time_start_1_wed,ubACChgStartHour1_Day_3,,,,,,,inferred,,,
+B,519,0,ac_charge_time_end_1_wed,ubACChgEndHour1_Day_3,,,,,,,inferred,,,
+B,520,0,ac_charge_power_cmd_2_wed,ubACChgPowerCMD2_Day_3,,,,,,,inferred,,,
+B,521,0,ac_charge_volt_limit_2_wed,ubACChgVoltLimit2_Day_3,,,,,,,inferred,,,
+B,522,0,ac_charge_time_start_2_wed,ubACChgStartHour2_Day_3,,,,,,,inferred,,,
+B,523,0,ac_charge_time_end_2_wed,ubACChgEndHour2_Day_3,,,,,,,inferred,,,
+B,524,0,ac_charge_power_cmd_1_thu,ubACChgPowerCMD1_Day_4,,,,,,,inferred,,,
+B,525,0,ac_charge_volt_limit_1_thu,ubACChgVoltLimit1_Day_4,,,,,,,inferred,,,
+B,526,0,ac_charge_time_start_1_thu,ubACChgStartHour1_Day_4,,,,,,,inferred,,,
+B,527,0,ac_charge_time_end_1_thu,ubACChgEndHour1_Day_4,,,,,,,inferred,,,
+B,528,0,ac_charge_power_cmd_2_thu,ubACChgPowerCMD2_Day_4,,,,,,,inferred,,,
+B,529,0,ac_charge_volt_limit_2_thu,ubACChgVoltLimit2_Day_4,,,,,,,inferred,,,
+B,530,0,ac_charge_time_start_2_thu,ubACChgStartHour2_Day_4,,,,,,,inferred,,,
+B,531,0,ac_charge_time_end_2_thu,ubACChgEndHour2_Day_4,,,,,,,inferred,,,
+B,532,0,ac_charge_power_cmd_1_fri,ubACChgPowerCMD1_Day_5,,,,,,,inferred,,,
+B,533,0,ac_charge_volt_limit_1_fri,ubACChgVoltLimit1_Day_5,,,,,,,inferred,,,
+B,534,0,ac_charge_time_start_1_fri,ubACChgStartHour1_Day_5,,,,,,,inferred,,,
+B,535,0,ac_charge_time_end_1_fri,ubACChgEndHour1_Day_5,,,,,,,inferred,,,
+B,536,0,ac_charge_power_cmd_2_fri,ubACChgPowerCMD2_Day_5,,,,,,,inferred,,,
+B,537,0,ac_charge_volt_limit_2_fri,ubACChgVoltLimit2_Day_5,,,,,,,inferred,,,
+B,538,0,ac_charge_time_start_2_fri,ubACChgStartHour2_Day_5,,,,,,,inferred,,,
+B,539,0,ac_charge_time_end_2_fri,ubACChgEndHour2_Day_5,,,,,,,inferred,,,
+B,540,0,ac_charge_power_cmd_1_sat,ubACChgPowerCMD1_Day_6,,,,,,,inferred,,,
+B,541,0,ac_charge_volt_limit_1_sat,ubACChgVoltLimit1_Day_6,,,,,,,inferred,,,
+B,542,0,ac_charge_time_start_1_sat,ubACChgStartHour1_Day_6,,,,,,,inferred,,,
+B,543,0,ac_charge_time_end_1_sat,ubACChgEndHour1_Day_6,,,,,,,inferred,,,
+B,544,0,ac_charge_power_cmd_2_sat,ubACChgPowerCMD2_Day_6,,,,,,,inferred,,,
+B,545,0,ac_charge_volt_limit_2_sat,ubACChgVoltLimit2_Day_6,,,,,,,inferred,,,
+B,546,0,ac_charge_time_start_2_sat,ubACChgStartHour2_Day_6,,,,,,,inferred,,,
+B,547,0,ac_charge_time_end_2_sat,ubACChgEndHour2_Day_6,,,,,,,inferred,,,
+B,548,0,ac_charge_power_cmd_1_sun,ubACChgPowerCMD1_Day_7,,,,,,,inferred,,,
+B,549,0,ac_charge_volt_limit_1_sun,ubACChgVoltLimit1_Day_7,,,,,,,inferred,,,
+B,550,0,ac_charge_time_start_1_sun,ubACChgStartHour1_Day_7,,,,,,,inferred,,,
+B,551,0,ac_charge_time_end_1_sun,ubACChgEndHour1_Day_7,,,,,,,inferred,,,
+B,552,0,ac_charge_power_cmd_2_sun,ubACChgPowerCMD2_Day_7,,,,,,,inferred,,,
+B,553,0,ac_charge_volt_limit_2_sun,ubACChgVoltLimit2_Day_7,,,,,,,inferred,,,
+B,554,0,ac_charge_time_start_2_sun,ubACChgStartHour2_Day_7,,,,,,,inferred,,,
+B,555,0,ac_charge_time_end_2_sun,ubACChgEndHour2_Day_7,,,,,,,inferred,,,
+B,556,0,forced_charge_power_cmd_1_mon,ubForcedChgPowerCMD1_Day_1,,,,,,,inferred,,,
+B,557,0,forced_charge_volt_limit_1_mon,ubForcedChgVoltLimit1_Day_1,,,,,,,inferred,,,
+B,558,0,forced_charge_time_start_1_mon,ubForcedChgStartHour1_Day_1,,,,,,,inferred,,,
+B,559,0,forced_charge_time_end_1_mon,ubForcedChgEndHour1_Day_1,,,,,,,inferred,,,
+B,560,0,forced_charge_power_cmd_2_mon,ubForcedChgPowerCMD2_Day_1,,,,,,,inferred,,,
+B,561,0,forced_charge_volt_limit_2_mon,ubForcedChgVoltLimit2_Day_1,,,,,,,inferred,,,
+B,562,0,forced_charge_time_start_2_mon,ubForcedChgStartHour2_Day_1,,,,,,,inferred,,,
+B,563,0,forced_charge_time_end_2_mon,ubForcedChgEndHour2_Day_1,,,,,,,inferred,,,
+B,564,0,forced_charge_power_cmd_1_tue,ubForcedChgPowerCMD1_Day_2,,,,,,,inferred,,,
+B,565,0,forced_charge_volt_limit_1_tue,ubForcedChgVoltLimit1_Day_2,,,,,,,inferred,,,
+B,566,0,forced_charge_time_start_1_tue,ubForcedChgStartHour1_Day_2,,,,,,,inferred,,,
+B,567,0,forced_charge_time_end_1_tue,ubForcedChgEndHour1_Day_2,,,,,,,inferred,,,
+B,568,0,forced_charge_power_cmd_2_tue,ubForcedChgPowerCMD2_Day_2,,,,,,,inferred,,,
+B,569,0,forced_charge_volt_limit_2_tue,ubForcedChgVoltLimit2_Day_2,,,,,,,inferred,,,
+B,570,0,forced_charge_time_start_2_tue,ubForcedChgStartHour2_Day_2,,,,,,,inferred,,,
+B,571,0,forced_charge_time_end_2_tue,ubForcedChgEndHour2_Day_2,,,,,,,inferred,,,
+B,572,0,forced_charge_power_cmd_1_wed,ubForcedChgPowerCMD1_Day_3,,,,,,,inferred,,,
+B,573,0,forced_charge_volt_limit_1_wed,ubForcedChgVoltLimit1_Day_3,,,,,,,inferred,,,
+B,574,0,forced_charge_time_start_1_wed,ubForcedChgStartHour1_Day_3,,,,,,,inferred,,,
+B,575,0,forced_charge_time_end_1_wed,ubForcedChgEndHour1_Day_3,,,,,,,inferred,,,
+B,576,0,forced_charge_power_cmd_2_wed,ubForcedChgPowerCMD2_Day_3,,,,,,,inferred,,,
+B,577,0,forced_charge_volt_limit_2_wed,ubForcedChgVoltLimit2_Day_3,,,,,,,inferred,,,
+B,578,0,forced_charge_time_start_2_wed,ubForcedChgStartHour2_Day_3,,,,,,,inferred,,,
+B,579,0,forced_charge_time_end_2_wed,ubForcedChgEndHour2_Day_3,,,,,,,inferred,,,
+B,580,0,forced_charge_power_cmd_1_thu,ubForcedChgPowerCMD1_Day_4,,,,,,,inferred,,,
+B,581,0,forced_charge_volt_limit_1_thu,ubForcedChgVoltLimit1_Day_4,,,,,,,inferred,,,
+B,582,0,forced_charge_time_start_1_thu,ubForcedChgStartHour1_Day_4,,,,,,,inferred,,,
+B,583,0,forced_charge_time_end_1_thu,ubForcedChgEndHour1_Day_4,,,,,,,inferred,,,
+B,584,0,forced_charge_power_cmd_2_thu,ubForcedChgPowerCMD2_Day_4,,,,,,,inferred,,,
+B,585,0,forced_charge_volt_limit_2_thu,ubForcedChgVoltLimit2_Day_4,,,,,,,inferred,,,
+B,586,0,forced_charge_time_start_2_thu,ubForcedChgStartHour2_Day_4,,,,,,,inferred,,,
+B,587,0,forced_charge_time_end_2_thu,ubForcedChgEndHour2_Day_4,,,,,,,inferred,,,
+B,588,0,forced_charge_power_cmd_1_fri,ubForcedChgPowerCMD1_Day_5,,,,,,,inferred,,,
+B,589,0,forced_charge_volt_limit_1_fri,ubForcedChgVoltLimit1_Day_5,,,,,,,inferred,,,
+B,590,0,forced_charge_time_start_1_fri,ubForcedChgStartHour1_Day_5,,,,,,,inferred,,,
+B,591,0,forced_charge_time_end_1_fri,ubForcedChgEndHour1_Day_5,,,,,,,inferred,,,
+B,592,0,forced_charge_power_cmd_2_fri,ubForcedChgPowerCMD2_Day_5,,,,,,,inferred,,,
+B,593,0,forced_charge_volt_limit_2_fri,ubForcedChgVoltLimit2_Day_5,,,,,,,inferred,,,
+B,594,0,forced_charge_time_start_2_fri,ubForcedChgStartHour2_Day_5,,,,,,,inferred,,,
+B,595,0,forced_charge_time_end_2_fri,ubForcedChgEndHour2_Day_5,,,,,,,inferred,,,
+B,596,0,forced_charge_power_cmd_1_sat,ubForcedChgPowerCMD1_Day_6,,,,,,,inferred,,,
+B,597,0,forced_charge_volt_limit_1_sat,ubForcedChgVoltLimit1_Day_6,,,,,,,inferred,,,
+B,598,0,forced_charge_time_start_1_sat,ubForcedChgStartHour1_Day_6,,,,,,,inferred,,,
+B,599,0,forced_charge_time_end_1_sat,ubForcedChgEndHour1_Day_6,,,,,,,inferred,,,
+B,600,0,forced_charge_power_cmd_2_sat,ubForcedChgPowerCMD2_Day_6,,,,,,,inferred,,,
+B,601,0,forced_charge_volt_limit_2_sat,ubForcedChgVoltLimit2_Day_6,,,,,,,inferred,,,
+B,602,0,forced_charge_time_start_2_sat,ubForcedChgStartHour2_Day_6,,,,,,,inferred,,,
+B,603,0,forced_charge_time_end_2_sat,ubForcedChgEndHour2_Day_6,,,,,,,inferred,,,
+B,604,0,forced_charge_power_cmd_1_sun,ubForcedChgPowerCMD1_Day_7,,,,,,,inferred,,,
+B,605,0,forced_charge_volt_limit_1_sun,ubForcedChgVoltLimit1_Day_7,,,,,,,inferred,,,
+B,606,0,forced_charge_time_start_1_sun,ubForcedChgStartHour1_Day_7,,,,,,,inferred,,,
+B,607,0,forced_charge_time_end_1_sun,ubForcedChgEndHour1_Day_7,,,,,,,inferred,,,
+B,608,0,forced_charge_power_cmd_2_sun,ubForcedChgPowerCMD2_Day_7,,,,,,,inferred,,,
+B,609,0,forced_charge_volt_limit_2_sun,ubForcedChgVoltLimit2_Day_7,,,,,,,inferred,,,
+B,610,0,forced_charge_time_start_2_sun,ubForcedChgStartHour2_Day_7,,,,,,,inferred,,,
+B,611,0,forced_charge_time_end_2_sun,ubForcedChgEndHour2_Day_7,,,,,,,inferred,,,
+B,612,0,forced_discharge_power_cmd_1_mon,ubForcedDischgPowerCMD1_Day_1,,,,,,,inferred,,,
+B,613,0,forced_discharge_volt_limit_1_mon,ubForcedDischgVoltLimit1_Day_1,,,,,,,inferred,,,
+B,614,0,forced_discharge_time_start_1_mon,ubForcedDischgStartHour1_Day_1,,,,,,,inferred,,,
+B,615,0,forced_discharge_time_end_1_mon,ubForcedDischgEndHour1_Day_1,,,,,,,inferred,,,
+B,616,0,forced_discharge_power_cmd_2_mon,ubForcedDischgPowerCMD2_Day_1,,,,,,,inferred,,,
+B,617,0,forced_discharge_volt_limit_2_mon,ubForcedDischgVoltLimit2_Day_1,,,,,,,inferred,,,
+B,618,0,forced_discharge_time_start_2_mon,ubForcedDischgStartHour2_Day_1,,,,,,,inferred,,,
+B,619,0,forced_discharge_time_end_2_mon,ubForcedDischgEndHour2_Day_1,,,,,,,inferred,,,
+B,620,0,forced_discharge_power_cmd_1_tue,ubForcedDischgPowerCMD1_Day_2,,,,,,,inferred,,,
+B,621,0,forced_discharge_volt_limit_1_tue,ubForcedDischgVoltLimit1_Day_2,,,,,,,inferred,,,
+B,622,0,forced_discharge_time_start_1_tue,ubForcedDischgStartHour1_Day_2,,,,,,,inferred,,,
+B,623,0,forced_discharge_time_end_1_tue,ubForcedDischgEndHour1_Day_2,,,,,,,inferred,,,
+B,624,0,forced_discharge_power_cmd_2_tue,ubForcedDischgPowerCMD2_Day_2,,,,,,,inferred,,,
+B,625,0,forced_discharge_volt_limit_2_tue,ubForcedDischgVoltLimit2_Day_2,,,,,,,inferred,,,
+B,626,0,forced_discharge_time_start_2_tue,ubForcedDischgStartHour2_Day_2,,,,,,,inferred,,,
+B,627,0,forced_discharge_time_end_2_tue,ubForcedDischgEndHour2_Day_2,,,,,,,inferred,,,
+B,628,0,forced_discharge_power_cmd_1_wed,ubForcedDischgPowerCMD1_Day_3,,,,,,,inferred,,,
+B,629,0,forced_discharge_volt_limit_1_wed,ubForcedDischgVoltLimit1_Day_3,,,,,,,inferred,,,
+B,630,0,forced_discharge_time_start_1_wed,ubForcedDischgStartHour1_Day_3,,,,,,,inferred,,,
+B,631,0,forced_discharge_time_end_1_wed,ubForcedDischgEndHour1_Day_3,,,,,,,inferred,,,
+B,632,0,forced_discharge_power_cmd_2_wed,ubForcedDischgPowerCMD2_Day_3,,,,,,,inferred,,,
+B,633,0,forced_discharge_volt_limit_2_wed,ubForcedDischgVoltLimit2_Day_3,,,,,,,inferred,,,
+B,634,0,forced_discharge_time_start_2_wed,ubForcedDischgStartHour2_Day_3,,,,,,,inferred,,,
+B,635,0,forced_discharge_time_end_2_wed,ubForcedDischgEndHour2_Day_3,,,,,,,inferred,,,
+B,636,0,forced_discharge_power_cmd_1_thu,ubForcedDischgPowerCMD1_Day_4,,,,,,,inferred,,,
+B,637,0,forced_discharge_volt_limit_1_thu,ubForcedDischgVoltLimit1_Day_4,,,,,,,inferred,,,
+B,638,0,forced_discharge_time_start_1_thu,ubForcedDischgStartHour1_Day_4,,,,,,,inferred,,,
+B,639,0,forced_discharge_time_end_1_thu,ubForcedDischgEndHour1_Day_4,,,,,,,inferred,,,
+B,640,0,forced_discharge_power_cmd_2_thu,ubForcedDischgPowerCMD2_Day_4,,,,,,,inferred,,,
+B,641,0,forced_discharge_volt_limit_2_thu,ubForcedDischgVoltLimit2_Day_4,,,,,,,inferred,,,
+B,642,0,forced_discharge_time_start_2_thu,ubForcedDischgStartHour2_Day_4,,,,,,,inferred,,,
+B,643,0,forced_discharge_time_end_2_thu,ubForcedDischgEndHour2_Day_4,,,,,,,inferred,,,
+B,644,0,forced_discharge_power_cmd_1_fri,ubForcedDischgPowerCMD1_Day_5,,,,,,,inferred,,,
+B,645,0,forced_discharge_volt_limit_1_fri,ubForcedDischgVoltLimit1_Day_5,,,,,,,inferred,,,
+B,646,0,forced_discharge_time_start_1_fri,ubForcedDischgStartHour1_Day_5,,,,,,,inferred,,,
+B,647,0,forced_discharge_time_end_1_fri,ubForcedDischgEndHour1_Day_5,,,,,,,inferred,,,
+B,648,0,forced_discharge_power_cmd_2_fri,ubForcedDischgPowerCMD2_Day_5,,,,,,,inferred,,,
+B,649,0,forced_discharge_volt_limit_2_fri,ubForcedDischgVoltLimit2_Day_5,,,,,,,inferred,,,
+B,650,0,forced_discharge_time_start_2_fri,ubForcedDischgStartHour2_Day_5,,,,,,,inferred,,,
+B,651,0,forced_discharge_time_end_2_fri,ubForcedDischgEndHour2_Day_5,,,,,,,inferred,,,
+B,652,0,forced_discharge_power_cmd_1_sat,ubForcedDischgPowerCMD1_Day_6,,,,,,,inferred,,,
+B,653,0,forced_discharge_volt_limit_1_sat,ubForcedDischgVoltLimit1_Day_6,,,,,,,inferred,,,
+B,654,0,forced_discharge_time_start_1_sat,ubForcedDischgStartHour1_Day_6,,,,,,,inferred,,,
+B,655,0,forced_discharge_time_end_1_sat,ubForcedDischgEndHour1_Day_6,,,,,,,inferred,,,
+B,656,0,forced_discharge_power_cmd_2_sat,ubForcedDischgPowerCMD2_Day_6,,,,,,,inferred,,,
+B,657,0,forced_discharge_volt_limit_2_sat,ubForcedDischgVoltLimit2_Day_6,,,,,,,inferred,,,
+B,658,0,forced_discharge_time_start_2_sat,ubForcedDischgStartHour2_Day_6,,,,,,,inferred,,,
+B,659,0,forced_discharge_time_end_2_sat,ubForcedDischgEndHour2_Day_6,,,,,,,inferred,,,
+B,660,0,forced_discharge_power_cmd_1_sun,ubForcedDischgPowerCMD1_Day_7,,,,,,,inferred,,,
+B,661,0,forced_discharge_volt_limit_1_sun,ubForcedDischgVoltLimit1_Day_7,,,,,,,inferred,,,
+B,662,0,forced_discharge_time_start_1_sun,ubForcedDischgStartHour1_Day_7,,,,,,,inferred,,,
+B,663,0,forced_discharge_time_end_1_sun,ubForcedDischgEndHour1_Day_7,,,,,,,inferred,,,
+B,664,0,forced_discharge_power_cmd_2_sun,ubForcedDischgPowerCMD2_Day_7,,,,,,,inferred,,,
+B,665,0,forced_discharge_volt_limit_2_sun,ubForcedDischgVoltLimit2_Day_7,,,,,,,inferred,,,
+B,666,0,forced_discharge_time_start_2_sun,ubForcedDischgStartHour2_Day_7,,,,,,,inferred,,,
+B,667,0,forced_discharge_time_end_2_sun,ubForcedDischgEndHour2_Day_7,,,,,,,inferred,,,
+B,668,0,peak_shaving_power_cmd_1_mon,ubGridPeakShavPowerCMD1_Day_1,,,,,,,inferred,,,
+B,669,0,peak_shaving_volt_limit_1_mon,ubGridPeakShavVoltLimit1_Day_1,,,,,,,inferred,,,
+B,670,0,peak_shaving_time_start_1_mon,ubGridPeakShavStartHour1_Day_1,,,,,,,inferred,,,
+B,671,0,peak_shaving_time_end_1_mon,ubGridPeakShavEndHour1_Day_1,,,,,,,inferred,,,
+B,672,0,peak_shaving_power_cmd_2_mon,ubGridPeakShavPowerCMD2_Day_1,,,,,,,inferred,,,
+B,673,0,peak_shaving_volt_limit_2_mon,ubGridPeakShavVoltLimit2_Day_1,,,,,,,inferred,,,
+B,674,0,peak_shaving_time_start_2_mon,ubGridPeakShavStartHour2_Day_1,,,,,,,inferred,,,
+B,675,0,peak_shaving_time_end_2_mon,ubGridPeakShavEndHour2_Day_1,,,,,,,inferred,,,
+B,676,0,peak_shaving_power_cmd_1_tue,ubGridPeakShavPowerCMD1_Day_2,,,,,,,inferred,,,
+B,677,0,peak_shaving_volt_limit_1_tue,ubGridPeakShavVoltLimit1_Day_2,,,,,,,inferred,,,
+B,678,0,peak_shaving_time_start_1_tue,ubGridPeakShavStartHour1_Day_2,,,,,,,inferred,,,
+B,679,0,peak_shaving_time_end_1_tue,ubGridPeakShavEndHour1_Day_2,,,,,,,inferred,,,
+B,680,0,peak_shaving_power_cmd_2_tue,ubGridPeakShavPowerCMD2_Day_2,,,,,,,inferred,,,
+B,681,0,peak_shaving_volt_limit_2_tue,ubGridPeakShavVoltLimit2_Day_2,,,,,,,inferred,,,
+B,682,0,peak_shaving_time_start_2_tue,ubGridPeakShavStartHour2_Day_2,,,,,,,inferred,,,
+B,683,0,peak_shaving_time_end_2_tue,ubGridPeakShavEndHour2_Day_2,,,,,,,inferred,,,
+B,684,0,peak_shaving_power_cmd_1_wed,ubGridPeakShavPowerCMD1_Day_3,,,,,,,inferred,,,
+B,685,0,peak_shaving_volt_limit_1_wed,ubGridPeakShavVoltLimit1_Day_3,,,,,,,inferred,,,
+B,686,0,peak_shaving_time_start_1_wed,ubGridPeakShavStartHour1_Day_3,,,,,,,inferred,,,
+B,687,0,peak_shaving_time_end_1_wed,ubGridPeakShavEndHour1_Day_3,,,,,,,inferred,,,
+B,688,0,peak_shaving_power_cmd_2_wed,ubGridPeakShavPowerCMD2_Day_3,,,,,,,inferred,,,
+B,689,0,peak_shaving_volt_limit_2_wed,ubGridPeakShavVoltLimit2_Day_3,,,,,,,inferred,,,
+B,690,0,peak_shaving_time_start_2_wed,ubGridPeakShavStartHour2_Day_3,,,,,,,inferred,,,
+B,691,0,peak_shaving_time_end_2_wed,ubGridPeakShavEndHour2_Day_3,,,,,,,inferred,,,
+B,692,0,peak_shaving_power_cmd_1_thu,ubGridPeakShavPowerCMD1_Day_4,,,,,,,inferred,,,
+B,693,0,peak_shaving_volt_limit_1_thu,ubGridPeakShavVoltLimit1_Day_4,,,,,,,inferred,,,
+B,694,0,peak_shaving_time_start_1_thu,ubGridPeakShavStartHour1_Day_4,,,,,,,inferred,,,
+B,695,0,peak_shaving_time_end_1_thu,ubGridPeakShavEndHour1_Day_4,,,,,,,inferred,,,
+B,696,0,peak_shaving_power_cmd_2_thu,ubGridPeakShavPowerCMD2_Day_4,,,,,,,inferred,,,
+B,697,0,peak_shaving_volt_limit_2_thu,ubGridPeakShavVoltLimit2_Day_4,,,,,,,inferred,,,
+B,698,0,peak_shaving_time_start_2_thu,ubGridPeakShavStartHour2_Day_4,,,,,,,inferred,,,
+B,699,0,peak_shaving_time_end_2_thu,ubGridPeakShavEndHour2_Day_4,,,,,,,inferred,,,
+B,700,0,peak_shaving_power_cmd_1_fri,ubGridPeakShavPowerCMD1_Day_5,,,,,,,inferred,,,
+B,701,0,peak_shaving_volt_limit_1_fri,ubGridPeakShavVoltLimit1_Day_5,,,,,,,inferred,,,
+B,702,0,peak_shaving_time_start_1_fri,ubGridPeakShavStartHour1_Day_5,,,,,,,inferred,,,
+B,703,0,peak_shaving_time_end_1_fri,ubGridPeakShavEndHour1_Day_5,,,,,,,inferred,,,
+B,704,0,peak_shaving_power_cmd_2_fri,ubGridPeakShavPowerCMD2_Day_5,,,,,,,inferred,,,
+B,705,0,peak_shaving_volt_limit_2_fri,ubGridPeakShavVoltLimit2_Day_5,,,,,,,inferred,,,
+B,706,0,peak_shaving_time_start_2_fri,ubGridPeakShavStartHour2_Day_5,,,,,,,inferred,,,
+B,707,0,peak_shaving_time_end_2_fri,ubGridPeakShavEndHour2_Day_5,,,,,,,inferred,,,
+B,708,0,peak_shaving_power_cmd_1_sat,ubGridPeakShavPowerCMD1_Day_6,,,,,,,inferred,,,
+B,709,0,peak_shaving_volt_limit_1_sat,ubGridPeakShavVoltLimit1_Day_6,,,,,,,inferred,,,
+B,710,0,peak_shaving_time_start_1_sat,ubGridPeakShavStartHour1_Day_6,,,,,,,inferred,,,
+B,711,0,peak_shaving_time_end_1_sat,ubGridPeakShavEndHour1_Day_6,,,,,,,inferred,,,
+B,712,0,peak_shaving_power_cmd_2_sat,ubGridPeakShavPowerCMD2_Day_6,,,,,,,inferred,,,
+B,713,0,peak_shaving_volt_limit_2_sat,ubGridPeakShavVoltLimit2_Day_6,,,,,,,inferred,,,
+B,714,0,peak_shaving_time_start_2_sat,ubGridPeakShavStartHour2_Day_6,,,,,,,inferred,,,
+B,715,0,peak_shaving_time_end_2_sat,ubGridPeakShavEndHour2_Day_6,,,,,,,inferred,,,
+B,716,0,peak_shaving_power_cmd_1_sun,ubGridPeakShavPowerCMD1_Day_7,,,,,,,inferred,,,
+B,717,0,peak_shaving_volt_limit_1_sun,ubGridPeakShavVoltLimit1_Day_7,,,,,,,inferred,,,
+B,718,0,peak_shaving_time_start_1_sun,ubGridPeakShavStartHour1_Day_7,,,,,,,inferred,,,
+B,719,0,peak_shaving_time_end_1_sun,ubGridPeakShavEndHour1_Day_7,,,,,,,inferred,,,
+B,720,0,peak_shaving_power_cmd_2_sun,ubGridPeakShavPowerCMD2_Day_7,,,,,,,inferred,,,
+B,721,0,peak_shaving_volt_limit_2_sun,ubGridPeakShavVoltLimit2_Day_7,,,,,,,inferred,,,
+B,722,0,peak_shaving_time_start_2_sun,ubGridPeakShavStartHour2_Day_7,,,,,,,inferred,,,
+B,723,0,peak_shaving_time_end_2_sun,ubGridPeakShavEndHour2_Day_7,,,,,,,inferred,,,
+B,724,withheld,,,,,,,,,inferred,,,
+B,725,withheld,,,,,,,,,inferred,,,
+B,726,withheld,,,,,,,,,inferred,,,
+B,727,withheld,,,,,,,,,inferred,,,
+B,728,withheld,,,,,,,,,inferred,,,
+B,729,withheld,,,,,,,,,inferred,,,
+B,730,withheld,,,,,,,,,inferred,,,
+B,731,withheld,,,,,,,,,inferred,,,
+B,732,withheld,,,,,,,,,inferred,,,
+B,733,withheld,,,,,,,,,inferred,,,
+B,734,withheld,,,,,,,,,inferred,,,
+B,735,withheld,,,,,,,,,inferred,,,
+B,736,withheld,,,,,,,,,inferred,,,
+B,737,withheld,,,,,,,,,inferred,,,
+B,738,withheld,,,,,,,,,inferred,,,
+B,739,withheld,,,,,,,,,inferred,,,
+B,740,withheld,,,,,,,,,inferred,,,
+B,741,withheld,,,,,,,,,inferred,,,
+B,742,withheld,,,,,,,,,inferred,,,
+B,743,withheld,,,,,,,,,inferred,,,
+B,744,withheld,,,,,,,,,inferred,,,
+B,745,withheld,,,,,,,,,inferred,,,
+B,746,withheld,,,,,,,,,inferred,,,
+B,747,withheld,,,,,,,,,inferred,,,
+B,748,withheld,,,,,,,,,inferred,,,
+B,749,withheld,,,,,,,,,inferred,,,
+B,750,withheld,,,,,,,,,inferred,,,
+B,751,withheld,,,,,,,,,inferred,,,
+B,752,withheld,,,,,,,,,inferred,,,
+B,753,withheld,,,,,,,,,inferred,,,
+B,754,withheld,,,,,,,,,inferred,,,
+B,755,withheld,,,,,,,,,inferred,,,
+B,756,withheld,,,,,,,,,inferred,,,
+B,757,withheld,,,,,,,,,inferred,,,
+B,758,withheld,,,,,,,,,inferred,,,
+B,759,withheld,,,,,,,,,inferred,,,
+B,760,withheld,,,,,,,,,inferred,,,
+B,761,withheld,,,,,,,,,inferred,,,
+B,762,withheld,,,,,,,,,inferred,,,
+B,763,withheld,,,,,,,,,inferred,,,
+B,764,withheld,,,,,,,,,inferred,,,
+B,765,withheld,,,,,,,,,inferred,,,
+B,766,withheld,,,,,,,,,inferred,,,
+B,767,withheld,,,,,,,,,inferred,,,
+B,768,withheld,,,,,,,,,inferred,,,
+B,769,withheld,,,,,,,,,inferred,,,
+B,770,withheld,,,,,,,,,inferred,,,
+B,771,withheld,,,,,,,,,inferred,,,
+B,772,withheld,,,,,,,,,inferred,,,
+B,773,withheld,,,,,,,,,inferred,,,
+B,774,withheld,,,,,,,,,inferred,,,
+B,775,withheld,,,,,,,,,inferred,,,
+B,776,withheld,,,,,,,,,inferred,,,
+B,777,withheld,,,,,,,,,inferred,,,
+B,778,withheld,,,,,,,,,inferred,,,
+B,779,withheld,,,,,,,,,inferred,,,
+B,780,withheld,,,,,,,,,inferred,,,
+B,781,withheld,,,,,,,,,inferred,,,
+B,782,withheld,,,,,,,,,inferred,,,
+B,783,withheld,,,,,,,,,inferred,,,
+B,784,withheld,,,,,,,,,inferred,,,
+B,785,withheld,,,,,,,,,inferred,,,
+B,786,withheld,,,,,,,,,inferred,,,
+B,787,withheld,,,,,,,,,inferred,,,
+B,788,withheld,,,,,,,,,inferred,,,
+B,789,withheld,,,,,,,,,inferred,,,
+B,790,withheld,,,,,,,,,inferred,,,
+B,791,withheld,,,,,,,,,inferred,,,
+B,792,withheld,,,,,,,,,inferred,,,
+B,793,withheld,,,,,,,,,inferred,,,
+B,794,withheld,,,,,,,,,inferred,,,
+B,795,withheld,,,,,,,,,inferred,,,
+B,796,withheld,,,,,,,,,inferred,,,
+B,797,withheld,,,,,,,,,inferred,,,
+B,798,withheld,,,,,,,,,inferred,,,
+B,799,withheld,,,,,,,,,inferred,,,
+B,800,withheld,,,,,,,,,inferred,,,
+B,801,withheld,,,,,,,,,inferred,,,
+B,802,withheld,,,,,,,,,inferred,,,
+B,803,withheld,,,,,,,,,inferred,,,
+B,804,withheld,,,,,,,,,inferred,,,
+B,805,withheld,,,,,,,,,inferred,,,
+B,806,withheld,,,,,,,,,inferred,,,
+B,807,withheld,,,,,,,,,inferred,,,
+B,808,withheld,,,,,,,,,inferred,,,
+B,809,withheld,,,,,,,,,inferred,,,
+B,810,withheld,,,,,,,,,inferred,,,
+B,811,withheld,,,,,,,,,inferred,,,
+B,812,withheld,,,,,,,,,inferred,,,
+B,813,withheld,,,,,,,,,inferred,,,
+B,814,withheld,,,,,,,,,inferred,,,
+B,815,withheld,,,,,,,,,inferred,,,
+B,816,withheld,,,,,,,,,inferred,,,
+B,817,withheld,,,,,,,,,inferred,,,
+B,818,withheld,,,,,,,,,inferred,,,
+B,819,withheld,,,,,,,,,inferred,,,
+B,820,withheld,,,,,,,,,inferred,,,
+B,821,withheld,,,,,,,,,inferred,,,
+B,822,withheld,,,,,,,,,inferred,,,
+B,823,withheld,,,,,,,,,inferred,,,
+B,824,withheld,,,,,,,,,inferred,,,
+B,825,withheld,,,,,,,,,inferred,,,
+B,826,withheld,,,,,,,,,inferred,,,
+B,827,withheld,,,,,,,,,inferred,,,
+B,828,withheld,,,,,,,,,inferred,,,
+B,829,withheld,,,,,,,,,inferred,,,
+B,830,withheld,,,,,,,,,inferred,,,
+B,831,withheld,,,,,,,,,inferred,,,
+B,832,withheld,,,,,,,,,inferred,,,
+B,833,withheld,,,,,,,,,inferred,,,
+B,834,withheld,,,,,,,,,inferred,,,
+B,835,withheld,,,,,,,,,inferred,,,
+B,836,withheld,,,,,,,,,inferred,,,
+B,837,withheld,,,,,,,,,inferred,,,
+B,838,withheld,,,,,,,,,inferred,,,
+B,839,withheld,,,,,,,,,inferred,,,
+B,840,withheld,,,,,,,,,inferred,,,
+B,841,withheld,,,,,,,,,inferred,,,
+B,842,withheld,,,,,,,,,inferred,,,
+B,843,withheld,,,,,,,,,inferred,,,
+B,844,withheld,,,,,,,,,inferred,,,
+B,845,withheld,,,,,,,,,inferred,,,
+B,846,withheld,,,,,,,,,inferred,,,
+B,847,withheld,,,,,,,,,inferred,,,
+B,848,withheld,,,,,,,,,inferred,,,
+B,849,withheld,,,,,,,,,inferred,,,
+G,0,withheld,,,,,,,,,inferred,,,HOLD_MODEL
+G,1,withheld,,,,,,,,,inferred,,,
+G,2,withheld,,,,,,,,,inferred,,,HOLD_SERIAL_NUM
+G,3,withheld,,,,,,,,,inferred,,,
+G,4,withheld,,,,,,,,,inferred,,,
+G,5,withheld,,,,,,,,,inferred,,,
+G,6,withheld,,,,,,,,,inferred,,,
+G,7,16713,,,,,,,,,inferred,,,HOLD_FW_CODE
+G,8,16961,,,,,,,,,inferred,,,
+G,9,5632,,,,,,,,,inferred,,,
+G,10,256,,,,,,,,,inferred,,,
+G,11,1,,,,,,,,,inferred,,,
+G,12,withheld,,,,,,,,,inferred,,,HOLD_TIME
+G,13,withheld,,,,,,,,,inferred,,,
+G,14,withheld,,,,,,,,,inferred,,,
+G,15,withheld,,,,,,,,,inferred,,,HOLD_COM_ADDR
+G,16,1,,,HOLD_LANGUAGE=1,window,,,,,cloud-correlated,,,HOLD_LANGUAGE
+G,17,0,,,,,,,,,inferred,,,
+G,18,0,,,,,,,,,inferred,,,
+G,19,50,,,BIT_DEVICE_TYPE_ODM=0 | BIT_MACHINE_TYPE=0 | HOLD_DEVICE_TYPE_CODE=50,window,,,,,cloud-correlated,,,BIT_DEVICE_TYPE_ODM
+G,20,2,,BIT_MIDBOX_SP_MODE_1 | BIT_MIDBOX_SP_MODE_2 | BIT_MIDBOX_SP_MODE_3 | BIT_MIDBOX_SP_MODE_4,BIT_MIDBOX_SP_MODE_1=2 | BIT_MIDBOX_SP_MODE_2=0 | BIT_MIDBOX_SP_MODE_3=0 | BIT_MIDBOX_SP_MODE_4=0 | MIDBOX_HOLD_SMART_PORT_MODE=2,single,,,,,live-confirmed,,,BIT_MIDBOX_SP_MODE_1
+G,21,62037,,,FUNC_AC_CHARGE=false | FUNC_ANTI_ISLAND_EN=true | FUNC_DCI_EN=true | FUNC_DRMS_EN=true | FUNC_EPS_EN=true | FUNC_FEED_IN_GRID_EN=true | FUNC_FORCED_CHG_EN=false | FUNC_FORCED_DISCHG_EN=false | FUNC_GFCI_EN=true | FUNC_GRID_ON_POWER_SS_EN=true | FUNC_ISO_EN=true | FUNC_LSP_AC_CHARGE=false | FUNC_LSP_BAT_ACTIVATION_EN=true | FUNC_LSP_BYPASS_EN=true | FUNC_LSP_BYPASS_MODE_EN=false | FUNC_LSP_CHARGE_PRIORITY_EN=true | FUNC_LSP_FAN_CHECK_EN=true | FUNC_LSP_ISO_EN=false | FUNC_LSP_LCD_REMOTE_DIS_CHG_EN=true | FUNC_LSP_SELF_CONSUMPTION_EN=false | FUNC_LSP_SET_TO_STANDBY=true | FUNC_LSP_WHOLE_DAY_SCHEDULE_EN=false | FUNC_LVRT_EN=false | FUNC_NEUTRAL_DETECT_EN=false | FUNC_OVF_LOAD_DERATE_EN=false | FUNC_SET_TO_STANDBY=true | FUNC_SW_SEAMLESSLY_EN=false,single,,,,,live-confirmed,,,FUNC_AC_CHARGE
+G,22,1400,,,HOLD_START_PV_VOLT=140,window,,,,,cloud-correlated,,,HOLD_START_PV_VOLT
+G,23,300,,,HOLD_CONNECT_TIME=300,window,,,,,cloud-correlated,,,HOLD_CONNECT_TIME
+G,24,300,,,HOLD_RECONNECT_TIME=300,window,,,,,cloud-correlated,,,HOLD_RECONNECT_TIME
+G,25,2200,,,HOLD_GRID_VOLT_CONN_LOW=220,window,,,,,cloud-correlated,,,HOLD_GRID_VOLT_CONN_LOW
+G,26,2520,,,FUNC_LSP_BATT_VOLT_OR_SOC=false | FUNC_LSP_WHOLE_BAT_FIRST_1_EN=true | FUNC_LSP_WHOLE_BAT_FIRST_2_EN=true | FUNC_LSP_WHOLE_BAT_FIRST_3_EN=false | FUNC_LSP_WHOLE_BYPASS_1_EN=false | FUNC_LSP_WHOLE_BYPASS_2_EN=false | FUNC_LSP_WHOLE_BYPASS_3_EN=false | FUNC_LSP_WHOLE_SELF_CONSUMPTION_1_EN=true | FUNC_LSP_WHOLE_SELF_CONSUMPTION_2_EN=true | FUNC_LSP_WHOLE_SELF_CONSUMPTION_3_EN=true | HOLD_GRID_VOLT_CONN_HIGH=252,window,,,,,cloud-correlated,,,FUNC_LSP_BATT_VOLT_OR_SOC
+G,27,5950,,,HOLD_GRID_FREQ_CONN_LOW=59.5,window,,,,,cloud-correlated,,,HOLD_GRID_FREQ_CONN_LOW
+G,28,6010,,,HOLD_GRID_FREQ_CONN_HIGH=60.1,window,,,,,cloud-correlated,,,HOLD_GRID_FREQ_CONN_HIGH
+G,29,2112,,,HOLD_GRID_VOLT_LIMIT1_LOW=211.2,window,,,,,cloud-correlated,,,HOLD_GRID_VOLT_LIMIT1_LOW
+G,30,2640,,,HOLD_GRID_VOLT_LIMIT1_HIGH=264,window,,,,,cloud-correlated,,,HOLD_GRID_VOLT_LIMIT1_HIGH
+G,31,2100,,,HOLD_GRID_VOLT_LIMIT1_LOW_TIME=2100,window,,,,,cloud-correlated,,,HOLD_GRID_VOLT_LIMIT1_LOW_TIME
+G,32,1300,,,HOLD_GRID_VOLT_LIMIT1_HIGH_TIME=1300,window,,,,,cloud-correlated,,,HOLD_GRID_VOLT_LIMIT1_HIGH_TIME
+G,33,1200,,,HOLD_GRID_VOLT_LIMIT2_LOW=120,window,,,,,cloud-correlated,,,HOLD_GRID_VOLT_LIMIT2_LOW
+G,34,2880,,,HOLD_GRID_VOLT_LIMIT2_HIGH=288,window,,,,,cloud-correlated,,,HOLD_GRID_VOLT_LIMIT2_HIGH
+G,35,200,,,HOLD_GRID_VOLT_LIMIT2_LOW_TIME=200,window,,,,,cloud-correlated,,,HOLD_GRID_VOLT_LIMIT2_LOW_TIME
+G,36,16,,,HOLD_GRID_VOLT_LIMIT2_HIGH_TIME=16,window,,,,,cloud-correlated,,,HOLD_GRID_VOLT_LIMIT2_HIGH_TIME
+G,37,1200,,,HOLD_GRID_VOLT_LIMIT3_LOW=120,window,,,,,cloud-correlated,,,HOLD_GRID_VOLT_LIMIT3_LOW
+G,38,2880,,,HOLD_GRID_VOLT_LIMIT3_HIGH=288,window,,,,,cloud-correlated,,,HOLD_GRID_VOLT_LIMIT3_HIGH
+G,39,200,,,HOLD_GRID_VOLT_LIMIT3_LOW_TIME=200,window,,,,,cloud-correlated,,,HOLD_GRID_VOLT_LIMIT3_LOW_TIME
+G,40,16,,,HOLD_GRID_VOLT_LIMIT3_HIGH_TIME=16,window,,,,,cloud-correlated,,,HOLD_GRID_VOLT_LIMIT3_HIGH_TIME
+G,41,2640,,,HOLD_GRID_VOLT_MOV_AVG_HIGH=264,window,,,,,cloud-correlated,,,HOLD_GRID_VOLT_MOV_AVG_HIGH
+G,42,5850,,,HOLD_GRID_FREQ_LIMIT1_LOW=58.5,window,,,,,cloud-correlated,,,HOLD_GRID_FREQ_LIMIT1_LOW
+G,43,6120,,,HOLD_GRID_FREQ_LIMIT1_HIGH=61.2,window,,,,,cloud-correlated,,,HOLD_GRID_FREQ_LIMIT1_HIGH
+G,44,30000,,,HOLD_GRID_FREQ_LIMIT1_LOW_TIME=30000,window,,,,,cloud-correlated,,,HOLD_GRID_FREQ_LIMIT1_LOW_TIME
+G,45,30000,,,HOLD_GRID_FREQ_LIMIT1_HIGH_TIME=30000,window,,,,,cloud-correlated,,,HOLD_GRID_FREQ_LIMIT1_HIGH_TIME
+G,46,5650,,,HOLD_GRID_FREQ_LIMIT2_LOW=56.5,window,,,,,cloud-correlated,,,HOLD_GRID_FREQ_LIMIT2_LOW
+G,47,6200,,,HOLD_GRID_FREQ_LIMIT2_HIGH=62,window,,,,,cloud-correlated,,,HOLD_GRID_FREQ_LIMIT2_HIGH
+G,48,16,,,HOLD_GRID_FREQ_LIMIT2_LOW_TIME=16,window,,,,,cloud-correlated,,,HOLD_GRID_FREQ_LIMIT2_LOW_TIME
+G,49,16,,,HOLD_GRID_FREQ_LIMIT2_HIGH_TIME=16,window,,,,,cloud-correlated,,,HOLD_GRID_FREQ_LIMIT2_HIGH_TIME
+G,50,5650,,,HOLD_GRID_FREQ_LIMIT3_LOW=56.5,window,,,,,cloud-correlated,,,HOLD_GRID_FREQ_LIMIT3_LOW
+G,51,6200,,,HOLD_GRID_FREQ_LIMIT3_HIGH=62,window,,,,,cloud-correlated,,,HOLD_GRID_FREQ_LIMIT3_HIGH
+G,52,16,,,HOLD_GRID_FREQ_LIMIT3_LOW_TIME=16,window,,,,,cloud-correlated,,,HOLD_GRID_FREQ_LIMIT3_LOW_TIME
+G,53,16,,,HOLD_GRID_FREQ_LIMIT3_HIGH_TIME=16,window,,,,,cloud-correlated,,,HOLD_GRID_FREQ_LIMIT3_HIGH_TIME
+G,54,44,,,HOLD_MAX_Q_PERCENT_FOR_QV=44,window,,,,,cloud-correlated,,,HOLD_MAX_Q_PERCENT_FOR_QV
+G,55,2352,,,HOLD_V1L=235.2,window,,,,,cloud-correlated,,,HOLD_V1L
+G,56,2208,,,HOLD_V2L=220.8,window,,,,,cloud-correlated,,,HOLD_V2L
+G,57,2448,,,HOLD_V1H=244.8,window,,,,,cloud-correlated,,,HOLD_V1H
+G,58,2592,,,HOLD_V2H=259.2,window,,,,,cloud-correlated,,,HOLD_V2H
+G,59,0,,,HOLD_REACTIVE_POWER_CMD_TYPE=0,window,,,,,cloud-correlated,,,HOLD_REACTIVE_POWER_CMD_TYPE
+G,60,100,,,HOLD_ACTIVE_POWER_PERCENT_CMD=100,window,,,,,cloud-correlated,,,HOLD_ACTIVE_POWER_PERCENT_CMD
+G,61,100,,,HOLD_REACTIVE_POWER_PERCENT_CMD=100,window,,,,,cloud-correlated,,,HOLD_REACTIVE_POWER_PERCENT_CMD
+G,62,1000,,,HOLD_PF_CMD=1000 | HOLD_PF_CMD_TEXT=1,window,,,,,cloud-correlated,,,HOLD_PF_CMD
+G,63,1000,,,HOLD_POWER_SOFT_START_SLOPE=100,window,,,,,cloud-correlated,,,HOLD_POWER_SOFT_START_SLOPE
+G,64,100,,,HOLD_CHARGE_POWER_PERCENT_CMD=100,window,,,,,cloud-correlated,,,HOLD_CHARGE_POWER_PERCENT_CMD
+G,65,100,,,HOLD_DISCHG_POWER_PERCENT_CMD=100,window,,,,,cloud-correlated,,,HOLD_DISCHG_POWER_PERCENT_CMD
+G,66,120,,,HOLD_AC_CHARGE_POWER_CMD=12,window,,,,,cloud-correlated,,,HOLD_AC_CHARGE_POWER_CMD
+G,67,100,,,HOLD_AC_CHARGE_SOC_LIMIT=100,window,,,,,cloud-correlated,,,HOLD_AC_CHARGE_SOC_LIMIT
+G,68,0,,,HOLD_AC_CHARGE_START_HOUR=00 | HOLD_AC_CHARGE_START_MINUTE=00,window,,,,,cloud-correlated,,,HOLD_AC_CHARGE_START_HOUR
+G,69,0,,,HOLD_AC_CHARGE_END_HOUR=00 | HOLD_AC_CHARGE_END_MINUTE=00,window,,,,,cloud-correlated,,,HOLD_AC_CHARGE_END_HOUR
+G,70,0,,,HOLD_AC_CHARGE_START_HOUR_1=00 | HOLD_AC_CHARGE_START_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_AC_CHARGE_START_HOUR_1
+G,71,0,,,HOLD_AC_CHARGE_END_HOUR_1=00 | HOLD_AC_CHARGE_END_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_AC_CHARGE_END_HOUR_1
+G,72,0,,,HOLD_AC_CHARGE_START_HOUR_2=00 | HOLD_AC_CHARGE_START_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_AC_CHARGE_START_HOUR_2
+G,73,0,,,HOLD_AC_CHARGE_END_HOUR_2=00 | HOLD_AC_CHARGE_END_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_AC_CHARGE_END_HOUR_2
+G,74,120,,,HOLD_FORCED_CHG_POWER_CMD=12,window,,,,,cloud-correlated,,,HOLD_FORCED_CHG_POWER_CMD
+G,75,100,,,HOLD_FORCED_CHG_SOC_LIMIT=100,window,,,,,cloud-correlated,,,HOLD_FORCED_CHG_SOC_LIMIT
+G,76,0,,,HOLD_FORCED_CHARGE_START_HOUR=00 | HOLD_FORCED_CHARGE_START_MINUTE=00,window,,,,,cloud-correlated,,,HOLD_FORCED_CHARGE_START_HOUR
+G,77,0,,,HOLD_FORCED_CHARGE_END_HOUR=00 | HOLD_FORCED_CHARGE_END_MINUTE=00,window,,,,,cloud-correlated,,,HOLD_FORCED_CHARGE_END_HOUR
+G,78,0,,,HOLD_FORCED_CHARGE_START_HOUR_1=00 | HOLD_FORCED_CHARGE_START_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_FORCED_CHARGE_START_HOUR_1
+G,79,0,,,HOLD_FORCED_CHARGE_END_HOUR_1=00 | HOLD_FORCED_CHARGE_END_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_FORCED_CHARGE_END_HOUR_1
+G,80,0,,,HOLD_FORCED_CHARGE_START_HOUR_2=00 | HOLD_FORCED_CHARGE_START_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_FORCED_CHARGE_START_HOUR_2
+G,81,0,,,HOLD_FORCED_CHARGE_END_HOUR_2=00 | HOLD_FORCED_CHARGE_END_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_FORCED_CHARGE_END_HOUR_2
+G,82,120,,,HOLD_FORCED_DISCHG_POWER_CMD=12,window,,,,,cloud-correlated,,,HOLD_FORCED_DISCHG_POWER_CMD
+G,83,20,,,HOLD_FORCED_DISCHG_SOC_LIMIT=20,window,,,,,cloud-correlated,,,HOLD_FORCED_DISCHG_SOC_LIMIT
+G,84,0,,,HOLD_FORCED_DISCHARGE_START_HOUR=00 | HOLD_FORCED_DISCHARGE_START_MINUTE=00,window,,,,,cloud-correlated,,,HOLD_FORCED_DISCHARGE_START_HOUR
+G,85,0,,,HOLD_FORCED_DISCHARGE_END_HOUR=00 | HOLD_FORCED_DISCHARGE_END_MINUTE=00,window,,,,,cloud-correlated,,,HOLD_FORCED_DISCHARGE_END_HOUR
+G,86,0,,,HOLD_FORCED_DISCHARGE_START_HOUR_1=00 | HOLD_FORCED_DISCHARGE_START_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_FORCED_DISCHARGE_START_HOUR_1
+G,87,0,,,HOLD_FORCED_DISCHARGE_END_HOUR_1=00 | HOLD_FORCED_DISCHARGE_END_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_FORCED_DISCHARGE_END_HOUR_1
+G,88,0,,,HOLD_FORCED_DISCHARGE_START_HOUR_2=00 | HOLD_FORCED_DISCHARGE_START_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_FORCED_DISCHARGE_START_HOUR_2
+G,89,0,,,HOLD_FORCED_DISCHARGE_END_HOUR_2=00 | HOLD_FORCED_DISCHARGE_END_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_FORCED_DISCHARGE_END_HOUR_2
+G,90,240,,,HOLD_EPS_VOLT_SET=240,window,,,,,cloud-correlated,,,HOLD_EPS_VOLT_SET
+G,91,60,,,HOLD_EPS_FREQ_SET=60,window,,,,,cloud-correlated,,,HOLD_EPS_FREQ_SET
+G,92,0,,,,,,,,,inferred,,,
+G,93,0,,,,,,,,,inferred,,,
+G,94,0,,,,,,,,,inferred,,,
+G,95,0,,,,,,,,,inferred,,,
+G,96,5,,,,,,,,,inferred,,,
+G,97,0,,,,,,,,,inferred,,,
+G,98,0,,,,,,,,,inferred,,,
+G,99,550,,,HOLD_LEAD_ACID_CHARGE_VOLT_REF=55,window,,,,,cloud-correlated,,,HOLD_LEAD_ACID_CHARGE_VOLT_REF
+G,100,400,,,HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT=40,window,,,,,cloud-correlated,,,HOLD_LEAD_ACID_DISCHARGE_CUT_OFF_VOLT
+G,101,250,,,HOLD_LEAD_ACID_CHARGE_RATE=250,window,,,,,cloud-correlated,,,HOLD_LEAD_ACID_CHARGE_RATE
+G,102,250,,,HOLD_LEAD_ACID_DISCHARGE_RATE=250,window,,,,,cloud-correlated,,,HOLD_LEAD_ACID_DISCHARGE_RATE
+G,103,140,,,HOLD_FEED_IN_GRID_POWER_PERCENT=14,window,,,,,cloud-correlated,,,HOLD_FEED_IN_GRID_POWER_PERCENT
+G,104,0,,,,,,,,,inferred,,,
+G,105,10,,,HOLD_DISCHG_CUT_OFF_SOC_EOD=10,window,,,,,cloud-correlated,,,HOLD_DISCHG_CUT_OFF_SOC_EOD
+G,106,65336,,,HOLD_LEAD_ACID_TEMPR_LOWER_LIMIT_DISCHG=-20,window,,,,,cloud-correlated,,,HOLD_LEAD_ACID_TEMPR_LOWER_LIMIT_DISCHG
+G,107,550,,,HOLD_LEAD_ACID_TEMPR_UPPER_LIMIT_DISCHG=55,window,,,,,cloud-correlated,,,HOLD_LEAD_ACID_TEMPR_UPPER_LIMIT_DISCHG
+G,108,0,,,HOLD_LEAD_ACID_TEMPR_LOWER_LIMIT_CHG=0,window,,,,,cloud-correlated,,,HOLD_LEAD_ACID_TEMPR_LOWER_LIMIT_CHG
+G,109,400,,,HOLD_LEAD_ACID_TEMPR_UPPER_LIMIT_CHG=40,window,,,,,cloud-correlated,,,HOLD_LEAD_ACID_TEMPR_UPPER_LIMIT_CHG
+G,110,1056,,,BIT_CT_SAMPLE_RATIO=1 | BIT_PVCT_SAMPLE_RATIO=0 | BIT_PVCT_SAMPLE_TYPE=0 | BIT_WORKING_MODE=0 | FUNC_BATTERY_ECO_EN=false | FUNC_BAT_SHARED=false | FUNC_BUZZER_EN=false | FUNC_CHARGE_LAST=false | FUNC_GO_TO_OFFGRID=false | FUNC_GREEN_EN=false | FUNC_MICRO_GRID_EN=false | FUNC_PV_GRID_OFF_EN=false | FUNC_RUN_WITHOUT_GRID=false | FUNC_TAKE_LOAD_TOGETHER=true,window,,,,,cloud-correlated,,,BIT_CT_SAMPLE_RATIO
+G,111,0,,,,,,,,,inferred,,,
+G,112,1,,,HOLD_SET_MASTER_OR_SLAVE=1,window,,,,,cloud-correlated,,,HOLD_SET_MASTER_OR_SLAVE
+G,113,1,,,HOLD_SET_COMPOSED_PHASE=1,window,,,,,cloud-correlated,,,HOLD_SET_COMPOSED_PHASE
+G,114,0,,,,,,,,,inferred,,,
+G,115,6004,,,,,,,,,inferred,,,
+G,116,100,,,HOLD_P_TO_USER_START_DISCHG=100,window,,,,,cloud-correlated,,,HOLD_P_TO_USER_START_DISCHG
+G,117,65486,,,,,,,,,inferred,,,
+G,118,400,,,HOLD_VBAT_START_DERATING=40,window,,,,,cloud-correlated,,,HOLD_VBAT_START_DERATING
+G,119,0,,,HOLD_CT_POWER_OFFSET=0,window,,,,,cloud-correlated,,,HOLD_CT_POWER_OFFSET
+G,120,0,,,BIT_AC_CHARGE_TYPE=0 | BIT_DISCHG_CONTROL_TYPE=0 | BIT_GENERATOR_CHARGE_TYPE=0 | BIT_ON_GRID_EOD_TYPE=0 | FUNC_HALF_HOUR_AC_CHG_START_EN=false | FUNC_PHASE_INDEPEND_COMPENSATE_EN=false | FUNC_SNA_BAT_DISCHARGE_CONTROL=false,window,,,,,cloud-correlated,,,BIT_AC_CHARGE_TYPE
+G,121,0,,,,,,,,,inferred,,,
+G,122,0,,,HOLD_MAINTENANCE_COUNT=0,window,,,,,cloud-correlated,,,HOLD_MAINTENANCE_COUNT
+G,123,0,,,,,,,,,inferred,,,
+G,124,6304,,,,,,,,,inferred,,,
+G,125,0,,,HOLD_SOC_LOW_LIMIT_EPS_DISCHG=0,window,,,,,cloud-correlated,,,HOLD_SOC_LOW_LIMIT_EPS_DISCHG
+G,126,0,,,,,,,,,inferred,,,
+G,127,0,,,,,,,,,inferred,,,
+G,128,0,,,,,,,,,inferred,,,
+G,129,0,,,,,,,,,inferred,,,
+G,130,0,,,,,,,,,inferred,,,
+G,131,0,,,,,,,,,inferred,,,
+G,132,0,,,,,,,,,inferred,,,
+G,133,0,,,,,,,,,inferred,,,
+G,134,5996,,,,,,,,,inferred,,,
+G,135,5696,,,,,,,,,inferred,,,
+G,136,20,,,,,,,,,inferred,,,
+G,137,0,,,HOLD_SPEC_LOAD_COMPENSATE=0,window,,,,,cloud-correlated,,,HOLD_SPEC_LOAD_COMPENSATE
+G,138,0,,,,,,,,,inferred,,,
+G,139,0,,,,,,,,,inferred,,,
+G,140,0,,,,,,,,,inferred,,,
+G,141,0,,,,,,,,,inferred,,,
+G,142,0,,,,,,,,,inferred,,,
+G,143,0,,,,,,,,,inferred,,,
+G,144,540,,,HOLD_FLOATING_VOLTAGE=54,window,,,,,cloud-correlated,,,HOLD_FLOATING_VOLTAGE
+G,145,0,,,HOLD_OUTPUT_CONFIGURATION=0,window,,,,,cloud-correlated,,,HOLD_OUTPUT_CONFIGURATION
+G,146,0,,,HOLD_LINE_MODE_INPUT=0,window,,,,,cloud-correlated,,,HOLD_LINE_MODE_INPUT
+G,147,0,,,,,,,,,inferred,,,
+G,148,0,,,HOLD_NOMINAL_BATTERY_VOLTAGE=0,window,,,,,cloud-correlated,,,HOLD_NOMINAL_BATTERY_VOLTAGE
+G,149,0,,,HOLD_EQUALIZATION_VOLTAGE=0,window,,,,,cloud-correlated,,,HOLD_EQUALIZATION_VOLTAGE
+G,150,0,,,HOLD_EQUALIZATION_PERIOD=0,window,,,,,cloud-correlated,,,HOLD_EQUALIZATION_PERIOD
+G,151,0,,,HOLD_EQUALIZATION_TIME=0,window,,,,,cloud-correlated,,,HOLD_EQUALIZATION_TIME
+G,152,0,,,HOLD_AC_FIRST_START_HOUR=00 | HOLD_AC_FIRST_START_MINUTE=00,window,,,,,cloud-correlated,,,HOLD_AC_FIRST_START_HOUR
+G,153,0,,,HOLD_AC_FIRST_END_HOUR=00 | HOLD_AC_FIRST_END_MINUTE=00,window,,,,,cloud-correlated,,,HOLD_AC_FIRST_END_HOUR
+G,154,0,,,HOLD_AC_FIRST_START_HOUR_1=00 | HOLD_AC_FIRST_START_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_AC_FIRST_START_HOUR_1
+G,155,0,,,HOLD_AC_FIRST_END_HOUR_1=00 | HOLD_AC_FIRST_END_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_AC_FIRST_END_HOUR_1
+G,156,0,,,HOLD_AC_FIRST_START_HOUR_2=00 | HOLD_AC_FIRST_START_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_AC_FIRST_START_HOUR_2
+G,157,0,,,HOLD_AC_FIRST_END_HOUR_2=00 | HOLD_AC_FIRST_END_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_AC_FIRST_END_HOUR_2
+G,158,385,,,HOLD_AC_CHARGE_START_BATTERY_VOLTAGE=38.5,window,,,,,cloud-correlated,,,HOLD_AC_CHARGE_START_BATTERY_VOLTAGE
+G,159,560,,,HOLD_AC_CHARGE_END_BATTERY_VOLTAGE=56,window,,,,,cloud-correlated,,,HOLD_AC_CHARGE_END_BATTERY_VOLTAGE
+G,160,5,,,HOLD_AC_CHARGE_START_BATTERY_SOC=5,window,,,,,cloud-correlated,,,HOLD_AC_CHARGE_START_BATTERY_SOC
+G,161,0,,,HOLD_AC_CHARGE_END_BATTERY_SOC=0,window,,,,,cloud-correlated,,,HOLD_AC_CHARGE_END_BATTERY_SOC
+G,162,0,,,HOLD_BATTERY_WARNING_VOLTAGE=0,window,,,,,cloud-correlated,,,HOLD_BATTERY_WARNING_VOLTAGE
+G,163,0,,,HOLD_BATTERY_WARNING_RECOVERY_VOLTAGE=0,window,,,,,cloud-correlated,,,HOLD_BATTERY_WARNING_RECOVERY_VOLTAGE
+G,164,0,,,HOLD_BATTERY_WARNING_SOC=0,window,,,,,cloud-correlated,,,HOLD_BATTERY_WARNING_SOC
+G,165,0,,,HOLD_BATTERY_WARNING_RECOVERY_SOC=0,window,,,,,cloud-correlated,,,HOLD_BATTERY_WARNING_RECOVERY_SOC
+G,166,0,,,HOLD_BATTERY_LOW_TO_UTILITY_VOLTAGE=0,window,,,,,cloud-correlated,,,HOLD_BATTERY_LOW_TO_UTILITY_VOLTAGE
+G,167,0,,,HOLD_BATTERY_LOW_TO_UTILITY_SOC=0,window,,,,,cloud-correlated,,,HOLD_BATTERY_LOW_TO_UTILITY_SOC
+G,168,0,,,HOLD_AC_CHARGE_BATTERY_CURRENT=0,window,,,,,cloud-correlated,,,HOLD_AC_CHARGE_BATTERY_CURRENT
+G,169,400,,,HOLD_ON_GRID_EOD_VOLTAGE=40,window,,,,,cloud-correlated,,,HOLD_ON_GRID_EOD_VOLTAGE
+G,170,0,,,,,,,,,inferred,,,
+G,171,0,,,,,,,,,inferred,,,
+G,172,0,,,,,,,,,inferred,,,
+G,173,0,,,,,,,,,inferred,,,
+G,174,0,,,,,,,,,inferred,,,
+G,175,0,,,,,,,,,inferred,,,
+G,176,65535,,,HOLD_MAX_AC_INPUT_POWER=6553.5,window,,,,,cloud-correlated,,,HOLD_MAX_AC_INPUT_POWER
+G,177,120,,,HOLD_MAX_GENERATOR_INPUT_POWER=12,window,,,,,cloud-correlated,,,HOLD_MAX_GENERATOR_INPUT_POWER
+G,178,0,,,BIT_FAN_1_MAX_SPEED=0 | BIT_FAN_2_MAX_SPEED=0 | FUNC_FAN_SPEED_SLOPE_CTRL_1=false | FUNC_FAN_SPEED_SLOPE_CTRL_2=false,window,,,,,cloud-correlated,,,BIT_FAN_1_MAX_SPEED
+G,179,192,,,FUNC_ACTIVE_POWER_LIMIT_MODE=true | FUNC_AC_COUPLING_FUNCTION=false | FUNC_BAT_CHARGE_CONTROL=false | FUNC_BAT_DISCHARGE_CONTROL=false | FUNC_CT_DIRECTION_REVERSED=false | FUNC_GEN_PEAK_SHAVING=false | FUNC_GRID_PEAK_SHAVING=true | FUNC_ON_GRID_ALWAYS_ON=false | FUNC_PV_ARC=false | FUNC_PV_ARC_FAULT_CLEAR=false | FUNC_PV_SELL_TO_GRID_EN=false | FUNC_RSD_DISABLE=false | FUNC_SMART_LOAD_ENABLE=false | FUNC_TOTAL_LOAD_COMPENSATION_EN=false | FUNC_TRIP_TIME_UNIT=false | FUNC_WATT_VOLT_EN=false,window,,,,,cloud-correlated,,,FUNC_ACTIVE_POWER_LIMIT_MODE
+G,180,100,,,,,,,,,inferred,,,
+G,181,2544,,,,,,,,,inferred,,,
+G,182,2640,,,,,,,,,inferred,,,
+G,183,10,,,,,,,,,inferred,,,
+G,184,20,,,,,,,,,inferred,,,
+G,185,2400,,,,,,,,,inferred,,,
+G,186,300,,,,,,,,,inferred,,,
+G,187,0,,,,,,,,,inferred,,,
+G,188,44,,,,,,,,,inferred,,,
+G,189,0,,,,,,,,,inferred,,,
+G,190,50,,,,,,,,,inferred,,,
+G,191,100,,,,,,,,,inferred,,,
+G,192,100,,,,,,,,,inferred,,,
+G,193,20,,,,,,,,,inferred,,,
+G,194,400,,,OFF_GRID_HOLD_GEN_CHG_START_VOLT=40,window,,,,,cloud-correlated,,,OFF_GRID_HOLD_GEN_CHG_START_VOLT
+G,195,560,,,OFF_GRID_HOLD_GEN_CHG_END_VOLT=56,window,,,,,cloud-correlated,,,OFF_GRID_HOLD_GEN_CHG_END_VOLT
+G,196,10,,,OFF_GRID_HOLD_GEN_CHG_START_SOC=10,window,,,,,cloud-correlated,,,OFF_GRID_HOLD_GEN_CHG_START_SOC
+G,197,100,,,OFF_GRID_HOLD_GEN_CHG_END_SOC=100,window,,,,,cloud-correlated,,,OFF_GRID_HOLD_GEN_CHG_END_SOC
+G,198,60,,,OFF_GRID_HOLD_MAX_GEN_CHG_BAT_CURR=60,window,,,,,cloud-correlated,,,OFF_GRID_HOLD_MAX_GEN_CHG_BAT_CURR
+G,199,0,,,,,,,,,inferred,,,
+G,200,0,,,,,,,,,inferred,,,
+G,201,560,,,,,,,,,inferred,,,
+G,202,400,,,,,,,,,inferred,,,
+G,203,0,,,,,,,,,inferred,,,
+G,204,200,,,_12K_HOLD_LEAD_CAPACITY=200,window,,,,,cloud-correlated,,,
+G,205,0,,,,,,,,,inferred,,,
+G,206,0,,,,,,,,,inferred,,,
+G,207,50,,,,,,,,,inferred,,,
+G,208,520,,,,,,,,,inferred,,,
+G,209,0,,,,,,,,,inferred,,,
+G,210,21,,,,,,,,,inferred,,,
+G,211,0,,,,,,,,,inferred,,,
+G,212,0,,,,,,,,,inferred,,,
+G,213,540,,,,,,,,,inferred,,,
+G,214,480,,,,,,,,,inferred,,,
+G,215,90,,,FUNC_LSP_OUTPUT_10_EN=false | FUNC_LSP_OUTPUT_11_EN=false | FUNC_LSP_OUTPUT_12_EN=false | FUNC_LSP_OUTPUT_1_EN=false | FUNC_LSP_OUTPUT_2_EN=true | FUNC_LSP_OUTPUT_3_EN=false | FUNC_LSP_OUTPUT_4_EN=true | FUNC_LSP_OUTPUT_5_EN=true | FUNC_LSP_OUTPUT_6_EN=false | FUNC_LSP_OUTPUT_7_EN=true | FUNC_LSP_OUTPUT_8_EN=false | FUNC_LSP_OUTPUT_9_EN=false,window,,,,,cloud-correlated,,,FUNC_LSP_OUTPUT_10_EN
+G,216,60,,,FUNC_LSP_BAT_FIRST_10_EN=false | FUNC_LSP_BAT_FIRST_11_EN=false | FUNC_LSP_BAT_FIRST_12_EN=false | FUNC_LSP_BAT_FIRST_13_EN=false | FUNC_LSP_BAT_FIRST_14_EN=false | FUNC_LSP_BAT_FIRST_15_EN=false | FUNC_LSP_BAT_FIRST_16_EN=false | FUNC_LSP_BAT_FIRST_1_EN=false | FUNC_LSP_BAT_FIRST_2_EN=false | FUNC_LSP_BAT_FIRST_3_EN=true | FUNC_LSP_BAT_FIRST_4_EN=true | FUNC_LSP_BAT_FIRST_5_EN=true | FUNC_LSP_BAT_FIRST_6_EN=true | FUNC_LSP_BAT_FIRST_7_EN=false | FUNC_LSP_BAT_FIRST_8_EN=false | FUNC_LSP_BAT_FIRST_9_EN=false,window,,,,,cloud-correlated,,,FUNC_LSP_BAT_FIRST_10_EN
+G,217,5,,,FUNC_LSP_BAT_FIRST_17_EN=true | FUNC_LSP_BAT_FIRST_18_EN=false | FUNC_LSP_BAT_FIRST_19_EN=true | FUNC_LSP_BAT_FIRST_20_EN=false | FUNC_LSP_BAT_FIRST_21_EN=false | FUNC_LSP_BAT_FIRST_22_EN=false | FUNC_LSP_BAT_FIRST_23_EN=false | FUNC_LSP_BAT_FIRST_24_EN=false | FUNC_LSP_BAT_FIRST_25_EN=false | FUNC_LSP_BAT_FIRST_26_EN=false | FUNC_LSP_BAT_FIRST_27_EN=false | FUNC_LSP_BAT_FIRST_28_EN=false | FUNC_LSP_BAT_FIRST_29_EN=false | FUNC_LSP_BAT_FIRST_30_EN=false | FUNC_LSP_BAT_FIRST_31_EN=false | FUNC_LSP_BAT_FIRST_32_EN=false,window,,,,,cloud-correlated,,,FUNC_LSP_BAT_FIRST_17_EN
+G,218,50,,,FUNC_LSP_BAT_FIRST_33_EN=false | FUNC_LSP_BAT_FIRST_34_EN=true | FUNC_LSP_BAT_FIRST_35_EN=false | FUNC_LSP_BAT_FIRST_36_EN=false | FUNC_LSP_BAT_FIRST_37_EN=true | FUNC_LSP_BAT_FIRST_38_EN=true | FUNC_LSP_BAT_FIRST_39_EN=false | FUNC_LSP_BAT_FIRST_40_EN=false | FUNC_LSP_BAT_FIRST_41_EN=false | FUNC_LSP_BAT_FIRST_42_EN=false | FUNC_LSP_BAT_FIRST_43_EN=false | FUNC_LSP_BAT_FIRST_44_EN=false | FUNC_LSP_BAT_FIRST_45_EN=false | FUNC_LSP_BAT_FIRST_46_EN=false | FUNC_LSP_BAT_FIRST_47_EN=false | FUNC_LSP_BAT_FIRST_48_EN=false,window,,,,,cloud-correlated,,,FUNC_LSP_BAT_FIRST_33_EN
+G,219,520,,,FUNC_LSP_BYPASS_10_EN=true | FUNC_LSP_BYPASS_11_EN=false | FUNC_LSP_BYPASS_12_EN=false | FUNC_LSP_BYPASS_13_EN=false | FUNC_LSP_BYPASS_14_EN=false | FUNC_LSP_BYPASS_15_EN=false | FUNC_LSP_BYPASS_16_EN=false | FUNC_LSP_BYPASS_1_EN=false | FUNC_LSP_BYPASS_2_EN=false | FUNC_LSP_BYPASS_3_EN=false | FUNC_LSP_BYPASS_4_EN=true | FUNC_LSP_BYPASS_5_EN=false | FUNC_LSP_BYPASS_6_EN=false | FUNC_LSP_BYPASS_7_EN=false | FUNC_LSP_BYPASS_8_EN=false | FUNC_LSP_BYPASS_9_EN=false,window,,,,,cloud-correlated,,,FUNC_LSP_BYPASS_10_EN
+G,220,50,,,FUNC_LSP_BYPASS_17_EN=false | FUNC_LSP_BYPASS_18_EN=true | FUNC_LSP_BYPASS_19_EN=false | FUNC_LSP_BYPASS_20_EN=false | FUNC_LSP_BYPASS_21_EN=true | FUNC_LSP_BYPASS_22_EN=true | FUNC_LSP_BYPASS_23_EN=false | FUNC_LSP_BYPASS_24_EN=false | FUNC_LSP_BYPASS_25_EN=false | FUNC_LSP_BYPASS_26_EN=false | FUNC_LSP_BYPASS_27_EN=false | FUNC_LSP_BYPASS_28_EN=false | FUNC_LSP_BYPASS_29_EN=false | FUNC_LSP_BYPASS_30_EN=false | FUNC_LSP_BYPASS_31_EN=false | FUNC_LSP_BYPASS_32_EN=false,window,,,,,cloud-correlated,,,FUNC_LSP_BYPASS_17_EN
+G,221,90,,,FUNC_LSP_BYPASS_33_EN=false | FUNC_LSP_BYPASS_34_EN=true | FUNC_LSP_BYPASS_35_EN=false | FUNC_LSP_BYPASS_36_EN=true | FUNC_LSP_BYPASS_37_EN=true | FUNC_LSP_BYPASS_38_EN=false | FUNC_LSP_BYPASS_39_EN=true | FUNC_LSP_BYPASS_40_EN=false | FUNC_LSP_BYPASS_41_EN=false | FUNC_LSP_BYPASS_42_EN=false | FUNC_LSP_BYPASS_43_EN=false | FUNC_LSP_BYPASS_44_EN=false | FUNC_LSP_BYPASS_45_EN=false | FUNC_LSP_BYPASS_46_EN=false | FUNC_LSP_BYPASS_47_EN=false | FUNC_LSP_BYPASS_48_EN=false,window,,,,,cloud-correlated,,,FUNC_LSP_BYPASS_33_EN
+G,222,500,,,,,,,,,inferred,,,
+G,223,540,,,,,,,,,inferred,,,
+G,224,0,,,MIDBOX_HOLD_GEN_VOLT_SOC_ENABLE=0,single,,,,,live-confirmed,,,MIDBOX_HOLD_GEN_VOLT_SOC_ENABLE
+G,225,0,,,MIDBOX_HOLD_GEN_REMOTE_CTRL=0,single,,,,,live-confirmed,,,MIDBOX_HOLD_GEN_REMOTE_CTRL
+G,226,120,,,FUNC_AC_COUPLE_DARK_START_EN=false | FUNC_AC_COUPLE_ON_EPS_PORT_EN=false | FUNC_GEN_CTRL=false | FUNC_GRID_CT_CONNECTION_EN=false | FUNC_MIDBOX_EN=false | FUNC_NTC_DETECTION=false | FUNC_N_PE_CONNECT_INNER_EN=true | FUNC_PARALLEL_DATA_SYNC_EN=false | FUNC_RETAIN_SHUTDOWN=true | FUNC_RETAIN_STANDBY=true | FUNC_RUN_WITHOUT_GRID_12K=true | MIDBOX_HOLD_GEN_WARN_UP_TIME=120,window,,,,,cloud-correlated,,,MIDBOX_HOLD_GEN_WARN_UP_TIME
+G,227,120,,,MIDBOX_HOLD_GEN_COOL_DOWN_TIME=120,single,,,,,live-confirmed,,,MIDBOX_HOLD_GEN_COOL_DOWN_TIME
+G,228,20,,,MIDBOX_HOLD_GEN_REMOTE_TURN_OFF_TIME=20,window,,,,,cloud-correlated,,,MIDBOX_HOLD_GEN_REMOTE_TURN_OFF_TIME
+G,229,256,,,FUNC_AC_COUPLE_EN_1=true | FUNC_AC_COUPLE_EN_2=false | FUNC_AC_COUPLE_EN_3=false | FUNC_AC_COUPLE_EN_4=false | FUNC_SHEDDING_MODE_EN_1=false | FUNC_SHEDDING_MODE_EN_2=false | FUNC_SHEDDING_MODE_EN_3=false | FUNC_SHEDDING_MODE_EN_4=false | FUNC_SMART_LOAD_EN_1=false | FUNC_SMART_LOAD_EN_2=false | FUNC_SMART_LOAD_EN_3=false | FUNC_SMART_LOAD_EN_4=false | FUNC_SMART_LOAD_GRID_ON_1=false | FUNC_SMART_LOAD_GRID_ON_2=false | FUNC_SMART_LOAD_GRID_ON_3=false | FUNC_SMART_LOAD_GRID_ON_4=false | HOLD_OFFLINE_TIMEOUT=25.6,single,,,,,live-confirmed,,,"Port 2 Use Shedding Mode enable; port 2 Smart Load ""based on"" (1 = SOC/Volt)"
+G,230,15450,,,BIT_METER_NUMBER=10 | BIT_METER_PHASE=2 | MIDBOX_HOLD_SL_END_SOC_1=60 | MIDBOX_HOLD_SL_START_SOC_1=90,single,,,,,live-confirmed,,,MIDBOX_HOLD_SL_END_SOC_1
+G,231,15450,,,MIDBOX_HOLD_SL_END_SOC_2=60 | MIDBOX_HOLD_SL_START_SOC_2=90,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_END_SOC_2
+G,232,15450,,,MIDBOX_HOLD_SL_END_SOC_3=60 | MIDBOX_HOLD_SL_START_SOC_3=90,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_END_SOC_3
+G,233,15450,,,BIT_DRY_CONTRACTOR_MULTIPLEX=5 | BIT_LCD_TYPE=1 | BIT_OUT_CT_POSITION=0 | FUNC_BATTERY_BACKUP_CTRL=true | FUNC_BATTERY_CALIBRATION_EN=false | FUNC_ENERTEK_WORKING_MODE=true | FUNC_FAN_DC3=false | FUNC_QUICK_CHARGE_CTRL=false | FUNC_SPORADIC_CHARGE=true | MIDBOX_HOLD_SL_END_SOC_4=60 | MIDBOX_HOLD_SL_START_SOC_4=90,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_END_SOC_4
+G,234,540,,,MIDBOX_HOLD_SL_START_VOLT_1=54,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_START_VOLT_1
+G,235,480,,,MIDBOX_HOLD_SL_END_VOLT_1=48,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_END_VOLT_1
+G,236,540,,,MIDBOX_HOLD_SL_START_VOLT_2=54,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_START_VOLT_2
+G,237,480,,,MIDBOX_HOLD_SL_END_VOLT_2=48,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_END_VOLT_2
+G,238,540,,,MIDBOX_HOLD_SL_START_VOLT_3=54,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_START_VOLT_3
+G,239,480,,,MIDBOX_HOLD_SL_END_VOLT_3=48,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_END_VOLT_3
+G,240,540,,,MIDBOX_HOLD_SL_START_VOLT_4=54,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_START_VOLT_4
+G,241,480,,,MIDBOX_HOLD_SL_END_VOLT_4=48,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_END_VOLT_4
+G,242,25856,,,MIDBOX_HOLD_AC_END_SOC_1=101 | MIDBOX_HOLD_AC_START_SOC_1=0,window,,,,,cloud-correlated,,,MIDBOX_HOLD_AC_END_SOC_1
+G,243,23090,,,MIDBOX_HOLD_AC_END_SOC_2=90 | MIDBOX_HOLD_AC_START_SOC_2=50,window,,,,,cloud-correlated,,,MIDBOX_HOLD_AC_END_SOC_2
+G,244,23090,,,MIDBOX_HOLD_AC_END_SOC_3=90 | MIDBOX_HOLD_AC_START_SOC_3=50,window,,,,,cloud-correlated,,,MIDBOX_HOLD_AC_END_SOC_3
+G,245,23090,,,MIDBOX_HOLD_AC_END_SOC_4=90 | MIDBOX_HOLD_AC_START_SOC_4=50,window,,,,,cloud-correlated,,,MIDBOX_HOLD_AC_END_SOC_4
+G,246,500,,,BIT_FAN_3_MAX_SPEED=122 | BIT_FAN_4_MAX_SPEED=0 | FUNC_FAN_SPEED_SLOPE_CTRL_3=false | FUNC_FAN_SPEED_SLOPE_CTRL_4=true | MIDBOX_HOLD_AC_START_VOLT_1=50,window,,,,,cloud-correlated,,,MIDBOX_HOLD_AC_START_VOLT_1
+G,247,540,,,BIT_FAN_5_MAX_SPEED=14 | FUNC_FAN_SPEED_SLOPE_CTRL_5=false | MIDBOX_HOLD_AC_END_VOLT_1=54,window,,,,,cloud-correlated,,,MIDBOX_HOLD_AC_END_VOLT_1
+G,248,500,,,MIDBOX_HOLD_AC_START_VOLT_2=50,window,,,,,cloud-correlated,,,MIDBOX_HOLD_AC_START_VOLT_2
+G,249,540,,,MIDBOX_HOLD_AC_END_VOLT_2=54,window,,,,,cloud-correlated,,,MIDBOX_HOLD_AC_END_VOLT_2
+G,250,500,,,MIDBOX_HOLD_AC_START_VOLT_3=50,window,,,,,cloud-correlated,,,MIDBOX_HOLD_AC_START_VOLT_3
+G,251,540,,,BIT_WATT_NODE_UPDATE_FREQUENCY=3 | FUNC_REGISTER_SETTING_CT_METER_EN=false | FUNC_WATT_NODE_CT_DIRECTION_A=false | FUNC_WATT_NODE_CT_DIRECTION_B=false | FUNC_WATT_NODE_CT_DIRECTION_C=true | MIDBOX_HOLD_AC_END_VOLT_3=54,window,,,,,cloud-correlated,,,MIDBOX_HOLD_AC_END_VOLT_3
+G,252,500,,,MIDBOX_HOLD_AC_START_VOLT_4=50,window,,,,,cloud-correlated,,,MIDBOX_HOLD_AC_START_VOLT_4
+G,253,540,,,MIDBOX_HOLD_AC_END_VOLT_4=54,window,,,,,cloud-correlated,,,MIDBOX_HOLD_AC_END_VOLT_4
+G,254,0,,,MIDBOX_HOLD_SL_START_PV_P_1=0,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_START_PV_P_1
+G,255,0,,,MIDBOX_HOLD_SL_START_PV_P_2=0,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_START_PV_P_2
+G,256,0,,,MIDBOX_HOLD_SL_START_PV_P_3=0,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_START_PV_P_3
+G,257,0,,,MIDBOX_HOLD_SL_START_PV_P_4=0,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_START_PV_P_4
+G,258,15450,,,MIDBOX_HOLD_SL_PS_END_SOC_1=60 | MIDBOX_HOLD_SL_PS_START_SOC_1=90,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_PS_END_SOC_1
+G,259,15450,,,MIDBOX_HOLD_SL_PS_END_SOC_2=60 | MIDBOX_HOLD_SL_PS_START_SOC_2=90,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_PS_END_SOC_2
+G,260,15450,,,MIDBOX_HOLD_SL_PS_END_SOC_3=60 | MIDBOX_HOLD_SL_PS_START_SOC_3=90,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_PS_END_SOC_3
+G,261,15450,,,MIDBOX_HOLD_SL_PS_END_SOC_4=60 | MIDBOX_HOLD_SL_PS_START_SOC_4=90,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_PS_END_SOC_4
+G,262,540,,,MIDBOX_HOLD_SL_PS_START_VOLT_1=54,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_PS_START_VOLT_1
+G,263,480,,,MIDBOX_HOLD_SL_PS_END_VOLT_1=48,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_PS_END_VOLT_1
+G,264,540,,,MIDBOX_HOLD_SL_PS_START_VOLT_2=54,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_PS_START_VOLT_2
+G,265,480,,,MIDBOX_HOLD_SL_PS_END_VOLT_2=48,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_PS_END_VOLT_2
+G,266,540,,,MIDBOX_HOLD_SL_PS_START_VOLT_3=54,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_PS_START_VOLT_3
+G,267,480,,,MIDBOX_HOLD_SL_PS_END_VOLT_3=48,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_PS_END_VOLT_3
+G,268,540,,,MIDBOX_HOLD_SL_PS_START_VOLT_4=54,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_PS_START_VOLT_4
+G,269,480,,,MIDBOX_HOLD_SL_PS_END_VOLT_4=48,window,,,,,cloud-correlated,,,MIDBOX_HOLD_SL_PS_END_VOLT_4
+G,270,0,,,HOLD_MIDBOX_SL_1_START_HOUR_1=00 | HOLD_MIDBOX_SL_1_START_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_1_START_HOUR_1
+G,271,0,,,HOLD_MIDBOX_SL_1_END_HOUR_1=00 | HOLD_MIDBOX_SL_1_END_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_1_END_HOUR_1
+G,272,0,,,HOLD_MIDBOX_SL_1_START_HOUR_2=00 | HOLD_MIDBOX_SL_1_START_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_1_START_HOUR_2
+G,273,0,,,HOLD_MIDBOX_SL_1_END_HOUR_2=00 | HOLD_MIDBOX_SL_1_END_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_1_END_HOUR_2
+G,274,0,,,HOLD_MIDBOX_SL_1_START_HOUR_3=00 | HOLD_MIDBOX_SL_1_START_MINUTE_3=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_1_START_HOUR_3
+G,275,0,,,HOLD_MIDBOX_SL_1_END_HOUR_3=00 | HOLD_MIDBOX_SL_1_END_MINUTE_3=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_1_END_HOUR_3
+G,276,0,,,HOLD_MIDBOX_SL_2_START_HOUR_1=00 | HOLD_MIDBOX_SL_2_START_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_2_START_HOUR_1
+G,277,0,,,HOLD_MIDBOX_SL_2_END_HOUR_1=00 | HOLD_MIDBOX_SL_2_END_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_2_END_HOUR_1
+G,278,0,,,HOLD_MIDBOX_SL_2_START_HOUR_2=00 | HOLD_MIDBOX_SL_2_START_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_2_START_HOUR_2
+G,279,0,,,HOLD_MIDBOX_SL_2_END_HOUR_2=00 | HOLD_MIDBOX_SL_2_END_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_2_END_HOUR_2
+G,280,0,,,HOLD_MIDBOX_SL_2_START_HOUR_3=00 | HOLD_MIDBOX_SL_2_START_MINUTE_3=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_2_START_HOUR_3
+G,281,0,,,HOLD_MIDBOX_SL_2_END_HOUR_3=00 | HOLD_MIDBOX_SL_2_END_MINUTE_3=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_2_END_HOUR_3
+G,282,0,,,HOLD_MIDBOX_SL_3_START_HOUR_1=00 | HOLD_MIDBOX_SL_3_START_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_3_START_HOUR_1
+G,283,0,,,HOLD_MIDBOX_SL_3_END_HOUR_1=00 | HOLD_MIDBOX_SL_3_END_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_3_END_HOUR_1
+G,284,0,,,HOLD_MIDBOX_SL_3_START_HOUR_2=00 | HOLD_MIDBOX_SL_3_START_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_3_START_HOUR_2
+G,285,0,,,HOLD_MIDBOX_SL_3_END_HOUR_2=00 | HOLD_MIDBOX_SL_3_END_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_3_END_HOUR_2
+G,286,0,,,HOLD_MIDBOX_SL_3_START_HOUR_3=00 | HOLD_MIDBOX_SL_3_START_MINUTE_3=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_3_START_HOUR_3
+G,287,0,,,HOLD_MIDBOX_SL_3_END_HOUR_3=00 | HOLD_MIDBOX_SL_3_END_MINUTE_3=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_3_END_HOUR_3
+G,288,0,,,HOLD_MIDBOX_SL_4_START_HOUR_1=00 | HOLD_MIDBOX_SL_4_START_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_4_START_HOUR_1
+G,289,0,,,HOLD_MIDBOX_SL_4_END_HOUR_1=00 | HOLD_MIDBOX_SL_4_END_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_4_END_HOUR_1
+G,290,0,,,HOLD_MIDBOX_SL_4_START_HOUR_2=00 | HOLD_MIDBOX_SL_4_START_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_4_START_HOUR_2
+G,291,0,,,HOLD_MIDBOX_SL_4_END_HOUR_2=00 | HOLD_MIDBOX_SL_4_END_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_4_END_HOUR_2
+G,292,0,,,HOLD_MIDBOX_SL_4_START_HOUR_3=00 | HOLD_MIDBOX_SL_4_START_MINUTE_3=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_4_START_HOUR_3
+G,293,0,,,HOLD_MIDBOX_SL_4_END_HOUR_3=00 | HOLD_MIDBOX_SL_4_END_MINUTE_3=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_SL_4_END_HOUR_3
+G,294,0,,,HOLD_MIDBOX_AC_COUPLE_1_START_HOUR_1=00 | HOLD_MIDBOX_AC_COUPLE_1_START_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_1_START_HOUR_1
+G,295,15127,,,HOLD_MIDBOX_AC_COUPLE_1_END_HOUR_1=23 | HOLD_MIDBOX_AC_COUPLE_1_END_MINUTE_1=59,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_1_END_HOUR_1
+G,296,0,,,HOLD_MIDBOX_AC_COUPLE_1_START_HOUR_2=00 | HOLD_MIDBOX_AC_COUPLE_1_START_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_1_START_HOUR_2
+G,297,0,,,HOLD_MIDBOX_AC_COUPLE_1_END_HOUR_2=00 | HOLD_MIDBOX_AC_COUPLE_1_END_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_1_END_HOUR_2
+G,298,0,,,HOLD_MIDBOX_AC_COUPLE_1_START_HOUR_3=00 | HOLD_MIDBOX_AC_COUPLE_1_START_MINUTE_3=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_1_START_HOUR_3
+G,299,0,,,HOLD_MIDBOX_AC_COUPLE_1_END_HOUR_3=00 | HOLD_MIDBOX_AC_COUPLE_1_END_MINUTE_3=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_1_END_HOUR_3
+G,300,0,,,HOLD_MIDBOX_AC_COUPLE_2_START_HOUR_1=00 | HOLD_MIDBOX_AC_COUPLE_2_START_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_2_START_HOUR_1
+G,301,0,,,HOLD_MIDBOX_AC_COUPLE_2_END_HOUR_1=00 | HOLD_MIDBOX_AC_COUPLE_2_END_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_2_END_HOUR_1
+G,302,0,,,HOLD_MIDBOX_AC_COUPLE_2_START_HOUR_2=00 | HOLD_MIDBOX_AC_COUPLE_2_START_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_2_START_HOUR_2
+G,303,0,,,HOLD_MIDBOX_AC_COUPLE_2_END_HOUR_2=00 | HOLD_MIDBOX_AC_COUPLE_2_END_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_2_END_HOUR_2
+G,304,0,,,HOLD_MIDBOX_AC_COUPLE_2_START_HOUR_3=00 | HOLD_MIDBOX_AC_COUPLE_2_START_MINUTE_3=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_2_START_HOUR_3
+G,305,0,,,HOLD_MIDBOX_AC_COUPLE_2_END_HOUR_3=00 | HOLD_MIDBOX_AC_COUPLE_2_END_MINUTE_3=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_2_END_HOUR_3
+G,306,0,,,HOLD_MIDBOX_AC_COUPLE_3_START_HOUR_1=00 | HOLD_MIDBOX_AC_COUPLE_3_START_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_3_START_HOUR_1
+G,307,0,,,HOLD_MIDBOX_AC_COUPLE_3_END_HOUR_1=00 | HOLD_MIDBOX_AC_COUPLE_3_END_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_3_END_HOUR_1
+G,308,0,,,HOLD_MIDBOX_AC_COUPLE_3_START_HOUR_2=00 | HOLD_MIDBOX_AC_COUPLE_3_START_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_3_START_HOUR_2
+G,309,0,,,HOLD_MIDBOX_AC_COUPLE_3_END_HOUR_2=00 | HOLD_MIDBOX_AC_COUPLE_3_END_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_3_END_HOUR_2
+G,310,0,,,HOLD_MIDBOX_AC_COUPLE_3_START_HOUR_3=00 | HOLD_MIDBOX_AC_COUPLE_3_START_MINUTE_3=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_3_START_HOUR_3
+G,311,0,,,HOLD_MIDBOX_AC_COUPLE_3_END_HOUR_3=00 | HOLD_MIDBOX_AC_COUPLE_3_END_MINUTE_3=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_3_END_HOUR_3
+G,312,0,,,HOLD_MIDBOX_AC_COUPLE_4_START_HOUR_1=00 | HOLD_MIDBOX_AC_COUPLE_4_START_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_4_START_HOUR_1
+G,313,0,,,HOLD_MIDBOX_AC_COUPLE_4_END_HOUR_1=00 | HOLD_MIDBOX_AC_COUPLE_4_END_MINUTE_1=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_4_END_HOUR_1
+G,314,0,,,HOLD_MIDBOX_AC_COUPLE_4_START_HOUR_2=00 | HOLD_MIDBOX_AC_COUPLE_4_START_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_4_START_HOUR_2
+G,315,0,,,HOLD_MIDBOX_AC_COUPLE_4_END_HOUR_2=00 | HOLD_MIDBOX_AC_COUPLE_4_END_MINUTE_2=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_4_END_HOUR_2
+G,316,0,,,HOLD_MIDBOX_AC_COUPLE_4_START_HOUR_3=00 | HOLD_MIDBOX_AC_COUPLE_4_START_MINUTE_3=00,window,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_4_START_HOUR_3
+G,317,0,,,HOLD_MIDBOX_AC_COUPLE_4_END_HOUR_3=00 | HOLD_MIDBOX_AC_COUPLE_4_END_MINUTE_3=00,single,,,,,cloud-correlated,,,HOLD_MIDBOX_AC_COUPLE_4_END_HOUR_3
+G,2032,withheld,,,,single,,,,,inferred,,,
+G,2033,withheld,,,,,,,,,inferred,,,
+G,2034,withheld,,,,,,,,,inferred,,,
+G,2035,withheld,,,,,,,,,inferred,,,
+G,2036,withheld,,,,,,,,,inferred,,,
+G,2037,withheld,,,,,,,,,inferred,,,
+G,2038,withheld,,,,,,,,,inferred,,,
+G,2039,withheld,,,,,,,,,inferred,,,
+G,2040,withheld,,,,,,,,,inferred,,,
+G,2041,withheld,,,,,,,,,inferred,,,
+G,2042,withheld,,,,,,,,,inferred,,,
+G,2043,withheld,,,,,,,,,inferred,,,
+G,2044,withheld,,,,,,,,,inferred,,,
+G,2045,withheld,,,,,,,,,inferred,,,
+G,2046,withheld,,,,,,,,,inferred,,,
+G,2047,withheld,,,,,,,,,inferred,,,
+G,2048,withheld,,,,,,,,,inferred,,,
+G,2049,withheld,,,,,,,,,inferred,,,
+G,2050,withheld,,,,,,,,,inferred,,,
+G,2051,withheld,,,,,,,,,inferred,,,
+G,2052,withheld,,,,,,,,,inferred,,,
+G,2053,withheld,,,,,,,,,inferred,,,
+G,2054,withheld,,,,,,,,,inferred,,,
+G,2055,withheld,,,,,,,,,inferred,,,
+G,2056,withheld,,,,,,,,,inferred,,,
+G,2057,withheld,,,,,,,,,inferred,,,
+G,2058,withheld,,,,,,,,,inferred,,,
+G,2059,withheld,,,,,,,,,inferred,,,
+G,2060,withheld,,,,,,,,,inferred,,,
+G,2061,withheld,,,,,,,,,inferred,,,
+G,2062,withheld,,,,,,,,,inferred,,,
+G,2063,withheld,,,,,,,,,inferred,,,
+G,2064,withheld,,,,,,,,,inferred,,,
+G,2065,withheld,,,,,,,,,inferred,,,
+G,2066,withheld,,,,,,,,,inferred,,,
+G,2067,withheld,,,,,,,,,inferred,,,
+G,2068,withheld,,,,,,,,,inferred,,,
+G,2069,withheld,,,,,,,,,inferred,,,
+G,2070,withheld,,,,,,,,,inferred,,,
+G,2071,withheld,,,,,,,,,inferred,,,
+G,2072,withheld,,,,,,,,,inferred,,,
+G,2073,withheld,,,,,,,,,inferred,,,
+G,2074,withheld,,,,,,,,,inferred,,,
+G,2075,withheld,,,,,,,,,inferred,,,
+G,2076,withheld,,,,,,,,,inferred,,,
+G,2077,withheld,,,,,,,,,inferred,,,
+G,2078,withheld,,,,,,,,,inferred,,,
+G,2079,withheld,,,,,,,,,inferred,,,
+G,2080,withheld,,,,,,,,,inferred,,,
+G,2081,withheld,,,,,,,,,inferred,,,
+G,2082,withheld,,,,,,,,,inferred,,,
+G,2083,withheld,,,,,,,,,inferred,,,
+G,2084,withheld,,,,,,,,,inferred,,,
+G,2085,withheld,,,,,,,,,inferred,,,
+G,2086,withheld,,,,,,,,,inferred,,,
+G,2087,withheld,,,,,,,,,inferred,,,
+G,2088,withheld,,,,,,,,,inferred,,,
+G,2089,withheld,,,,,,,,,inferred,,,
+G,2090,withheld,,,,,,,,,inferred,,,
+G,2091,withheld,,,,,,,,,inferred,,,
+G,2092,withheld,,,,,,,,,inferred,,,
+G,2093,withheld,,,,,,,,,inferred,,,
+G,2094,withheld,,,,,,,,,inferred,,,
+G,2095,withheld,,,,,,,,,inferred,,,
+G,2096,withheld,,,,,,,,,inferred,,,
+G,2097,withheld,,,,,,,,,inferred,,,
+G,2098,withheld,,,,,,,,,inferred,,,
+G,2099,240,,,MIDBOX_HOLD_BUSBAR_PCS_RATING=240,window,,,,,cloud-correlated,,,MIDBOX_HOLD_BUSBAR_PCS_RATING
+G,2100,0,,,,,,,,,inferred,,,
+G,2101,0,,,BIT_MID_INSTALL_POSITION=0 | BIT_SMART_LOAD_BASE_ON_1=0 | BIT_SMART_LOAD_BASE_ON_2=0 | BIT_SMART_LOAD_BASE_ON_3=0 | BIT_SMART_LOAD_BASE_ON_4=0 | BIT_SMART_LOAD_BASE_ON_TIME_SOC_VOLT_1=0 | BIT_SMART_LOAD_BASE_ON_TIME_SOC_VOLT_2=0 | BIT_SMART_LOAD_BASE_ON_TIME_SOC_VOLT_3=0 | BIT_SMART_LOAD_BASE_ON_TIME_SOC_VOLT_4=0,single,,,,,live-confirmed,,,"Port 2 Use Shedding Mode enable; port 2 Smart Load ""based on"" (1 = SOC/Volt)"
+G,2102,2,,,BIT_PARALLEL_SETTINGS_ROLE=0 | FUNC_INDEPENDENT_MIDBOX_MODE=false | FUNC_RUN_WITHOUT_GRID_MIDBOX=true,window,,,,,cloud-correlated,,,BIT_PARALLEL_SETTINGS_ROLE
+G,2103,12816,,,BIT_SMART_LOAD_SHEDDING_PRIORITY_1=0 | BIT_SMART_LOAD_SHEDDING_PRIORITY_2=1 | BIT_SMART_LOAD_SHEDDING_PRIORITY_3=2 | BIT_SMART_LOAD_SHEDDING_PRIORITY_4=3 | FUNC_SMART_LOAD_NEVER_OFF_EN_1=false | FUNC_SMART_LOAD_NEVER_OFF_EN_2=false | FUNC_SMART_LOAD_NEVER_OFF_EN_3=false | FUNC_SMART_LOAD_NEVER_OFF_EN_4=false,window,,,,,cloud-correlated,,,BIT_SMART_LOAD_SHEDDING_PRIORITY_1
+G,2104,800,,,HOLD_LOAD_SHEDDING_POWER_RATING=80,single,,,,,cloud-correlated,,,HOLD_LOAD_SHEDDING_POWER_RATING
