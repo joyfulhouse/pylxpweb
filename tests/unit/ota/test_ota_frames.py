@@ -9,12 +9,15 @@ import pytest
 from pylxpweb.ota import (
     OTAComponentType,
     OTADataFrame,
+    OTAFinishFrame,
     OTAFunction,
     OTAInitFrame,
     decode_ota_data_frame,
+    decode_ota_finish_frame,
     decode_ota_init_frame,
     encode_ota_data_frame,
     encode_ota_envelope,
+    encode_ota_finish_frame,
     encode_ota_init_frame,
     validate_ota_frame_crc,
     verify_image_sha256,
@@ -70,27 +73,47 @@ class TestOTAFrameCodec:
             decode_ota_data_frame(bytes(raw))
 
     @pytest.mark.parametrize(
-        ("portal_crc32", "expected_wire_hex"),
+        ("tag", "chunks", "portal_crc32", "expected_wire_hex"),
         [
-            (0x3725146E, "6e142537"),  # FAAB-2727 App #252
-            (0x3D816BD4, "d46b813d"),  # Para375 #254 (18kPV)
-            (0x9634087F, "7f083496"),  # Para075 #253 (FlexBOSS21)
+            (b"EAA1", 462, 0x3725146E, "6e142537"),  # FAAB-2727 App #252
+            (b"a2ea", 373, 0x3D816BD4, "d46b813d"),  # Para375 #254 (18kPV)
+            (b"A2EA", 371, 0x9634087F, "7f083496"),  # Para075 #253 (FlexBOSS21)
         ],
     )
-    def test_init_frame_encodes_portal_crc32_little_endian(
-        self, portal_crc32: int, expected_wire_hex: str
+    def test_init_and_finish_frames_match_verified_capture_bodies(
+        self, tag: bytes, chunks: int, portal_crc32: int, expected_wire_hex: str
     ) -> None:
         init_obj = OTAInitFrame(
             dongle_serial="BA12345678",
             inverter_serial="1234567890",
             portal_crc32=portal_crc32,
+            tag=tag,
+            chunk_count=chunks,
         )
         assert init_obj.digest_bytes.hex() == expected_wire_hex
-        raw = encode_ota_init_frame(init_obj)
-        assert raw[21] == 0x21
-        assert raw[32:-2].hex() == expected_wire_hex
-        assert validate_ota_frame_crc(raw) is True
-        assert decode_ota_init_frame(raw) == init_obj
+        init_raw = encode_ota_init_frame(init_obj)
+        assert init_raw[21] == 0x21
+        init_body = init_raw[32:-2]
+        assert len(init_body) == 10
+        assert init_body[:4] == tag
+        assert int.from_bytes(init_body[4:6], "little") == chunks
+        assert init_body[6:10].hex() == expected_wire_hex
+        assert validate_ota_frame_crc(init_raw) is True
+        assert decode_ota_init_frame(init_raw) == init_obj
+
+        finish_obj = OTAFinishFrame(
+            dongle_serial="BA12345678",
+            inverter_serial="1234567890",
+            chunk_count=chunks,
+            portal_crc32=portal_crc32,
+        )
+        finish_raw = encode_ota_finish_frame(finish_obj)
+        assert finish_raw[21] == 0x23
+        finish_body = finish_raw[32:-2]
+        # Exact server0 S3 invariant: 0x23 body == b"\x02" + init_body[4:]
+        assert finish_body == b"\x02" + init_body[4:]
+        assert validate_ota_frame_crc(finish_raw) is True
+        assert decode_ota_finish_frame(finish_raw) == finish_obj
 
     def test_init_and_finish_envelopes_validate_crc(self) -> None:
         init_raw = encode_ota_envelope(

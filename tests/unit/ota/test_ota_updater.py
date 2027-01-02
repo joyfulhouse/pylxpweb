@@ -16,6 +16,7 @@ from pylxpweb.ota import (
     OTATransportError,
     OTAUnsupportedImageError,
     decode_ota_data_frame,
+    decode_ota_finish_frame,
     decode_ota_init_frame,
     encode_ota_envelope,
     validate_ota_frame_crc,
@@ -96,13 +97,15 @@ class TestLocalOTAUpdater:
         init_frame, data_frames, finish_frame = updater.build_frames(plan)
 
         decoded_init = decode_ota_init_frame(init_frame)
+        assert decoded_init.tag == b"EAA1"
+        assert decoded_init.chunk_count == 3
         assert decoded_init.portal_crc32 == 0x3725146E
         assert decoded_init.digest_bytes == bytes.fromhex("6e142537")
 
         assert len(data_frames) == 3
         reconstructed = bytearray()
         expected_addr = 0x08008000
-        for expected_seq, raw in enumerate(data_frames):
+        for expected_seq, raw in enumerate(data_frames, start=1):
             decoded = decode_ota_data_frame(raw)
             assert decoded.seq == expected_seq
             assert decoded.component_type == OTAComponentType.APP
@@ -112,7 +115,11 @@ class TestLocalOTAUpdater:
             expected_addr += len(decoded.payload)
         assert bytes(reconstructed) == plan.payload
         assert validate_ota_frame_crc(finish_frame) is True
-        assert finish_frame[21] == OTAFunction.FINISH
+        decoded_finish = decode_ota_finish_frame(finish_frame)
+        assert decoded_finish.marker == 0x02
+        assert decoded_finish.chunk_count == 3
+        assert decoded_finish.portal_crc32 == 0x3725146E
+        assert finish_frame[32:-2] == b"\x02" + init_frame[36:-2]
 
     @pytest.mark.asyncio
     async def test_refuses_encrypted_firmware(self) -> None:

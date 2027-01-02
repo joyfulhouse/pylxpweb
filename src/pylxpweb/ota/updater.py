@@ -23,10 +23,11 @@ from typing import Literal, Protocol
 from pylxpweb.ota.frames import (
     OTAComponentType,
     OTADataFrame,
+    OTAFinishFrame,
     OTAFunction,
     OTAInitFrame,
     encode_ota_data_frame,
-    encode_ota_envelope,
+    encode_ota_finish_frame,
     encode_ota_init_frame,
     validate_ota_frame_crc,
     verify_image_sha256,
@@ -75,8 +76,8 @@ class OTAImagePlan:
     encrypted: bool = False
     base_address: int = DEFAULT_OTA_BASE_ADDRESS
     chunk_size: int = DEFAULT_OTA_CHUNK_SIZE
-    protocol_version: int = 2
-    init_extra_body: bytes = b""
+    protocol_version: int = 1
+    image_tag: bytes = b"EAA1"
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,24 +142,18 @@ class LocalOTAUpdater:
                 raise ValueError(f"{label} must be 10 ASCII characters")
 
     def build_frames(self, plan: OTAImagePlan) -> tuple[bytes, list[bytes], bytes]:
-        """Build and CRC-verify ``(init_frame, data_frames, finish_frame)``."""
-        self.validate_plan(plan)
+        """Build and CRC-verify ``(init_frame, data_frames, finish_frame)``.
 
-        init_frame = encode_ota_init_frame(
-            OTAInitFrame(
-                dongle_serial=plan.dongle_serial,
-                inverter_serial=plan.inverter_serial,
-                portal_crc32=plan.portal_crc32,
-                extra_body=plan.init_extra_body,
-                protocol_version=plan.protocol_version,
-            )
-        )
-        if not validate_ota_frame_crc(init_frame):
-            raise OTAIntegrityError("Generated 0x21 init frame failed CRC-16 self-check")
+        Matches the exact verified capture wire format (server0 S2/S3):
+        - ``0x21`` init: 4-byte ``image_tag`` + ``chunk_count`` LE16 + ``portal_crc32`` LE32
+        - ``0x22`` data: 1-indexed ``seq`` (``1..chunk_count``) + type + len + addr + chunk
+        - ``0x23`` finish: ``0x02`` + ``chunk_count`` LE16 + ``portal_crc32`` LE32
+        """
+        self.validate_plan(plan)
 
         data_frames: list[bytes] = []
         total_len = len(plan.payload)
-        for seq, offset in enumerate(range(0, total_len, plan.chunk_size)):
+        for seq, offset in enumerate(range(0, total_len, plan.chunk_size), start=1):
             chunk = plan.payload[offset : offset + plan.chunk_size]
             frame = encode_ota_data_frame(
                 OTADataFrame(
@@ -177,12 +172,28 @@ class LocalOTAUpdater:
                 )
             data_frames.append(frame)
 
-        finish_frame = encode_ota_envelope(
-            dongle_serial=plan.dongle_serial,
-            inverter_serial=plan.inverter_serial,
-            ota_func=OTAFunction.FINISH,
-            body=b"",
-            protocol_version=plan.protocol_version,
+        chunk_count = len(data_frames)
+        init_frame = encode_ota_init_frame(
+            OTAInitFrame(
+                dongle_serial=plan.dongle_serial,
+                inverter_serial=plan.inverter_serial,
+                portal_crc32=plan.portal_crc32,
+                tag=plan.image_tag,
+                chunk_count=chunk_count,
+                protocol_version=plan.protocol_version,
+            )
+        )
+        if not validate_ota_frame_crc(init_frame):
+            raise OTAIntegrityError("Generated 0x21 init frame failed CRC-16 self-check")
+
+        finish_frame = encode_ota_finish_frame(
+            OTAFinishFrame(
+                dongle_serial=plan.dongle_serial,
+                inverter_serial=plan.inverter_serial,
+                chunk_count=chunk_count,
+                portal_crc32=plan.portal_crc32,
+                protocol_version=plan.protocol_version,
+            )
         )
         if not validate_ota_frame_crc(finish_frame):
             raise OTAIntegrityError("Generated 0x23 finish frame failed CRC-16 self-check")

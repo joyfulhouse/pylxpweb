@@ -13,12 +13,18 @@ Wire layout verified across all 3,392 request and reply frames from live
 - Byte 20:      Inner address / direction byte
 - Byte 21:      OTA function (``0x21`` init, ``0x22`` data, ``0x23`` finish)
 - Bytes 22..31: 10-byte ASCII inverter serial
-- Bytes 32..-2: Function-specific payload. For ``0x22`` data frames:
-                - ``seq`` (uint16 LE, bytes 32..33)
-                - ``component_type`` (uint8, byte 34: ``0x42`` App, ``0x02`` Para)
-                - ``length`` (uint16 LE, bytes 35..36: ``4 + len(firmware_chunk)``)
-                - ``address`` (uint32 LE, bytes 37..40: flash load address)
-                - ``firmware_chunk`` (bytes 41..-2)
+- Bytes 32..-2: Function-specific payload:
+                - ``0x21`` init (10 bytes): ``tag`` (4B ASCII, e.g. ``EAA1`` /
+                  ``a2ea`` / ``A2EA``) + ``chunk_count`` (uint16 LE) +
+                  ``portal_crc32`` (uint32 LE).
+                - ``0x22`` data: ``seq`` (uint16 LE, 1-indexed ``1..chunk_count``)
+                  + ``component_type`` (uint8: ``0x42`` App, ``0x02`` Para)
+                  + ``length`` (uint16 LE: ``4 + len(firmware_chunk)``)
+                  + ``address`` (uint32 LE: flash load address)
+                  + ``firmware_chunk`` (bytes 41..-2).
+                - ``0x23`` finish (7 bytes): ``0x02`` (1B) + ``chunk_count``
+                  (uint16 LE) + ``portal_crc32`` (uint32 LE) — equal to
+                  ``b"\x02" + init_body[4:]``.
 - Bytes -2..:   Modbus CRC-16 (uint16 LE) computed over ``frame[20:-2]``.
                 There is NO separate payload-only header CRC.
 """
@@ -59,19 +65,41 @@ class OTAComponentType(IntEnum):
 
 @dataclass(frozen=True, slots=True)
 class OTAInitFrame:
-    """Decoded ``0x21`` OTA initialization frame.
+    """Decoded ``0x21`` OTA initialization frame (exact 10-byte body).
 
-    The 4-byte init digest is proven byte-for-byte to be the portal's unsigned
-    ``crc32`` metadata integer serialized little-endian (e.g. FAAB-2727 App
-    #252 ``0x3725146E`` -> ``6e142537``, Para375 #254 ``0x3D816BD4`` ->
-    ``d46b813d``, Para075 #253 ``0x9634087F`` -> ``7f083496``).
+    Verified across 3,392 live capture frames (server0 S2/S3):
+    ``tag`` (4 bytes ASCII, e.g. ``b"EAA1"`` / ``b"a2ea"`` / ``b"A2EA"``) +
+    ``chunk_count`` (uint16 LE) + ``portal_crc32`` (uint32 LE).
     """
 
     dongle_serial: str
     inverter_serial: str
     portal_crc32: int
-    extra_body: bytes = b""
-    protocol_version: int = 2
+    tag: bytes = b"EAA1"
+    chunk_count: int = 0
+    protocol_version: int = 1
+    inner_addr: int = 0
+
+    @property
+    def digest_bytes(self) -> bytes:
+        """4-byte little-endian wire representation of ``portal_crc32``."""
+        return (self.portal_crc32 & 0xFFFFFFFF).to_bytes(4, "little")
+
+
+@dataclass(frozen=True, slots=True)
+class OTAFinishFrame:
+    """Decoded ``0x23`` OTA finish/verify frame (exact 7-byte body).
+
+    Verified across both captures: ``0x02`` + ``chunk_count`` (uint16 LE) +
+    ``portal_crc32`` (uint32 LE), matching ``b"\\x02" + init_body[4:]``.
+    """
+
+    dongle_serial: str
+    inverter_serial: str
+    chunk_count: int
+    portal_crc32: int
+    marker: int = 0x02
+    protocol_version: int = 1
     inner_addr: int = 0
 
     @property
@@ -82,7 +110,7 @@ class OTAInitFrame:
 
 @dataclass(frozen=True, slots=True)
 class OTADataFrame:
-    """Decoded ``0x22`` OTA firmware data chunk frame."""
+    """Decoded ``0x22`` OTA firmware data chunk frame (1-indexed ``seq``)."""
 
     dongle_serial: str
     inverter_serial: str
@@ -90,7 +118,7 @@ class OTADataFrame:
     component_type: OTAComponentType
     address: int
     payload: bytes
-    protocol_version: int = 2
+    protocol_version: int = 1
     inner_addr: int = 0
 
     @property
@@ -148,10 +176,14 @@ def encode_ota_envelope(
 
 
 def encode_ota_init_frame(frame: OTAInitFrame) -> bytes:
-    """Encode a ``0x21`` OTA init frame with little-endian ``portal_crc32``."""
+    """Encode a ``0x21`` OTA init frame (4B tag + chunk_count LE16 + portal_crc32 LE32)."""
+    if len(frame.tag) != 4:
+        raise ValueError(f"OTA init tag must be exactly 4 bytes, got {len(frame.tag)}")
+    if not 0 <= frame.chunk_count <= 0xFFFF:
+        raise ValueError(f"chunk_count {frame.chunk_count} out of uint16 range")
     if not 0 <= frame.portal_crc32 <= 0xFFFFFFFF:
         raise ValueError(f"portal_crc32 0x{frame.portal_crc32:X} out of uint32 range")
-    body = frame.extra_body + frame.digest_bytes
+    body = frame.tag + struct.pack("<HI", frame.chunk_count, frame.portal_crc32)
     return encode_ota_envelope(
         dongle_serial=frame.dongle_serial,
         inverter_serial=frame.inverter_serial,
@@ -164,7 +196,7 @@ def encode_ota_init_frame(frame: OTAInitFrame) -> bytes:
 
 def decode_ota_init_frame(raw: bytes) -> OTAInitFrame:
     """Decode and CRC-verify a ``0x21`` OTA init frame."""
-    if len(raw) < _PAYLOAD_OFFSET + 4 + 2:
+    if len(raw) < _PAYLOAD_OFFSET + 10 + 2:
         raise ValueError(f"OTA init frame too short ({len(raw)} bytes)")
     if not validate_ota_frame_crc(raw):
         raise ValueError("OTA init frame failed Modbus CRC-16 check over bytes[20:-2]")
@@ -178,13 +210,63 @@ def decode_ota_init_frame(raw: bytes) -> OTAInitFrame:
     inner_addr = raw[20]
     inverter_serial = raw[22:32].decode("ascii")
     body = raw[_PAYLOAD_OFFSET:-2]
-    extra_body = body[:-4]
-    portal_crc32 = int.from_bytes(body[-4:], "little")
+    if len(body) != 10:
+        raise ValueError(f"Expected 10-byte 0x21 init body, got {len(body)} bytes")
+    tag = body[:4]
+    chunk_count, portal_crc32 = struct.unpack_from("<HI", body, 4)
     return OTAInitFrame(
         dongle_serial=dongle_serial,
         inverter_serial=inverter_serial,
         portal_crc32=portal_crc32,
-        extra_body=extra_body,
+        tag=tag,
+        chunk_count=chunk_count,
+        protocol_version=protocol_version,
+        inner_addr=inner_addr,
+    )
+
+
+def encode_ota_finish_frame(frame: OTAFinishFrame) -> bytes:
+    """Encode a ``0x23`` OTA finish frame (0x02 + chunk_count LE16 + portal_crc32 LE32)."""
+    if not 0 <= frame.chunk_count <= 0xFFFF:
+        raise ValueError(f"chunk_count {frame.chunk_count} out of uint16 range")
+    if not 0 <= frame.portal_crc32 <= 0xFFFFFFFF:
+        raise ValueError(f"portal_crc32 0x{frame.portal_crc32:X} out of uint32 range")
+    body = struct.pack("<BHI", frame.marker & 0xFF, frame.chunk_count, frame.portal_crc32)
+    return encode_ota_envelope(
+        dongle_serial=frame.dongle_serial,
+        inverter_serial=frame.inverter_serial,
+        ota_func=OTAFunction.FINISH,
+        body=body,
+        protocol_version=frame.protocol_version,
+        inner_addr=frame.inner_addr,
+    )
+
+
+def decode_ota_finish_frame(raw: bytes) -> OTAFinishFrame:
+    """Decode and CRC-verify a ``0x23`` OTA finish frame."""
+    if len(raw) < _PAYLOAD_OFFSET + 7 + 2:
+        raise ValueError(f"OTA finish frame too short ({len(raw)} bytes)")
+    if not validate_ota_frame_crc(raw):
+        raise ValueError("OTA finish frame failed Modbus CRC-16 check over bytes[20:-2]")
+    if raw[7] != TCP_FUNC_TRANSLATED:
+        raise ValueError(f"Unexpected TCP function 0x{raw[7]:02X}")
+    if raw[21] != OTAFunction.FINISH:
+        raise ValueError(f"Expected OTA function 0x23, got 0x{raw[21]:02X}")
+
+    protocol_version = int.from_bytes(raw[2:4], "little")
+    dongle_serial = raw[8:18].decode("ascii")
+    inner_addr = raw[20]
+    inverter_serial = raw[22:32].decode("ascii")
+    body = raw[_PAYLOAD_OFFSET:-2]
+    if len(body) != 7:
+        raise ValueError(f"Expected 7-byte 0x23 finish body, got {len(body)} bytes")
+    marker, chunk_count, portal_crc32 = struct.unpack_from("<BHI", body, 0)
+    return OTAFinishFrame(
+        dongle_serial=dongle_serial,
+        inverter_serial=inverter_serial,
+        chunk_count=chunk_count,
+        portal_crc32=portal_crc32,
+        marker=marker,
         protocol_version=protocol_version,
         inner_addr=inner_addr,
     )

@@ -36,6 +36,8 @@
             {
               "role": "app",
               "name": "FAAB-27xx_20260330_App",
+              "tag": "EAA1",
+              "chunks": 462,
               "portal_record": 252,
               "portal_crc32": "0x3725146e",
               "size": 351646,
@@ -47,6 +49,8 @@
             {
               "role": "para_18kpv",
               "name": "FAAB-xx27_Para375",
+              "tag": "a2ea",
+              "chunks": 373,
               "portal_record": 254,
               "portal_crc32": "0x3d816bd4",
               "encrypted": false
@@ -54,6 +58,8 @@
             {
               "role": "para_flexboss21",
               "name": "FAAB-xx27_Para075",
+              "tag": "A2EA",
+              "chunks": 371,
               "portal_record": 253,
               "portal_crc32": "0x9634087f",
               "encrypted": false
@@ -87,9 +93,9 @@
           "components": {"app": "16", "param": "00"},
           "released": "2025-09-29",
           "availability": ["announced", "offered", "observed"],
-          "encrypted": "no",
+          "encrypted": "yes",
           "notes": {
-            "summary": "GridBOSS / PowerHub production firmware (EG4_IAAB-16xx; appLocalUpdate #195 encryptedFirmware=false).",
+            "summary": "GridBOSS / PowerHub production firmware (EG4_IAAB-16xx). Device checkUpdates reports encryptedFirmware=true even though file record #195 preENC reports false — unencrypted local OTA push is refused.",
             "source_url": "https://res.solarcloudsystem.com:8443/"
           },
           "files": []
