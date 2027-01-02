@@ -1,6 +1,15 @@
 """Executable v4 baseline + overlay register schema for Luxpower/EG4 devices."""
 
 from pylxpweb.schema.baseline import INVERTER_BASELINE, MID_BASELINE
+from pylxpweb.schema.grid_inference import (
+    REGION_GRID_PROFILES,
+    GridInferenceResult,
+    RegionGridProfile,
+    RegisterGridReadings,
+    country_from_timezone,
+    get_region_grid_profile,
+    infer_grid_configuration,
+)
 from pylxpweb.schema.models import (
     U32LE,
     Absent,
@@ -40,6 +49,7 @@ __all__ = [
     "INVERTER_BASELINE",
     "MID_BASELINE",
     "OVERLAYS",
+    "REGION_GRID_PROFILES",
     "Absent",
     "Add",
     "BitEnum",
@@ -52,11 +62,14 @@ __all__ = [
     "FieldCodec",
     "FieldSpec",
     "FirmwareVersionWords",
+    "GridInferenceResult",
     "Narrow",
     "Overlay",
     "OverlayOp",
     "PackedTime",
     "RawU16",
+    "RegionGridProfile",
+    "RegisterGridReadings",
     "RegisterSpace",
     "Replace",
     "RiskClass",
@@ -65,8 +78,11 @@ __all__ = [
     "U32LE",
     "WriteAuthorization",
     "WritePolicy",
+    "country_from_timezone",
     "decode_firmware_words",
     "extract_firmware_line",
+    "get_region_grid_profile",
+    "infer_grid_configuration",
     "parse_firmware_version_words",
     "resolve_profile",
 ]
