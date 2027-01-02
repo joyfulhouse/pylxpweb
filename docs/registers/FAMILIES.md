@@ -27,15 +27,14 @@ Much of the other agreement rests on protocol tables. The EG4 and Lux Power tabl
 | differs | Evidence from this family contradicts the hybrids. |
 | absent | A decoded firmware image of this family does not implement the address. |
 
-## Inheritance rule
+## Inheritance rule (v4 baseline + overlay policy)
 
-1. A register with no evidence of its own may take the hybrid **location**, labelled `family-inferred`. Its grade does not change.
-2. **Encoding** may be inherited in the same way, except for any power, current or frequency setting. Those need a reading or a table from the family; until then they are `open`. H66, H74, H82, H103, H115, H134, H176, H177, I81, I82 and I98 show why: their tables or units differ.
-3. **Meaning** is never inherited for modes or bit fields.
-4. **An inherited label never permits a write.** Accepted ranges differ even where the address and unit agree: H158 takes 384-570 on the XP models and 400-570 on FAAB-27.
-5. A label is replaced, in either direction, by a firmware trace or by one nonzero reading with a second source that is not computed from it. A 0, a default or a value the library derives is not enough. The new label covers that firmware line only.
-6. Evidence from one off-grid firmware line (CEAA, CCAA, CHAA) is not proof for the others. But if one line is `open`, `absent` or `differs`, the others may not inherit the hybrid decode until they are checked.
-7. Nothing is inherited to or from a GridBOSS.
+1. **Baseline inheritance:** Inverter positions, encodings, meanings, and reviewed `ROUTINE` operations inherit from the canonical inverter baseline (covering both FC04 input and FC03/FC06 holding registers). Record inherited research claims as `family-inferred` where appropriate — inheritance never raises a research evidence grade.
+2. **Targeted overlays:** Apply any proven difference to the exact property it changes. A unit/scale override (`H66`, `H177`, `H115`, `H134`, `I81`/`I82`/`I98`) leaves location intact; an absent write handler leaves a reader intact; a repurposed address (`I21`, `I22`, `I123`–`I126`, `I131`, `I132`) masks its baseline meaning on that overlay only.
+3. **Granular writability:** Keeping an honest research grade (`family-inferred` / `vendor-documented`) never by itself forbids a reviewed `ROUTINE` baseline write. Restrict or refuse a write only where concrete evidence shows a conflict, disputed unit/enum (`H20`, `H66` on off-grid), absent handler (`H233` on `CEAA`), or a danger-list side effect (`H11`, `H112`, `H0`, `H90`/`H91`, `H225`).
+4. **Scoped conflicts:** A conflict or absence on one firmware line (`CEAA`, `CCAA`, `CHAA`, `EAAB`, `FAAB`) constrains matching devices and indistinguishable candidates for *that specific register* — never neighboring registers or unrelated controls.
+5. **Evidence updates:** Replace a label in either direction with a firmware trace, a corroborated nonzero reading, or an owner before/after/restore capture (e.g. `eg4_web_monitor#893`). Evidence covers the firmware line and type code unless a report shows a version-specific difference.
+6. **Separate device kinds:** Nothing is inherited to or from a MID device (EG4 GridBOSS / Luxpower PowerHub, `H19 == 50` / `deviceType == 9`). Batteries use their own separate register schema.
 
 No entry was raised because of this rule. The off-grid entries that did move up have their own evidence and are marked `owner-reported`.
 
@@ -169,4 +168,4 @@ Entries graded below the hybrid one although nothing contradicts them:
 
 ## Rebuilding
 
-`uv run python scripts/compare_register_families.py` rebuilds the YAML and the tables above; `--check` reports whether they are current. Judgements that need a person are in `JUDGED` in that script.
+`uv run python scripts/compare_register_families.py` rebuilds the YAML and the tables above from `register-map.yaml`; `--check` reports whether they are current. (If rebuilding `register-map.yaml` first on a fresh clone, see `REGISTERS.md` for fetching the source PR refs.) Judgements that need a person are in `JUDGED` in that script.

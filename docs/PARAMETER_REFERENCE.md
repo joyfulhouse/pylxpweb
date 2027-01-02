@@ -202,7 +202,7 @@ response = await client.control_function_parameter(
 #### Set to Standby
 - **Function Name**: `FUNC_SET_TO_STANDBY`
 - **Type**: Boolean Function
-- **Values**: True (standby) / False (normal)
+- **Values**: `True` (normal operation / powered on) / `False` (standby mode) — note the inverted API polarity (`enable=True` means Normal, `enable=False` means Standby; see `endpoints/control.py`)
 - **Purpose**: Switch between Normal and Standby operating modes
 
 #### Grid Peak Shaving Enable

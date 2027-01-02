@@ -4,7 +4,7 @@
 two independent maps ([#449](https://github.com/joyfulhouse/pylxpweb/pull/449) by Codex, [#450](https://github.com/joyfulhouse/pylxpweb/pull/450) by Opus) and two sets of live, read-only observations ([#452](https://github.com/joyfulhouse/pylxpweb/pull/452) by Codex, [#454](https://github.com/joyfulhouse/pylxpweb/pull/454) by Opus).
 #454 also has a static analysis of four firmware images: FAAB-27 (hybrids), CEAA-05 (12000XP), CCAA-xx15 (6000XP) and IAAB-16 (GridBOSS).
 
-Use it for reference. Do not generate controls or polling plans from it: no entry says that a write is safe.
+Use this dataset as the graded research archive. Research grades describe evidence strength independently of runtime access policy (see [FAMILIES.md](FAMILIES.md) and the v4 architecture specification in `eg4_web_monitor/docs/v4/`). Do not blindly generate unsafe or unvalidated writes from ungraded entries — every runtime write still enforces limits, device-kind checks, and danger-list guards.
 
 - **H20 is unresolved, and writes to it stay refused.** See [below](#h20).
 - **Live evidence comes from one site:** an 18KPV, a FlexBOSS21 and a GridBOSS, one firmware version each. For other models there are only owner reports: five registers and one bit on 12000XP and 6000XP units, and the low byte of H20 on an LXP-LB-BR.
@@ -156,4 +156,10 @@ The table describes version 0.10.0b24. Fixes: H68-H73 in [#458](https://github.c
 
 ## Rebuilding
 
-`uv run python scripts/consolidate_register_map.py` rebuilds the YAML and the coverage table from the pinned commits of the four PRs. `--check` reports whether they are current. Hand decisions are in `OVERRIDES` in that script.
+On a fresh clone, first fetch the four research PR refs:
+
+```bash
+git fetch origin refs/pull/449/head refs/pull/450/head refs/pull/452/head refs/pull/454/head
+```
+
+Then run `uv run python scripts/consolidate_register_map.py` to rebuild the YAML and coverage table from the pinned commits (`--check` reports whether they are current). Hand decisions are in `OVERRIDES` in that script.

@@ -2262,8 +2262,10 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             True if successful
 
         Example:
-            >>> # Set register 21 bit 9 to enable (standby off)
-            >>> await inverter.write_parameters({21: 512})  # Bit 9 set
+            >>> # Write a scalar holding register (e.g. on-grid SOC cutoff = 20%).
+            >>> # WARNING: Never write raw integers to bitfield registers (21, 110,
+            >>> # 179, 233) without read-modify-write — use named setters instead.
+            >>> await inverter.write_parameters({105: 20})
         """
         if self._transport is not None:
             # Use transport for direct register writes

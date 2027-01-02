@@ -852,7 +852,7 @@ serialNum=1234567890&function=quickCharge&value=1
 **Supported Functions**:
 - `quickCharge` - Enable/disable quick battery charging
 - `batteryBackup` - Enable/disable EPS (Emergency Power Supply) mode
-- `operatingMode` - Switch between Normal (0) and Standby (1) modes
+- `operatingMode` (`FUNC_SET_TO_STANDBY` via `remoteSet/write` / `control_function`) - Switch between Normal (`True`/`1` = Normal operation) and Standby (`False`/`0` = Standby) modes. See `docs/luxpower-api.yaml` for the canonical endpoint schema.
 
 **Response**:
 ```json

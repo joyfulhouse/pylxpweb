@@ -36,9 +36,9 @@ Run everything in your browser using GitHub Codespaces:
 
 1. Click the button above (requires free GitHub account)
 2. Wait ~1 minute for the environment to start
-3. In the terminal that appears, run:
+3. In the terminal that appears, run (sanitization is on by default — always keep it enabled for public issues):
    ```
-   pylxpweb-collect -u YOUR_EMAIL -p YOUR_PASSWORD
+   pylxpweb-collect -u YOUR_EMAIL -p YOUR_PASSWORD --sanitize
    ```
 4. Download the generated zip file from the file explorer on the left
 
@@ -65,7 +65,7 @@ If you prefer to install Python, continue with the steps below.
    ```
    python3 --version
    ```
-3. If you see a version number like "Python 3.12.0", you're good to go!
+3. If you see a version number like "Python 3.13.0" or higher (`pylxpweb` requires Python >= 3.13), you're good to go!
 4. If not, go to https://www.python.org/downloads/ and download the Mac installer
 
 ### Linux
