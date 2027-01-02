@@ -14,8 +14,10 @@ import json
 import logging
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 from importlib import resources
 from typing import Any, Literal
+from urllib.parse import urlparse
 
 import aiohttp
 
@@ -24,6 +26,8 @@ _LOGGER = logging.getLogger(__name__)
 _DEFAULT_CATALOG_BASE_URL = (
     "https://raw.githubusercontent.com/joyfulhouse/pylxpweb/v4/src/pylxpweb/catalog"
 )
+_MAX_CATALOG_BYTES = 1_048_576  # 1 MiB safety cap on remote catalog JSON payloads
+_LOCAL_HTTP_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 
 _FW_STRING_RE = re.compile(r"^([A-Za-z]{4})-([0-9A-Fa-f]{4,6})$")
 
@@ -203,12 +207,20 @@ class DeviceCatalog:
                 )
             self._releases[ch_id] = tuple(rels)
 
-    @classmethod
-    def bundled(cls) -> DeviceCatalog:
-        """Load the catalog bundled inside the installed ``pylxpweb`` wheel."""
+    @staticmethod
+    @lru_cache(maxsize=1)
+    def _bundled_payloads() -> tuple[dict[str, Any], dict[str, Any]]:
+        """Load and cache bundled JSON payloads from the installed wheel."""
         pkg = resources.files("pylxpweb.catalog")
         devices_payload = json.loads((pkg / "devices.json").read_text(encoding="utf-8"))
         firmware_payload = json.loads((pkg / "firmware_releases.json").read_text(encoding="utf-8"))
+        return devices_payload, firmware_payload
+
+    @classmethod
+    @lru_cache(maxsize=1)
+    def bundled(cls) -> DeviceCatalog:
+        """Load and memoize the catalog bundled inside the installed ``pylxpweb`` wheel."""
+        devices_payload, firmware_payload = cls._bundled_payloads()
         return cls(devices_payload, firmware_payload)
 
     @property
@@ -366,6 +378,19 @@ class DeviceCatalog:
         )
 
 
+def _validate_catalog_base_url(base_url: str) -> str:
+    """Ensure remote catalog URLs use HTTPS (allowing HTTP only on loopback for tests)."""
+    cleaned = base_url.strip().rstrip("/")
+    parsed = urlparse(cleaned)
+    if parsed.scheme == "https" and parsed.netloc:
+        return cleaned
+    if parsed.scheme == "http" and (parsed.hostname or "").lower() in _LOCAL_HTTP_HOSTS:
+        return cleaned
+    raise ValueError(
+        f"Catalog base_url must use https:// (or loopback http:// for tests), got {base_url!r}"
+    )
+
+
 class CatalogClient:
     """Offline-first catalog loader with optional ETag-cached GitHub JSON refresh."""
 
@@ -375,13 +400,20 @@ class CatalogClient:
         session: aiohttp.ClientSession | None = None,
         base_url: str = _DEFAULT_CATALOG_BASE_URL,
         timeout_seconds: float = 15.0,
+        max_bytes: int = _MAX_CATALOG_BYTES,
     ) -> None:
         self._session = session
-        self._base_url = base_url.rstrip("/")
+        self._base_url = _validate_catalog_base_url(base_url)
         self._timeout = aiohttp.ClientTimeout(total=timeout_seconds)
+        self._max_bytes = max_bytes
+        bundled_devices, bundled_fw = DeviceCatalog._bundled_payloads()
         self._catalog = DeviceCatalog.bundled()
         self._etags: dict[str, str] = {}
-        self._raw_cache: dict[str, dict[str, Any]] = {}
+        # Seed raw cache from bundled payloads so single-file 200 + 304 updates work.
+        self._raw_cache: dict[str, dict[str, Any]] = {
+            "devices.json": bundled_devices,
+            "firmware_releases.json": bundled_fw,
+        }
 
     @property
     def catalog(self) -> DeviceCatalog:
@@ -397,6 +429,7 @@ class CatalogClient:
             return False
 
         updated = False
+        pending_cache = dict(self._raw_cache)
         for filename in ("devices.json", "firmware_releases.json"):
             url = f"{self._base_url}/{filename}"
             headers: dict[str, str] = {}
@@ -409,31 +442,37 @@ class CatalogClient:
                     if resp.status != 200:
                         _LOGGER.debug("Catalog fetch %s returned HTTP %s", url, resp.status)
                         return False
-                    payload = await resp.json(content_type=None)
+                    raw_bytes = await resp.content.read(self._max_bytes + 1)
+                    if len(raw_bytes) > self._max_bytes:
+                        _LOGGER.warning(
+                            "Ignoring oversized catalog payload from %s (> %d bytes)",
+                            url,
+                            self._max_bytes,
+                        )
+                        return False
+                    payload = json.loads(raw_bytes.decode("utf-8"))
                     if not isinstance(payload, dict) or payload.get("schema_version") != 1:
                         _LOGGER.warning("Ignoring invalid catalog payload from %s", url)
                         return False
                     etag = resp.headers.get("ETag")
                     if etag:
                         self._etags[filename] = etag
-                    self._raw_cache[filename] = payload
+                    pending_cache[filename] = payload
                     updated = True
-            except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+            except (aiohttp.ClientError, TimeoutError, UnicodeDecodeError, ValueError) as err:
                 _LOGGER.debug("Catalog refresh failed for %s: %s", url, err)
                 return False
 
-        if (
-            updated
-            and "devices.json" in self._raw_cache
-            and "firmware_releases.json" in self._raw_cache
-        ):
+        if updated:
             try:
-                self._catalog = DeviceCatalog(
-                    self._raw_cache["devices.json"],
-                    self._raw_cache["firmware_releases.json"],
+                new_catalog = DeviceCatalog(
+                    pending_cache["devices.json"],
+                    pending_cache["firmware_releases.json"],
                 )
             except (KeyError, TypeError, ValueError) as err:
                 _LOGGER.warning("Refusing malformed remote catalog update: %s", err)
                 return False
+            self._raw_cache = pending_cache
+            self._catalog = new_catalog
             return True
         return False

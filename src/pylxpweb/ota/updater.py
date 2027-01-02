@@ -240,7 +240,13 @@ class LocalOTAUpdater:
 
         retries_used = 0
 
-        async def _send_with_retry(frame: bytes, label: str, expected_func: OTAFunction) -> None:
+        async def _send_with_retry(
+            frame: bytes,
+            label: str,
+            expected_func: OTAFunction,
+            *,
+            expected_seq: int | None = None,
+        ) -> None:
             nonlocal retries_used
             last_error: str = "no reply"
             for attempt in range(max_retries):
@@ -257,7 +263,16 @@ class LocalOTAUpdater:
                             f"(expected 0x{int(expected_func):02X})"
                         )
                     else:
-                        return
+                        body = reply[32:-2]
+                        body_err = self._validate_reply_body(
+                            expected_func,
+                            body,
+                            component_type=plan.component_type,
+                            expected_seq=expected_seq,
+                        )
+                        if body_err is None:
+                            return
+                        last_error = body_err
                 if attempt + 1 < max_retries:
                     retries_used += 1
             raise OTATransportError(
@@ -277,15 +292,20 @@ class LocalOTAUpdater:
             )
 
         bytes_sent = 0
-        for idx, frame in enumerate(data_frames):
-            await _send_with_retry(frame, f"0x22 chunk seq={idx}", OTAFunction.DATA)
+        for idx, frame in enumerate(data_frames, start=1):
+            await _send_with_retry(
+                frame,
+                f"0x22 chunk seq={idx}",
+                OTAFunction.DATA,
+                expected_seq=idx,
+            )
             chunk_len = min(plan.chunk_size, total_bytes - bytes_sent)
             bytes_sent += chunk_len
             if on_progress is not None:
                 on_progress(
                     OTAProgress(
                         phase="data",
-                        chunks_sent=idx + 1,
+                        chunks_sent=idx,
                         total_chunks=total_chunks,
                         bytes_sent=bytes_sent,
                         total_bytes=total_bytes,
@@ -315,3 +335,42 @@ class LocalOTAUpdater:
             finish_frame_crc_ok=True,
             retries_used=retries_used,
         )
+
+    @staticmethod
+    def _validate_reply_body(
+        expected_func: OTAFunction,
+        body: bytes,
+        *,
+        component_type: OTAComponentType,
+        expected_seq: int | None = None,
+    ) -> str | None:
+        """Validate capture-verified ``0x21``/``0x22``/``0x23`` reply payloads.
+
+        Verified against 3,392 live capture frames (server0 S3):
+        - ``0x21`` reply: ``0x41`` (App) or ``0x01`` (Para) + ``0x01 0x00``
+        - ``0x22`` reply: ``status8`` (``0`` = NAK/retry) + ``seq16LE``
+        - ``0x23`` reply: ``0x01``
+        """
+        if expected_func == OTAFunction.INIT:
+            expected_comp = 0x41 if component_type == OTAComponentType.APP else 0x01
+            if len(body) < 3 or body[0] != expected_comp or body[1:3] != b"\x01\x00":
+                return (
+                    f"0x21 init rejected (reply body={body.hex()}, "
+                    f"expected {expected_comp:02x}0100)"
+                )
+            return None
+        if expected_func == OTAFunction.DATA:
+            if len(body) < 3:
+                return f"0x22 data reply too short ({len(body)} bytes)"
+            status = body[0]
+            reply_seq = int.from_bytes(body[1:3], "little")
+            if status == 0:
+                return f"0x22 chunk seq={reply_seq} NAK (status=0)"
+            if expected_seq is not None and reply_seq != expected_seq:
+                return f"0x22 reply seq mismatch (got {reply_seq}, expected {expected_seq})"
+            return None
+        if expected_func == OTAFunction.FINISH:
+            if len(body) < 1 or body[0] != 0x01:
+                return f"0x23 finish rejected (reply body={body.hex()}, expected 01)"
+            return None
+        return None

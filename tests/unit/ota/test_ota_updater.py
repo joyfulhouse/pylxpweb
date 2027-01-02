@@ -26,13 +26,23 @@ DONGLE = "BA12345678"
 INVERTER = "5412345678"
 
 
-def _make_ack(request: bytes) -> bytes:
-    """Build a valid CRC-16 reply matching the request's OTA function code."""
+def _make_ack(request: bytes, *, data_status: int = 1, seq_override: int | None = None) -> bytes:
+    """Build a capture-faithful CRC-16 reply matching the request's OTA function code."""
+    func = OTAFunction(request[21])
+    if func == OTAFunction.INIT:
+        body = bytes([0x41, 0x01, 0x00])  # App ACK per server0 S3 capture
+    elif func == OTAFunction.DATA:
+        req_seq = int.from_bytes(request[32:34], "little")
+        seq = req_seq if seq_override is None else seq_override
+        body = bytes([data_status & 0xFF]) + seq.to_bytes(2, "little")
+    else:
+        body = b"\x01"  # 0x23 Finish ACK per server0 S3 capture
     return encode_ota_envelope(
         dongle_serial=DONGLE,
         inverter_serial=INVERTER,
-        ota_func=OTAFunction(request[21]),
-        body=b"\x00",
+        ota_func=func,
+        body=body,
+        protocol_version=5,
         inner_addr=1,
     )
 
@@ -40,11 +50,19 @@ def _make_ack(request: bytes) -> bytes:
 class FakeOTATransport:
     """In-memory fake dongle transport for unit testing local OTA streaming."""
 
-    def __init__(self, *, fail_once_on_call: int | None = None, bad_crc_forever: bool = False):
+    def __init__(
+        self,
+        *,
+        fail_once_on_call: int | None = None,
+        nak_once_on_call: int | None = None,
+        bad_crc_forever: bool = False,
+    ):
         self.sent: list[bytes] = []
         self._fail_once_on_call = fail_once_on_call
+        self._nak_once_on_call = nak_once_on_call
         self._bad_crc_forever = bad_crc_forever
         self._failed_once = False
+        self._naked_once = False
 
     async def send_ota_frame(self, frame: bytes) -> bytes:
         idx = len(self.sent)
@@ -56,6 +74,9 @@ class FakeOTATransport:
         if self._fail_once_on_call == idx and not self._failed_once:
             self._failed_once = True
             raise TimeoutError("simulated WiFi dongle timeout")
+        if self._nak_once_on_call == idx and not self._naked_once:
+            self._naked_once = True
+            return _make_ack(frame, data_status=0)
         return _make_ack(frame)
 
 
@@ -168,3 +189,16 @@ class TestLocalOTAUpdater:
         with pytest.raises(OTATransportError, match="CRC-16"):
             await updater.execute(plan, transport=transport, dry_run=False, max_retries=2)
         assert len(transport.sent) == 2
+
+    @pytest.mark.asyncio
+    async def test_status_zero_data_nak_retries_and_recovers(self) -> None:
+        """Matches the 35 status-zero NAK retries observed in the 18kPV capture."""
+        updater = LocalOTAUpdater()
+        plan = _sample_plan()
+        transport = FakeOTATransport(nak_once_on_call=2)
+
+        result = await updater.execute(plan, transport=transport, dry_run=False, max_retries=3)
+
+        assert result.dry_run is False
+        assert result.retries_used == 1
+        assert len(transport.sent) == 6

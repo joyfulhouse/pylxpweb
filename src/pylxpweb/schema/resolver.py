@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 
 from pylxpweb.constants import (
     DEVICE_TYPE_CODE_GRIDBOSS,
@@ -172,12 +173,33 @@ def resolve_profile(
 ) -> DeviceProfile:
     """Resolve a frozen ``DeviceProfile`` from baseline + matching overlays + user override.
 
-    Resolution order (general -> specific, last writer wins):
-    1. Device kind baseline (``INVERTER_BASELINE`` or ``MID_BASELINE``)
-    2. Composite fingerprint (if H19 is 0, 44+FAAB, or 16390)
-    3. Declarative overlays sorted by ascending specificity
-    4. Explicit user ``DeviceOverride`` (family, grid_type, pv_string_count)
+    Memoized via an LRU cache keyed on all immutable inputs so repeated hot-path
+    lookups avoid rebuilding the ~80-field baseline dictionary.
     """
+    return _resolve_profile_cached(
+        kind=kind,
+        family=family,
+        type_code=type_code,
+        firmware_version=firmware_version,
+        hold_model_words=hold_model_words,
+        model_name=model_name,
+        override=override,
+        extra_overlays=extra_overlays,
+    )
+
+
+@lru_cache(maxsize=128)
+def _resolve_profile_cached(
+    *,
+    kind: DeviceKind | None = None,
+    family: InverterFamily | None = None,
+    type_code: int | None = None,
+    firmware_version: str | None = None,
+    hold_model_words: tuple[int, int] | None = None,
+    model_name: str | None = None,
+    override: DeviceOverride | None = None,
+    extra_overlays: tuple[Overlay, ...] = (),
+) -> DeviceProfile:
     # Determine device kind first (H19 == 50 is always MID, never inverter)
     resolved_kind = kind
     if resolved_kind is None:
