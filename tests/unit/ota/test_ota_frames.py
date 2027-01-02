@@ -10,9 +10,12 @@ from pylxpweb.ota import (
     OTAComponentType,
     OTADataFrame,
     OTAFunction,
+    OTAInitFrame,
     decode_ota_data_frame,
+    decode_ota_init_frame,
     encode_ota_data_frame,
     encode_ota_envelope,
+    encode_ota_init_frame,
     validate_ota_frame_crc,
     verify_image_sha256,
 )
@@ -65,6 +68,29 @@ class TestOTAFrameCodec:
         assert validate_ota_frame_crc(bytes(raw)) is False
         with pytest.raises(ValueError, match="CRC-16"):
             decode_ota_data_frame(bytes(raw))
+
+    @pytest.mark.parametrize(
+        ("portal_crc32", "expected_wire_hex"),
+        [
+            (0x3725146E, "6e142537"),  # FAAB-2727 App #252
+            (0x3D816BD4, "d46b813d"),  # Para375 #254 (18kPV)
+            (0x9634087F, "7f083496"),  # Para075 #253 (FlexBOSS21)
+        ],
+    )
+    def test_init_frame_encodes_portal_crc32_little_endian(
+        self, portal_crc32: int, expected_wire_hex: str
+    ) -> None:
+        init_obj = OTAInitFrame(
+            dongle_serial="BA12345678",
+            inverter_serial="1234567890",
+            portal_crc32=portal_crc32,
+        )
+        assert init_obj.digest_bytes.hex() == expected_wire_hex
+        raw = encode_ota_init_frame(init_obj)
+        assert raw[21] == 0x21
+        assert raw[32:-2].hex() == expected_wire_hex
+        assert validate_ota_frame_crc(raw) is True
+        assert decode_ota_init_frame(raw) == init_obj
 
     def test_init_and_finish_envelopes_validate_crc(self) -> None:
         init_raw = encode_ota_envelope(

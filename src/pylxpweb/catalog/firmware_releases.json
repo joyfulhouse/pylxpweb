@@ -37,21 +37,37 @@
               "role": "app",
               "name": "FAAB-27xx_20260330_App",
               "portal_record": 252,
+              "portal_crc32": "0x3725146e",
               "size": 351646,
               "sha256": "db8908362a9843fb9610b90dc753878c93526602108cbf023d6eea41993f2aa8",
               "arch": "arm-thumb2",
-              "load_address": "0x08010000"
+              "load_address": "0x08010000",
+              "encrypted": false
+            },
+            {
+              "role": "para_18kpv",
+              "name": "FAAB-xx27_Para375",
+              "portal_record": 254,
+              "portal_crc32": "0x3d816bd4",
+              "encrypted": false
+            },
+            {
+              "role": "para_flexboss21",
+              "name": "FAAB-xx27_Para075",
+              "portal_record": 253,
+              "portal_crc32": "0x9634087f",
+              "encrypted": false
             }
           ]
         },
         {
           "version": "FAAB-2A2B",
           "components": {"app": "2A", "param": "2B"},
-          "released": "2026-10-27",
+          "released": "2026-12-08",
           "availability": ["announced"],
           "encrypted": "unknown",
           "notes": {
-            "summary": "Smart-load time windows, per-window limits, charge/discharge resume settings.",
+            "summary": "Smart-load time windows, per-window limits, charge/discharge resume settings (published changelog; production HA still offers FAAB-2727).",
             "source_url": "https://res.solarcloudsystem.com:8443/"
           },
           "files": []
@@ -69,11 +85,11 @@
         {
           "version": "IAAB-1600",
           "components": {"app": "16", "param": "00"},
-          "released": "2025-10-01",
+          "released": "2025-09-29",
           "availability": ["announced", "offered", "observed"],
           "encrypted": "no",
           "notes": {
-            "summary": "GridBOSS / PowerHub production firmware.",
+            "summary": "GridBOSS / PowerHub production firmware (EG4_IAAB-16xx; appLocalUpdate #195 encryptedFirmware=false).",
             "source_url": "https://res.solarcloudsystem.com:8443/"
           },
           "files": []
@@ -89,13 +105,25 @@
       ],
       "releases": [
         {
+          "version": "ceaa-0507",
+          "components": {"app": "05", "param": "07"},
+          "released": "2025-04-01",
+          "availability": ["offered", "observed"],
+          "encrypted": "no",
+          "notes": {
+            "summary": "12000XP appLocalUpdate baseline (#188/#189, encryptedFirmware=false).",
+            "source_url": "https://res.solarcloudsystem.com:8443/"
+          },
+          "files": []
+        },
+        {
           "version": "ceaa-0608",
           "components": {"app": "06", "param": "08"},
           "released": "2026-01-15",
           "availability": ["announced", "offered", "observed"],
           "encrypted": "unknown",
           "notes": {
-            "summary": "12000XP / 15KXP stability release with encrypted firmware update support.",
+            "summary": "12000XP / 15KXP stability release.",
             "source_url": "https://res.solarcloudsystem.com:8443/"
           },
           "files": []
@@ -103,11 +131,11 @@
         {
           "version": "ceaa-0709",
           "components": {"app": "07", "param": "09"},
-          "released": "2026-07-01",
+          "released": "2026-03-02",
           "availability": ["announced", "offered", "observed"],
           "encrypted": "unknown",
           "notes": {
-            "summary": "12000XP / 15KXP firmware with expanded holding register controls (#893).",
+            "summary": "12000XP / 15KXP firmware (EG4_ceaa-0709, SNA_US_12K) with expanded holding register controls (#893).",
             "source_url": "https://res.solarcloudsystem.com:8443/"
           },
           "files": []
@@ -126,11 +154,11 @@
         {
           "version": "ccaa-1E1515",
           "components": {"third": "1E", "app": "15", "param": "15"},
-          "released": "2026-06-29",
+          "released": "2026-07-06",
           "availability": ["announced", "offered", "observed"],
           "encrypted": "unknown",
           "notes": {
-            "summary": "Bug fixes including EPS output interruption mitigation and encrypted OTA support.",
+            "summary": "6000XP DEFAULT release (listed as literal EG4_ceaa-1E1515 in EG4 changelog for SNA_US_6000); EPS output interruption fixes.",
             "source_url": "https://res.solarcloudsystem.com:8443/"
           },
           "files": []
