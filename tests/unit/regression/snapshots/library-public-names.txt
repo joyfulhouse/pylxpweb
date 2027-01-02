@@ -63,6 +63,35 @@ APINamespace.forecasting = property
 APINamespace.export = property
 APINamespace.firmware = property
 
+[pylxpweb.batteries]
+CapacityConsistencyResult = from pylxpweb.batteries.validation
+check_bank_capacity_consistency = from pylxpweb.batteries.validation
+sanitize_bank_serials = from pylxpweb.batteries.validation
+validate_battery_serial = from pylxpweb.batteries.validation
+BatteryProtocol = from pylxpweb.battery_protocols.base
+detect_protocol = from pylxpweb.battery_protocols.detection
+EG4MasterProtocol = from pylxpweb.battery_protocols.eg4_master
+MasterReconstruction = instance of TypeAliasType
+EG4SlaveProtocol = from pylxpweb.battery_protocols.eg4_slave
+BatteryModbusTransport = from pylxpweb.transports.battery_modbus
+BusMasterReconstruction = instance of TypeAliasType
+BatteryBankData = from pylxpweb.transports.data
+BatteryData = from pylxpweb.transports.data
+__all__ = BatteryBankData BatteryData BatteryModbusTransport BatteryProtocol BusMasterReconstruction CapacityConsistencyResult EG4MasterProtocol EG4SlaveProtocol MasterReconstruction check_bank_capacity_consistency detect_protocol sanitize_bank_serials validate_battery_serial
+
+[pylxpweb.batteries.validation]
+validate_battery_serial = function (serial: 'str | None', *, seen_serials: 'set[str] | None' = None) -> 'str | None'
+sanitize_bank_serials = function (batteries: 'list[BatteryData]') -> 'dict[int, str | None]'
+CapacityConsistencyResult = class(object)
+CapacityConsistencyResult.__init__ = method (self, consistent: 'bool', expected_full_mod_65536: 'int | None', observed_reg27: 'int | None', master_reconstructed: 'BatteryData', reconstruction_outcome: 'MasterReconstruction', reason: 'str') -> None
+CapacityConsistencyResult.consistent = field bool
+CapacityConsistencyResult.expected_full_mod_65536 = field int | None
+CapacityConsistencyResult.observed_reg27 = field int | None
+CapacityConsistencyResult.master_reconstructed = field BatteryData
+CapacityConsistencyResult.reconstruction_outcome = field MasterReconstruction
+CapacityConsistencyResult.reason = field str
+check_bank_capacity_consistency = function (master_raw_regs: 'dict[int, int]', master_data: 'BatteryData', slave_data: 'list[BatteryData]', *, protocol: 'EG4MasterProtocol | None' = None) -> 'CapacityConsistencyResult'
+
 [pylxpweb.battery_protocols]
 BatteryProtocol = from pylxpweb.battery_protocols.base
 BatteryRegister = from pylxpweb.battery_protocols.base
@@ -117,6 +146,65 @@ EG4SlaveProtocol.name = 'eg4_slave'
 EG4SlaveProtocol.register_blocks = tuple of 2, sha256 d618305a0a36, [BatteryRegisterBlock(start=0, count=39, registers=[BatteryRegister(address=0, n...
 EG4SlaveProtocol.decode = method (self, raw_regs: 'dict[int, int]', battery_index: 'int' = 0) -> 'BatteryData'
 
+[pylxpweb.catalog]
+CatalogClient = from pylxpweb.catalog.resolver
+CatalogDevice = from pylxpweb.catalog.resolver
+DeviceCatalog = from pylxpweb.catalog.resolver
+FirmwareCheckResult = from pylxpweb.catalog.resolver
+FirmwareRelease = from pylxpweb.catalog.resolver
+__all__ = CatalogClient CatalogDevice DeviceCatalog FirmwareCheckResult FirmwareRelease
+
+[pylxpweb.catalog.resolver]
+CatalogDevice = class(object)
+CatalogDevice.matches = method (self, *, type_code: 'int | None', fw_prefix: 'str | None', power_rating: 'int | None' = None, h0: 'int | None' = None, h1: 'int | None' = None) -> 'tuple[bool, int]'
+CatalogDevice.__init__ = method (self, id: 'str', kind: "Literal['inverter', 'mid', 'battery']", brand: 'str', model: 'str', aliases: 'tuple[str, ...]', family: 'str | None', grid_type: 'str', pv_string_count: 'int', type_codes: 'frozenset[int]', fw_prefixes: 'frozenset[str]', power_ratings: 'frozenset[int]' = <factory>, h0_values: 'frozenset[int]' = <factory>, h1_values: 'frozenset[int]' = <factory>, firmware_channel: 'str | None' = None, notes: 'str' = '') -> None
+CatalogDevice.id = field str
+CatalogDevice.kind = field Literal['inverter', 'mid', 'battery']
+CatalogDevice.brand = field str
+CatalogDevice.model = field str
+CatalogDevice.aliases = field tuple[str, ...]
+CatalogDevice.family = field str | None
+CatalogDevice.grid_type = field str
+CatalogDevice.pv_string_count = field int
+CatalogDevice.type_codes = field frozenset[int]
+CatalogDevice.fw_prefixes = field frozenset[str]
+CatalogDevice.power_ratings = field frozenset[int]
+CatalogDevice.h0_values = field frozenset[int]
+CatalogDevice.h1_values = field frozenset[int]
+CatalogDevice.firmware_channel = field str | None = None
+CatalogDevice.notes = field str = ''
+FirmwareRelease = class(object)
+FirmwareRelease.is_offered = property
+FirmwareRelease.__init__ = method (self, channel_id: 'str', version: 'str', components: 'dict[str, int]', released: 'str | None', availability: 'frozenset[str]', encrypted: 'str' = 'unknown', summary: 'str' = '', source_url: 'str | None' = None, file_sha256s: 'tuple[str, ...]' = ()) -> None
+FirmwareRelease.channel_id = field str
+FirmwareRelease.version = field str
+FirmwareRelease.components = field dict[str, int]
+FirmwareRelease.released = field str | None
+FirmwareRelease.availability = field frozenset[str]
+FirmwareRelease.encrypted = field str = 'unknown'
+FirmwareRelease.summary = field str = ''
+FirmwareRelease.source_url = field str | None = None
+FirmwareRelease.file_sha256s = field tuple[str, ...] = []
+FirmwareCheckResult = class(object)
+FirmwareCheckResult.__init__ = method (self, state: "Literal['update', 'current', 'unknown']", installed_version: 'str | None', latest_version: 'str | None' = None, release: 'FirmwareRelease | None' = None, reason: 'str' = '') -> None
+FirmwareCheckResult.state = field Literal['update', 'current', 'unknown']
+FirmwareCheckResult.installed_version = field str | None
+FirmwareCheckResult.latest_version = field str | None = None
+FirmwareCheckResult.release = field FirmwareRelease | None = None
+FirmwareCheckResult.reason = field str = ''
+DeviceCatalog = class(object)
+DeviceCatalog.__init__ = method (self, devices_payload: 'dict[str, Any]', firmware_payload: 'dict[str, Any]') -> 'None'
+DeviceCatalog.bundled = classmethod (cls) -> 'DeviceCatalog'
+DeviceCatalog.devices = property
+DeviceCatalog.channels = property
+DeviceCatalog.get_device_by_id = method (self, device_id: 'str') -> 'CatalogDevice | None'
+DeviceCatalog.resolve_device = method (self, *, type_code: 'int | None', firmware_version: 'str | None' = None, power_rating: 'int | None' = None, h0: 'int | None' = None, h1: 'int | None' = None) -> 'CatalogDevice | None'
+DeviceCatalog.check_firmware_update = method (self, *, firmware_version: 'str | None', type_code: 'int | None' = None, channel_id: 'str | None' = None, holding_words: 'dict[int, int] | None' = None) -> 'FirmwareCheckResult'
+CatalogClient = class(object)
+CatalogClient.__init__ = method (self, *, session: 'aiohttp.ClientSession | None' = None, base_url: 'str' = 'https://raw.githubusercontent.com/joyfulhouse/pylxpweb/main/src/pylxpweb/catalog', timeout_seconds: 'float' = 15.0, max_bytes: 'int' = 1048576) -> 'None'
+CatalogClient.catalog = property
+CatalogClient.refresh = async method (self) -> 'bool'
+
 [pylxpweb.client]
 LuxpowerClient = class(object)
 LuxpowerClient.__init__ = method (self, username: 'str', password: 'str', *, base_url: 'str' = 'https://monitor.eg4electronics.com', verify_ssl: 'bool' = True, timeout: 'int' = 30, session: 'aiohttp.ClientSession | None' = None, iana_timezone: 'str | None' = None) -> 'None'
@@ -135,6 +223,7 @@ LuxpowerClient.api_requests_last_hour = property
 LuxpowerClient.api_peak_rate_per_hour = property
 LuxpowerClient.api_requests_today = property
 LuxpowerClient.clear_cache = method (self) -> 'None'
+LuxpowerClient.clear_volatile_caches = method (self) -> 'int'
 LuxpowerClient.invalidate_cache_for_device = method (self, serial_num: 'str') -> 'None'
 LuxpowerClient.cache_stats = property
 LuxpowerClient.login = async method (self, _retry_count: 'int' = 0) -> 'LoginResponse'
@@ -2173,6 +2262,9 @@ BaseInverter.features = property
 BaseInverter.model_family = property
 BaseInverter.device_type_code = property
 BaseInverter.grid_type = property
+BaseInverter.apply_device_override = method (self, override: 'Any | None') -> 'Any'
+BaseInverter.get_profile = method (self) -> 'Any'
+BaseInverter.authorize_write = method (self, key: 'str', value: 'Any', *, current_raw: 'int | None' = None, allow_opt_in: 'bool' = False) -> 'Any'
 BaseInverter.power_rating_kw = property
 BaseInverter.is_us_version = property
 BaseInverter.supports_split_phase = property
@@ -2284,6 +2376,9 @@ MIDDevice.set_ac_couple_end_soc = async method (self, port: 'int', percent: 'int
 MIDDevice.set_smart_load_grid_on = async method (self, port: 'int', enable: 'bool') -> 'bool'
 MIDDevice.to_device_info = method (self) -> 'DeviceInfo'
 MIDDevice.to_entities = method (self) -> 'list[Entity]'
+MIDDevice.apply_device_override = method (self, override: 'Any | None') -> 'Any'
+MIDDevice.get_profile = method (self) -> 'Any'
+MIDDevice.authorize_write = method (self, key: 'str', value: 'Any', *, current_raw: 'int | None' = None, allow_opt_in: 'bool' = False) -> 'Any'
 
 [pylxpweb.devices.models]
 DeviceInfo = class(BaseModel)
@@ -2378,7 +2473,7 @@ Station.refresh_all_data = async method (self) -> 'None'
 Station.get_total_production = async method (self) -> 'dict[str, float]'
 Station.to_device_info = method (self) -> 'DeviceInfo'
 Station.to_entities = method (self) -> 'list[Entity]'
-Station.load = classmethod (cls, client: 'LuxpowerClient', plant_id: 'int') -> 'Station'
+Station.load = classmethod (cls, client: 'LuxpowerClient', plant_id: 'int', *, warm_caches: 'bool' = True) -> 'Station'
 Station.load_all = classmethod (cls, client: 'LuxpowerClient') -> 'list[Station]'
 Station.from_local_discovery = classmethod (cls, configs: 'list[TransportConfig]', *, station_name: 'str' = 'Local Station', plant_id: 'int' = 0, timezone_str: 'str' = 'UTC') -> 'Station'
 Station.set_daylight_saving_time = async method (self, enabled: 'bool') -> 'bool'
@@ -3328,6 +3423,131 @@ MonthlyEnergyHistory.year = model field <class 'int'>
 MonthlyEnergyHistory.month = model field <class 'int'>
 MonthlyEnergyHistory.days = model field list[pylxpweb.models.DailyEnergyHistoryEntry]
 
+[pylxpweb.ota]
+OTAComponentType = from pylxpweb.ota.frames
+OTADataFrame = from pylxpweb.ota.frames
+OTAFinishFrame = from pylxpweb.ota.frames
+OTAFunction = from pylxpweb.ota.frames
+OTAInitFrame = from pylxpweb.ota.frames
+decode_ota_data_frame = from pylxpweb.ota.frames
+decode_ota_finish_frame = from pylxpweb.ota.frames
+decode_ota_init_frame = from pylxpweb.ota.frames
+encode_ota_data_frame = from pylxpweb.ota.frames
+encode_ota_envelope = from pylxpweb.ota.frames
+encode_ota_finish_frame = from pylxpweb.ota.frames
+encode_ota_init_frame = from pylxpweb.ota.frames
+validate_ota_frame_crc = from pylxpweb.ota.frames
+verify_image_sha256 = from pylxpweb.ota.frames
+DEFAULT_OTA_BASE_ADDRESS = 134217728
+DEFAULT_OTA_CHUNK_SIZE = 1024
+LocalOTAUpdater = from pylxpweb.ota.updater
+OTAError = from pylxpweb.ota.updater
+OTAImagePlan = from pylxpweb.ota.updater
+OTAIntegrityError = from pylxpweb.ota.updater
+OTAProgress = from pylxpweb.ota.updater
+OTAResult = from pylxpweb.ota.updater
+OTATransportError = from pylxpweb.ota.updater
+OTATransportProtocol = from pylxpweb.ota.updater
+OTAUnsupportedImageError = from pylxpweb.ota.updater
+__all__ = DEFAULT_OTA_BASE_ADDRESS DEFAULT_OTA_CHUNK_SIZE LocalOTAUpdater OTAComponentType OTADataFrame OTAError OTAFinishFrame OTAFunction OTAImagePlan OTAInitFrame OTAIntegrityError OTAProgress OTAResult OTATransportError OTATransportProtocol OTAUnsupportedImageError decode_ota_data_frame decode_ota_finish_frame decode_ota_init_frame encode_ota_data_frame encode_ota_envelope encode_ota_finish_frame encode_ota_init_frame validate_ota_frame_crc verify_image_sha256
+
+[pylxpweb.ota.frames]
+OTAFunction = class(IntEnum)
+OTAFunction.INIT = 33
+OTAFunction.DATA = 34
+OTAFunction.FINISH = 35
+OTAComponentType = class(IntEnum)
+OTAComponentType.PARA = 2
+OTAComponentType.APP = 66
+OTAInitFrame = class(object)
+OTAInitFrame.digest_bytes = property
+OTAInitFrame.__init__ = method (self, dongle_serial: 'str', inverter_serial: 'str', portal_crc32: 'int', tag: 'bytes' = b'EAA1', chunk_count: 'int' = 0, protocol_version: 'int' = 1, inner_addr: 'int' = 0) -> None
+OTAInitFrame.dongle_serial = field str
+OTAInitFrame.inverter_serial = field str
+OTAInitFrame.portal_crc32 = field int
+OTAInitFrame.tag = field bytes = b'EAA1'
+OTAInitFrame.chunk_count = field int = 0
+OTAInitFrame.protocol_version = field int = 1
+OTAInitFrame.inner_addr = field int = 0
+OTAFinishFrame = class(object)
+OTAFinishFrame.digest_bytes = property
+OTAFinishFrame.__init__ = method (self, dongle_serial: 'str', inverter_serial: 'str', chunk_count: 'int', portal_crc32: 'int', marker: 'int' = 2, protocol_version: 'int' = 1, inner_addr: 'int' = 0) -> None
+OTAFinishFrame.dongle_serial = field str
+OTAFinishFrame.inverter_serial = field str
+OTAFinishFrame.chunk_count = field int
+OTAFinishFrame.portal_crc32 = field int
+OTAFinishFrame.marker = field int = 2
+OTAFinishFrame.protocol_version = field int = 1
+OTAFinishFrame.inner_addr = field int = 0
+OTADataFrame = class(object)
+OTADataFrame.advertised_length = property
+OTADataFrame.__init__ = method (self, dongle_serial: 'str', inverter_serial: 'str', seq: 'int', component_type: 'OTAComponentType', address: 'int', payload: 'bytes', protocol_version: 'int' = 1, inner_addr: 'int' = 0) -> None
+OTADataFrame.dongle_serial = field str
+OTADataFrame.inverter_serial = field str
+OTADataFrame.seq = field int
+OTADataFrame.component_type = field OTAComponentType
+OTADataFrame.address = field int
+OTADataFrame.payload = field bytes
+OTADataFrame.protocol_version = field int = 1
+OTADataFrame.inner_addr = field int = 0
+validate_ota_frame_crc = function (frame: 'bytes') -> 'bool'
+encode_ota_envelope = function (*, dongle_serial: 'str', inverter_serial: 'str', ota_func: 'OTAFunction', body: 'bytes', protocol_version: 'int' = 2, unit_addr: 'int' = 1, inner_addr: 'int' = 0) -> 'bytes'
+encode_ota_init_frame = function (frame: 'OTAInitFrame') -> 'bytes'
+decode_ota_init_frame = function (raw: 'bytes') -> 'OTAInitFrame'
+encode_ota_finish_frame = function (frame: 'OTAFinishFrame') -> 'bytes'
+decode_ota_finish_frame = function (raw: 'bytes') -> 'OTAFinishFrame'
+encode_ota_data_frame = function (frame: 'OTADataFrame') -> 'bytes'
+decode_ota_data_frame = function (raw: 'bytes') -> 'OTADataFrame'
+verify_image_sha256 = function (payload: 'bytes', expected_sha256: 'str') -> 'bool'
+
+[pylxpweb.ota.updater]
+DEFAULT_OTA_CHUNK_SIZE = 1024
+DEFAULT_OTA_BASE_ADDRESS = 134217728
+MAX_OTA_CHUNK_SIZE = 4096
+OTAError = class(Exception)
+OTAUnsupportedImageError = class(OTAError)
+OTAIntegrityError = class(OTAError)
+OTATransportError = class(OTAError)
+OTATransportProtocol = class(Protocol)
+OTATransportProtocol.send_ota_frame = async method (self, frame: 'bytes') -> 'bytes'
+OTATransportProtocol.__init__ = method (self, *args, **kwargs)
+OTAImagePlan = class(object)
+OTAImagePlan.__init__ = method (self, dongle_serial: 'str', inverter_serial: 'str', firmware_version: 'str', component_type: 'OTAComponentType', payload: 'bytes', portal_crc32: 'int', expected_sha256: 'str | None' = None, encrypted: 'bool' = False, base_address: 'int' = 134217728, chunk_size: 'int' = 1024, protocol_version: 'int' = 1, image_tag: 'bytes' = b'EAA1') -> None
+OTAImagePlan.dongle_serial = field str
+OTAImagePlan.inverter_serial = field str
+OTAImagePlan.firmware_version = field str
+OTAImagePlan.component_type = field OTAComponentType
+OTAImagePlan.payload = field bytes
+OTAImagePlan.portal_crc32 = field int
+OTAImagePlan.expected_sha256 = field str | None = None
+OTAImagePlan.encrypted = field bool = False
+OTAImagePlan.base_address = field int = 134217728
+OTAImagePlan.chunk_size = field int = 1024
+OTAImagePlan.protocol_version = field int = 1
+OTAImagePlan.image_tag = field bytes = b'EAA1'
+OTAProgress = class(object)
+OTAProgress.__init__ = method (self, phase: "Literal['init', 'data', 'finish']", chunks_sent: 'int', total_chunks: 'int', bytes_sent: 'int', total_bytes: 'int') -> None
+OTAProgress.phase = field Literal['init', 'data', 'finish']
+OTAProgress.chunks_sent = field int
+OTAProgress.total_chunks = field int
+OTAProgress.bytes_sent = field int
+OTAProgress.total_bytes = field int
+OTAResult = class(object)
+OTAResult.__init__ = method (self, dry_run: 'bool', firmware_version: 'str', component_type: 'OTAComponentType', total_chunks: 'int', total_bytes: 'int', frames_planned: 'int', init_frame_crc_ok: 'bool', finish_frame_crc_ok: 'bool', retries_used: 'int' = 0) -> None
+OTAResult.dry_run = field bool
+OTAResult.firmware_version = field str
+OTAResult.component_type = field OTAComponentType
+OTAResult.total_chunks = field int
+OTAResult.total_bytes = field int
+OTAResult.frames_planned = field int
+OTAResult.init_frame_crc_ok = field bool
+OTAResult.finish_frame_crc_ok = field bool
+OTAResult.retries_used = field int = 0
+LocalOTAUpdater = class(object)
+LocalOTAUpdater.validate_plan = staticmethod (plan: 'OTAImagePlan') -> 'None'
+LocalOTAUpdater.build_frames = method (self, plan: 'OTAImagePlan') -> 'tuple[bytes, list[bytes], bytes]'
+LocalOTAUpdater.execute = async method (self, plan: 'OTAImagePlan', *, transport: 'OTATransportProtocol | None' = None, dry_run: 'bool' = True, on_progress: 'Callable[[OTAProgress], None] | None' = None, max_retries: 'int' = 3) -> 'OTAResult'
+
 [pylxpweb.parameter_freshness]
 ParameterSource = instance of _LiteralGenericAlias
 parameter_register = function (key: 'str', source: 'ParameterSource') -> 'int | None'
@@ -3737,7 +3957,309 @@ MAX_SAFE_HOSTS = 4094
 parse_ip_range = function (ip_range: 'str') -> 'list[str]'
 estimate_scan_duration = function (host_count: 'int', ports_per_host: 'int', timeout: 'float', concurrency: 'int') -> 'float'
 
+[pylxpweb.schema]
+INVERTER_BASELINE = dict of 175, sha256 9882111e9cdc
+MID_BASELINE = dict of 14, sha256 f82013efe513
+REGION_GRID_PROFILES = dict of 58, sha256 71fdca07d750
+GridInferenceResult = from pylxpweb.schema.grid_inference
+RegionGridProfile = from pylxpweb.schema.grid_inference
+RegisterGridReadings = from pylxpweb.schema.grid_inference
+country_from_timezone = from pylxpweb.schema.grid_inference
+get_region_grid_profile = from pylxpweb.schema.grid_inference
+infer_grid_configuration = from pylxpweb.schema.grid_inference
+U32LE = from pylxpweb.schema.models
+Absent = from pylxpweb.schema.models
+Add = from pylxpweb.schema.models
+BitEnum = from pylxpweb.schema.models
+BitFlag = from pylxpweb.schema.models
+Choice = from pylxpweb.schema.models
+DeviceKind = from pylxpweb.schema.models
+DeviceOverride = from pylxpweb.schema.models
+DeviceProfile = from pylxpweb.schema.models
+EvidenceGrade = from pylxpweb.schema.models
+FieldCodec = instance of TypeAliasType
+FieldSpec = from pylxpweb.schema.models
+Narrow = from pylxpweb.schema.models
+Overlay = from pylxpweb.schema.models
+OverlayOp = instance of TypeAliasType
+PackedTime = from pylxpweb.schema.models
+RawU16 = from pylxpweb.schema.models
+RegisterSpace = from pylxpweb.schema.models
+Replace = from pylxpweb.schema.models
+RiskClass = from pylxpweb.schema.models
+ScaledInt = from pylxpweb.schema.models
+TwoBranchPowerFactor = from pylxpweb.schema.models
+WriteAuthorization = from pylxpweb.schema.models
+WritePolicy = from pylxpweb.schema.models
+OVERLAYS = tuple of 7, sha256 d0d1af357bf6, [Overlay(name='family:eg4_hybrid', kind=inverter, reason='Hybrid-specific input ...
+FirmwareVersionWords = from pylxpweb.schema.resolver
+decode_firmware_words = from pylxpweb.schema.resolver
+extract_firmware_line = from pylxpweb.schema.resolver
+parse_firmware_version_words = from pylxpweb.schema.resolver
+resolve_profile = from pylxpweb.schema.resolver
+__all__ = Absent Add BitEnum BitFlag Choice DeviceKind DeviceOverride DeviceProfile EvidenceGrade FieldCodec FieldSpec FirmwareVersionWords GridInferenceResult INVERTER_BASELINE MID_BASELINE Narrow OVERLAYS Overlay OverlayOp PackedTime REGION_GRID_PROFILES RawU16 RegionGridProfile RegisterGridReadings RegisterSpace Replace RiskClass ScaledInt TwoBranchPowerFactor U32LE WriteAuthorization WritePolicy country_from_timezone decode_firmware_words extract_firmware_line get_region_grid_profile infer_grid_configuration parse_firmware_version_words resolve_profile
+
+[pylxpweb.schema.baseline]
+INVERTER_BASELINE = same table as pylxpweb.schema.INVERTER_BASELINE
+MID_BASELINE = same table as pylxpweb.schema.MID_BASELINE
+
+[pylxpweb.schema.grid_inference]
+RegionGridProfile = class(object)
+RegionGridProfile.__init__ = method (self, country_code: 'str', default_grid_type: 'GridType', allowed_grid_types: 'frozenset[GridType]', nominal_voltages_v: 'tuple[int, ...]', nominal_frequencies_hz: 'tuple[int, ...]', mixed_voltage: 'bool' = False, notes: 'str' = '') -> None
+RegionGridProfile.country_code = field str
+RegionGridProfile.default_grid_type = field GridType
+RegionGridProfile.allowed_grid_types = field frozenset[GridType]
+RegionGridProfile.nominal_voltages_v = field tuple[int, ...]
+RegionGridProfile.nominal_frequencies_hz = field tuple[int, ...]
+RegionGridProfile.mixed_voltage = field bool = False
+RegionGridProfile.notes = field str = ''
+RegisterGridReadings = class(object)
+RegisterGridReadings.__init__ = method (self, grid_voltage_r: 'float | None' = None, grid_voltage_s: 'float | None' = None, grid_voltage_t: 'float | None' = None, grid_l1_voltage: 'float | None' = None, grid_l2_voltage: 'float | None' = None, grid_frequency: 'float | None' = None, eps_voltage_r: 'float | None' = None, eps_voltage_s: 'float | None' = None, eps_voltage_t: 'float | None' = None, eps_l1_voltage: 'float | None' = None, eps_l2_voltage: 'float | None' = None, eps_frequency: 'float | None' = None, parallel_master_slave: 'int' = 0) -> None
+RegisterGridReadings.grid_voltage_r = field float | None = None
+RegisterGridReadings.grid_voltage_s = field float | None = None
+RegisterGridReadings.grid_voltage_t = field float | None = None
+RegisterGridReadings.grid_l1_voltage = field float | None = None
+RegisterGridReadings.grid_l2_voltage = field float | None = None
+RegisterGridReadings.grid_frequency = field float | None = None
+RegisterGridReadings.eps_voltage_r = field float | None = None
+RegisterGridReadings.eps_voltage_s = field float | None = None
+RegisterGridReadings.eps_voltage_t = field float | None = None
+RegisterGridReadings.eps_l1_voltage = field float | None = None
+RegisterGridReadings.eps_l2_voltage = field float | None = None
+RegisterGridReadings.eps_frequency = field float | None = None
+RegisterGridReadings.parallel_master_slave = field int = 0
+GridInferenceResult = class(object)
+GridInferenceResult.__init__ = method (self, grid_type: 'GridType', nominal_voltage_v: 'int | None', nominal_frequency_hz: 'int | None', country_code: 'str | None', mixed_voltage_region: 'bool', confidence: "Literal['high', 'medium', 'low']", source: "Literal['user_override', 'registers_corroborated', 'registers_only', 'location_prior', 'device_default']", corroborated: 'bool', disagreement_note: 'str | None' = None) -> None
+GridInferenceResult.grid_type = field GridType
+GridInferenceResult.nominal_voltage_v = field int | None
+GridInferenceResult.nominal_frequency_hz = field int | None
+GridInferenceResult.country_code = field str | None
+GridInferenceResult.mixed_voltage_region = field bool
+GridInferenceResult.confidence = field Literal['high', 'medium', 'low']
+GridInferenceResult.source = field Literal['user_override', 'registers_corroborated', 'registers_only', 'location_prior', 'device_default']
+GridInferenceResult.corroborated = field bool
+GridInferenceResult.disagreement_note = field str | None = None
+REGION_GRID_PROFILES = same table as pylxpweb.schema.REGION_GRID_PROFILES
+country_from_timezone = function (time_zone: 'str | None') -> 'str | None'
+get_region_grid_profile = function (*, country_code: 'str | None' = None, time_zone: 'str | None' = None) -> 'RegionGridProfile | None'
+infer_grid_configuration = function (*, country_code: 'str | None' = None, time_zone: 'str | None' = None, readings: 'RegisterGridReadings | None' = None, device_default_grid_type: 'GridType | None' = None, user_override_grid_type: 'GridType | None' = None) -> 'GridInferenceResult'
+
+[pylxpweb.schema.models]
+DeviceKind = class(StrEnum)
+DeviceKind.INVERTER = inverter
+DeviceKind.MID = mid
+DeviceKind.BATTERY = battery
+RegisterSpace = class(StrEnum)
+RegisterSpace.HOLDING = holding
+RegisterSpace.INPUT = input
+RegisterSpace.BATTERY_INPUT = battery_input
+RiskClass = class(StrEnum)
+RiskClass.ROUTINE = routine
+RiskClass.DISRUPTIVE = disruptive
+RiskClass.INSTALLER = installer
+WritePolicy = class(StrEnum)
+WritePolicy.ALLOWED = allowed
+WritePolicy.OPT_IN = opt_in
+WritePolicy.READ_ONLY = read_only
+WritePolicy.ABSENT = absent
+WritePolicy.REFUSED = refused
+EvidenceGrade = class(StrEnum)
+EvidenceGrade.LIVE_CONFIRMED = live-confirmed
+EvidenceGrade.OWNER_REPORTED = owner-reported
+EvidenceGrade.FIRMWARE_PROVEN = firmware-proven
+EvidenceGrade.CLOUD_CORRELATED = cloud-correlated
+EvidenceGrade.VENDOR_DOCUMENTED = vendor-documented
+EvidenceGrade.INFERRED = inferred
+EvidenceGrade.REFUTED = refuted
+ScaledInt = class(object)
+ScaledInt.decode = method (self, raw: 'int') -> 'float | int'
+ScaledInt.encode = method (self, value: 'float | int') -> 'int'
+ScaledInt.__init__ = method (self, scale: 'float' = 1.0, unit: 'str' = '', signed: 'bool' = False) -> None
+ScaledInt.scale = field float = 1.0
+ScaledInt.unit = field str = ''
+ScaledInt.signed = field bool = False
+U32LE = class(object)
+U32LE.decode_words = method (self, low: 'int', high: 'int') -> 'float | int'
+U32LE.__init__ = method (self, scale: 'float' = 1.0, unit: 'str' = '') -> None
+U32LE.scale = field float = 1.0
+U32LE.unit = field str = ''
+PackedTime = class(object)
+PackedTime.decode = method (self, raw: 'int') -> 'tuple[int, int]'
+PackedTime.validate_raw = method (self, raw: 'int') -> 'bool'
+PackedTime.encode = method (self, hour: 'int', minute: 'int') -> 'int'
+PackedTime.__init__ = method (self) -> None
+BitFlag = class(object)
+BitFlag.decode = method (self, raw: 'int') -> 'bool'
+BitFlag.apply = method (self, current_word: 'int', value: 'bool') -> 'int'
+BitFlag.__init__ = method (self, bit: 'int', inverted: 'bool' = False) -> None
+BitFlag.bit = field int
+BitFlag.inverted = field bool = False
+BitEnum = class(object)
+BitEnum.mask = property
+BitEnum.decode = method (self, raw: 'int') -> 'int'
+BitEnum.apply = method (self, current_word: 'int', value: 'int') -> 'int'
+BitEnum.__init__ = method (self, start_bit: 'int', width: 'int', options: 'tuple[tuple[int, str], ...]' = ()) -> None
+BitEnum.start_bit = field int
+BitEnum.width = field int
+BitEnum.options = field tuple[tuple[int, str], ...] = []
+Choice = class(object)
+Choice.option_map = method (self) -> 'dict[int, str]'
+Choice.decode = method (self, raw: 'int') -> 'int'
+Choice.validate_raw = method (self, raw: 'int') -> 'bool'
+Choice.__init__ = method (self, options: 'tuple[tuple[int, str], ...]', low_byte_only: 'bool' = False) -> None
+Choice.options = field tuple[tuple[int, str], ...]
+Choice.low_byte_only = field bool = False
+TwoBranchPowerFactor = class(object)
+TwoBranchPowerFactor.decode = method (self, raw: 'int') -> 'float'
+TwoBranchPowerFactor.__init__ = method (self) -> None
+RawU16 = class(object)
+RawU16.decode = method (self, raw: 'int') -> 'int'
+RawU16.__init__ = method (self, unit: 'str' = '') -> None
+RawU16.unit = field str = ''
+FieldCodec = instance of TypeAliasType
+FieldSpec = class(object)
+FieldSpec.is_bitfield = property
+FieldSpec.validate_engineering_value = method (self, value: 'Any') -> 'tuple[bool, str | None]'
+FieldSpec.is_raw_plausible = method (self, raw: 'int') -> 'bool'
+FieldSpec.encode_word = method (self, value: 'Any', current_raw: 'int | None' = None) -> 'int'
+FieldSpec.__init__ = method (self, key: 'str', space: 'RegisterSpace', address: 'int', codec: 'FieldCodec', width_words: 'int' = 1, min_value: 'float | None' = None, max_value: 'float | None' = None, local_name: 'str | None' = None, portal_key: 'str | None' = None, risk: 'RiskClass' = <RiskClass.ROUTINE: 'routine'>, write_policy: 'WritePolicy' = <WritePolicy.READ_ONLY: 'read_only'>, grade: 'EvidenceGrade' = <EvidenceGrade.VENDOR_DOCUMENTED: 'vendor-documented'>, source: 'str' = '', restarts_device: 'bool' = False, cascades_to: 'tuple[int, ...]' = (), local_write_supported: 'bool' = True, cloud_write_supported: 'bool' = True, hazard_note: 'str' = '', absent: 'bool' = False) -> None
+FieldSpec.key = field str
+FieldSpec.space = field RegisterSpace
+FieldSpec.address = field int
+FieldSpec.codec = field FieldCodec
+FieldSpec.width_words = field int = 1
+FieldSpec.min_value = field float | None = None
+FieldSpec.max_value = field float | None = None
+FieldSpec.local_name = field str | None = None
+FieldSpec.portal_key = field str | None = None
+FieldSpec.risk = field RiskClass = routine
+FieldSpec.write_policy = field WritePolicy = read_only
+FieldSpec.grade = field EvidenceGrade = vendor-documented
+FieldSpec.source = field str = ''
+FieldSpec.restarts_device = field bool = False
+FieldSpec.cascades_to = field tuple[int, ...] = []
+FieldSpec.local_write_supported = field bool = True
+FieldSpec.cloud_write_supported = field bool = True
+FieldSpec.hazard_note = field str = ''
+FieldSpec.absent = field bool = False
+Replace = class(object)
+Replace.apply = method (self, spec: 'FieldSpec') -> 'FieldSpec'
+Replace.__init__ = method (self, address: 'int | None' = None, codec: 'FieldCodec | None' = None, min_value: 'float | None' = None, max_value: 'float | None' = None, write_policy: 'WritePolicy | None' = None, risk: 'RiskClass | None' = None, grade: 'EvidenceGrade | None' = None, source: 'str | None' = None, local_write_supported: 'bool | None' = None, cloud_write_supported: 'bool | None' = None, restarts_device: 'bool | None' = None, cascades_to: 'tuple[int, ...] | None' = None, hazard_note: 'str | None' = None) -> None
+Replace.address = field int | None = None
+Replace.codec = field FieldCodec | None = None
+Replace.min_value = field float | None = None
+Replace.max_value = field float | None = None
+Replace.write_policy = field WritePolicy | None = None
+Replace.risk = field RiskClass | None = None
+Replace.grade = field EvidenceGrade | None = None
+Replace.source = field str | None = None
+Replace.local_write_supported = field bool | None = None
+Replace.cloud_write_supported = field bool | None = None
+Replace.restarts_device = field bool | None = None
+Replace.cascades_to = field tuple[int, ...] | None = None
+Replace.hazard_note = field str | None = None
+Absent = class(object)
+Absent.apply = method (self, spec: 'FieldSpec') -> 'FieldSpec'
+Absent.__init__ = method (self, reason: 'str', grade: 'EvidenceGrade' = <EvidenceGrade.FIRMWARE_PROVEN: 'firmware-proven'>) -> None
+Absent.reason = field str
+Absent.grade = field EvidenceGrade = firmware-proven
+Narrow = class(object)
+Narrow.apply = method (self, spec: 'FieldSpec') -> 'FieldSpec'
+Narrow.__init__ = method (self, min_value: 'float | None' = None, max_value: 'float | None' = None, source: 'str | None' = None) -> None
+Narrow.min_value = field float | None = None
+Narrow.max_value = field float | None = None
+Narrow.source = field str | None = None
+Add = class(object)
+Add.__init__ = method (self, spec: 'FieldSpec') -> None
+Add.spec = field FieldSpec
+OverlayOp = instance of TypeAliasType
+Overlay = class(object)
+Overlay.specificity = property
+Overlay.matches = method (self, *, kind: 'DeviceKind', family: 'InverterFamily | None', type_code: 'int | None', firmware_line: 'str | None', firmware_version: 'str | None') -> 'bool'
+Overlay.__init__ = method (self, name: 'str', kind: 'DeviceKind', reason: 'str', source: 'str', families: 'frozenset[InverterFamily]' = frozenset(), type_codes: 'frozenset[int]' = frozenset(), firmware_lines: 'frozenset[str]' = frozenset(), firmware_versions: 'frozenset[str]' = frozenset(), operations: 'tuple[tuple[str, OverlayOp], ...]' = ()) -> None
+Overlay.name = field str
+Overlay.kind = field DeviceKind
+Overlay.reason = field str
+Overlay.source = field str
+Overlay.families = field frozenset[InverterFamily] = {}
+Overlay.type_codes = field frozenset[int] = {}
+Overlay.firmware_lines = field frozenset[str] = {}
+Overlay.firmware_versions = field frozenset[str] = {}
+Overlay.operations = field tuple[tuple[str, OverlayOp], ...] = []
+DeviceOverride = class(object)
+DeviceOverride.__init__ = method (self, model_id: 'str | None' = None, family: 'InverterFamily | None' = None, grid_type: 'GridType | None' = None, pv_string_count: 'int | None' = None, allow_disruptive_opt_in: 'bool' = False, custom_nameplate: 'str | None' = None) -> None
+DeviceOverride.model_id = field str | None = None
+DeviceOverride.family = field InverterFamily | None = None
+DeviceOverride.grid_type = field GridType | None = None
+DeviceOverride.pv_string_count = field int | None = None
+DeviceOverride.allow_disruptive_opt_in = field bool = False
+DeviceOverride.custom_nameplate = field str | None = None
+WriteAuthorization = class(object)
+WriteAuthorization.__init__ = method (self, allowed: 'bool', route: "Literal['local_first', 'cloud_only', 'refused']", reason: 'str', spec: 'FieldSpec | None' = None, requires_idempotency: 'bool' = False, restarts_device: 'bool' = False, cascades_to: 'tuple[int, ...]' = ()) -> None
+WriteAuthorization.allowed = field bool
+WriteAuthorization.route = field Literal['local_first', 'cloud_only', 'refused']
+WriteAuthorization.reason = field str
+WriteAuthorization.spec = field FieldSpec | None = None
+WriteAuthorization.requires_idempotency = field bool = False
+WriteAuthorization.restarts_device = field bool = False
+WriteAuthorization.cascades_to = field tuple[int, ...] = []
+DeviceProfile = class(object)
+DeviceProfile.get_field = method (self, key: 'str') -> 'FieldSpec | None'
+DeviceProfile.holding_fields = method (self) -> 'dict[str, FieldSpec]'
+DeviceProfile.input_fields = method (self) -> 'dict[str, FieldSpec]'
+DeviceProfile.authorize_write = method (self, key: 'str', value: 'Any', *, current_raw: 'int | None' = None, allow_opt_in: 'bool' = False, has_local: 'bool' = True, has_cloud: 'bool' = False) -> 'WriteAuthorization'
+DeviceProfile.__init__ = method (self, kind: 'DeviceKind', family: 'InverterFamily | None', type_code: 'int | None', firmware_line: 'str | None', firmware_version: 'str | None', model_name: 'str', grid_type: 'GridType', pv_string_count: 'int', fields: 'dict[str, FieldSpec]', applied_overlays: 'tuple[str, ...]' = (), user_override: 'DeviceOverride | None' = None, identity_source: 'str' = 'registers', capabilities: 'frozenset[str]' = <factory>) -> None
+DeviceProfile.kind = field DeviceKind
+DeviceProfile.family = field InverterFamily | None
+DeviceProfile.type_code = field int | None
+DeviceProfile.firmware_line = field str | None
+DeviceProfile.firmware_version = field str | None
+DeviceProfile.model_name = field str
+DeviceProfile.grid_type = field GridType
+DeviceProfile.pv_string_count = field int
+DeviceProfile.fields = field dict[str, FieldSpec]
+DeviceProfile.applied_overlays = field tuple[str, ...] = []
+DeviceProfile.user_override = field DeviceOverride | None = None
+DeviceProfile.identity_source = field str = 'registers'
+DeviceProfile.capabilities = field frozenset[str]
+
+[pylxpweb.schema.overlays]
+OVERLAYS = tuple of 7, sha256 d0d1af357bf6, [Overlay(name='family:eg4_hybrid', kind=inverter, reason='Hybrid-specific input ...
+
+[pylxpweb.schema.resolver]
+CompositeFingerprint = class(object)
+CompositeFingerprint.__init__ = method (self, model_name: 'str', family: 'InverterFamily', grid_type: 'GridType', pv_string_count: 'int', h19: 'int', fw_prefix: 'str', h0: 'int | None' = None, h1: 'int | None' = None) -> None
+CompositeFingerprint.model_name = field str
+CompositeFingerprint.family = field InverterFamily
+CompositeFingerprint.grid_type = field GridType
+CompositeFingerprint.pv_string_count = field int
+CompositeFingerprint.h19 = field int
+CompositeFingerprint.fw_prefix = field str
+CompositeFingerprint.h0 = field int | None = None
+CompositeFingerprint.h1 = field int | None = None
+extract_firmware_line = function (firmware_version: 'str | None') -> 'str | None'
+FirmwareVersionWords = class(object)
+FirmwareVersionWords.standard_code = property
+FirmwareVersionWords.extended_code = property
+FirmwareVersionWords.canonical_code = property
+FirmwareVersionWords.__init__ = method (self, prefix: 'str', app_byte: 'int', h9_low_byte: 'int', param_byte: 'int', h10_high_byte: 'int') -> None
+FirmwareVersionWords.prefix = field str
+FirmwareVersionWords.app_byte = field int
+FirmwareVersionWords.h9_low_byte = field int
+FirmwareVersionWords.param_byte = field int
+FirmwareVersionWords.h10_high_byte = field int
+decode_firmware_words = function (h7: 'int', h8: 'int', h9: 'int', h10: 'int') -> 'FirmwareVersionWords'
+parse_firmware_version_words = function (h7: 'int', h8: 'int', h9: 'int', h10: 'int') -> 'str'
+resolve_profile = function (*, kind: 'DeviceKind | None' = None, family: 'InverterFamily | None' = None, type_code: 'int | None' = None, firmware_version: 'str | None' = None, hold_model_words: 'tuple[int, int] | None' = None, model_name: 'str | None' = None, override: 'DeviceOverride | None' = None, extra_overlays: 'tuple[Overlay, ...]' = ()) -> 'DeviceProfile'
+
 [pylxpweb.transports]
+DEFAULT_HOLDING_BLOCK_SIZE = 40
+FC06_ONLY_SCHEDULE_REGISTERS = {152, 153, 154, 155, 156, 157, 209, 210, 211, 212, 256, 257, 258, 259, 269, 270, 271, 272, 273, 274, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89}
+MAX_HOLDING_WRITE_BLOCK = 40
+HoldingReadBlock = from pylxpweb.transports._batch
+coalesce_holding_ranges = from pylxpweb.transports._batch
+coalesce_register_addresses = from pylxpweb.transports._batch
+plan_holding_writes = from pylxpweb.transports._batch
 DONGLE_CAPABILITIES = instance of TransportCapabilities
 HTTP_CAPABILITIES = instance of TransportCapabilities
 MODBUS_CAPABILITIES = instance of TransportCapabilities
@@ -3794,7 +4316,7 @@ TerminalInverterTransport = from pylxpweb.transports.protocol
 TerminalTransport = from pylxpweb.transports.protocol
 DurationStats = from pylxpweb.transports.timing
 TransportTiming = from pylxpweb.transports.timing
-__all__ = AttachResult BaseTransport BatteryBankData BatteryData BatteryModbusTransport BusMasterReconstruction ConnectionType DONGLE_CAPABILITIES DeviceDiscoveryInfo DongleChannelError DongleChannelLoopError DongleChannelMismatchError DongleTransport DurationStats ExclusiveTransport HOLD_DEVICE_TYPE_CODE HOLD_PARALLEL_NUMBER HOLD_PARALLEL_PHASE HTTPTransport HTTP_CAPABILITIES HybridTransport InverterEnergyData InverterRuntimeData InverterTransport MODBUS_CAPABILITIES ModbusSerialTransport ModbusTransport RegisterObservation RegisterObserver RegisterObserverControl RegisterSegment RegisterSpace TerminalInverterTransport TerminalTransport TransportCapabilities TransportConfig TransportConnectionError TransportError TransportFactory TransportReadError TransportResponseMismatchError TransportTimeoutError TransportTiming TransportType TransportWriteError UnsupportedOperationError create_dongle_transport create_http_transport create_modbus_transport create_serial_transport create_transport create_transport_from_config discover_device_info discover_multiple_devices get_model_family_name get_parallel_group_key group_by_parallel_config is_gridboss_device
+__all__ = AttachResult BaseTransport BatteryBankData BatteryData BatteryModbusTransport BusMasterReconstruction ConnectionType DEFAULT_HOLDING_BLOCK_SIZE DONGLE_CAPABILITIES DeviceDiscoveryInfo DongleChannelError DongleChannelLoopError DongleChannelMismatchError DongleTransport DurationStats ExclusiveTransport FC06_ONLY_SCHEDULE_REGISTERS HOLD_DEVICE_TYPE_CODE HOLD_PARALLEL_NUMBER HOLD_PARALLEL_PHASE HTTPTransport HTTP_CAPABILITIES HoldingReadBlock HybridTransport InverterEnergyData InverterRuntimeData InverterTransport MAX_HOLDING_WRITE_BLOCK MODBUS_CAPABILITIES ModbusSerialTransport ModbusTransport RegisterObservation RegisterObserver RegisterObserverControl RegisterSegment RegisterSpace TerminalInverterTransport TerminalTransport TransportCapabilities TransportConfig TransportConnectionError TransportError TransportFactory TransportReadError TransportResponseMismatchError TransportTimeoutError TransportTiming TransportType TransportWriteError UnsupportedOperationError coalesce_holding_ranges coalesce_register_addresses create_dongle_transport create_http_transport create_modbus_transport create_serial_transport create_transport create_transport_from_config discover_device_info discover_multiple_devices get_model_family_name get_parallel_group_key group_by_parallel_config is_gridboss_device plan_holding_writes
 
 [pylxpweb.transports.battery_modbus]
 BusMasterReconstruction = instance of TypeAliasType
@@ -4528,7 +5050,10 @@ BaseTransport.connect = async method (self) -> 'None'
 BaseTransport.disconnect = async method (self) -> 'None'
 BaseTransport.read_parameters = async method (self, start_address: 'int', count: 'int') -> 'dict[int, int]'
 BaseTransport.write_parameters = async method (self, parameters: 'dict[int, int]') -> 'bool'
+BaseTransport.decode_raw_parameters = method (self, raw_params: 'dict[int, int]') -> 'dict[str, Any]'
 BaseTransport.read_named_parameters = async method (self, start_address: 'int', count: 'int') -> 'dict[str, Any]'
+BaseTransport.read_parameters_batch = async method (self, ranges: 'list[tuple[int, int]]', *, max_gap: 'int' = 0, max_block_size: 'int' = 40, respect_block_boundary: 'bool' = True) -> 'tuple[dict[int, int], list[tuple[int, int]]]'
+BaseTransport.read_named_parameters_batch = async method (self, ranges: 'list[tuple[int, int]]', *, max_gap: 'int' = 0, max_block_size: 'int' = 40, respect_block_boundary: 'bool' = True) -> 'tuple[dict[str, Any], list[tuple[int, int]]]'
 BaseTransport.write_named_parameters = async method (self, parameters: 'dict[str, Any]') -> 'bool'
 
 [pylxpweb.transports.timing]
@@ -4554,8 +5079,13 @@ MAX_ENERGY_DELTA = 108.0
 SELF_HEAL_THRESHOLD = 3
 UPWARD_SELF_HEAL_THRESHOLD = 5
 MAX_LIFETIME_KWH = 999999.0
+AGREEING_READS = 5
+AGREEING_SECONDS = 600.0
+AGREEING_SECONDS_ZERO = 1800.0
 EnergyValidationResult = instance of _LiteralGenericAlias
 validate_energy_monotonicity = function (prev_values: 'dict[str, float | None]', curr_values: 'dict[str, float | None]', reject_count: 'int', device_id: 'str', max_delta: 'float' = 108.0) -> 'tuple[EnergyValidationResult, int]'
+rejected_readings_agree = function (prev_rejected: 'dict[str, float | None]', curr_values: 'dict[str, float | None]', max_delta: 'float' = 108.0) -> 'bool'
+is_new_baseline = function (prev_values: 'dict[str, float | None]', rejected: 'dict[str, float | None]', agreeing: 'int', seconds: 'float') -> 'bool'
 DAILY_ENERGY_MARGIN = 2.0
 DEFAULT_RATED_POWER_KW = 108.0
 MAX_ELAPSED_HOURS = 24.0
