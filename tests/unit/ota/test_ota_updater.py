@@ -1,0 +1,163 @@
+"""Unit tests for the safe LocalOTAUpdater orchestrator (0x21/0x22/0x23)."""
+
+from __future__ import annotations
+
+import hashlib
+
+import pytest
+
+from pylxpweb.ota import (
+    LocalOTAUpdater,
+    OTAComponentType,
+    OTAFunction,
+    OTAImagePlan,
+    OTAIntegrityError,
+    OTAProgress,
+    OTATransportError,
+    OTAUnsupportedImageError,
+    decode_ota_data_frame,
+    decode_ota_init_frame,
+    encode_ota_envelope,
+    validate_ota_frame_crc,
+)
+
+DONGLE = "BA12345678"
+INVERTER = "5412345678"
+
+
+def _make_ack(request: bytes) -> bytes:
+    """Build a valid CRC-16 reply matching the request's OTA function code."""
+    return encode_ota_envelope(
+        dongle_serial=DONGLE,
+        inverter_serial=INVERTER,
+        ota_func=OTAFunction(request[21]),
+        body=b"\x00",
+        inner_addr=1,
+    )
+
+
+class FakeOTATransport:
+    """In-memory fake dongle transport for unit testing local OTA streaming."""
+
+    def __init__(self, *, fail_once_on_call: int | None = None, bad_crc_forever: bool = False):
+        self.sent: list[bytes] = []
+        self._fail_once_on_call = fail_once_on_call
+        self._bad_crc_forever = bad_crc_forever
+        self._failed_once = False
+
+    async def send_ota_frame(self, frame: bytes) -> bytes:
+        idx = len(self.sent)
+        self.sent.append(frame)
+        if self._bad_crc_forever:
+            ack = bytearray(_make_ack(frame))
+            ack[-1] ^= 0xFF
+            return bytes(ack)
+        if self._fail_once_on_call == idx and not self._failed_once:
+            self._failed_once = True
+            raise TimeoutError("simulated WiFi dongle timeout")
+        return _make_ack(frame)
+
+
+def _sample_plan(**overrides: object) -> OTAImagePlan:
+    payload = b"EAA1" + bytes(range(256)) * 10  # 2,564 bytes -> 3 chunks @ 1024
+    defaults: dict[str, object] = {
+        "dongle_serial": DONGLE,
+        "inverter_serial": INVERTER,
+        "firmware_version": "FAAB-2727",
+        "component_type": OTAComponentType.APP,
+        "payload": payload,
+        "portal_crc32": 0x3725146E,  # server0 S2 verified App #252 digest
+        "expected_sha256": hashlib.sha256(payload).hexdigest(),
+        "encrypted": False,
+        "chunk_size": 1024,
+    }
+    defaults.update(overrides)
+    return OTAImagePlan(**defaults)  # type: ignore[arg-type]
+
+
+class TestLocalOTAUpdater:
+    @pytest.mark.asyncio
+    async def test_dry_run_builds_and_validates_without_transport(self) -> None:
+        updater = LocalOTAUpdater()
+        plan = _sample_plan()
+
+        result = await updater.execute(plan)  # dry_run defaults to True
+
+        assert result.dry_run is True
+        assert result.total_chunks == 3
+        assert result.total_bytes == len(plan.payload)
+        assert result.frames_planned == 5  # 0x21 + 3*0x22 + 0x23
+        assert result.init_frame_crc_ok is True
+        assert result.finish_frame_crc_ok is True
+
+    def test_build_frames_preserves_le_portal_crc32_and_contiguous_addresses(self) -> None:
+        updater = LocalOTAUpdater()
+        plan = _sample_plan(base_address=0x08008000, chunk_size=1024)
+        init_frame, data_frames, finish_frame = updater.build_frames(plan)
+
+        decoded_init = decode_ota_init_frame(init_frame)
+        assert decoded_init.portal_crc32 == 0x3725146E
+        assert decoded_init.digest_bytes == bytes.fromhex("6e142537")
+
+        assert len(data_frames) == 3
+        reconstructed = bytearray()
+        expected_addr = 0x08008000
+        for expected_seq, raw in enumerate(data_frames):
+            decoded = decode_ota_data_frame(raw)
+            assert decoded.seq == expected_seq
+            assert decoded.component_type == OTAComponentType.APP
+            assert decoded.address == expected_addr
+            assert decoded.advertised_length == 4 + len(decoded.payload)
+            reconstructed.extend(decoded.payload)
+            expected_addr += len(decoded.payload)
+        assert bytes(reconstructed) == plan.payload
+        assert validate_ota_frame_crc(finish_frame) is True
+        assert finish_frame[21] == OTAFunction.FINISH
+
+    @pytest.mark.asyncio
+    async def test_refuses_encrypted_firmware(self) -> None:
+        updater = LocalOTAUpdater()
+        plan = _sample_plan(encrypted=True)
+        with pytest.raises(OTAUnsupportedImageError, match="encrypted"):
+            await updater.execute(plan, dry_run=True)
+
+    @pytest.mark.asyncio
+    async def test_refuses_sha256_mismatch(self) -> None:
+        updater = LocalOTAUpdater()
+        plan = _sample_plan(expected_sha256="0" * 64)
+        with pytest.raises(OTAIntegrityError, match="SHA-256 mismatch"):
+            await updater.execute(plan, dry_run=True)
+
+    @pytest.mark.asyncio
+    async def test_live_stream_succeeds_with_progress_and_retry(self) -> None:
+        updater = LocalOTAUpdater()
+        plan = _sample_plan()
+        transport = FakeOTATransport(fail_once_on_call=2)
+        progress: list[OTAProgress] = []
+
+        result = await updater.execute(
+            plan,
+            transport=transport,
+            dry_run=False,
+            on_progress=progress.append,
+            max_retries=3,
+        )
+
+        assert result.dry_run is False
+        assert result.retries_used == 1
+        assert result.total_chunks == 3
+        # 1 init + 3 chunks + 1 retry + 1 finish = 6 sent frames
+        assert len(transport.sent) == 6
+        assert [p.phase for p in progress] == ["init", "data", "data", "data", "finish"]
+        assert progress[-1].bytes_sent == len(plan.payload)
+        assert progress[-1].chunks_sent == 3
+
+    @pytest.mark.asyncio
+    async def test_bad_reply_crc_exhausts_retries_and_raises(self) -> None:
+        updater = LocalOTAUpdater()
+        plan = _sample_plan()
+        transport = FakeOTATransport(bad_crc_forever=True)
+
+        with pytest.raises(OTATransportError, match="CRC-16"):
+            await updater.execute(plan, transport=transport, dry_run=False, max_retries=2)
+        assert len(transport.sent) == 2
