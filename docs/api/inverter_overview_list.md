@@ -49,7 +49,7 @@ curl 'https://monitor.eg4electronics.com/WManage/api/inverterOverview/list' \
 curl 'https://monitor.eg4electronics.com/WManage/api/inverterOverview/list' \
   -H 'Content-Type: application/x-www-form-urlencoded; charset=UTF-8' \
   -H 'Cookie: JSESSIONID=...' \
-  --data-raw 'page=1&rows=30&plantId=19147&searchText=&statusText=all'
+  --data-raw 'page=1&rows=30&plantId=12345&searchText=&statusText=all'
 ```
 
 ---
@@ -72,7 +72,7 @@ curl 'https://monitor.eg4electronics.com/WManage/api/inverterOverview/list' \
       "deviceType": 6,
       "deviceTypeText": "18KPV",
       "phase": 1,
-      "plantId": 19147,
+      "plantId": 12345,
       "plantName": "123 Main St",
 
       // Real-time Power Metrics
@@ -112,7 +112,7 @@ curl 'https://monitor.eg4electronics.com/WManage/api/inverterOverview/list' \
       "deviceType": 9,
       "deviceTypeText": "Grid Boss",
       "phase": 1,
-      "plantId": 19147,
+      "plantId": 12345,
       "plantName": "123 Main St",
 
       // Grid Boss devices have empty metrics
@@ -253,7 +253,7 @@ The endpoint supports pagination for large installations:
 
 **Specific Plant**:
 ```json
-{"plantId": 19147}
+{"plantId": 12345}
 ```
 
 ### By Status
@@ -269,7 +269,7 @@ The endpoint supports pagination for large installations:
 
 Search by serial number or device name:
 ```json
-{"searchText": "4512670"}  // Partial serial number match
+{"searchText": "1234567"}  // Partial serial number match
 ```
 
 ---
