@@ -979,10 +979,29 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                     tasks.append(self._fetch_runtime())
 
             if energy_expired:
-                tasks.append(self._fetch_energy())
+                # Cloud offline-device skip: when pure-HTTP and the portal
+                # already reported lost=True (frozen dongle mirror) and we have
+                # cached energy, skip redundant getInverterEnergyInfo calls
+                # until getInverterRuntime observes lost=False again.
+                cloud_offline = (
+                    self._transport is None
+                    and not force
+                    and self._runtime is not None
+                    and getattr(self._runtime, "lost", False) is True
+                    and self._energy is not None
+                )
+                if not cloud_offline:
+                    tasks.append(self._fetch_energy())
 
             if battery_expired:
-                should_fetch_battery = (
+                cloud_offline_bat = (
+                    self._transport is None
+                    and not force
+                    and self._runtime is not None
+                    and getattr(self._runtime, "lost", False) is True
+                    and self._battery_bank is not None
+                )
+                should_fetch_battery = not cloud_offline_bat and (
                     self._battery_bank is None
                     or self._battery_bank.battery_count > 0
                     or self._wants_empty_battery_bank(self._battery_cache_time)
@@ -1572,24 +1591,40 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                     # pure-cloud devices and, per the link-down guard above, by
                     # hybrid devices whose local link is down but which have a
                     # usable cloud client (degraded cloud fallback).
+                    # Profile-aware range pruning: only fetch extended range 3
+                    # (240..366) when the device profile actually defines
+                    # holding registers >= 254 (or when family is unresolved),
+                    # saving 33% of expensive cloud remoteRead/read calls on
+                    # 2-range inverters.
+                    range_starts_list: list[int] = [0, MAX_REGISTERS_PER_READ]
+                    needs_extended_range = True
+                    try:
+                        profile = self.get_profile()
+                        if profile.family is not None:
+                            needs_extended_range = any(
+                                spec.address >= 254
+                                and not spec.absent
+                                and spec.space.value == "holding"
+                                for spec in profile.fields.values()
+                            )
+                    except Exception:  # noqa: BLE001
+                        needs_extended_range = True
+                    if needs_extended_range:
+                        range_starts_list.append(240)
+
+                    range_starts = tuple(range_starts_list)
                     range_tasks = [
                         self._client.api.control.read_parameters(
-                            self.serial_number, 0, MAX_REGISTERS_PER_READ
-                        ),
-                        self._client.api.control.read_parameters(
-                            self.serial_number, MAX_REGISTERS_PER_READ, MAX_REGISTERS_PER_READ
-                        ),
-                        self._client.api.control.read_parameters(
-                            self.serial_number, 240, MAX_REGISTERS_PER_READ
-                        ),
+                            self.serial_number, start, MAX_REGISTERS_PER_READ
+                        )
+                        for start in range_starts
                     ]
 
                     responses = await asyncio.gather(*range_tasks, return_exceptions=True)
 
                     # Merge all parameter dictionaries.  Starts mirror the
                     # range_tasks list above so failures can be NAMED — "N of
-                    # 3 ranges failed" hides which parameters went stale.
-                    range_starts = (0, MAX_REGISTERS_PER_READ, 240)
+                    # N ranges failed" hides which parameters went stale.
                     all_parameters = {}
                     failed_cloud_ranges: list[str] = []
                     cloud_range_results: list[tuple[int, int, dict[str, Any]]] = []
