@@ -623,52 +623,14 @@ class BaseTransport:
 
         return reg_to_params, param_to_reg
 
-    async def read_named_parameters(
-        self,
-        start_address: int,
-        count: int,
-    ) -> dict[str, Any]:
-        """Read configuration parameters and return as named key-value pairs.
-
-        This method provides transport-agnostic parameter access. For HTTP,
-        the server returns named parameters directly. For Modbus/Dongle,
-        the library maps register addresses to parameter names using the
-        appropriate mapping for the inverter family.
-
-        Multi-bit fields (e.g., register-120 selectors and GridBOSS smart port
-        modes) are decoded as integers rather than booleans.
-
-        Args:
-            start_address: Starting register address
-            count: Number of registers to read
-
-        Returns:
-            Dict mapping parameter name to value. Values are typed appropriately:
-            - Boolean for standard 1-bit fields (FUNC_*, BIT_*)
-            - Integer for compound fields (e.g. BIT_AC_CHARGE_TYPE and
-              BIT_MIDBOX_SP_MODE_*)
-            - String for serial numbers, firmware versions
-            - Integer for most other parameters
-
-        Raises:
-            TransportReadError: If read operation fails
-            TransportConnectionError: If not connected
-
-        Example:
-            params = await transport.read_named_parameters(21, 1)
-            # Returns: {"FUNC_EPS_EN": True, "FUNC_AC_CHARGE": False, ...}
-
-            params = await transport.read_named_parameters(66, 2)
-            # Returns: {"HOLD_AC_CHARGE_POWER_CMD": 50, "HOLD_AC_CHARGE_SOC_LIMIT": 95}
-        """
+    def decode_raw_parameters(self, raw_params: dict[int, int]) -> dict[str, Any]:
+        """Decode raw holding-register values into named parameter keys."""
         from pylxpweb.constants.registers import (
             BIT_FIELD_LAYOUT,
             LOCAL_PARAM_SCALE_DIV10,
             format_deci_as_cloud_string,
         )
 
-        raw_params = await self.read_parameters(start_address, count)
-        # After the read, which may be the one that tells the kind of device.
         register_mapping, _ = self._resolve_register_mappings()
         result: dict[str, Any] = {}
 
@@ -702,6 +664,69 @@ class BaseTransport:
             result[scaled_key] = format_deci_as_cloud_string(int(result[scaled_key]))
 
         return result
+
+    async def read_named_parameters(
+        self,
+        start_address: int,
+        count: int,
+    ) -> dict[str, Any]:
+        """Read configuration parameters and return as named key-value pairs."""
+        raw_params = await self.read_parameters(start_address, count)
+        return self.decode_raw_parameters(raw_params)
+
+    async def read_parameters_batch(
+        self,
+        ranges: list[tuple[int, int]],
+        *,
+        max_gap: int = 0,
+        max_block_size: int = 40,
+        respect_block_boundary: bool = True,
+    ) -> tuple[dict[int, int], list[tuple[int, int]]]:
+        """Read multiple holding-register spans in coalesced FC03 blocks.
+
+        Automatically falls back to individual member spans if a coalesced
+        block read fails, returning ``(raw_registers, failed_spans)``.
+        """
+        from pylxpweb.transports._batch import coalesce_holding_ranges
+
+        blocks = coalesce_holding_ranges(
+            ranges,
+            max_block_size=max_block_size,
+            max_gap=max_gap,
+            respect_block_boundary=respect_block_boundary,
+        )
+        raw: dict[int, int] = {}
+        failed: list[tuple[int, int]] = []
+        for block in blocks:
+            try:
+                raw.update(await self.read_parameters(block.start, block.count))
+            except Exception:  # noqa: BLE001
+                if not block.coalesced:
+                    failed.append((block.start, block.count))
+                    continue
+                for member_start, member_count in block.members:
+                    try:
+                        raw.update(await self.read_parameters(member_start, member_count))
+                    except Exception:  # noqa: BLE001
+                        failed.append((member_start, member_count))
+        return raw, failed
+
+    async def read_named_parameters_batch(
+        self,
+        ranges: list[tuple[int, int]],
+        *,
+        max_gap: int = 0,
+        max_block_size: int = 40,
+        respect_block_boundary: bool = True,
+    ) -> tuple[dict[str, Any], list[tuple[int, int]]]:
+        """Coalesce holding reads across ``ranges`` and decode into named params."""
+        raw, failed = await self.read_parameters_batch(
+            ranges,
+            max_gap=max_gap,
+            max_block_size=max_block_size,
+            respect_block_boundary=respect_block_boundary,
+        )
+        return self.decode_raw_parameters(raw), failed
 
     async def write_named_parameters(
         self,
