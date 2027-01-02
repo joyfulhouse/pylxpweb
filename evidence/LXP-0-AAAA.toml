@@ -1,0 +1,35 @@
+# Hardware-observed register evidence for LXP 3.6K (H19=0, H0=6822, H1=1, AAAA-221D).
+# Source: eg4_web_monitor#767.
+
+[device]
+kind = "inverter"
+type_code = 0
+firmware_version = "AAAA-221D"
+hold_model_words = [6822, 1]
+expected_family = "LXP"
+expected_model = "LXP 3.6K"
+expected_grid_type = "single_phase"
+
+[[assertions]]
+field = "ac_charge_power"
+space = "holding"
+address = 66
+write_policy = "read_only"
+
+[[assertions]]
+field = "pv_charge_power"
+space = "holding"
+address = 74
+write_policy = "read_only"
+
+[[assertions]]
+field = "battery_charge_current"
+space = "holding"
+address = 101
+write_policy = "allowed"
+
+[[assertions]]
+field = "battery_discharge_current"
+space = "holding"
+address = 102
+write_policy = "allowed"

@@ -160,27 +160,34 @@ async with LuxpowerClient(username, password) as client:
 ### Control Operations
 
 ```python
+from pylxpweb.constants import OperatingMode
+
 async with LuxpowerClient(username, password) as client:
     serial = "1234567890"
-    await client.set_quick_charge(serial, enabled=True)
-    await client.set_charge_soc_limit(serial, limit=90)
-    await client.set_operating_mode(serial, mode="standby")
-    params = await client.read_parameters(serial, [21, 22, 23])
+    await client.api.control.start_quick_charge(serial)
+    await client.api.control.set_system_charge_soc_limit(serial, 90)
+    params = await client.api.control.read_parameters(serial, start_register=21, point_number=10)
+
+    # Or via high-level device objects (handles local transport + cloud fallback):
+    stations = await Station.load_all(client)
+    inverter = stations[0].all_inverters[0]
+    await inverter.set_operating_mode(OperatingMode.STANDBY)
 ```
 
 ### Error Handling
 
 ```python
-from pylxpweb import LuxpowerClient, AuthenticationError, ConnectionError, APIError
+from pylxpweb import LuxpowerClient
+from pylxpweb.exceptions import LuxpowerAPIError, LuxpowerAuthError, LuxpowerConnectionError
 
 try:
     async with LuxpowerClient(username, password) as client:
-        runtime = await client.get_inverter_runtime(serial)
-except AuthenticationError as e:
+        runtime = await client.api.devices.get_inverter_runtime(serial)
+except LuxpowerAuthError as e:
     print(f"Login failed: {e}")
-except ConnectionError as e:
+except LuxpowerConnectionError as e:
     print(f"Network error: {e}")
-except APIError as e:
+except LuxpowerAPIError as e:
     print(f"API error: {e}")
 ```
 
@@ -194,10 +201,10 @@ Device objects auto-scale all values. For raw API use, apply these factors manua
 | Battery Voltage (Bank) | ÷10 | 539 | 53.9 V |
 | Battery Voltage (Module) | ÷100 | 5394 | 53.94 V |
 | Cell Voltage | ÷1000 | 3364 | 3.364 V |
-| Current | ÷100 | 1500 | 15.00 A |
+| Current | ÷10 | 150 | 15.0 A |
 | Frequency | ÷100 | 5998 | 59.98 Hz |
 | Power | Direct | 1030 | 1030 W |
-| Temperature | Direct | 39 | 39 °C |
+| Temperature (Inverter / Battery) | Direct (Cell temp: ÷10) | 39 | 39 °C |
 | Energy | ÷10 | 184 | 18.4 kWh |
 
 See [docs/SCALING_GUIDE.md](docs/SCALING_GUIDE.md) for the full reference.

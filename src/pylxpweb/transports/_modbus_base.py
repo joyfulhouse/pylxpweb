@@ -733,6 +733,40 @@ class BaseModbusTransport(RegisterDataMixin, BaseTransport):
         async with self._op_guard():
             return await super().read_named_parameters(start_address, count)
 
+    async def read_parameters_batch(
+        self,
+        ranges: list[tuple[int, int]],
+        *,
+        max_gap: int = 0,
+        max_block_size: int = 40,
+        respect_block_boundary: bool = True,
+    ) -> tuple[dict[int, int], list[tuple[int, int]]]:
+        """Read multiple coalesced holding spans under one operation boundary."""
+        async with self._op_guard():
+            return await super().read_parameters_batch(
+                ranges,
+                max_gap=max_gap,
+                max_block_size=max_block_size,
+                respect_block_boundary=respect_block_boundary,
+            )
+
+    async def read_named_parameters_batch(
+        self,
+        ranges: list[tuple[int, int]],
+        *,
+        max_gap: int = 0,
+        max_block_size: int = 40,
+        respect_block_boundary: bool = True,
+    ) -> tuple[dict[str, Any], list[tuple[int, int]]]:
+        """Read and decode multiple coalesced holding spans under one op boundary."""
+        async with self._op_guard():
+            return await super().read_named_parameters_batch(
+                ranges,
+                max_gap=max_gap,
+                max_block_size=max_block_size,
+                respect_block_boundary=respect_block_boundary,
+            )
+
     async def read_quick_charge_remaining_seconds(self) -> int | None:
         """Read quick-charge remaining seconds (input reg 210) with op lock."""
         async with self._op_guard():

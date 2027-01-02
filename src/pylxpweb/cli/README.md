@@ -145,7 +145,8 @@ Then attach the generated ZIP file to the issue.
 #### Debug register mapping for a new inverter model
 
 ```bash
-pylxpweb-modbus-diag --host 192.168.1.100 --no-sanitize
+# Always keep sanitization enabled (default) when sharing output in public GitHub issues
+pylxpweb-modbus-diag --host 192.168.1.100
 ```
 
 #### Compare Modbus vs Cloud readings

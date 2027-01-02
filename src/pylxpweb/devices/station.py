@@ -552,12 +552,22 @@ class Station(BaseDevice):
         return entities
 
     @classmethod
-    async def load(cls, client: LuxpowerClient, plant_id: int) -> Station:
+    async def load(
+        cls,
+        client: LuxpowerClient,
+        plant_id: int,
+        *,
+        warm_caches: bool = True,
+    ) -> Station:
         """Load a station from the API with all devices.
 
         Args:
             client: LuxpowerClient instance
             plant_id: Plant/station ID to load
+            warm_caches: When True (default), pre-fetch inverter parameters and
+                parallel-group energy during load. Hybrid/orchestrated callers
+                that attach local transports or run an immediate refresh can
+                pass ``False`` to avoid a startup double-fetch burst.
 
         Returns:
             Station instance with device hierarchy loaded
@@ -601,10 +611,12 @@ class Station(BaseDevice):
         # Load device hierarchy
         await station._load_devices()
 
-        # Warm caches for better initial performance (optimization)
-        # This pre-fetches data to eliminate first-access latency
-        await station._warm_parameter_cache()
-        await station._warm_parallel_group_energy_cache()
+        # Warm caches for better initial performance when requested.
+        # Hybrid callers can pass warm_caches=False, attach local transports
+        # first, and let the first refresh read locally without a cloud burst.
+        if warm_caches:
+            await station._warm_parameter_cache()
+            await station._warm_parallel_group_energy_cache()
 
         return station
 

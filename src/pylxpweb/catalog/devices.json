@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "catalog_version": "2027.01.0",
+  "devices": [
+    {
+      "id": "mid_gridboss_powerhub",
+      "kind": "mid",
+      "brand": "EG4 / LuxpowerTek",
+      "model": "MID Device (GridBOSS / PowerHub)",
+      "aliases": ["EG4 GridBOSS", "Luxpower PowerHub", "MIDbox"],
+      "family": null,
+      "grid_type": "split_phase",
+      "pv_string_count": 0,
+      "match": {
+        "type_codes": [50],
+        "fw_prefixes": ["IAAB", "IAAA"]
+      },
+      "firmware_channel": "iaab",
+      "notes": "Microgrid Interconnect Device (H19=50). Never shares inverter register overlays."
+    },
+    {
+      "id": "eg4_18kpv",
+      "kind": "inverter",
+      "brand": "EG4",
+      "model": "EG4 18kPV",
+      "aliases": ["18KPV", "18kPV-12LV"],
+      "family": "EG4_HYBRID",
+      "grid_type": "split_phase",
+      "pv_string_count": 3,
+      "match": {
+        "type_codes": [2092, 44],
+        "fw_prefixes": ["FAAB"]
+      },
+      "firmware_channel": "faab",
+      "notes": "H19=2092 (standard) or H19=44 (ODM=0 variant, #728/#859) on FAAB firmware."
+    },
+    {
+      "id": "eg4_12kpv",
+      "kind": "inverter",
+      "brand": "EG4",
+      "model": "EG4 12kPV",
+      "aliases": ["12KPV", "12kPV-8LV"],
+      "family": "EG4_HYBRID",
+      "grid_type": "split_phase",
+      "pv_string_count": 2,
+      "match": {
+        "type_codes": [2092],
+        "fw_prefixes": ["FAAB"],
+        "power_ratings": [5, 6]
+      },
+      "firmware_channel": "faab",
+      "notes": "Split-phase hybrid sharing FAAB firmware with 18kPV."
+    },
+    {
+      "id": "eg4_flexboss21",
+      "kind": "inverter",
+      "brand": "EG4",
+      "model": "EG4 FlexBOSS21",
+      "aliases": ["FlexBOSS21", "FB21"],
+      "family": "EG4_HYBRID",
+      "grid_type": "split_phase",
+      "pv_string_count": 3,
+      "match": {
+        "type_codes": [10284],
+        "fw_prefixes": ["FAAB"]
+      },
+      "firmware_channel": "faab",
+      "notes": "FlexBOSS21 hybrid inverter (H19=10284, FAAB firmware)."
+    },
+    {
+      "id": "eg4_flexboss18",
+      "kind": "inverter",
+      "brand": "EG4",
+      "model": "EG4 FlexBOSS18",
+      "aliases": ["FlexBOSS18", "FB18"],
+      "family": "EG4_HYBRID",
+      "grid_type": "split_phase",
+      "pv_string_count": 3,
+      "match": {
+        "type_codes": [10284],
+        "fw_prefixes": ["FAAB"],
+        "power_ratings": [9]
+      },
+      "firmware_channel": "faab",
+      "notes": "FlexBOSS18 hybrid inverter (H19=10284, FAAB firmware)."
+    },
+    {
+      "id": "eg4_12000xp",
+      "kind": "inverter",
+      "brand": "EG4",
+      "model": "EG4 12000XP",
+      "aliases": ["12000XP", "SNA12K-US"],
+      "family": "EG4_OFFGRID",
+      "grid_type": "split_phase",
+      "pv_string_count": 2,
+      "match": {
+        "type_codes": [54],
+        "fw_prefixes": ["CEAA"]
+      },
+      "firmware_channel": "ceaa",
+      "notes": "Off-grid split-phase inverter (H19=54, CEAA firmware)."
+    },
+    {
+      "id": "eg4_15kxp",
+      "kind": "inverter",
+      "brand": "EG4",
+      "model": "EG4 15KXP",
+      "aliases": ["15KXP", "EG4-15KXP"],
+      "family": "EG4_OFFGRID",
+      "grid_type": "split_phase",
+      "pv_string_count": 2,
+      "match": {
+        "type_codes": [54],
+        "fw_prefixes": ["CEAA"],
+        "power_ratings": [10]
+      },
+      "firmware_channel": "ceaa",
+      "notes": "Off-grid split-phase inverter sharing CEAA firmware (#893)."
+    },
+    {
+      "id": "eg4_6000xp",
+      "kind": "inverter",
+      "brand": "EG4",
+      "model": "EG4 6000XP",
+      "aliases": ["6000XP", "SNA6000"],
+      "family": "EG4_OFFGRID",
+      "grid_type": "split_phase",
+      "pv_string_count": 2,
+      "match": {
+        "type_codes": [38, 54],
+        "fw_prefixes": ["CCAA"]
+      },
+      "firmware_channel": "ccaa",
+      "notes": "Off-grid split-phase inverter (CCAA 3-component firmware, #745)."
+    },
+    {
+      "id": "lxp_sna_pro_eu_6_5k",
+      "kind": "inverter",
+      "brand": "LuxpowerTek",
+      "model": "SNA PRO-EU 6.5K",
+      "aliases": ["SNA PRO-EU", "SNA6500"],
+      "family": "EG4_OFFGRID",
+      "grid_type": "single_phase",
+      "pv_string_count": 2,
+      "match": {
+        "type_codes": [16390],
+        "fw_prefixes": ["CHAA"]
+      },
+      "firmware_channel": "chaa",
+      "notes": "EU off-grid inverter (H19=16390, CHAA firmware, #760)."
+    },
+    {
+      "id": "lxp_3_6k",
+      "kind": "inverter",
+      "brand": "LuxpowerTek",
+      "model": "LXP 3.6K",
+      "aliases": ["LXP-3.6K", "LXP3600"],
+      "family": "LXP",
+      "grid_type": "single_phase",
+      "pv_string_count": 2,
+      "match": {
+        "type_codes": [0],
+        "fw_prefixes": ["AAAA"],
+        "h0": [6822],
+        "h1": [1]
+      },
+      "firmware_channel": "aaaa",
+      "notes": "Single-phase hybrid reporting H19=0 (#767)."
+    },
+    {
+      "id": "lxp_lb_eu_12k",
+      "kind": "inverter",
+      "brand": "LuxpowerTek",
+      "model": "LXP-LB-EU 12K",
+      "aliases": ["LXP-EU 12K", "LXP-LB-12K"],
+      "family": "LXP",
+      "grid_type": "single_phase",
+      "pv_string_count": 3,
+      "match": {
+        "type_codes": [12],
+        "fw_prefixes": ["EAAB", "BAAB"]
+      },
+      "firmware_channel": "eaab",
+      "notes": "EU low-voltage hybrid inverter (H19=12)."
+    },
+    {
+      "id": "lxp_lb_us_8_10k",
+      "kind": "inverter",
+      "brand": "LuxpowerTek",
+      "model": "LXP-LB-US 8-10K",
+      "aliases": ["LXP-US 8-10K"],
+      "family": "LXP",
+      "grid_type": "split_phase",
+      "pv_string_count": 2,
+      "match": {
+        "type_codes": [44, 2060],
+        "fw_prefixes": ["EAAB", "BAAB"]
+      },
+      "firmware_channel": "eaab",
+      "notes": "US split-phase LXP-LB hybrid (EAAB/BAAB firmware)."
+    }
+  ]
+}

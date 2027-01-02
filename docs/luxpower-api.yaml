@@ -2165,7 +2165,7 @@ paths:
                   type: integer
                   description: Plant ID to filter by. Use -1 for all plants.
                   default: -1
-                  example: 19147
+                  example: 12345
                 searchType:
                   type: string
                   description: Search type
@@ -3263,7 +3263,7 @@ components:
             properties:
               plantId:
                 type: integer
-                example: 19147
+                example: 12345
               name:
                 type: string
                 example: "123 Main St"
@@ -3347,7 +3347,7 @@ components:
                 example: 1
               plantId:
                 type: integer
-                example: 19147
+                example: 12345
               plantName:
                 type: string
                 example: "123 Main St"
@@ -3743,7 +3743,7 @@ components:
         plantId:
           type: integer
           description: Associated plant ID
-          example: 19147
+          example: 12345
         plantName:
           type: string
           description: Plant display name

@@ -2415,6 +2415,9 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
         async with self._operation():
             attempts = self._write_retries + 1
             last_error: TransportError | None = None
+            # Cap cumulative retry wall-clock budget so a wedged dongle cannot
+            # starve HA's service call or block subsequent polls past 2.5x timeout.
+            write_deadline = time.monotonic() + max(self._timeout * 2.5, 20.0)
 
             for attempt in range(1, attempts + 1):
                 self._raise_if_shutdown()
@@ -2432,6 +2435,15 @@ class DongleTransport(RegisterDataMixin, BaseTransport):
                     self._raise_if_shutdown()
                     last_error = err
                     if attempt < attempts:
+                        if time.monotonic() >= write_deadline:
+                            _LOGGER.warning(
+                                "Parameter write retry budget exhausted after attempt %d/%d "
+                                "for %s; aborting retries to avoid starving the bus",
+                                attempt,
+                                attempts,
+                                sorted(parameters),
+                            )
+                            break
                         _LOGGER.warning(
                             "Parameter write sequence failed (attempt %d/%d) for %s: %s "
                             "— reconnecting and repeating it (bit fields are re-read)",

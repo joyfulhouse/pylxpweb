@@ -357,31 +357,35 @@ print(f"Total Usage: {group.total_usage} kWh")
 ### Battery Charge Limits
 
 ```python
-# Set on-grid charge limit to 90%
-await inverter.set_battery_soc_limits(on_grid_soc=90)
+# Set on-grid discharge cutoff SOC limit to 20%
+await inverter.set_battery_soc_limits(on_grid_limit=20)
 
-# Set off-grid discharge limit to 20%
-await inverter.set_battery_soc_limits(off_grid_soc=20)
+# Set off-grid discharge cutoff SOC limit to 10%
+await inverter.set_battery_soc_limits(off_grid_limit=10)
 
 # Set both limits
-await inverter.set_battery_soc_limits(on_grid_soc=90, off_grid_soc=20)
+await inverter.set_battery_soc_limits(on_grid_limit=20, off_grid_limit=10)
 
-# Get current limits
-limits = await inverter.get_battery_soc_limits()
-print(f"On-Grid: {limits['on_grid_soc']}%")
-print(f"Off-Grid: {limits['off_grid_soc']}%")
+# Get current limits (property, returns tuple[int | None, int | None])
+on_grid, off_grid = inverter.battery_soc_limits
+print(f"On-Grid Cutoff: {on_grid}%")
+print(f"Off-Grid Cutoff: {off_grid}%")
 ```
 
 ### Operating Modes
 
 ```python
-from pylxpweb.models import OperatingMode
+from pylxpweb.constants import OperatingMode
 
-# Set standby mode
-await inverter.set_standby_mode(OperatingMode.STANDBY)
+# Set standby mode (preferred enum helper)
+await inverter.set_operating_mode(OperatingMode.STANDBY)
 
-# Power on
-await inverter.set_standby_mode(OperatingMode.POWER_ON)
+# Power on (normal operation)
+await inverter.set_operating_mode(OperatingMode.NORMAL)
+
+# Or using the boolean helper directly (True = standby, False = normal)
+await inverter.set_standby_mode(True)   # Enter standby
+await inverter.set_standby_mode(False)  # Return to normal operation
 ```
 
 ### AC Charge Mode (for HybridInverter)
@@ -402,29 +406,32 @@ print(f"AC Charge: {'Enabled' if is_enabled else 'Disabled'}")
 
 ```python
 # Read specific parameters
-params = await inverter.read_parameters(start_register=21, count=10)
+params = await inverter.read_parameters(start_register=100, point_number=10)
 for register, value in params.items():
     print(f"Register {register}: {value}")
 
-# Write parameters
-await inverter.write_parameters({21: 90})  # Set SOC limit to 90%
+# Prefer named setters for control operations (e.g. set_battery_soc_limits,
+# set_system_charge_soc_limit, set_operating_mode). Never write a raw integer
+# directly to bitfield registers such as Register 21, 110, 179, or 233 without
+# read-modify-write — overwriting a bitfield clears all other function flags.
+await inverter.write_parameters({105: 20})  # Example scalar register: On-Grid SOC cutoff = 20%
 ```
 
 ## Error Handling
 
 ```python
 from pylxpweb.exceptions import (
-    LuxpowerAuthenticationError,
+    LuxpowerAuthError,
     LuxpowerConnectionError,
     LuxpowerAPIError,
-    LuxpowerDeviceError
+    LuxpowerDeviceError,
 )
 
 try:
     async with LuxpowerClient(username, password) as client:
         stations = await Station.load_all(client)
 
-except LuxpowerAuthenticationError as e:
+except LuxpowerAuthError as e:
     print(f"Authentication failed: {e}")
     # Invalid credentials
 

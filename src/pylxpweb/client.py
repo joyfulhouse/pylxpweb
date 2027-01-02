@@ -240,6 +240,13 @@ class LuxpowerClient:
 
         # Response cache with TTL configuration
         self._response_cache: dict[str, dict[str, Any]] = {}
+        # Singleflight table coalescing concurrent identical cacheable reads
+        # onto a single in-flight wire request (prevents burst duplicates).
+        # Maps cache_key -> (future, owner_task) so re-entrant retries from the
+        # same task (e.g. reactive 401 re-auth replay) never deadlock on self.
+        self._inflight_requests: dict[
+            str, tuple[asyncio.Future[dict[str, Any]], asyncio.Task[Any] | None]
+        ] = {}
         self._cache_ttl_config: dict[str, timedelta] = {
             "device_discovery": timedelta(minutes=15),
             "battery_info": timedelta(seconds=60),
@@ -596,6 +603,18 @@ class LuxpowerClient:
     # Public Cache Management Methods
     # ============================================================================
 
+    # Cache key prefixes for slow/static endpoints that do NOT reset on
+    # non-midnight hour ticks. Preserving them across hour boundaries eliminates
+    # 23 redundant top-of-hour burst storms per day while still flushing daily
+    # energy/runtime counters cleanly across timezone & midnight rollovers.
+    _HOUR_BOUNDARY_PRESERVED_PREFIXES: tuple[str, ...] = (
+        "devices:",
+        "inverter_info:",
+        "params:",
+        "battery:",
+        "quick_charge:",
+    )
+
     def clear_cache(self) -> None:
         """Clear all cached API responses.
 
@@ -606,8 +625,31 @@ class LuxpowerClient:
             >>> client.clear_cache()
             >>> # Next API calls will fetch fresh data
         """
+        count = len(self._response_cache)
         self._response_cache.clear()
-        _LOGGER.debug("Cache cleared (%d entries removed)", len(self._response_cache))
+        _LOGGER.debug("Cache cleared (%d entries removed)", count)
+
+    def clear_volatile_caches(self) -> int:
+        """Evict daily/volatile cache entries while keeping slow/static caches.
+
+        Called at hour boundaries so daily energy counters refresh promptly
+        across midnight/timezone rollovers without wiping static discovery,
+        device info, or holding-parameter caches every hour.
+        """
+        to_remove = [
+            key
+            for key in self._response_cache
+            if not key.startswith(self._HOUR_BOUNDARY_PRESERVED_PREFIXES)
+        ]
+        for key in to_remove:
+            self._response_cache.pop(key, None)
+        if to_remove:
+            _LOGGER.debug(
+                "Cleared %d volatile cache entries (%d slow/static preserved)",
+                len(to_remove),
+                len(self._response_cache),
+            )
+        return len(to_remove)
 
     def invalidate_cache_for_device(self, serial_num: str) -> None:
         """Invalidate all cached responses for a specific device.
@@ -761,16 +803,16 @@ class LuxpowerClient:
             LuxpowerConnectionError: If connection fails
             LuxpowerAPIError: If API returns an error (non-transient or max retries exceeded)
         """
-        # Auto-invalidate cache on first request after hour change
-        # This ensures fresh data after boundaries, especially midnight
+        # Auto-invalidate volatile/daily caches on first request after hour change
+        # (preserving static discovery/info/parameter caches to avoid hourly bursts)
         current_hour = datetime.now().hour
         if self._last_request_hour is not None and current_hour != self._last_request_hour:
             _LOGGER.debug(
-                "Hour boundary crossed (hour %d → %d), invalidating all caches",
+                "Hour boundary crossed (hour %d → %d), invalidating volatile caches",
                 self._last_request_hour,
                 current_hour,
             )
-            self.clear_cache()
+            self.clear_volatile_caches()
 
         self._last_request_hour = current_hour
 
@@ -781,6 +823,78 @@ class LuxpowerClient:
                 _LOGGER.debug("Using cached response for %s", cache_key)
                 return cached
 
+        # Singleflight coalescing: if another coroutine is already fetching the
+        # exact same cache_key, await its shared result instead of sending a
+        # duplicate wire request (outer non-single_attempt calls only, never
+        # re-entering on the owning task during transient retries or reactive
+        # re-authentication replay).
+        coalesce = bool(
+            cache_key
+            and cache_endpoint
+            and not single_attempt
+            and _retry_count == 0
+            and not self._reactive_authentication_replay.get()
+        )
+        if coalesce and cache_key is not None:
+            current_task = asyncio.current_task()
+            inflight_entry = self._inflight_requests.get(cache_key)
+            if inflight_entry is not None:
+                inflight, owner_task = inflight_entry
+                if not inflight.done() and owner_task is not current_task:
+                    _LOGGER.debug("Coalescing concurrent request onto in-flight %s", cache_key)
+                    return await asyncio.shield(inflight)
+            if inflight_entry is None or inflight_entry[0].done():
+                loop = asyncio.get_running_loop()
+                flight_future: asyncio.Future[dict[str, Any]] = loop.create_future()
+                self._inflight_requests[cache_key] = (flight_future, current_task)
+                try:
+                    result = await self._execute_request(
+                        method,
+                        endpoint,
+                        data=data,
+                        cache_key=cache_key,
+                        cache_endpoint=cache_endpoint,
+                        single_attempt=single_attempt,
+                        _retry_count=_retry_count,
+                    )
+                except BaseException as exc:
+                    if not flight_future.done():
+                        flight_future.set_exception(exc)
+                        # Retrieve exception so Python never logs an unretrieved
+                        # future exception when there were no secondary waiters.
+                        flight_future.exception()
+                    raise
+                else:
+                    if not flight_future.done():
+                        flight_future.set_result(result)
+                    return result
+                finally:
+                    existing = self._inflight_requests.get(cache_key)
+                    if existing is not None and existing[0] is flight_future:
+                        self._inflight_requests.pop(cache_key, None)
+
+        return await self._execute_request(
+            method,
+            endpoint,
+            data=data,
+            cache_key=cache_key,
+            cache_endpoint=cache_endpoint,
+            single_attempt=single_attempt,
+            _retry_count=_retry_count,
+        )
+
+    async def _execute_request(
+        self,
+        method: str,
+        endpoint: str,
+        *,
+        data: dict[str, Any] | None = None,
+        cache_key: str | None = None,
+        cache_endpoint: str | None = None,
+        single_attempt: bool = False,
+        _retry_count: int = 0,
+    ) -> dict[str, Any]:
+        """Execute one HTTP request attempt (with backoff, caching, and retry)."""
         # Apply backoff if needed.  Resolve the session first so a closed injected
         # session fails fast instead of sleeping, and again afterwards in case it
         # was closed (or an owned one needs recreating) during the sleep (#442).
@@ -904,6 +1018,14 @@ class LuxpowerClient:
         except aiohttp.ClientResponseError as err:
             _raise_if_session_closed(session, err)
             self._handle_request_error(err)
+            if err.status == 429 and err.headers:
+                retry_raw = err.headers.get("Retry-After")
+                if retry_raw is not None:
+                    try:
+                        retry_s = max(5.0, min(300.0, float(str(retry_raw).strip())))
+                        self._current_backoff_delay = max(self._current_backoff_delay, retry_s)
+                    except ValueError:
+                        pass
             if err.status == HTTP_UNAUTHORIZED and not single_attempt:
                 # Session expired - try to re-authenticate once
                 _LOGGER.warning("Got 401 Unauthorized, attempting to re-authenticate")

@@ -38,6 +38,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from ._batch import (
+    DEFAULT_HOLDING_BLOCK_SIZE,
+    FC06_ONLY_SCHEDULE_REGISTERS,
+    MAX_HOLDING_WRITE_BLOCK,
+    HoldingReadBlock,
+    coalesce_holding_ranges,
+    coalesce_register_addresses,
+    plan_holding_writes,
+)
 from .capabilities import (
     DONGLE_CAPABILITIES,
     HTTP_CAPABILITIES,
@@ -128,6 +137,14 @@ __all__ = [
     # Unified factory (recommended)
     "create_transport",
     "ConnectionType",
+    # Holding-register batching & write planning (v4)
+    "DEFAULT_HOLDING_BLOCK_SIZE",
+    "FC06_ONLY_SCHEDULE_REGISTERS",
+    "MAX_HOLDING_WRITE_BLOCK",
+    "HoldingReadBlock",
+    "coalesce_holding_ranges",
+    "coalesce_register_addresses",
+    "plan_holding_writes",
     # Legacy factory functions
     "create_http_transport",
     "create_modbus_transport",

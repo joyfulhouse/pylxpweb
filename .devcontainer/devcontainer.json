@@ -1,10 +1,10 @@
 {
   "name": "pylxpweb Data Collection",
-  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13",
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-  "postCreateCommand": "pip install pylxpweb",
+  "postCreateCommand": "pip install 'pylxpweb>=0.11.0'",
   "customizations": {
     "vscode": {
       "settings": {

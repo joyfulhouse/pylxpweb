@@ -1,0 +1,62 @@
+# Hardware-verified register evidence for EG4-15KXP / EG4-12000XP (CEAA firmware).
+# Sources: eg4_web_monitor#893 (EG4-15KXP, serial masked as 54XXXXXX77), #296, #544, #818.
+
+[device]
+kind = "inverter"
+family = "EG4_OFFGRID"
+type_code = 54
+firmware_version = "ceaa-0709"
+model_name = "EG4 15KXP"
+serial_masked = "54XXXXXX77"
+
+[[assertions]]
+field = "pv_input_mode"
+space = "holding"
+address = 20
+write_policy = "opt_in"
+grade = "owner_reported"
+
+[[assertions]]
+field = "ac_charge_end_battery_soc"
+space = "holding"
+address = 161
+write_policy = "allowed"
+grade = "firmware_proven"
+
+[[assertions]]
+field = "max_generator_input_power"
+space = "holding"
+address = 177
+write_policy = "allowed"
+unit = "W"
+
+[[assertions]]
+field = "buzzer_excfg_enable"
+space = "holding"
+address = 606
+write_policy = "allowed"
+
+[[assertions]]
+field = "ac_charge_power"
+space = "holding"
+address = 66
+write_policy = "read_only"
+
+[[assertions]]
+field = "quick_charge"
+absent = true
+
+[[assertions]]
+field = "generator_power"
+space = "input"
+absent = true
+
+[[assertions]]
+field = "load_energy_today"
+space = "input"
+absent = true
+
+[[assertions]]
+field = "load_energy_total"
+space = "input"
+absent = true

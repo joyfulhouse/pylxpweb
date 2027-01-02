@@ -118,37 +118,23 @@ def decode_serial_from_registers(values: list[int]) -> str:
 def decode_firmware_from_registers(regs: list[int]) -> str:
     """Decode firmware version from register values.
 
-    The firmware information is stored in a specific format:
+    The firmware information is stored in holding registers 7-10:
     - Registers 7-8: Firmware prefix as byte-swapped ASCII (e.g., "FAAB")
-    - Registers 9-10: Version bytes with special encoding
-
-    Byte layout:
-    - Reg 7: 0x4146 -> low byte 'F', high byte 'A' -> "FA"
-    - Reg 8: 0x4241 -> low byte 'A', high byte 'B' -> "AB"
-    - Reg 9: v1 is in high byte (e.g., 0x2503 -> v1 = 0x25 = 37)
-    - Reg 10: v2 is in low byte (e.g., 0x0125 -> v2 = 0x25 = 37)
+    - Registers 9-10: Version bytes (H9 high = app byte, H9 low = third
+      component on 6-digit lines such as ``ccaa-1E1515``, H10 low = param byte)
 
     Args:
         regs: List of 4 register values (registers 7-10)
 
     Returns:
-        Full firmware code string (e.g., "FAAB-2525") or empty string
+        Full firmware code string (e.g., "FAAB-2525" or "ccaa-1E1515") or empty string
     """
     if len(regs) < 4:
         return ""
 
-    prefix_chars = [
-        chr(regs[0] & 0xFF),
-        chr((regs[0] >> 8) & 0xFF),
-        chr(regs[1] & 0xFF),
-        chr((regs[1] >> 8) & 0xFF),
-    ]
-    prefix = "".join(prefix_chars)
+    from pylxpweb.schema.resolver import parse_firmware_version_words
 
-    v1 = (regs[2] >> 8) & 0xFF
-    v2 = regs[3] & 0xFF
-
-    return f"{prefix}-{v1:02X}{v2:02X}"
+    return parse_firmware_version_words(regs[0], regs[1], regs[2], regs[3])
 
 
 async def read_device_type_async(

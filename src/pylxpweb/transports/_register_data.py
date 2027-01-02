@@ -1783,7 +1783,9 @@ class RegisterDataMixin(_DataMixinBase):
     ) -> bool:
         """Write configuration parameters via holding registers.
 
-        Groups consecutive addresses into batch writes for efficiency.
+        Groups consecutive addresses into safe FC16 batches capped at 40
+        registers while emitting FC06 single-register writes for schedule
+        registers that reject FC16.
 
         Args:
             parameters: Dict mapping register address to value.
@@ -1794,26 +1796,17 @@ class RegisterDataMixin(_DataMixinBase):
         Raises:
             TransportWriteError: If any write fails.
         """
-        sorted_params = sorted(parameters.items())
+        from pylxpweb.transports._batch import (
+            FC06_ONLY_SCHEDULE_REGISTERS,
+            MAX_HOLDING_WRITE_BLOCK,
+            plan_holding_writes,
+        )
 
-        # Group consecutive addresses for batch writing
-        groups: list[tuple[int, list[int]]] = []
-        current_start: int | None = None
-        current_values: list[int] = []
-
-        for address, value in sorted_params:
-            if current_start is None:
-                current_start = address
-                current_values = [value]
-            elif address == current_start + len(current_values):
-                current_values.append(value)
-            else:
-                groups.append((current_start, current_values))
-                current_start = address
-                current_values = [value]
-
-        if current_start is not None and current_values:
-            groups.append((current_start, current_values))
+        groups = plan_holding_writes(
+            parameters,
+            max_fc16_block=MAX_HOLDING_WRITE_BLOCK,
+            fc06_only_addresses=FC06_ONLY_SCHEDULE_REGISTERS,
+        )
 
         for start_address, values in groups:
             await self._write_holding_registers(start_address, values)

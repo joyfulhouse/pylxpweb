@@ -54,7 +54,7 @@ curl 'https://monitor.eg4electronics.com/WManage/web/config/plant/list/viewer' \
 curl 'https://monitor.eg4electronics.com/WManage/web/config/plant/list/viewer' \
   -H 'Content-Type: application/x-www-form-urlencoded; charset=UTF-8' \
   -H 'Cookie: JSESSIONID=...' \
-  --data-raw 'page=1&rows=10&searchText=&targetPlantId=19147&sort=createDate&order=desc'
+  --data-raw 'page=1&rows=10&searchText=&targetPlantId=12345&sort=createDate&order=desc'
 ```
 
 ---
@@ -71,8 +71,8 @@ curl 'https://monitor.eg4electronics.com/WManage/web/config/plant/list/viewer' \
   "total": 1,
   "rows": [
     {
-      "id": 19147,
-      "plantId": 19147,
+      "id": 12345,
+      "plantId": 12345,
       "name": "123 Main St",
       "nominalPower": 19000,
       "country": "United States of America",
@@ -164,7 +164,7 @@ total_pages = ceil(response["total"] / rows)
 {
   "page": 1,
   "rows": 10,
-  "targetPlantId": "19147"  // Returns only this plant
+  "targetPlantId": "12345"  // Returns only this plant
 }
 ```
 

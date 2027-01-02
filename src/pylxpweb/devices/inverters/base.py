@@ -250,6 +250,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         self._features: InverterFeatures = InverterFeatures()
         self._discovered_xp_rating_kw = 0
         self._features_detected: bool = False
+        self._device_override: Any | None = None
 
     def _is_cache_expired(
         self,
@@ -978,10 +979,29 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                     tasks.append(self._fetch_runtime())
 
             if energy_expired:
-                tasks.append(self._fetch_energy())
+                # Cloud offline-device skip: when pure-HTTP and the portal
+                # already reported lost=True (frozen dongle mirror) and we have
+                # cached energy, skip redundant getInverterEnergyInfo calls
+                # until getInverterRuntime observes lost=False again.
+                cloud_offline = (
+                    self._transport is None
+                    and not force
+                    and self._runtime is not None
+                    and getattr(self._runtime, "lost", False) is True
+                    and self._energy is not None
+                )
+                if not cloud_offline:
+                    tasks.append(self._fetch_energy())
 
             if battery_expired:
-                should_fetch_battery = (
+                cloud_offline_bat = (
+                    self._transport is None
+                    and not force
+                    and self._runtime is not None
+                    and getattr(self._runtime, "lost", False) is True
+                    and self._battery_bank is not None
+                )
+                should_fetch_battery = not cloud_offline_bat and (
                     self._battery_bank is None
                     or self._battery_bank.battery_count > 0
                     or self._wants_empty_battery_bank(self._battery_cache_time)
@@ -1571,24 +1591,40 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
                     # pure-cloud devices and, per the link-down guard above, by
                     # hybrid devices whose local link is down but which have a
                     # usable cloud client (degraded cloud fallback).
+                    # Profile-aware range pruning: only fetch extended range 3
+                    # (240..366) when the device profile actually defines
+                    # holding registers >= 254 (or when family is unresolved),
+                    # saving 33% of expensive cloud remoteRead/read calls on
+                    # 2-range inverters.
+                    range_starts_list: list[int] = [0, MAX_REGISTERS_PER_READ]
+                    needs_extended_range = True
+                    try:
+                        profile = self.get_profile()
+                        if profile.family is not None:
+                            needs_extended_range = any(
+                                spec.address >= 254
+                                and not spec.absent
+                                and spec.space.value == "holding"
+                                for spec in profile.fields.values()
+                            )
+                    except Exception:  # noqa: BLE001
+                        needs_extended_range = True
+                    if needs_extended_range:
+                        range_starts_list.append(240)
+
+                    range_starts = tuple(range_starts_list)
                     range_tasks = [
                         self._client.api.control.read_parameters(
-                            self.serial_number, 0, MAX_REGISTERS_PER_READ
-                        ),
-                        self._client.api.control.read_parameters(
-                            self.serial_number, MAX_REGISTERS_PER_READ, MAX_REGISTERS_PER_READ
-                        ),
-                        self._client.api.control.read_parameters(
-                            self.serial_number, 240, MAX_REGISTERS_PER_READ
-                        ),
+                            self.serial_number, start, MAX_REGISTERS_PER_READ
+                        )
+                        for start in range_starts
                     ]
 
                     responses = await asyncio.gather(*range_tasks, return_exceptions=True)
 
                     # Merge all parameter dictionaries.  Starts mirror the
                     # range_tasks list above so failures can be NAMED — "N of
-                    # 3 ranges failed" hides which parameters went stale.
-                    range_starts = (0, MAX_REGISTERS_PER_READ, 240)
+                    # N ranges failed" hides which parameters went stale.
                     all_parameters = {}
                     failed_cloud_ranges: list[str] = []
                     cloud_range_results: list[tuple[int, int, dict[str, Any]]] = []
@@ -2262,8 +2298,10 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             True if successful
 
         Example:
-            >>> # Set register 21 bit 9 to enable (standby off)
-            >>> await inverter.write_parameters({21: 512})  # Bit 9 set
+            >>> # Write a scalar holding register (e.g. on-grid SOC cutoff = 20%).
+            >>> # WARNING: Never write raw integers to bitfield registers (21, 110,
+            >>> # 179, 233) without read-modify-write — use named setters instead.
+            >>> await inverter.write_parameters({105: 20})
         """
         if self._transport is not None:
             # Use transport for direct register writes
@@ -5718,7 +5756,65 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             >>> inverter.grid_type
             <GridType.SPLIT_PHASE: 'split_phase'>
         """
+        if self._device_override is not None and self._device_override.grid_type is not None:
+            override_grid: GridType = self._device_override.grid_type
+            return override_grid
         return self._features.grid_type
+
+    def apply_device_override(self, override: Any | None) -> Any:
+        """Apply a user-configured ``DeviceOverride`` and return the resolved ``DeviceProfile``."""
+        self._device_override = override
+        return self.get_profile()
+
+    def get_profile(self) -> Any:
+        """Resolve the executable v4 ``DeviceProfile`` (baseline + overlays + user override)."""
+        from pylxpweb.schema import DeviceKind, resolve_profile
+
+        hold_words: tuple[int, int] | None = None
+        if isinstance(self.parameters, dict):
+            h0 = self.parameters.get("HOLD_MODEL_0")
+            h1 = self.parameters.get("HOLD_MODEL_1")
+            if isinstance(h0, int) and isinstance(h1, int):
+                hold_words = (h0, h1)
+
+        family = (
+            self._features.model_family
+            if self._features.model_family != InverterFamily.UNKNOWN
+            else None
+        )
+        type_code = self._features.device_type_code if self._features_detected else None
+        if type_code is None and self._features.device_type_code != 0:
+            type_code = self._features.device_type_code
+
+        return resolve_profile(
+            kind=DeviceKind.INVERTER,
+            family=family,
+            type_code=type_code,
+            firmware_version=self.firmware_version or None,
+            hold_model_words=hold_words,
+            model_name=self.model or None,
+            override=self._device_override,
+        )
+
+    def authorize_write(
+        self,
+        key: str,
+        value: Any,
+        *,
+        current_raw: int | None = None,
+        allow_opt_in: bool = False,
+    ) -> Any:
+        """Authorize a write against the resolved v4 ``DeviceProfile``."""
+        has_local = self._local_transport is not None
+        has_cloud = self._client is not None
+        return self.get_profile().authorize_write(
+            key,
+            value,
+            current_raw=current_raw,
+            allow_opt_in=allow_opt_in,
+            has_local=has_local,
+            has_cloud=has_cloud,
+        )
 
     @property
     def power_rating_kw(self) -> int:
