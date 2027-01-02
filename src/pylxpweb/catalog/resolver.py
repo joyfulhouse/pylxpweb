@@ -24,7 +24,7 @@ import aiohttp
 _LOGGER = logging.getLogger(__name__)
 
 _DEFAULT_CATALOG_BASE_URL = (
-    "https://raw.githubusercontent.com/joyfulhouse/pylxpweb/v4/src/pylxpweb/catalog"
+    "https://raw.githubusercontent.com/joyfulhouse/pylxpweb/main/src/pylxpweb/catalog"
 )
 _MAX_CATALOG_BYTES = 1_048_576  # 1 MiB safety cap on remote catalog JSON payloads
 _LOCAL_HTTP_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
