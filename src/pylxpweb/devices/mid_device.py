@@ -81,6 +81,7 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
 
         # Initialize firmware update detection (from FirmwareUpdateMixin)
         self._init_firmware_update_cache()
+        self._device_override: Any | None = None
 
     @property
     def transport_runtime(self) -> MidboxRuntimeData | None:
@@ -645,3 +646,40 @@ class MIDDevice(FirmwareUpdateMixin, MIDRuntimePropertiesMixin, BaseDevice):
         )
 
         return entities
+
+    def apply_device_override(self, override: Any | None) -> Any:
+        """Apply a user-configured ``DeviceOverride`` and return the resolved MID profile."""
+        self._device_override = override
+        return self.get_profile()
+
+    def get_profile(self) -> Any:
+        """Resolve the brand-agnostic MID ``DeviceProfile`` (GridBOSS / PowerHub)."""
+        from pylxpweb.schema import DeviceKind, resolve_profile
+
+        return resolve_profile(
+            kind=DeviceKind.MID,
+            type_code=DEVICE_TYPE_CODE_GRIDBOSS,
+            firmware_version=self.firmware_version or None,
+            model_name=self.model or "MID Device (GridBOSS / PowerHub)",
+            override=self._device_override,
+        )
+
+    def authorize_write(
+        self,
+        key: str,
+        value: Any,
+        *,
+        current_raw: int | None = None,
+        allow_opt_in: bool = False,
+    ) -> Any:
+        """Authorize a MID write against the resolved v4 ``DeviceProfile``."""
+        has_local = self.has_local_transport
+        has_cloud = self._client is not None
+        return self.get_profile().authorize_write(
+            key,
+            value,
+            current_raw=current_raw,
+            allow_opt_in=allow_opt_in,
+            has_local=has_local,
+            has_cloud=has_cloud,
+        )

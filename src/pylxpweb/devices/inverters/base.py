@@ -250,6 +250,7 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
         self._features: InverterFeatures = InverterFeatures()
         self._discovered_xp_rating_kw = 0
         self._features_detected: bool = False
+        self._device_override: Any | None = None
 
     def _is_cache_expired(
         self,
@@ -5720,7 +5721,65 @@ class BaseInverter(FirmwareUpdateMixin, InverterRuntimePropertiesMixin, BaseDevi
             >>> inverter.grid_type
             <GridType.SPLIT_PHASE: 'split_phase'>
         """
+        if self._device_override is not None and self._device_override.grid_type is not None:
+            override_grid: GridType = self._device_override.grid_type
+            return override_grid
         return self._features.grid_type
+
+    def apply_device_override(self, override: Any | None) -> Any:
+        """Apply a user-configured ``DeviceOverride`` and return the resolved ``DeviceProfile``."""
+        self._device_override = override
+        return self.get_profile()
+
+    def get_profile(self) -> Any:
+        """Resolve the executable v4 ``DeviceProfile`` (baseline + overlays + user override)."""
+        from pylxpweb.schema import DeviceKind, resolve_profile
+
+        hold_words: tuple[int, int] | None = None
+        if isinstance(self.parameters, dict):
+            h0 = self.parameters.get("HOLD_MODEL_0")
+            h1 = self.parameters.get("HOLD_MODEL_1")
+            if isinstance(h0, int) and isinstance(h1, int):
+                hold_words = (h0, h1)
+
+        family = (
+            self._features.model_family
+            if self._features.model_family != InverterFamily.UNKNOWN
+            else None
+        )
+        type_code = self._features.device_type_code if self._features_detected else None
+        if type_code is None and self._features.device_type_code != 0:
+            type_code = self._features.device_type_code
+
+        return resolve_profile(
+            kind=DeviceKind.INVERTER,
+            family=family,
+            type_code=type_code,
+            firmware_version=self.firmware_version or None,
+            hold_model_words=hold_words,
+            model_name=self.model or None,
+            override=self._device_override,
+        )
+
+    def authorize_write(
+        self,
+        key: str,
+        value: Any,
+        *,
+        current_raw: int | None = None,
+        allow_opt_in: bool = False,
+    ) -> Any:
+        """Authorize a write against the resolved v4 ``DeviceProfile``."""
+        has_local = self._local_transport is not None
+        has_cloud = self._client is not None
+        return self.get_profile().authorize_write(
+            key,
+            value,
+            current_raw=current_raw,
+            allow_opt_in=allow_opt_in,
+            has_local=has_local,
+            has_cloud=has_cloud,
+        )
 
     @property
     def power_rating_kw(self) -> int:

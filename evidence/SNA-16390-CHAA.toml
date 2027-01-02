@@ -1,0 +1,37 @@
+# Hardware-observed register evidence for Luxpower SNA PRO-EU 6.5K (H19=16390, CHAA-0606).
+# Source: eg4_web_monitor#760.
+
+[device]
+kind = "inverter"
+type_code = 16390
+firmware_version = "CHAA-0606"
+expected_family = "EG4_OFFGRID"
+expected_model = "SNA PRO-EU 6.5K"
+expected_grid_type = "single_phase"
+
+[[assertions]]
+field = "grid_freq_high_limit"
+space = "holding"
+address = 115
+unit = "Hz"
+sample_raw = 5020
+expected_decoded = 50.2
+
+[[assertions]]
+field = "max_generator_input_power"
+space = "holding"
+address = 177
+unit = "W"
+sample_raw = 7370
+expected_decoded = 7370.0
+
+[[assertions]]
+field = "ac_charge_end_battery_soc"
+space = "holding"
+address = 161
+write_policy = "allowed"
+
+[[assertions]]
+field = "eps_voltage_l1"
+space = "input"
+absent = true
