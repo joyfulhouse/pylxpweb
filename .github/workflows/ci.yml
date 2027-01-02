@@ -53,11 +53,11 @@ jobs:
       - name: Validate bundled device/firmware catalog JSON and evidence TOML
         run: |
           uv run python - <<'PY'
-          import json, tomllib
+          import tomllib
           from pathlib import Path
           from pylxpweb.catalog import DeviceCatalog
 
-          cat = DeviceCatalog.load_bundled()
+          cat = DeviceCatalog.bundled()
           assert len(cat.devices) > 0, "Bundled devices.json is empty"
           assert len(cat.channels) > 0, "Bundled firmware_releases.json is empty"
           for p in sorted(Path("evidence").glob("*.toml")):

@@ -227,6 +227,11 @@ class DeviceCatalog:
     def devices(self) -> tuple[CatalogDevice, ...]:
         return self._devices
 
+    @property
+    def channels(self) -> tuple[str, ...]:
+        """Known firmware channel IDs in the loaded catalog."""
+        return tuple(self._channels)
+
     def get_device_by_id(self, device_id: str) -> CatalogDevice | None:
         for device in self._devices:
             if device.id == device_id:
