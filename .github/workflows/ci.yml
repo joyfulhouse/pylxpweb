@@ -50,10 +50,29 @@ jobs:
       - name: Run mypy
         run: uv run mypy --strict src/pylxpweb/
 
+      - name: Validate bundled device/firmware catalog JSON and evidence TOML
+        run: |
+          uv run python - <<'PY'
+          import json, tomllib
+          from pathlib import Path
+          from pylxpweb.catalog import DeviceCatalog
+
+          cat = DeviceCatalog.load_bundled()
+          assert len(cat.devices) > 0, "Bundled devices.json is empty"
+          assert len(cat.channels) > 0, "Bundled firmware_releases.json is empty"
+          for p in sorted(Path("evidence").glob("*.toml")):
+              tomllib.loads(p.read_text(encoding="utf-8"))
+          print(f"Validated catalog ({len(cat.devices)} devices, {len(cat.channels)} channels) and evidence TOML files")
+          PY
+
   test:
-    name: Unit Tests
+    name: Unit Tests (Python ${{ matrix.python }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.13", "3.14"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.0
 
@@ -63,14 +82,14 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
 
-      - name: Set up Python
-        run: uv python install 3.13
+      - name: Set up Python ${{ matrix.python }}
+        run: uv python install ${{ matrix.python }}
 
       - name: Install dependencies
-        run: uv sync --all-extras
+        run: uv sync --python ${{ matrix.python }} --all-extras
 
       - name: Run unit tests
-        run: uv run pytest tests/unit/ --cov=pylxpweb --cov-report=term-missing --cov-report=xml --cov-report=html -v
+        run: uv run --python ${{ matrix.python }} pytest tests/unit/ --cov=pylxpweb --cov-report=term-missing --cov-report=xml --cov-report=html -v
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
@@ -82,7 +101,7 @@ jobs:
       - name: Upload coverage HTML
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage-html
+          name: coverage-html-py${{ matrix.python }}
           path: htmlcov/
           retention-days: 30
 
@@ -90,7 +109,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: pytest-results
+          name: pytest-results-py${{ matrix.python }}
           path: .pytest_cache/
           retention-days: 30
 
@@ -101,7 +120,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ha: ["2026.11.0", "2026.12.2"]
+        ha: ["2026.11.0", "2026.12.3"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.0
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
